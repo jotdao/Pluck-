@@ -222,7 +222,7 @@ button.skb[data-id=rainbow]{background:conic-gradient(#ff5a4e,#ffd36b,#7fd1b0,#7
 .lvarr small{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font:400 16px Jua,sans-serif;color:#cfd8ff;white-space:nowrap}
 .lvarr.off{opacity:.18;pointer-events:none}
 .lvrowb{position:absolute;left:calc(50% + 150px);top:calc(55% + 128px);margin-top:-24px;min-height:48px;padding:0 18px 0 12px;display:flex;align-items:center;gap:6px;border-radius:999px;border:0;background:rgba(120,150,255,.12);color:#dfe6ff;font:400 17px Jua,sans-serif;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 55%,transparent),0 0 22px color-mix(in srgb,var(--c) 30%,transparent),inset 0 0 14px rgba(120,150,255,.15)!important;outline:0!important;z-index:5;transition:opacity .3s,translate .3s}
-.lvrowb svg{width:22px;height:22px;fill:none;stroke:var(--c);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}.lvrowb .i1,.lvrowb.dn .i0{display:none}.lvrowb.dn .i1{display:inline}
+.lvrowb svg{width:22px;height:22px;fill:none;stroke:var(--c);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}.lvrowb path{display:none}.lvrowb[data-to='0'] .i1,.lvrowb[data-to='1'] .i0,.lvrowb[data-to='2'] .i2{display:inline}
 .lvrowb.gone{opacity:0;pointer-events:none;translate:0 -14px}.lvrow.row1 .carp{opacity:0}
 :root[data-dev=m] .lvrowb{display:none!important}
 /* 구슬 칸: 가운데 구슬을 중심으로 위쪽 반원에 같은 거리로 늘어놓음(어느 칸이든 막힘 없이 맞힐 수 있게) */
@@ -388,8 +388,11 @@ button.devb.on{color:#ffd36b;box-shadow:0 0 0 3px rgba(255,211,107,.5)}
 .panel.mlv{width:100%;max-width:none!important;height:100%;max-height:100%!important;padding:0!important;display:flex!important;flex-direction:column;overflow:hidden!important;background:rgba(10,16,34,.9);outline:0;border-radius:12px;box-shadow:none;text-align:left}
 .mlv .mtop{position:relative;padding:12px 14px 4px;text-align:center}.mlv .mback{position:absolute;left:4px;top:8px;font-size:14px}
 .mlv .lvh{font-size:22px!important;margin:30px 0 8px!important}
-.mtabs{display:flex;gap:4px;margin:0 14px 10px;padding:4px;border-radius:14px;background:rgba(255,255,255,.07)}
+.mtabrow{display:flex;gap:8px;align-items:stretch;margin:0 14px 10px}.mtabs{flex:1;display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.07)}
 .mtab{flex:1;min-height:40px;padding:0 6px;border-radius:10px;background:none;color:#a5b1c6;font:400 16px Jua,sans-serif;outline:0!important;box-shadow:none}
+.mskb{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;width:58px;padding:4px 0;border-radius:14px;background:rgba(255,211,107,.08);color:#ffd36b;font:400 12px Jua,sans-serif;outline:0!important;box-shadow:inset 0 0 0 1.5px rgba(255,211,107,.3)}
+.mskb .orb.mini{width:22px;height:22px}.mskb.on{background:rgba(255,211,107,.2);box-shadow:inset 0 0 0 2px #ffd36b,0 0 14px rgba(255,211,107,.35)}
+.mtab{font-size:15px!important;padding:0 2px!important}
 .mtab.on{background:rgba(255,255,255,.14);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .mscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 14px 14px}
 .mlist{display:flex;flex-direction:column;gap:12px}
@@ -1328,10 +1331,10 @@ function showLevelsM(){stopAll();state='card';ov.className='';panel.className='p
   if(!LS('pluck-tut'))lvI=0;else if(lvI===0&&!showLevels.seen)lvI=1;showLevels.seen=1;
   if(isOpen('s5')&&LS('pluck-boss')!=='1')LS('pluck-boss','1');
   if(BOSSY(LEVELS[lvI].id)&&!bossSeen())lvI=LEVELS.findIndex(l=>l.id==='s4');
-  if(MTAB===null)MTAB=rowOf(LEVELS[lvI].id);
+  if(MTAB===null||MTAB!==9&&!rowIdx(MTAB).length)MTAB=rowOf(LEVELS[lvI].id);
   const tab=(v,t)=>`<button class="mtab${MTAB===v?' on':''}" data-act="mtab" data-v="${v}">${t}</button>`;
   let body='';
-  if(MTAB<2){const ids=rowIdx(MTAB);if(!ids.includes(lvI))lvI=LRMEM[MTAB]!=null&&ids.includes(LRMEM[MTAB])?LRMEM[MTAB]:ids[0];
+  if(MTAB!==9){const ids=rowIdx(MTAB);if(!ids.includes(lvI))lvI=LRMEM[MTAB]!=null&&ids.includes(LRMEM[MTAB])?LRMEM[MTAB]:ids[0];
     body=`<div class="mlist lvrow">${ids.map((k,j)=>{const l=LEVELS[k],op=isOpen(l.id),cu=l.id==='cu',b=bestOf(l.id),TT=l.id!=='tut'&&b?tierOf(b):null;
       const sub=l.id==='tut'?(LS('pluck-tut')?'완료했어요':'아직 안 했어요'):cu?(CU&&CU.taps?'내가 만든 채보':'아직 없음'):!op?'잠김':b?`최고 ${b}%`:'기록 없음';
       return `<button class="mrow${op?'':' lock'}${k===lvI?' on':''}${j&&!cu?' lnk'+(op?' lit':''):''}" style="--c:${l.c}" data-act="msel" data-i="${k}">
@@ -1341,9 +1344,9 @@ function showLevelsM(){stopAll();state='card';ov.className='';panel.className='p
     body=`<canvas id="pvc" class="pv mpv"></canvas><p class="mskn">${n} / ${VSK().length}개 모았어요</p>
     <div class="mskgrid">${VSK().map(k=>{const o=skinOpen(k),on=cur.id===k.id,q=k.id==='swirl'&&!o&&!bossSeen();return `<button class="mskc${on?' on':''}${o?'':' lk'}" style="--c:${k.g?k.g[1]:'#ffd36b'}" data-act="skin" data-id="${k.id}">${orbHtml(k)}<b>${q?'???':k.n}</b><small>${on?'사용 중':o?'':skinMsg(k)}</small></button>`}).join('')}</div>`}
   panel.innerHTML=`<div class="mtop"><button class="link mback" data-act="title">타이틀로</button><h2 class="lvh">어디로 튕겨 볼까요?</h2></div>
-    <div class="mtabs">${tab(0,'일반 모드')+tab(1,'tri-pluck')+tab(2,'구슬')}</div><div class="mscroll">${body}</div>${MTAB<2?'<div class="msheet" id="msheet"></div>':''}`;
+    <div class="mtabrow"><div class="mtabs">${tab(0,'일반 모드')+tab(1,'tri-pluck')+(rowIdx(2).length?tab(2,'Vol-pluck'):'')}</div><button class="mskb${MTAB===9?' on':''}" data-act="mtab" data-v="9" aria-label="구슬 고르기">${orbHtml(curSkin(),1)}<span>구슬</span></button></div><div class="mscroll">${body}</div>${MTAB!==9?'<div class="msheet" id="msheet"></div>':''}`;
   ov.hidden=false;document.getElementById('keys').textContent='';
-  if(MTAB<2){mSel(lvI,true);const on=panel.querySelector('.mrow.on');if(on)on.scrollIntoView({block:'nearest'})}else{pvStart();
+  if(MTAB!==9){mSel(lvI,true);const on=panel.querySelector('.mrow.on');if(on)on.scrollIntoView({block:'nearest'})}else{pvStart();
     panel.querySelectorAll('button.mskc').forEach(b=>{b.onpointerenter=()=>{if(PV)PV.hov=SKINS.find(x=>x.id===b.dataset.id)};b.onpointerleave=()=>{if(PV)PV.hov=null}})}}
 function mSel(i,quiet){lvI=i;LROW=rowOf(LEVELS[i].id);LRMEM[LROW]=i;CARP=null;panel.querySelectorAll('.mrow').forEach(r=>r.classList.toggle('on',+r.dataset.i===i));
   const S=document.getElementById('msheet'),l=LEVELS[i];if(!S)return;const op=isOpen(l.id),cu=l.id==='cu',ct=cu&&CU&&CU.taps;S.style.setProperty('--c',l.c);
@@ -1477,12 +1480,14 @@ const LBK=22;
 // 레벨들 왼쪽에는 구슬(스킨) 카드가 이어짐(예전 '구슬 보관함' 대신). CARP = 지금 가운데 칸(0 이상 = 레벨 번호, 음수 = 구슬 -1 금빛, -2 루비 …)
 let CARP=null,LBSQ='',LBSQT=0,LROW=0;const LRMEM=[null,null];
 // 레벨 줄(사용자 요청): 기본 줄(상하좌우) / 삼각형 줄. 위쪽 '줄 바꾸기' 버튼으로 넘어감
-const rowOf=id=>TRM(id)?1:0,rowIdx=r=>LEVELS.map((l,k)=>k).filter(k=>rowOf(LEVELS[k].id)===r&&!(BOSSY(LEVELS[k].id)&&!bossSeen()));
+// 줄(카테고리): 0 일반 모드, 1 tri-pluck(세모), 2 Vol-pluck(빙글빙글·돌림판, 사용자 이름). 보스는 등장 연출 전엔 일반 줄 빈칸 자리
+const ROWN=['일반 모드','tri-pluck','Vol-pluck'],rowOf=id=>TRM(id)?1:BOSSY(id)&&bossSeen()?2:0,rowAll=r=>LEVELS.map((l,k)=>k).filter(k=>rowOf(LEVELS[k].id)===r),rowIdx=r=>LEVELS.map((l,k)=>k).filter(k=>rowOf(LEVELS[k].id)===r&&!(BOSSY(LEVELS[k].id)&&!bossSeen()));
+function rowNextR(){for(let k=1;k<=3;k++){const r=(LROW+k)%3;if(rowIdx(r).length)return r}return LROW}
 function rowNext(i,d){const a=rowIdx(rowOf(LEVELS[i].id)),j=a.indexOf(i)+d;return j<0?-1:j>=a.length?null:a[j]}
 function carStep(d){if(MOB())return;if(CARP!==null&&CARP<0){if(d>0){const a=rowIdx(LROW);selLv(LRMEM[LROW]??a[0])}return}const n=rowNext(lvI,d);if(n===-1)carGo(-1);else if(n!=null)selLv(n)}
-function rowGo(){if(MOB()||CARP!==null&&CARP<0)return;const to=LROW?0:1,a=rowIdx(to);if(!a.length)return;LROW=to;selLv(LRMEM[to]!=null&&a.includes(LRMEM[to])?LRMEM[to]:a[0],true);
-  blip(to?523:392,.12,.08,'triangle');blip(to?784:294,.16,.06,'triangle',.06);buzz(14,0,90);const bt=document.getElementById('lvrowb');if(bt)bt.animate([{translate:'0 0',scale:1},{translate:'0 -6px',scale:.93},{translate:'0 0',scale:1}],{duration:260,easing:'ease-out'})}
-const ROWB='<button class="lvrowb" id="lvrowb" data-act="row"><svg viewBox="0 0 40 40"><path class="i0" d="M20 7 L34 31 L6 31 Z"/><path class="i1" d="M20 6 V34 M6 20 H34"/></svg><span></span></button>';
+function rowGo(){if(MOB()||CARP!==null&&CARP<0)return;const to=rowNextR(),a=rowIdx(to);if(to===LROW||!a.length)return;LROW=to;selLv(LRMEM[to]!=null&&a.includes(LRMEM[to])?LRMEM[to]:a[0],true);
+  blip([392,523,466][to],.12,.08,'triangle');blip([294,784,698][to],.16,.06,'triangle',.06);buzz(14,0,90);const bt=document.getElementById('lvrowb');if(bt)bt.animate([{translate:'0 0',scale:1},{translate:'0 -6px',scale:.93},{translate:'0 0',scale:1}],{duration:260,easing:'ease-out'})}
+const ROWB='<button class="lvrowb" id="lvrowb" data-act="row"><svg viewBox="0 0 40 40"><path class="i0" d="M20 7 L34 31 L6 31 Z"/><path class="i1" d="M20 6 V34 M6 20 H34"/><path class="i2" d="M31 13 A13 13 0 1 0 33 24 M31 5 V13 H23"/></svg><span></span></button>';
 function skinCards(){const cur=curSkin();return SKINS.map((k,j)=>{const o=skinOpen(k),on=cur.id===k.id;return `<div class="lc skc2${o?'':' lock'}${on?' cur':''}" style="--c:${k.g?k.g[1]:'#ffd36b'}" data-act="selsk" data-j="${j}"><div class="art skart">${orbHtml(k)}</div><b>${k.id==='swirl'&&!o&&!bossSeen()?'???':k.n}</b><span class="rc">${on?'사용 중':o?'':skinMsg(k)}</span></div>`}).join('')}
 const ARRS=[-1,1].map(d=>`<button class="lvarr ${d<0?'l':'r'}" id="lvarr${d<0?'L':'R'}" data-act="arr" data-d="${d}" aria-label="${d<0?'왼쪽':'오른쪽'}"><svg viewBox="0 0 40 40"><path d="${d<0?'M25 8 L12 20 L25 32':'M15 8 L28 20 L15 32'}"/></svg><small></small></button>`).join('');
 // 구슬 고르는 곳(인벤토리): 레벨 맨 왼쪽에서 한 칸 더 왼쪽으로 가면 들어옴. 구슬을 튕겨 원하는 칸을 맞히면 그 구슬로 바뀜
@@ -1497,8 +1502,8 @@ function carGo(p,quiet){if(MOB())return;const L=LEVELS.length;p=Math.max(-1,Math
   invInfo(Math.max(0,SKINS.findIndex(k=>k.id===curSkin().id)));
   layoutCar();if(!quiet){blip(440,.09,.08,'triangle');buzz(12,0,80)}}
 function layoutCar(){const row=panel.querySelector('.lvrow.car');if(!row)return;const W=row.clientWidth,H=row.clientHeight,cy=Math.max(120,H*.21),SP=Math.min(178,W/6.6),INV=CARP!==null&&CARP<0;
-  row.classList.toggle('invon',INV);row.classList.toggle('row1',LROW===1);
-  const rk={},RA=[rowIdx(0),rowIdx(1)];RA.forEach(a=>a.forEach((k,j)=>rk[k]=j));
+  row.classList.toggle('invon',INV);row.classList.toggle('row1',LROW!==0);
+  const rk={},RA=[rowAll(0),rowAll(1),rowAll(2)];RA.forEach(a=>a.forEach((k,j)=>rk[k]=j));
   const items=[...row.querySelectorAll('.lc')].map(c=>({c,p:+c.dataset.i})),X={};
   for(const it of items){const r=rowOf(LEVELS[it.p].id),sel=r===LROW?lvI:(LRMEM[r]??RA[r][0]),P=INV?(RA[r][0]??0):sel,o=(rk[it.p]??it.p)-(rk[P]??0),a=Math.abs(o),dr=r-LROW,
       x=W/2+(a===0?0:Math.sign(o)*(SP*1.05+(a-1)*SP*.84))+(INV?W*.75:0),sc=a===0?1.1:a===1?.84:a===2?.72:.64,op=INV||dr||a>3?0:a===3?.4:a===2?.85:1;
@@ -1508,7 +1513,7 @@ function layoutCar(){const row=panel.querySelector('.lvrow.car');if(!row)return;
   // 양옆 화살표: 갈 곳이 없으면 흐리게, 맨 앞 레벨에선 왼쪽이 '구슬', 구슬 고르는 곳에선 오른쪽이 '레벨'
   const aL=row.querySelector('#lvarrL'),aR=row.querySelector('#lvarrR');if(aL&&aR){const nx=rowNext(lvI,1),pv=rowNext(lvI,-1);
     aL.classList.toggle('off',INV);aR.classList.toggle('off',!INV&&nx==null);aL.querySelector('small').textContent=!INV&&pv===-1?'구슬':'';aR.querySelector('small').textContent=INV?'레벨':''}
-  const rb=row.querySelector('#lvrowb');if(rb){rb.classList.toggle('gone',INV);rb.classList.toggle('dn',LROW===1);rb.querySelector('span').textContent=LROW?'일반 모드로':'tri-pluck';rb.style.setProperty('--c',LROW?'#9fb4ff':'#ffcf6b')}}
+  const rb=row.querySelector('#lvrowb');if(rb){rb.classList.toggle('gone',INV);const to=rowNextR();rb.dataset.to=to;rb.classList.toggle('gone',INV||to===LROW);rb.querySelector('span').textContent=to?ROWN[to]:'일반 모드로';rb.style.setProperty('--c',['#9fb4ff','#ffcf6b','#ff8ad8'][to])}}
 addEventListener('resize',()=>{if(panel.querySelector('.lvrow.car'))layoutCar()});
 function lvPlayLabel(){const bt=document.getElementById('lvplay');if(!bt)return;if(CARP!==null&&CARP<0){bt.classList.add('gone');return}bt.classList.remove('gone');
   const L=LEVELS[lvI];if(!L)return;const op=isOpen(L.id),t=!op?'잠김':L.id==='cu'&&!(CU&&CU.taps)?'만들러 가기':PR.on&&L.lv?'연습 시작':'플레이';
@@ -1739,7 +1744,7 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-act=launch],[
   else if(a==='sel'){+b.dataset.i===lvI?0:selLv(+b.dataset.i)}
   else if(a==='launch')launch();
   else if(a==='msel'){const i=+b.dataset.i;if(i!==lvI)mSel(i)}
-  else if(a==='mtab'){const v=+b.dataset.v;if(v!==MTAB){MTAB=v;showLevelsM();blip(520+v*130,.08,.07,'triangle');buzz(10,0,50)}}
+  else if(a==='mtab'){const v=+b.dataset.v;if(v!==MTAB){MTAB=v;showLevelsM();blip(520+Math.min(v,3)*130,.08,.07,'triangle');buzz(10,0,50)}}
   else if(a==='lvplay')lvTip();
   else if(a==='arr'){const d=+b.dataset.d;b.animate([{translate:'0 0',scale:1},{translate:`${d*6}px 0`,scale:.94},{translate:'0 0',scale:1}],{duration:220,easing:'ease-out'});carStep(d)}
   else if(a==='row')rowGo()
@@ -1842,7 +1847,7 @@ function recEnd(){if(!REC)return;const R0=REC;REC=null;R0.run=0;try{R0.src.stop(
 
 /* ---------- 구슬 보관함: 티어로 모은 구슬 고르기 ---------- */
 const orbHtml=(k,mini)=>`<span class="orb o-${k.id}${mini?' mini':''}" style="--a:${k.g?k.g[0]:'#fff'};--b:${k.g?k.g[1]:'#f0f'};--c2:${k.g?k.g[2]:'#00f'}"></span>`;
-function showSkins(){if(MOB()){MTAB=2;showLevelsM();return}stopAll();state='card';ov.className='';panel.className='panel wide skins';
+function showSkins(){if(MOB()){MTAB=9;showLevelsM();return}stopAll();state='card';ov.className='';panel.className='panel wide skins';
   const cur=curSkin(),n=SKINS.filter(skinOpen).length;
   panel.innerHTML=`<h2 class="lvh">구슬 고르기</h2><p class="sk-sub">${n} / ${VSK().length}개 모았어요</p>
   <div class="skrow">${VSK().map(k=>{const o=skinOpen(k),on=cur.id===k.id;return `<button class="skc${on?' on':''}${o?'':' lk'}" data-act="skin" data-id="${k.id}">${orbHtml(k)}<b>${k.id==='swirl'&&!o&&!bossSeen()?'???':k.n}</b><small>${on?'사용 중':o?'고르기':skinMsg(k)}</small></button>`}).join('')}</div>
@@ -1923,7 +1928,7 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)
   else if(a==='dark'||a==='light'){LIGHT=a==='light';LS('pluck-theme',a);applyTheme();showSettings();blip(LIGHT?988:494,.15,.1,'triangle')}
   else if(a==='sync')showSync();
   else if(a==='skin'){const k=SKINS.find(x=>x.id===b.dataset.id);if(skinOpen(k)){if(SKIN!==k.id){SKIN=k.id;LS('pluck-skin',SKIN);SKC=null;showSkins();blip(988,.15,.1,'triangle');blip(1319,.2,.07,'triangle',.06)}}else{b.animate([{translate:'-6px 0'},{translate:'6px 0'},{translate:'-3px 0'},{translate:'0 0'}],{duration:240});blip(200,.12,.08,'square')}}
-  else if(a==='skins'){if(MOB()){MTAB=2;showLevelsM()}else{CARP=-1;showLevels()}}
+  else if(a==='skins'){if(MOB()){MTAB=9;showLevelsM()}else{CARP=-1;showLevels()}}
   else if(a==='dev'){DEV=b.dataset.v;LS('pluck-dev',DEV);applyDev();blip(DEV==='m'?880:660,.12,.08,'triangle');if(b.dataset.back)showSettings();else firstFlow()}
   else if(a==='vib'){VIB=b.dataset.v==='1';LS('pluck-vib',VIB?'1':'0');showSettings();if(VIB)buzz(120)}
   else if(a==='vibtest'){buzz([90,30,180,30,90],1,255);b.textContent=APP()?'드드득!':'링크에선 막혀요'}
