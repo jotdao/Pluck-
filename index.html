@@ -1885,7 +1885,7 @@ function pvStart(){const cv=document.getElementById('pvc');if(!cv)return;
   const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
   cv.onpointerdown=e=>{e.preventDefault();PV.held=1;[PV.ax,PV.ay]=pos(e);PV.hx=PV.hy=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}};
   cv.onpointermove=e=>{if(!PV.held)return;const [x,y]=pos(e);let dx=x-PV.ax,dy=y-PV.ay;const d=Math.hypot(dx,dy),m=95;if(d>m){dx*=m/d;dy*=m/d}PV.hx=dx;PV.hy=dy};
-  cv.onpointerup=cv.onpointercancel=()=>{if(!PV.held)return;PV.held=0;const d=Math.hypot(PV.hx,PV.hy);if(d>5){PV.vx=-PV.hx*14;PV.vy=-PV.hy*14;PV.vib=Math.min(1,d/60);pvSnd(d/95);const fx=-PV.hx,fy=-PV.hy;if(MOB()&&d>=84&&fy<0&&Math.abs(fx)<-fy*.07&&panel.querySelector('.mlv')){const r=cv.getBoundingClientRect();mEgg(r.left+r.width/2+PV.x,r.top+r.height/2+PV.y)}pvSecret(Math.abs(fx)>Math.abs(fy)?(fx>0?'R':'L'):(fy>0?'D':'U'))}PV.last=performance.now()};
+  cv.onpointerup=cv.onpointercancel=()=>{if(!PV.held)return;PV.held=0;const d=Math.hypot(PV.hx,PV.hy);if(d>5){PV.vx=-PV.hx*14;PV.vy=-PV.hy*14;PV.vib=Math.min(1,d/60);pvSnd(d/95);const fx=-PV.hx,fy=-PV.hy;if(MOB()&&d>=55&&fy<0&&Math.abs(fx)<-fy*.24&&panel.querySelector('.mlv')){const r=cv.getBoundingClientRect();mEgg(r.left+r.width/2+PV.x,r.top+r.height/2+PV.y)}pvSecret(Math.abs(fx)>Math.abs(fy)?(fx>0?'R':'L'):(fy>0?'D':'U'))}PV.last=performance.now()};
   if(!PV.run){PV.run=1;PV.lt=performance.now();requestAnimationFrame(pvLoop)}}
 // 비밀: 미리보기 구슬을 위 -> 오른쪽 -> 아래 -> 왼쪽으로 튕기기를 두 바퀴(시계 방향으로 빙글빙글) 하면 모든 구슬이 열림. 한 번 더 하면 원래대로
 function pvSecret(dir){const n=performance.now();if(n-(PV.sqT||0)>2500)PV.sq='';PV.sqT=n;PV.sq=((PV.sq||'')+dir).slice(-8);
