@@ -1863,13 +1863,29 @@ function showSkins(){if(MOB()){MTAB=9;showLevelsM();return}stopAll();state='card
    카드에 마우스를 올리면 그 구슬(잠긴 것도)을 미리 보여 줌 */
 let PV=null;
 function pvSnd(pw){try{const o0=sfxOut(),t=actx.currentTime,f=196+70*pw,o=actx.createOscillator(),lp=actx.createBiquadFilter(),v=actx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*1.03,t);o.frequency.exponentialRampToValueAtTime(f,t+.06);lp.type='lowpass';lp.frequency.setValueAtTime(3400,t);lp.frequency.exponentialRampToValueAtTime(420,t+.4);v.gain.setValueAtTime(.15,t);v.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(lp).connect(v).connect(o0);o.start(t);o.stop(t+.55)}catch(_){}}
+// 휴대폰 이스터에그(사용자 요청: 휴대폰에서도 불꽃 구슬 얻게): 구슬 탭 미리보기 구슬을 '정확히 위로, 끝까지' 당겼다 놓으면
+// 구슬이 미리보기 칸을 뚫고 빛을 모으며 제목까지 날아가 크게 터짐(컴퓨터 대폭발과 같은 연출 lbNuke/lbNukeDraw를 겹친 캔버스에 그림) -> 불꽃 구슬 열림
+let MEGG=null;
+function mEgg(x0,y0){if(MEGG)return;const T=panel.querySelector('.lvh');if(!T)return;const tr=T.getBoundingClientRect(),x1=tr.left+tr.width/2,y1=tr.top+tr.height/2;
+  const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60';document.body.appendChild(cv);
+  const g=cv.getContext('2d'),t0=performance.now(),dur=320,TR=[];MEGG={cv,nk:null};try{chargeSnd()}catch(_){}buzz([10,20,10,20,10],0,120);
+  (function loop(){const np=performance.now(),W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+    g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);const u=Math.min(1,(np-t0)/dur);
+    if(!MEGG.nk){const e=u*u,x=x0+(x1-x0)*e,y=y0+(y1-y0)*e;TR.push([x,y]);if(TR.length>14)TR.shift();
+      g.save();g.globalCompositeOperation='lighter';TR.forEach(([tx,ty],i)=>{const k=(i+1)/TR.length;g.globalAlpha=k*.5;g.drawImage(glowSpr('rgba(255,170,60,1)'),tx-30*k,ty-30*k,60*k,60*k)});
+      g.globalAlpha=1;g.drawImage(glowSpr('rgba(255,230,150,1)'),x-26-u*20,y-26-u*20,52+u*40,52+u*40);g.restore();orbDraw(g,x,y,14,curSkin(),skinCols(curSkin()),np/1000);
+      if(u>=1){const sv=LB;LB={nk:null};lbNuke({x:x1,y:y1,title:1},np);MEGG.nk=LB.nk;LB=sv}}
+    else{const sv=LB;LB={nk:MEGG.nk};lbNukeDraw(g,np,W,H);MEGG.nk=LB.nk;LB=sv;
+      if(!MEGG.nk){cv.remove();MEGG=null;if(state==='card'&&panel.querySelector('.mlv')){MTAB=9;showLevelsM();const f=panel.querySelector('.mskc[data-id="fire"]');
+        if(f){f.scrollIntoView({block:'nearest'});f.animate([{scale:.2,filter:'brightness(3)'},{scale:1.25,filter:'brightness(1.8)',offset:.5},{scale:1,filter:'brightness(1)'}],{duration:700,easing:'cubic-bezier(.3,1.5,.5,1)'});[523,659,784,1047].forEach((q,i)=>blip(q,.3,.06,'triangle',i*.07));if(PV)PV.msg={t:performance.now(),txt:'새 구슬: 불꽃'}}}return}}
+    requestAnimationFrame(loop)})()}
 function pvStart(){const cv=document.getElementById('pvc');if(!cv)return;
   if(!PV)PV={x:0,y:0,vx:0,vy:0,held:0,hx:0,hy:0,M:[],P:[],T:[],vib:0,last:0,seq:0,hov:null,shown:null,force:1,lt:0,run:0};
   PV.cv=cv;PV.g=cv.getContext('2d');PV.hov=null;PV.held=0;
   const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
   cv.onpointerdown=e=>{e.preventDefault();PV.held=1;[PV.ax,PV.ay]=pos(e);PV.hx=PV.hy=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}};
   cv.onpointermove=e=>{if(!PV.held)return;const [x,y]=pos(e);let dx=x-PV.ax,dy=y-PV.ay;const d=Math.hypot(dx,dy),m=95;if(d>m){dx*=m/d;dy*=m/d}PV.hx=dx;PV.hy=dy};
-  cv.onpointerup=cv.onpointercancel=()=>{if(!PV.held)return;PV.held=0;const d=Math.hypot(PV.hx,PV.hy);if(d>5){PV.vx=-PV.hx*14;PV.vy=-PV.hy*14;PV.vib=Math.min(1,d/60);pvSnd(d/95);const fx=-PV.hx,fy=-PV.hy;pvSecret(Math.abs(fx)>Math.abs(fy)?(fx>0?'R':'L'):(fy>0?'D':'U'))}PV.last=performance.now()};
+  cv.onpointerup=cv.onpointercancel=()=>{if(!PV.held)return;PV.held=0;const d=Math.hypot(PV.hx,PV.hy);if(d>5){PV.vx=-PV.hx*14;PV.vy=-PV.hy*14;PV.vib=Math.min(1,d/60);pvSnd(d/95);const fx=-PV.hx,fy=-PV.hy;if(MOB()&&d>=84&&fy<0&&Math.abs(fx)<-fy*.07&&panel.querySelector('.mlv')){const r=cv.getBoundingClientRect();mEgg(r.left+r.width/2+PV.x,r.top+r.height/2+PV.y)}pvSecret(Math.abs(fx)>Math.abs(fy)?(fx>0?'R':'L'):(fy>0?'D':'U'))}PV.last=performance.now()};
   if(!PV.run){PV.run=1;PV.lt=performance.now();requestAnimationFrame(pvLoop)}}
 // 비밀: 미리보기 구슬을 위 -> 오른쪽 -> 아래 -> 왼쪽으로 튕기기를 두 바퀴(시계 방향으로 빙글빙글) 하면 모든 구슬이 열림. 한 번 더 하면 원래대로
 function pvSecret(dir){const n=performance.now();if(n-(PV.sqT||0)>2500)PV.sq='';PV.sqT=n;PV.sq=((PV.sq||'')+dir).slice(-8);
