@@ -1225,7 +1225,7 @@ const pracHtml=()=>{const on=pracOn(),opt=(a,v,t,cur)=>`<button class="pk${cur?'
   (on?`<div class="pbox"><div class="pcell"><span>속도</span><div class="pks">${[1,.75,.5].map(v=>opt('sp',v,v===1?'보통':v+'배',PR.sp===v)).join('')}</div></div><div class="pcell"><span>시작</span><div class="pks">${opt('from',0,'처음',!PR.mid)+opt('from',1,'중간',!!PR.mid)}</div></div></div>`:'')+
   `<button class="pgo" data-act="launch">${on?'연습 시작':'플레이'}</button></div>`};
 function pracSync(){panel.querySelectorAll('.pwrap').forEach(e=>{e.outerHTML=pracHtml()});blip(700,.06,.06,'triangle')}
-function stopAll(){SCHQ=[];SCHI=0;ARENA=false;SPIN2=false;CUR_RT=0;MELNOW=[];SHIFT=0;PRAC=false;REVSEEN=true;SPINMSG=true;if(REC){REC.run=0;try{REC.src.stop()}catch(_){}REC=null}if(PAUSED){PAUSED=null;if(actx)actx.resume()}TITLE=null;if(CAL)CAL.run=0;CAL=null;if(master)master.disconnect();master=null;walls=[];orbs=[];TUT=null;tutMsg=null;resetRun();TWO=false;USED=[]}
+function stopAll(){SCHQ=[];SCHI=0;ARENA=false;SPIN2=false;CUR_RT=0;MELNOW=[];SHIFT=0;PRAC=false;REVSEEN=true;SPINMSG=true;if(REC){REC.run=0;try{REC.src.stop()}catch(_){}REC=null}if(PAUSED){PAUSED=null;if(actx)actx.resume()}TITLE=null;calKill();if(CAL)CAL.run=0;CAL=null;if(master)master.disconnect();master=null;walls=[];orbs=[];TUT=null;tutMsg=null;resetRun();TWO=false;USED=[]}
 // 로고를 때리는 손맛: 구슬이 튕겨 돌아오고, 맞은 자리 근처 글자일수록 세게 날아갔다 돌아옴
 function logoHit(lg,hx,ly,t){
   const cur=fpos(flY,t);flY={t,from:cur!==null?cur:-1,to:0};
@@ -1786,8 +1786,10 @@ function showSync(first){stopAll();state='card';ov.className='';panel.className=
   <div class="cal"><div class="cal-ball" id="calB"></div><div class="cal-dots" id="calD">${'<i></i>'.repeat(12)}</div><p class="cal-msg" id="calM">지금 싱크 ${fmtMs(syncMs)}</p></div>
   <div class="row"><button data-act="calgo">시작</button>${first?'':'<button class="ghost" style="color:#fff" data-act="cal0">0으로 되돌리기</button>'}<button class="ghost" style="color:#fff" data-act="title">${first?'건너뛰기':'돌아가기'}</button></div>`;
   ov.hidden=false;document.getElementById('keys').textContent=''}
-function calStart(){const o=sfxOut(),spb=60/88,n0=actx.currentTime+.6;CAL={run:1,spb,n0,taps:[],beats:16};
-  for(let k=0;k<16;k++){const tt=n0+k*spb,os=actx.createOscillator(),gn=actx.createGain();os.type='square';os.frequency.value=k<4?1500:1050;gn.gain.setValueAtTime(0,tt);gn.gain.linearRampToValueAtTime(k<4?.2:.25,tt+.003);gn.gain.exponentialRampToValueAtTime(.0001,tt+.07);os.connect(gn).connect(o);os.start(tt);os.stop(tt+.09)}
+// 버그 수정(사용자 제보: 싱크 창에서 나와도 삐삐 소리가 계속 남): 미리 예약한 소리를 CAL.os에 모아 두고 나갈 때·다시 할 때 모두 멈춤
+function calKill(){if(CAL&&CAL.os)for(const os of CAL.os){try{os.stop()}catch(_){}}}
+function calStart(){calKill();const o=sfxOut(),spb=60/88,n0=actx.currentTime+.6;CAL={run:1,spb,n0,taps:[],beats:16,os:[]};
+  for(let k=0;k<16;k++){const tt=n0+k*spb,os=actx.createOscillator(),gn=actx.createGain();os.type='square';os.frequency.value=k<4?1500:1050;gn.gain.setValueAtTime(0,tt);gn.gain.linearRampToValueAtTime(k<4?.2:.25,tt+.003);gn.gain.exponentialRampToValueAtTime(.0001,tt+.07);os.connect(gn).connect(o);os.start(tt);os.stop(tt+.09);CAL.os.push(os)}
   panel.querySelectorAll('#calD i').forEach(d=>d.className='');panel.querySelector('#calM').textContent='세는 중... 4';
   const b=panel.querySelector('#calB'),m=panel.querySelector('#calM');
   (function loop(){if(!CAL||!CAL.run)return;const u=(actx.currentTime-(actx.outputLatency||0)-CAL.n0)/spb,k=Math.floor(u),ph=u-k;
