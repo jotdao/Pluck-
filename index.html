@@ -431,6 +431,34 @@ button.devb.on{color:#ffd36b;box-shadow:0 0 0 3px rgba(255,211,107,.5)}
 .rpath .on{stroke:rgba(255,211,107,.55);stroke-width:4}
 .rpath .off{stroke:rgba(243,234,214,.22);stroke-width:3;stroke-dasharray:2 9}
 :root[data-dev=m] .rpath{display:none}
+
+/* ---------- unslop 다듬기 (heydamir/unslop, CC BY 4.0, Damir Sokolovsky @heydamir) ----------
+   게임 화면(캔버스)과 보상 연출은 그대로 두고, 메뉴 껍데기만 조용하게:
+   한국어 단어 단위 줄바꿈 / 장식용 빛번짐 빼기 / 알약 버튼 → 둥근 모서리 / 통통 튀는 눌림 → 한 가지 부드러운 곡선 */
+body{word-break:keep-all;overflow-wrap:anywhere}
+button{border-radius:12px}
+button.sm,button.ghost{border-radius:10px}
+button.big,.lvplay,.lvrowb,.msheet .pgo,.msheet .mrowb .pgo,:is(.lc,.lvd) .more button{border-radius:16px}
+.lc.boss::before{border-radius:6px;box-shadow:none}
+.lvplay{box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.lvarr{background:rgba(120,150,255,.08);box-shadow:0 0 0 1.5px rgba(170,190,255,.28)!important}
+.lvarr svg{filter:none}
+.lvrowb{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c) 55%,transparent)!important}
+.ivc{box-shadow:0 0 0 1px rgba(170,190,255,.16);backdrop-filter:none}
+.ivc.cur{box-shadow:0 0 0 2.5px var(--c)}
+.mskb.on{box-shadow:inset 0 0 0 2px #ffd36b}
+.mrow.on{box-shadow:inset 0 0 0 2px var(--c)}
+.mskc.on{box-shadow:inset 0 0 0 2px var(--c)}
+button.devb.on{box-shadow:inset 0 0 0 2px #ffd36b}
+button.skc.on .orb{animation:none}
+.cfg-row output,.cfg-row b{color:#a5b1c6}
+:root[data-theme=light] .cfg-row output,:root[data-theme=light] .cfg-row b{color:#536079}
+:root[data-dev=m] .cfg-row b{white-space:normal;font-size:12px;line-height:1.3}
+:root:not([data-theme=light]) .stage{background:radial-gradient(circle at 50% 40%,#111a36,#0b1128 70%)}
+:root:not([data-theme=light]) #ov.solid{background:radial-gradient(circle at 50% 40%,#111a36,#080d1f 75%)}
+button,.lc{transition:scale .16s cubic-bezier(.22,1,.36,1),background-color .16s,border-color .16s,color .16s,filter .2s,box-shadow .2s}
+.lvrow.ring .lc{transition:transform .3s cubic-bezier(.22,1,.36,1),filter .3s,box-shadow .2s,scale .16s cubic-bezier(.22,1,.36,1)}
+button:not(:disabled):active,.lc:active{scale:.97;transition:scale .08s ease-out}
 </style>
 </head>
 <body>
@@ -820,7 +848,7 @@ function finish(){
   const bOpen=LEVELS.filter(l=>isOpen(l.id)).map(l=>l.id),bSk=SKINS.filter(skinOpen).map(k=>k.id);if(!PRAC)saveBest(mode,acc);
   const nLv=LEVELS.filter(l=>isOpen(l.id)&&!bOpen.includes(l.id)),nSk=SKINS.filter(k=>skinOpen(k)&&!bSk.includes(k.id)),nx={e1:'s1',s1:'e2',e2:'s2',s2:'s3',tri:'t2',t2:'t3',t3:'s3',s3:'s4',s4:'s5'}[mode];
   const av=ERRS.length?Math.round(ERRS.reduce((x,y)=>x+y,0)/ERRS.length*1000):null,avTxt=av===null?'-':Math.abs(av)<=10?'딱 맞음':av<0?(-av)+'ms 빠름':av+'ms 느림';
-  const T=tierOf(acc),head=acc===100?'완벽한 플레이!!':cnt.m===0?'풀 콤보!':acc>=85?'실의 달인!':acc>=60?'잘 튕겼어요!':'한 번 더 튕겨 볼까요?',C=2*Math.PI*88;
+  const T=tierOf(acc),head=acc===100?'완벽한 플레이!':cnt.m===0?'풀 콤보!':acc>=85?'실의 달인!':acc>=60?'잘 튕겼어요!':'한 번 더 튕겨 볼까요?',C=2*Math.PI*88;
   const rows=[['완벽',cnt.p],['통과',cnt.g],['부딪힘',cnt.m],['최고 연속',best],['남은 체력',Math.round(HP)],['벽 + 오브',total],['평균 타이밍',avTxt]];
   panel.innerHTML=`<p class="rs-lv" style="color:${L.c}">${L.n}${PRAC?' · 연습'+(PR.sp<1?' '+PR.sp+'배':'')+(PR.mid?' 중간부터':''):''}</p>
   <h2 class="rs-h">${[...head].map((ch,i)=>`<span style="animation-delay:${.05+i*.06}s">${ch===' '?'&nbsp;':ch}</span>`).join('')}</h2>
@@ -920,7 +948,7 @@ const BGC=new Map();function bgCache(col){const k=col+'|'+W+'x'+H+'|'+DPR;let c=
 function srand(sd){return()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296}}
 function space(x,W,H){const M=Math.max(W,H);let v=x.createRadialGradient(W/2,H/2,M*.15,W/2,H/2,M*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(2,3,12,.72)');x.fillStyle=v;x.fillRect(0,0,W,H);
   x.save();x.globalCompositeOperation='screen';
-  for(const [fx,fy,fr,c] of [[.18,.22,.55,'110,60,255'],[.82,.7,.6,'30,170,220'],[.62,.12,.35,'255,70,160'],[.3,.85,.4,'70,90,255']]){const g=x.createRadialGradient(fx*W,fy*H,0,fx*W,fy*H,fr*M);g.addColorStop(0,`rgba(${c},.16)`);g.addColorStop(.45,`rgba(${c},.06)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(0,0,W,H)}
+  for(const [fx,fy,fr,c] of [[.18,.22,.55,'110,60,255'],[.82,.7,.6,'30,170,220'],[.62,.12,.35,'255,70,160'],[.3,.85,.4,'70,90,255']]){const g=x.createRadialGradient(fx*W,fy*H,0,fx*W,fy*H,fr*M);g.addColorStop(0,`rgba(${c},.08)`);g.addColorStop(.45,`rgba(${c},.03)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(0,0,W,H)}
   const R=srand(7),n=Math.round(W*H/2600);for(let i=0;i<n;i++){const sx=R()*W,sy=R()*H,z=R(),r=.35+z*z*1.3,a=.25+R()*.7,t=R();x.fillStyle=t<.15?`rgba(170,200,255,${a})`:t<.25?`rgba(255,220,180,${a})`:`rgba(255,255,255,${a})`;x.beginPath();x.arc(sx,sy,r,0,7);x.fill();
     if(z>.93){const g=x.createRadialGradient(sx,sy,0,sx,sy,r*7);g.addColorStop(0,`rgba(200,215,255,${a*.35})`);g.addColorStop(1,'rgba(200,215,255,0)');x.fillStyle=g;x.fillRect(sx-r*7,sy-r*7,r*14,r*14)}}
   x.restore()}
@@ -1310,16 +1338,16 @@ function art(id){const P='<circle r="5" fill="#2c3e5e" stroke="#ffd36b" stroke-w
 const LEVELS=[
   {id:'tut',c:'#ffd36b',n:'처음 배우기',lv:0,d:'실을 당기고 놓는 법, 약하게·세게, 오브 클릭, 흔들어서 벽돌 벽 부수기까지 하나씩 연습해요.'},
   {id:'e1',c:'#ffb3a7',n:'첫 박자',lv:1,d:'제일 쉬운 단계예요. 위와 아래에서만 벽이 천천히 와요. 노랑 덩어리·하얀 벽·벽돌 벽 없이, 초록(약하게)과 빨강(세게)만 나와요.'},
-  {id:'s1',c:'#ff8a80',n:'위·아래',lv:1,d:'위와 아래 축에서 벽이 쓸고 와요. 벽은 멜로디를 따라와요. 음이 올라가면 위 구멍, 내려가면 아래 구멍, 크게 뛰면 세게!'},
+  {id:'s1',c:'#ff8a80',n:'위·아래',lv:1,d:'위와 아래 축에서 벽이 쓸고 와요. 벽은 멜로디를 따라와요. 음이 올라가면 위 구멍, 내려가면 아래 구멍, 크게 뛰면 세게 튕겨요.'},
   {id:'e2',c:'#a8e6c9',n:'좌우로',lv:2,d:'이번엔 왼쪽·오른쪽에서만 벽이 와요. 구슬을 좌우로 당겼다 놓아요. 노랑 덩어리와 벽돌 벽도 나와요.'},
   {id:'s2',c:'#7fd1b0',n:'사방에서',lv:2,d:'네 변 모두에서 벽이 와요. 옆에서 오는 벽은 좌우로, 위아래에서 오는 벽은 위아래로 바꿔 가며 튕겨요. 2마디마다 방향이 바뀌어요.'},
   {id:'tri',c:'#ffcf6b',n:'삼각형',lv:3,d:'실이 세 꼭짓점에 묶인 삼각형 모드예요. 벽이 세 방향 축에서 번갈아 와요. 멜로디가 올라가면 꼭짓점 쪽 구멍, 내려가면 반대쪽 구멍이에요.'},
-  {id:'t2',c:'#7cc8ff',n:'세모 오브',lv:3,d:'삼각형 모드에 파란 오브가 섞여 나와요. 중간부터는 반대로 도는 벽도 가끔 와요. 오브는 구슬에 닿는 순간 클릭!'},
+  {id:'t2',c:'#7cc8ff',n:'세모 오브',lv:3,d:'삼각형 모드에 파란 오브가 섞여 나와요. 중간부터는 반대로 도는 벽도 가끔 와요. 오브는 구슬에 닿는 순간 클릭해요.'},
   {id:'t3',c:'#c9a2ff',n:'세모 폭주',lv:4,d:'삼각형 모드의 최고 난이도예요. 노래가 훨씬 빠르고, 벽마다 도는 속도가 달라요. 판정도 제각각만큼 빡빡해요.'},
   {id:'s3',c:'#7cc8ff',n:'오브 클릭',lv:3,d:'사방에서 오는 벽에 파란 오브가 더해져요. 구슬에 닿는 순간 클릭하고, 벽 구멍 안의 오브는 튕기면서 클릭해요. 중반부터는 옆에서 오는 벽이 반대로 돌아와요.'},
   {id:'s4',c:'#c9a2ff',n:'제각각',lv:4,d:'노래가 훨씬 빨라지고 벽마다 도는 속도가 달라요. 노란 놓는 선이 벽마다 다른 자리에 생겨요. 튕긴 구슬도 금방 돌아오고, 반대로 도는 벽도 자주 나와요.'},
-  {id:'s5',c:'#ff8ad8',n:'빙글빙글',lv:5,d:'보스 스테이지! 4단계만큼 빠른데, 게임 화면이 통째로 돌아가요. 처음엔 살짝 기울어지는 정도지만, 마지막엔 자동차 핸들처럼 확확 꺾여요. 실이 기울어진 방향 그대로 당겨야 해요.'},
-  {id:'s6',c:'#8fe3e0',n:'돌림판',lv:5,d:'빙글빙글의 다른 버전! 노래는 같은데, 이번엔 실을 거는 핀은 가만히 있고, 벽이 오는 바깥 판만 부드럽게 돌아가요. 처음엔 살짝 기울다가 후반엔 천천히 한 바퀴씩 돌아요. 구슬은 기울어진 구멍 쪽으로 날아가요.'},
+  {id:'s5',c:'#ff8ad8',n:'빙글빙글',lv:5,d:'보스 단계예요. 4단계만큼 빠른데, 게임 화면이 통째로 돌아가요. 처음엔 살짝 기울어지는 정도지만, 마지막엔 자동차 핸들처럼 확확 꺾여요. 실이 기울어진 방향 그대로 당겨야 해요.'},
+  {id:'s6',c:'#8fe3e0',n:'돌림판',lv:5,d:'빙글빙글의 다른 버전이에요. 노래는 같은데, 이번엔 실을 거는 핀은 가만히 있고, 벽이 오는 바깥 판만 부드럽게 돌아가요. 처음엔 살짝 기울다가 후반엔 천천히 한 바퀴씩 돌아요. 구슬은 기울어진 구멍 쪽으로 날아가요.'},
   {id:'cu',c:'#ffb36b',n:'내 노래',lv:0,d:'내 음악 파일을 골라서, 노래를 들으며 벽이 왔으면 하는 순간마다 클릭하면 나만의 채보가 만들어져요.'}];
 let lvI=0,sfx=null;
 function sfxOut(){/* 버그 수정: 예전엔 효과음마다 freshMaster()로 노래 출력(master)을 갈아 끼워서 노래가 1초쯤 끊겼음 */if(!actx||!master)freshMaster();else if(actx.state==='suspended'&&!PAUSED)actx.resume();if(!sfx){sfx=actx.createGain();sfx.connect(actx.destination)}sfx.gain.value=.8*VOL;return sfx}
@@ -1926,13 +1954,13 @@ function showSettings(){stopAll();state='card';ov.className='';panel.className='
   panel.innerHTML=`<h2>설정</h2>
   <div class="cfg-list">
     <label class="cfg-row"><span>음량</span><input type="range" id="volIn" min="0" max="100" step="5" value="${Math.round(VOL*100)}"><output id="volV">${Math.round(VOL*100)}%</output></label>
-    <div class="cfg-row"><span>화면</span><b>${LIGHT?'밝게':'어둡게'}</b><div class="seg"><button class="ghost sm${LIGHT?'':' on'}" data-act="dark">어둡게</button><button class="ghost sm${LIGHT?' on':''}" data-act="light">밝게</button></div></div>
+    <div class="cfg-row"><span>화면</span><b></b><div class="seg"><button class="ghost sm${LIGHT?'':' on'}" data-act="dark">어둡게</button><button class="ghost sm${LIGHT?' on':''}" data-act="light">밝게</button></div></div>
     <div class="cfg-row"><span>기기</span><b></b><div class="seg">${[['m','휴대폰'],['pc','태블릿·컴퓨터']].map(([k,n])=>`<button class="ghost sm${(MOB()?'m':'pc')===k?' on':''}" data-act="dev" data-v="${k}" data-back="1">${n}</button>`).join('')}</div></div>
-    <div class="cfg-row"><span>진동</span><b>${APP()?(PluckNative.ok()?'':'진동 장치 없음'):'앱에서만'}</b><div class="seg"><button class="ghost sm${VIB?' on':''}" data-act="vib" data-v="1">켜기</button><button class="ghost sm${VIB?'':' on'}" data-act="vib" data-v="0">끄기</button><button class="ghost sm" data-act="vibtest">테스트</button></div></div>
-    <div class="cfg-row"><span>그래픽</span><b>${GFX==='hi'?'빛 계산·금속 구슬':'가볍게'}</b><div class="seg">${[['lo','저'],['hi','고']].map(([k,n])=>`<button class="ghost sm${GFX===k?' on':''}" data-act="gfx" data-v="${k}">${n}</button>`).join('')}</div></div>
+    <div class="cfg-row"><span>진동</span><b>${APP()?(PluckNative.ok()?'':'진동 장치 없음'):'앱 전용'}</b><div class="seg"><button class="ghost sm${VIB?' on':''}" data-act="vib" data-v="1">켜기</button><button class="ghost sm${VIB?'':' on'}" data-act="vib" data-v="0">끄기</button><button class="ghost sm" data-act="vibtest">테스트</button></div></div>
+    <div class="cfg-row"><span>그래픽</span><b>${GFX==='hi'?'빛 계산·금속 구슬':''}</b><div class="seg">${[['lo','가볍게'],['hi','화려하게']].map(([k,n])=>`<button class="ghost sm${GFX===k?' on':''}" data-act="gfx" data-v="${k}">${n}</button>`).join('')}</div></div>
     <div class="cfg-row"><span>당기기 감도</span><b>${{hi:'세게가 쉽게',mid:'',lo:'꽉 당겨야 세게'}[SENSK]}</b><div class="seg">${[['hi','높게'],['mid','보통'],['lo','낮게']].map(([k,n])=>`<button class="ghost sm${SENSK===k?' on':''}" data-act="sens" data-v="${k}">${n}</button>`).join('')}</div></div>
     <div class="cfg-row"><span>싱크</span><b>${fmtMs(syncMs)}</b><button class="ghost sm" data-act="sync">다시 맞추기</button></div>
-    <div class="cfg-row"><span>튜토리얼</span><b>${LS('pluck-tut')?'완료':'아직'}</b><button class="ghost sm" data-act="tutagain">다시 하기</button></div>
+    <div class="cfg-row"><span>튜토리얼</span><b>${LS('pluck-tut')?'완료':'안 했어요'}</b><button class="ghost sm" data-act="tutagain">다시 하기</button></div>
     <div class="cfg-row"><span>전체 화면</span><b></b><button class="ghost sm" data-act="fs">${document.fullscreenElement?'끄기':'켜기'}</button></div>
     <div class="cfg-row"><span>단계 잠금</span><b>${unlockAll()?'모두 열림':''}</b><button class="ghost sm" data-act="unlock">${unlockAll()?'다시 잠그기':'잠금 풀기 (테스트용)'}</button></div>
     <div class="cfg-row"><span>기록</span><b></b><button class="ghost sm" data-act="wipe">기록 지우기</button></div>
