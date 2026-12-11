@@ -525,6 +525,7 @@ button,button :is(b,span,small),.mpeekh,#tbox small{font-family:"Noto Sans KR",s
 .orb.o-sun{box-shadow:0 0 14px 4px rgba(255,170,40,.85),0 0 34px 10px rgba(255,110,0,.35);animation:plrot 34s linear infinite,sunpl 1.4s ease-in-out infinite alternate}.orb.o-sun::after{background:radial-gradient(circle,transparent 50%,rgba(190,50,0,.6) 100%)}
 @keyframes plrot{to{background-position:200% 0}}@keyframes sunpl{to{box-shadow:0 0 18px 6px rgba(255,190,60,.9),0 0 40px 14px rgba(255,120,0,.4)}}
 .ivc.lock .orb.pl,.mskc.lk .orb.pl{box-shadow:none}
+.pwrap button.ptut{align-self:center;min-height:34px!important;padding:0 16px!important;font-size:13px!important;--gb:#8fa3d8}
 </style>
 </head>
 <body>
@@ -748,7 +749,10 @@ function twang(strong,vert){if(!actx||!master)return;const t=actx.currentTime,f=
   // 세게: 밝고 쨍한 톱니+한 옥타브 위 겹침, 길게 / 살살: 둥근 삼각파, 어둡고 짧게
   if(strong){o.type='sawtooth';o.frequency.setValueAtTime(f*1.04,t);o.frequency.exponentialRampToValueAtTime(f,t+.05);lp.type='lowpass';lp.frequency.setValueAtTime(6000,t);lp.frequency.exponentialRampToValueAtTime(700,t+.55);v.gain.setValueAtTime(.24,t);v.gain.exponentialRampToValueAtTime(.0001,t+.75);
     const o2=actx.createOscillator(),v2=actx.createGain();o2.type='square';o2.frequency.value=f*2;v2.gain.setValueAtTime(.05,t);v2.gain.exponentialRampToValueAtTime(.0001,t+.3);o2.connect(v2).connect(lp);o2.start(t);o2.stop(t+.32)}
-  else{o.type='triangle';o.frequency.setValueAtTime(f*1.01,t);o.frequency.exponentialRampToValueAtTime(f,t+.08);lp.type='lowpass';lp.frequency.setValueAtTime(1500,t);lp.frequency.exponentialRampToValueAtTime(300,t+.35);v.gain.setValueAtTime(.34,t);v.gain.exponentialRampToValueAtTime(.0001,t+.45)}
+  else{// 살살(사용자: 뭉툭하다 -> 현악기처럼): 톱니 두 줄을 살짝 어긋나게 + 공진 있는 필터가 빨리 닫힘 + 손가락 뜯는 잡음
+    o.type='sawtooth';o.frequency.setValueAtTime(f*1.015,t);o.frequency.exponentialRampToValueAtTime(f,t+.04);lp.type='lowpass';lp.Q.value=4;lp.frequency.setValueAtTime(2600,t);lp.frequency.exponentialRampToValueAtTime(380,t+.4);v.gain.setValueAtTime(.2,t);v.gain.exponentialRampToValueAtTime(.0001,t+.6);
+    const o2=actx.createOscillator(),v2=actx.createGain();o2.type='sawtooth';o2.frequency.value=f*1.004;v2.gain.value=.5;o2.connect(v2).connect(lp);o2.start(t);o2.stop(t+.62);
+    if(noiseBuf){const nz=actx.createBufferSource(),nf=actx.createBiquadFilter(),nv=actx.createGain();nz.buffer=noiseBuf;nf.type='bandpass';nf.frequency.value=f*4;nf.Q.value=1.5;nv.gain.setValueAtTime(.12,t);nv.gain.exponentialRampToValueAtTime(.0001,t+.03);nz.connect(nf).connect(nv).connect(master);nz.start(t);nz.stop(t+.04)}}
   o.connect(lp).connect(v).connect(master);o.start(t);o.stop(t+.8)}
 const mtof=m=>440*2**((m-69)/12),bass=[45,41,48,43],chords=[[69,72,76],[65,69,72],[67,72,76],[67,71,74]];
 function freshMaster(){if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();noiseBuf=actx.createBuffer(1,actx.sampleRate*.1|0,actx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
@@ -851,7 +855,7 @@ function begin(ws,os,used,two,end){OPERF=!TUT&&(HARD(mode)||BOSSY(mode))?.06:.1;
 SONGS.s6=SONGS.s5;SONGS.e1={...SONGS.s1,name:'첫 걸음'};SONGS.e2={...SONGS.s2,name:'옆걸음'};
 function start(m){
   if(m)mode=m;if(mode==='cu'){startCu();return}
-  if(lesPend(mode).length){tutStart(lesPend(mode)[0],mode);return}// 이 레벨에서 처음 나오는 기믹은 바로 앞에서 튜토리얼로
+  if(ltNeed(mode)){lvTut(mode);return}// 처음 하는 레벨이면 그 레벨 튜토리얼부터
   TUT=null;tutMsg=null;PRAC=!!PR.on;if(!PR.on){PR.sp=1;PR.mid=0}SHIFT=PR.mid?(BOSSY(mode)?64:32):0;BPM=TEMPO[mode]*PR.sp;SPB=60/BPM;SONG=SONGS[mode==='s6'?'s5':mode];STAY=(HARD(mode)||BOSSY(mode))?.06:.22;BACK=(HARD(mode)||BOSSY(mode))?.22:.3;ARENA=BOSSY(mode);SPIN2=mode==='s6';REVSEEN=false;SPINMSG=!BOSSY(mode);
   const pick=(b,ax)=>TAX.includes(ax)?ax+(((Math.floor(b)*3)%5)<2?'0':'1'):ax==='v'?(((Math.floor(b)*5)%7)<3?'L':'Rt'):(((Math.floor(b)*3)%5)<2?'T':'B');
   const G=genChart(mode);MELNOW=G.mel;
@@ -1311,7 +1315,7 @@ function draw(){pumpAudio();
   if(TUT&&(state==='play'||state==='free')){
     tutFreeze(t);
     tutGuide(t,two);
-    g.textAlign='left';g.font='14px "Noto Sans KR", sans-serif';g.fillStyle='rgba(255,211,107,.9)';g.fillText('튜토리얼'+(TUT.les?' · '+LESN[TUT.les]:'')+' '+(TUT.i+1)+' / '+TSTEPS.length,state==='play'?66:16,26);g.textAlign='center';
+    g.textAlign='left';g.font='14px "Noto Sans KR", sans-serif';g.fillStyle='rgba(255,211,107,.9)';g.fillText('튜토리얼'+(TUT.les?' · '+TUT.lvn:'')+' '+(TUT.i+1)+' / '+TSTEPS.length,state==='play'?66:16,26);g.textAlign='center';
     // 멈춘 순간: 지금 놓기 / 지금 클릭
     if(FRZ&&FRZ.kind!=='intro'){const pu=.5+.5*Math.sin(performance.now()/160),tx=FRZ.kind==='clk'?TX('지금 클릭'):FRZ.kind==='pull'?(FRZ.o&&FRZ.o.brk?'지금 흔들기':'지금 당기기'):'지금 놓기';g.save();g.font=`${Math.round(Math.min(48,W/9))}px Jua, sans-serif`;g.textAlign='center';g.lineWidth=7;g.strokeStyle='rgba(10,18,32,.85)';
       const yy=lbY-(MOB()?160:180);g.strokeText(tx,Cx,yy);g.fillStyle=`rgba(255,${211+44*pu|0},${107+148*pu|0},1)`;g.fillText(tx,Cx,yy);
@@ -1432,11 +1436,11 @@ const skinMsg=k=>k.need&&k.need[0]==='egg'?'???':(k.id==='swirl'||k.id==='sun')&
 let SKIN=LS('pluck-skin')||'gold',SKC=null;
 const curSkin=()=>SKC||(SKC=(()=>{const k=SKINS.find(x=>x.id===SKIN);return k&&skinOpen(k)?k:SKINS[0]})());
 const pracOn=()=>!!PR.on;
-const pracHtml=()=>{const on=pracOn(),opt=(a,v,t,cur)=>`<button class="pk${cur?' on':''}" data-act="${a}" data-v="${v}">${t}</button>`;
-  return `<div class="pwrap${on?' pr':''}"><div class="ptabs"><div class="psw"><button class="ptab${on?'':' on'}" data-act="pm" data-v="0">도전</button><button class="ptab${on?' on':''}" data-act="pm" data-v="1">연습</button></div><span class="pnote">${on?'기록·구슬에 반영 안 돼요':'기록이 저장돼요'}</span></div>`+
+const pracHtml=id=>{const on=pracOn(),opt=(a,v,t,cur)=>`<button class="pk${cur?' on':''}" data-act="${a}" data-v="${v}">${t}</button>`;
+  return `<div class="pwrap${on?' pr':''}" data-id="${id||''}"><div class="ptabs"><div class="psw"><button class="ptab${on?'':' on'}" data-act="pm" data-v="0">도전</button><button class="ptab${on?' on':''}" data-act="pm" data-v="1">연습</button></div><span class="pnote">${on?'기록·구슬에 반영 안 돼요':'기록이 저장돼요'}</span></div>`+
   (on?`<div class="pbox"><div class="pcell"><span>속도</span><div class="pks">${[1,.75,.5].map(v=>opt('sp',v,v===1?'보통':v+'배',PR.sp===v)).join('')}</div></div><div class="pcell"><span>시작</span><div class="pks">${opt('from',0,'처음',!PR.mid)+opt('from',1,'중간',!!PR.mid)}</div></div></div>`:'')+
-  `<button class="pgo" data-act="launch">${on?'연습 시작':'플레이'}</button></div>`};
-function pracSync(){panel.querySelectorAll('.pwrap').forEach(e=>{e.outerHTML=pracHtml()});blip(700,.06,.06,'triangle')}
+  `<button class="pgo" data-act="launch">${on?'연습 시작':'플레이'}</button>${LVNEW[id]?`<button class="ptut" data-act="lvtut" data-id="${id}">튜토리얼</button>`:''}</div>`};
+function pracSync(){panel.querySelectorAll('.pwrap').forEach(e=>{e.outerHTML=pracHtml(e.dataset.id)});blip(700,.06,.06,'triangle')}
 function stopAll(){frzKill();ROTL=null;SCHQ=[];SCHI=0;ARENA=false;SPIN2=false;CUR_RT=0;MELNOW=[];SHIFT=0;PRAC=false;REVSEEN=true;SPINMSG=true;if(REC){REC.run=0;try{REC.src.stop()}catch(_){}REC=null}if(PAUSED){PAUSED=null;if(actx)actx.resume()}TITLE=null;calKill();if(CAL)CAL.run=0;CAL=null;if(master)master.disconnect();master=null;walls=[];orbs=[];TUT=null;tutMsg=null;resetRun();TWO=false;USED=[]}
 // 로고를 때리는 손맛: 구슬이 튕겨 돌아오고, 맞은 자리 근처 글자일수록 세게 날아갔다 돌아옴
 function logoHit(lg,hx,ly,t){
@@ -1586,7 +1590,7 @@ function showLevelsM(){stopAll();state='card';ov.className='';panel.className='p
 function mSel(i,quiet){lvI=i;LROW=rowOf(LEVELS[i].id);LRMEM[LROW]=i;CARP=null;panel.querySelectorAll('.mrow').forEach(r=>r.classList.toggle('on',+r.dataset.i===i));
   const S=document.getElementById('msheet'),l=LEVELS[i];if(!S)return;const op=isOpen(l.id),cu=l.id==='cu',ct=cu&&CU&&CU.taps;S.style.setProperty('--c',l.c);
   S.innerHTML=`<div class="mshh"><b>${l.n}</b>${l.lv?`<span class="dots">${'●'.repeat(Math.min(4,l.lv))+'○'.repeat(Math.max(0,4-l.lv))+(l.lv>4?'★':'')}</span>`:''}<span>♪ ${cu?(CU?esc(CU.name):'아직 고른 노래 없음'):SONGS[l.id].name}</span></div>${TAGS[l.id]?tagsHtml(l.id):`<p class="mdesc" data-act="mdesc">${l.d}</p>`}`+
-    (!op?`<p class="lockmsg">${lockMsg(l.id)}</p><button class="pgo" disabled>잠김</button>`:cu?(ct?`<div class="mrowb"><button class="pgo" data-act="launch">플레이</button><button class="sm2" data-act="cumake">채보 다시 만들기</button></div>`:`<button class="pgo" data-act="cumake">만들러 가기</button>`):l.lv?pracHtml():'<button class="pgo" data-act="launch">플레이</button>');
+    (!op?`<p class="lockmsg">${lockMsg(l.id)}</p><button class="pgo" disabled>잠김</button>`:cu?(ct?`<div class="mrowb"><button class="pgo" data-act="launch">플레이</button><button class="sm2" data-act="cumake">채보 다시 만들기</button></div>`:`<button class="pgo" data-act="cumake">만들러 가기</button>`):l.lv?pracHtml(l.id):'<button class="pgo" data-act="launch">플레이</button>');
   if(!quiet){blip(660+i*40,.09,.08,'triangle');buzz(12,0,60)}}
 function showLevels(){if(MOB()){showLevelsM();return}stopAll();state='card';ov.className='';panel.className='panel title wide';
   if(!LS('pluck-tut'))lvI=0;else if(lvI===0&&!showLevels.seen)lvI=1;showLevels.seen=1;
@@ -1594,7 +1598,7 @@ function showLevels(){if(MOB()){showLevelsM();return}stopAll();state='card';ov.c
     const op=isOpen(l.id),cu=l.id==='cu',ct=cu&&CU&&CU.taps;
     return `<div class="lc${op?'':' lock'}${BOSSY(l.id)?' boss'+(bossSeen()?'':' hid'):''}" style="--c:${l.c};left:${50+42*Math.cos(RINGA[k]*Math.PI/180)}%;top:${50+38*Math.sin(RINGA[k]*Math.PI/180)}%" data-act="sel" data-i="${k}">${stepBadge(l.id)}<div class="art">${art(l.id)}</div>${TT?`<span class="lstamp${TT[1]==='P'?' p':''}" style="--tc:${TT[2]}" aria-label="최고 티어 ${TT[1]}">${TT[1]}</span>`:''}<b>${l.n}</b><span class="dots${l.lv?'':' tx'}">${cu?'직접 만들기':l.lv?'●'.repeat(Math.min(4,l.lv))+'○'.repeat(Math.max(0,4-l.lv))+(l.lv>4?'★':''):'연습'}</span>
     <span class="rc">${!op?'잠김':cu&&!ct?'아직 없음':b||(l.id==='tut'?'아직 안 했어요':'기록 없음')}</span><div class="more"><p class="song">♪ ${cu?(CU?esc(CU.name):'아직 고른 노래 없음'):SONGS[l.id].name}</p>${descHtml(l)}
-    ${!op?`<p class="lockmsg">${lockMsg(l.id)}</p>`:cu?(ct?`<button data-act="launch">플레이</button><button class="sm2" data-act="cumake">채보 다시 만들기</button>`:`<button data-act="cumake">만들러 가기</button>`):l.lv?pracHtml():'<button data-act="launch">플레이</button>'}</div></div>`}).join('')}<div class="lvd" id="lvd"></div>${MOB()?'':'<button class="lvplay" id="lvplay" data-act="lvplay">플레이</button>'+ARRS+ROWB+invHtml()}</div>
+    ${!op?`<p class="lockmsg">${lockMsg(l.id)}</p>`:cu?(ct?`<button data-act="launch">플레이</button><button class="sm2" data-act="cumake">채보 다시 만들기</button>`:`<button data-act="cumake">만들러 가기</button>`):l.lv?pracHtml(l.id):'<button data-act="launch">플레이</button>'}</div></div>`}).join('')}<div class="lvd" id="lvd"></div>${MOB()?'':'<button class="lvplay" id="lvplay" data-act="lvplay">플레이</button>'+ARRS+ROWB+invHtml()}</div>
   <button class="gbtn lvback" data-act="title"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>타이틀</button>
   ${MOB()?`<button class="ghost skbtn" data-act="skins">${orbHtml(curSkin(),1)}구슬</button>`:''}`;ov.hidden=false;const keepP=CARP!==null&&CARP<0?CARP:null;
   if(BOSSY(LEVELS[lvI].id)&&!bossSeen())lvI=LEVELS.findIndex(l=>l.id==='s4');
@@ -1982,12 +1986,16 @@ const LES={
 };
 const LESN={wf:'하얀 벽·펜스·소행성',side:'옆 벽',mix:'사방에서',orb:'오브',rev:'반대로 도는 벽',tri:'tri-pluck',var:'제각각',spin:'빙글빙글',board:'돌림판'};
 const LESC={wf:{mode:'s1'},side:{mode:'e2'},mix:{mode:'s2'},orb:{mode:'s1'},rev:{mode:'s1'},tri:{mode:'tri'},var:{mode:'s1'},spin:{mode:'s5',arena:1,rot:[[3,0],[7,30],[11,-30],[15,25],[18,0]]},board:{mode:'s6',arena:1,spin2:1,rot:[[3,0],[7,35],[11,-35],[15,30],[18,0]]}};
-const LVLES=(()=>{const a=['wf'],b=[...a,'side'],c=[...b,'mix'],d=[...c,'orb','rev'],e=[...d,'var'],t=['wf','tri'];return{s1:a,e2:b,s2:c,s3:d,s4:e,s5:[...e,'spin'],s6:[...e,'board'],tri:t,t2:[...t,'orb','rev'],t3:[...t,'orb','rev','var']}})();
-const lesPend=id=>(LVLES[id]||[]).filter(k=>LS('pluck-les-'+k)!=='1');
+// 레벨마다 그 레벨에서 처음 나오는 기믹 튜토리얼(사용자 2026-12-11): 처음 플레이(기록 없음)면 무조건 먼저, 그 뒤엔 레벨 설명의 '튜토리얼' 버튼으로만
+const LVNEW={s1:['wf'],e2:['side'],s2:['mix'],s3:['orb','rev'],t2:['orb','rev'],tri:['tri'],s4:['var'],t3:['var'],s5:['spin'],s6:['board']};
+const ltNeed=id=>!!LVNEW[id]&&LS('pluck-lt-'+id)!=='1'&&!bestOf(id);
 const kfRot=K=>b=>{if(b<=K[0][0])return 0;for(let i=1;i<K.length;i++){const [b1,a1]=K[i];if(b<b1){const [b0,a0]=K[i-1],u=(b-b0)/(b1-b0);return (a0+(a1-a0)*(1-Math.cos(Math.PI*u))/2)*Math.PI/180}}return K[K.length-1][1]*Math.PI/180};
 let TSTEPS=TBASE,ROTL=null;
-function tutStart(les,after){stopAll();const C=(les&&LESC[les])||{};mode=C.mode||'s1';SONG=SONGS.tut;BPM=60;SPB=60/BPM;STAY=.22;BACK=.3;ov.className='';TSTEPS=les?LES[les]:TBASE;TUT={i:0,busy:false,les:les||null,after:after||null};ARENA=!!C.arena;SPIN2=!!C.spin2;ROTL=C.rot?kfRot(C.rot):null;state='card';tutStep()}
-function tutSkip(){const T=TUT;if(T&&T.les){lesPend(T.after).forEach(k=>LS('pluck-les-'+k,'1'));TUT=null;start(T.after)}else{LS('pluck-tut','1');showLevels()}}
+function tutStart(les,after){stopAll();const C=(les&&LESC[les[0]])||{},L=after&&LEVELS.find(l=>l.id===after);mode=C.mode||'s1';SONG=SONGS.tut;BPM=60;SPB=60/BPM;STAY=.22;BACK=.3;ov.className='';TSTEPS=les?les.flatMap(k=>LES[k]):TBASE;TUT={i:0,busy:false,les:les||null,after:after||null,lvn:L?L.n:''};ARENA=!!C.arena;SPIN2=!!C.spin2;ROTL=C.rot?kfRot(C.rot):null;state='card';
+  if(les){TUT.carded=true;held=false;walls=[];orbs=[];panel.className='panel';panel.innerHTML=`<p class="step">튜토리얼</p><h2 style="color:${L.c}">${L.n}</h2><p>${les.map(k=>LESN[k]).join(', ')}</p><div class="row"><button data-act="go">튜토리얼 시작</button><button class="ghost" style="color:#fff" data-act="skip">건너뛰고 레벨 시작</button></div>`;ov.hidden=false;return}
+  tutStep()}
+const lvTut=id=>tutStart(LVNEW[id],id);
+function tutSkip(){const T=TUT;if(T&&T.les){LS('pluck-lt-'+T.after,'1');TUT=null;start(T.after)}else{LS('pluck-tut','1');showLevels()}}
 function tutStep(){const st=TSTEPS[TUT.i];if(!st){tutDone();return}
   if(st.card&&!TUT.carded){TUT.carded=true;tutCard(st.card[0],st.card[1],[['해보기','go']]);return}
   TUT.carded=false;TUT.busy=false;TUT.k=0;TUT.intro=0;TUT.st0=performance.now();tutMsg={t:st.t,s:st.s};
@@ -1995,7 +2003,7 @@ function tutStep(){const st=TSTEPS[TUT.i];if(!st){tutDone();return}
   if(st.free){walls=[];orbs=[];resetRun();USED=[];TWO=!!st.two;size();freshMaster();state='free';ov.hidden=true;return}
   const [ws,os]=st.mk();begin(ws,os,st.axes||(st.two?['L','Rt']:VT),!!st.two,tutSegEnd)}
 function tutCard(h,body,btns){frzKill();state='card';held=false;walls=[];orbs=[];panel.className='panel';
-  panel.innerHTML=`<p class="step">튜토리얼${TUT.les?' · '+LESN[TUT.les]:''} ${TUT.i+1} / ${TSTEPS.length}</p><h2>${h}</h2><p>${TX(body)}</p><div class="row">${btns.map(([l,a],k)=>`<button data-act="${a}"${k?' class="ghost" style="color:#fff"':''}>${l}</button>`).join('')}</div><div class="row"><button class="link" data-act="skip">${TUT&&TUT.les?'건너뛰고 레벨 시작':'튜토리얼 건너뛰고 레벨 선택으로'}</button></div>`;ov.hidden=false}
+  panel.innerHTML=`<p class="step">튜토리얼${TUT.les?' · '+TUT.lvn:''} ${TUT.i+1} / ${TSTEPS.length}</p><h2>${h}</h2><p>${TX(body)}</p><div class="row">${btns.map(([l,a],k)=>`<button data-act="${a}"${k?' class="ghost" style="color:#fff"':''}>${l}</button>`).join('')}</div><div class="row"><button class="link" data-act="skip">${TUT&&TUT.les?'건너뛰고 레벨 시작':'튜토리얼 건너뛰고 레벨 선택으로'}</button></div>`;ov.hidden=false}
 function tutEv(ev,v,d){if(!TUT||TUT.busy||state!=='free')return;const st=TSTEPS[TUT.i];if(!st||!st.done||!st.done(ev,v,d))return;
   if(st.times&&(TUT.k=(TUT.k||0)+1)<st.times){floats.push({x:Cx,y:H*.5-R*1.3,txt:'한 번 더',col:'#ffd36b',life:1,big:1});if(actx&&master)tone(actx.currentTime,mtof(76),.2,.08,'triangle');return}TUT.k=0;
   floats.push({x:Cx,y:H*.5-R*1.3,txt:'좋아요',col:'#ffd36b',life:1.2,big:1});
@@ -2006,7 +2014,7 @@ function tutSegEnd(){const st=TSTEPS[TUT.i],ok=cnt.p+cnt.g,tot=walls.length+orbs
   if(ok>=st.need){TUT.i++;floats=[];
     if(TSTEPS[TUT.i]&&TSTEPS[TUT.i].card){tutStep()}else tutStep()}
   else{TUT.carded=true;tutCard('한 번 더',`${tot}개 중 ${ok}개 통과. ${st.need}개 이상이면 다음으로`,[['다시 하기','go'],['넘어가기','next']])}}
-function tutDone(){const T=TUT;if(T&&T.les){LS('pluck-les-'+T.les,'1');stopAll();TUT=null;if(lesPend(T.after).length){start(T.after);return}const L=LEVELS.find(l=>l.id===T.after);state='card';panel.className='panel';
+function tutDone(){const T=TUT;if(T&&T.les){LS('pluck-lt-'+T.after,'1');stopAll();TUT=null;const L=LEVELS.find(l=>l.id===T.after);state='card';panel.className='panel';
     panel.innerHTML=`<p class="step">튜토리얼 끝</p><h2 style="color:${L.c}">${L.n}</h2><div class="row"><button data-act="lvl" data-id="${T.after}">시작</button><button class="ghost" style="color:#fff" data-act="levels">레벨 선택</button></div>`;ov.hidden=false;return}
   LS('pluck-tut','1');stopAll();state='card';panel.className='panel';
   panel.innerHTML=`<h2>튜토리얼 끝</h2><div class="row"><button data-act="lvl" data-id="e1">1단계 시작</button><button class="ghost" style="color:#fff" data-act="levels">레벨 선택</button></div>`;ov.hidden=false;TUT=null}
@@ -2038,7 +2046,8 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-act=launch],[
   else if(a==='lvl'){b.dataset.id==='tut'?tutStart():start(b.dataset.id)}
   else if(a==='go')tutStep();
   else if(a==='next'){TUT.carded=false;TUT.i++;tutStep()}
-  else if(a==='skip')tutSkip()});
+  else if(a==='skip')tutSkip();
+  else if(a==='lvtut')lvTut(b.dataset.id)});
 document.getElementById('again').addEventListener('click',()=>{if(state==='play'&&!PAUSED)pauseGame();else showLevels()});
 /* ---------- 일시정지 ---------- */
 // 버그 수정(사용자: 다시 하기 누르면 가끔 먹통): 게임 시계는 소리 시계(actx.currentTime)라서, 휴대폰이 소리를 멈춰 두면(잠금·다른 앱 소리·전화 뒤 iOS 'interrupted' 등)
@@ -2249,7 +2258,7 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)
   else if(a==='gfx'){GFX=b.dataset.v;LS('pluck-gfx',GFX);showSettings();blip(GFX==='hi'?880:523,.12,.08,'triangle')}
   else if(a==='sens'){SENSK=b.dataset.v;STRONG=SENS[SENSK];LS('pluck-sens',SENSK);showSettings();blip({hi:880,mid:660,lo:494}[SENSK],.12,.08,'triangle')}
   else if(a==='unlock'){if(!unlockAll())LS('pluck-boss','0');LS('pluck-unlockall',unlockAll()?'0':'1');SKC=null;showSettings();blip(660,.12,.08,'triangle')}
-  else if(a==='tutagain'){Object.keys(LES).forEach(k=>LS('pluck-les-'+k,'0'));tutStart()}
+  else if(a==='tutagain')tutStart();
   else if(a==='fs'){const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen&&d.requestFullscreen()).catch?.(()=>{});setTimeout(()=>{b.textContent=document.fullscreenElement?'끄기':'켜기'},300)}
   else if(a==='wipe'){if(b.dataset.sure){['e1','e2','s1','s2','tri','t2','t3','s3','s4','s5','s6','cu'].forEach(m=>{try{localStorage.removeItem('pluck-best-'+m)}catch(_){}});LS('pluck-boss','0');LS('pluck-bosskey','0');SKC=null;b.textContent='지웠어요';b.disabled=true}else{b.dataset.sure=1;b.textContent='정말 지울까요?'}}});
 
@@ -2263,7 +2272,7 @@ function showGfxPick(){stopAll();state='card';ov.className='';panel.className='p
 function firstFlow(){if(LS('pluck-gfx')===null){showGfxPick();return}if(LS('pluck-synced')||LS('pluck-off')!==null){showTitle();showNews()}else showSync(true)}
 // 업데이트 소식(사용자 요청): 게임을 켰을 때 바뀐 점을 짧게 보여 주고, 닫으면 다음 업데이트(NEWS.v가 바뀔 때)까지 안 뜸.
 // 고칠 때마다 v와 목록을 새로 씀. 처음 하는 사람(튜토리얼 전)에게는 띄우지 않고 본 걸로 침. 이스터에그는 적지 않음
-const NEWS={v:'2026-12-11f',items:['세게 튕긴 소리는 높고 밝게, 살살 튕긴 소리는 낮고 둥글게 확실히 나뉘었어요','튜토리얼이 나뉘었어요. 처음엔 기본만 하고, 새 기믹은 그 기믹이 처음 나오는 레벨 바로 앞에서 알려 줘요','새 구슬 지구·화성·태양: 모드마다 모든 레벨을 S 이상 받으면 열려요']};
+const NEWS={v:'2026-12-11g',items:['처음 하는 레벨은 그 레벨 튜토리얼부터 시작해요. 건너뛸 수도 있어요','다시 보고 싶으면 레벨 설명의 튜토리얼 버튼을 누르세요','세게 튕긴 소리는 높고 밝게, 살살 튕긴 소리는 낮은 현악기 소리로 나뉘었어요','새 구슬 지구·화성·태양: 모드마다 모든 레벨을 S 이상 받으면 열려요']};
 function showNews(){if(LS('pluck-news')===NEWS.v)return;if(!LS('pluck-tut')){LS('pluck-news',NEWS.v);return}const st=document.getElementById('stage');if(!st||st.querySelector('.news'))return;
   const d=document.createElement('div');d.className='news';d.innerHTML=`<div class="newsc"><b>새로 바뀐 점</b><ul>${NEWS.items.map(t=>`<li>${t}</li>`).join('')}</ul><button data-x="1">닫기</button></div>`;
   d.addEventListener('pointerdown',e=>e.stopPropagation());d.querySelector('button').onclick=()=>{LS('pluck-news',NEWS.v);d.classList.add('out');setTimeout(()=>d.remove(),250);blip(660,.08,.06,'triangle')};st.appendChild(d)}
