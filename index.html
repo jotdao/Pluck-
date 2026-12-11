@@ -1523,7 +1523,7 @@ let SKIN=LS('pluck-skin')||'gold',SKC=null;
 const curSkin=()=>SKC||(SKC=(()=>{const k=SKINS.find(x=>x.id===SKIN);return k&&skinOpen(k)?k:SKINS[0]})());
 const pracOn=()=>!!PR.on;
 const pracHtml=id=>{const on=pracOn(),opt=(a,v,t,cur)=>`<button class="pk${cur?' on':''}" data-act="${a}" data-v="${v}">${t}</button>`;
-  return `<div class="pwrap${on?' pr':''}" data-id="${id||''}"><div class="ptabs"><div class="psw"><button class="ptab${on?'':' on'}" data-act="pm" data-v="0">도전</button><button class="ptab${on?' on':''}" data-act="pm" data-v="1">연습</button></div><span class="pnote">${on?'기록·구슬에 반영 안 돼요':'기록이 저장돼요'}</span></div>`+
+  return `<div class="pwrap${on?' pr':''}" data-id="${id||''}"><div class="ptabs"><div class="psw"><button class="ptab${on?'':' on'}" data-act="pm" data-v="0">도전</button><button class="ptab${on?' on':''}" data-act="pm" data-v="1">연습</button></div></div>`+
   (on?`<div class="pbox"><div class="pcell"><span>속도</span><div class="pks">${[1,.75,.5].map(v=>opt('sp',v,v===1?'보통':v+'배',PR.sp===v)).join('')}</div></div><div class="pcell"><span>시작</span><div class="pks">${opt('from',0,'처음',!PR.mid)+opt('from',1,'중간',!!PR.mid)}</div></div></div>`:'')+
   `<button class="pgo" data-act="launch">${on?'연습 시작':'플레이'}</button>${LVNEW[id]?`<button class="ptut" data-act="lvtut" data-id="${id}">튜토리얼</button>`:''}</div>`};
 function pracSync(){panel.querySelectorAll('.pwrap').forEach(e=>{e.outerHTML=pracHtml(e.dataset.id)});blip(700,.06,.06,'triangle')}
