@@ -493,7 +493,7 @@ button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skb
 .tg svg{width:26px;height:26px;fill:none;stroke:var(--tc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.tg svg .f{fill:var(--tc);stroke:none}
 .tg:hover,.tg.on{background:color-mix(in srgb,var(--tc) 18%,rgba(255,255,255,.06))}
 #tagtip{position:fixed;z-index:60;pointer-events:none;padding:8px 12px;border-radius:12px;max-width:240px;font-size:13px;line-height:1.45;color:#e4eaf4;text-align:left;transform:translate(-50%,calc(-100% - 10px))}
-#tagtip b{display:block;font:400 17px Jua,sans-serif;color:var(--tc)}
+#tagtip b{font-weight:800;color:var(--tc)}
 .msheet .tags{justify-content:flex-start;margin:0}.msheet .mshh .dots{font-size:12px;letter-spacing:2px;color:var(--c)}
 /* 색유리 버튼(사용자 2026-12-11) */
 button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skbtn):not(.ptab):not(.pk):not(.mtab):not(.mrow):not(.mskc):not(.mskb):not(.devb):not(.lvarr):not(.lvrowb):not(.gbtn):not(.skb):not(.tg){background:linear-gradient(180deg,color-mix(in srgb,var(--gb,var(--acc,#ff5a4e)) 58%,transparent),color-mix(in srgb,var(--gb,var(--acc,#ff5a4e)) 30%,transparent))!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gb,var(--acc,#ff5a4e)) 90%,transparent),inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px color-mix(in srgb,var(--gb,var(--acc,#ff5a4e)) 22%,transparent)!important}
@@ -1446,20 +1446,21 @@ const LEVELS=[
   {id:'s6',c:'#8fe3e0',n:'돌림판',lv:5,d:'빙글빙글과 같은 노래. 핀은 고정, 바깥 판만 돌아요.'},
   {id:'cu',c:'#ffb36b',n:'내 노래',lv:0,d:'내 음악 파일로 채보 만들기. 들으면서 클릭한 순간에 벽이 생겨요.'}];
 // 레벨 태그(사용자 2026-12-11): 글자 없이 기호만. 모드(상하/좌우/상하좌우/삼각형), 판정(넉넉/빡빡), 오브, 변속, 회전
-const TAGD={ud:['#9fd4ff','상하 모드','위·아래로 튕기기','<path d="M20 5v30M13 12l7-7 7 7M13 28l7 7 7-7"/>'],
- lr:['#9fd4ff','좌우 모드','왼쪽·오른쪽으로 튕기기','<path d="M5 20h30M12 13l-7 7 7 7M28 13l7 7-7 7"/>'],
- all:['#9fd4ff','상하좌우 모드','네 방향 모두','<path d="M20 4v32M4 20h32M15 9l5-5 5 5M15 31l5 5 5-5M9 15l-5 5 5 5M31 15l5 5-5 5"/>'],
- tri:['#ffcf6b','삼각형 모드','세 방향','<path d="M20 6 34 31H6Z"/><circle class="f" cx="20" cy="22" r="3"/>'],
- slow:['#7fe0a6','판정 넉넉','완벽 ±0.1초','<path d="M9 9H5v22h4M31 9h4v22h-4"/><circle class="f" cx="20" cy="20" r="3.5"/>'],
- fast:['#ff8a80','판정 빡빡','완벽 ±0.06초','<path d="M16 9h-4v22h4M24 9h4v22h-4"/><circle class="f" cx="20" cy="20" r="3.5"/>'],
- orb:['#7cc8ff','오브','구슬에 닿을 때 클릭','<circle cx="20" cy="20" r="11" opacity=".45"/><circle class="f" cx="20" cy="20" r="6"/>'],
- var:['#ffb36b','변속','벽마다 오는 속도가 달라요','<path d="M6 12h10M6 20h22M6 28h14"/><path d="M14 9l3 3-3 3M26 17l3 3-3 3M18 25l3 3-3 3"/>'],
+const TAGD={ud:['#9fd4ff','상하 모드','기둥이 위·아래에서 와요','<path d="M20 5v30M13 12l7-7 7 7M13 28l7 7 7-7"/>'],
+ lr:['#9fd4ff','좌우 모드','기둥이 왼쪽·오른쪽에서 와요','<path d="M5 20h30M12 13l-7 7 7 7M28 13l7 7-7 7"/>'],
+ all:['#9fd4ff','상하좌우 모드','기둥이 네 방향에서 와요','<path d="M20 4v32M4 20h32M15 9l5-5 5 5M15 31l5 5 5-5M9 15l-5 5 5 5M31 15l5 5-5 5"/>'],
+ tri:['#ffcf6b','삼각형 모드','기둥이 세 방향에서 와요','<path d="M20 6 34 31H6Z"/><circle class="f" cx="20" cy="22" r="3"/>'],
+ slow:['#7fe0a6','느린 판정','기둥이 천천히 움직여요','<path d="M16 12l8 8-8 8"/>'],
+ mid:['#ffd36b','보통 판정','기둥이 보통 빠르기로 움직여요','<path d="M11 12l8 8-8 8M21 12l8 8-8 8"/>'],
+ fast:['#ff8a80','빠른 판정','기둥이 빠르게 움직이고, 완벽 판정도 좁아요','<path d="M6 12l8 8-8 8M16 12l8 8-8 8M26 12l8 8-8 8"/>'],
+ orb:['#7cc8ff','오브','파란 오브가 나와요. 구슬에 닿을 때 눌러요','<circle cx="20" cy="20" r="11" opacity=".45"/><circle class="f" cx="20" cy="20" r="6"/>'],
+ var:['#ffb36b','변속','기둥마다 움직이는 빠르기가 달라요','<path d="M6 12h10M6 20h22M6 28h14"/><path d="M14 9l3 3-3 3M26 17l3 3-3 3M18 25l3 3-3 3"/>'],
  rot:['#ff8ad8','회전','판이 돌아가요','<path d="M31 14A13 13 0 1 0 33 24"/><path d="M33 6v8h-8"/>']};
-const TAGS={e1:['ud','slow'],s1:['ud','slow'],e2:['lr','slow'],s2:['all','slow'],tri:['tri','slow'],t2:['tri','slow','orb'],t3:['tri','fast','orb','var'],s3:['all','slow','orb'],s4:['all','fast','orb','var'],s5:['all','fast','orb','var','rot'],s6:['all','fast','orb','var','rot']};
+const TAGS={e1:['ud','slow'],s1:['ud','mid'],e2:['lr','mid'],s2:['all','mid'],tri:['tri','mid'],t2:['tri','mid','orb'],t3:['tri','fast','orb','var'],s3:['all','mid','orb'],s4:['all','fast','orb','var'],s5:['all','fast','orb','var','rot'],s6:['all','fast','orb','var','rot']};
 const tagsHtml=id=>TAGS[id]?`<div class="tags">${TAGS[id].map(k=>`<span class="tg" data-tg="${k}" style="--tc:${TAGD[k][0]}" role="img" aria-label="${TAGD[k][1]}"><svg viewBox="0 0 40 40">${TAGD[k][3]}</svg></span>`).join('')}</div>`:'';
 const descHtml=l=>TAGS[l.id]?tagsHtml(l.id):`<p>${l.d}</p>`;
 {let tip=null,tt=0;const show=el=>{const d=TAGD[el.dataset.tg];if(!d)return;if(!tip){tip=document.createElement('div');tip.id='tagtip';tip.className='glass';document.body.appendChild(tip)}
-  tip.style.setProperty('--tc',d[0]);tip.innerHTML=`<b>${d[1]}</b>${d[2]}`;const r=el.getBoundingClientRect();tip.style.left=Math.max(130,Math.min(innerWidth-130,r.left+r.width/2))+'px';tip.style.top=r.top+'px';tip.hidden=false;
+  tip.style.setProperty('--tc',d[0]);tip.innerHTML=`<b>${d[1]}:</b> ${d[2]}`;const r=el.getBoundingClientRect();tip.style.left=Math.max(130,Math.min(innerWidth-130,r.left+r.width/2))+'px';tip.style.top=r.top+'px';tip.hidden=false;
   document.querySelectorAll('.tg.on').forEach(x=>x.classList.remove('on'));el.classList.add('on')},hide=()=>{if(tip)tip.hidden=true;document.querySelectorAll('.tg.on').forEach(x=>x.classList.remove('on'))};
  document.addEventListener('pointerover',e=>{const el=e.target.closest&&e.target.closest('.tg');if(el&&e.pointerType==='mouse')show(el)});
  document.addEventListener('pointerout',e=>{const el=e.target.closest&&e.target.closest('.tg');if(el&&e.pointerType==='mouse')hide()});
