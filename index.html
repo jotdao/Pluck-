@@ -20,7 +20,7 @@
    IDEA: 수공예 테이블. 청바지 천(데님) 위에 바느질한 펠트 조각, 산호색 실, 금빛 구슬
    PICTURE: 화면 가득 게임판. 바탕은 데님 결(사선 능직), 메뉴 판·카드·버튼은 점선 바느질 자국이 있는 펠트 조각
    COLOUR: 데님 #1f3354, 펠트 #1a2c4b, 크림 실 #f3ead6, 산호 실 #ff5a4e(주인공), 금빛 구슬 / 밝게 = 크림 펠트
-   TYPE: Jua(제목·숫자) + Noto Sans KR(본문)
+   TYPE: Noto Sans KR(제목 800·큰 숫자 200·본문). Jua는 로고만
    LAYOUT: 게임판이 화면 전체, 메뉴는 그 위에 펠트 조각으로 얹힘. 대담함은 바느질 자국 한 곳에만 */
 :root{color-scheme:light dark;--bg:light-dark(#f3eee6,#0f1828);--ink:light-dark(#1b2638,#ecf0f6);--sub:light-dark(#536079,#a5b1c6);--card:light-dark(#fffaf2,#17233a);--line:light-dark(#dccfba,#2a3a58);--acc:#ff5a4e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -28,7 +28,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 .band{padding:14px max(3vw,12px)}
 .wrap{max-width:1240px;margin:0 auto}
-h1{font:400 clamp(32px,5vw,48px)/1.05 Jua,"Noto Sans KR",sans-serif;margin:0 0 6px;text-wrap:balance}
+h1{font:800 clamp(32px,5vw,48px)/1.05 "Noto Sans KR",sans-serif;margin:0 0 6px;text-wrap:balance}
 .lead{margin:0;color:var(--sub);max-width:64ch}
 .bar{display:none!important}
 .stage{position:relative;height:max(420px,calc(100vh - 28px));border-radius:18px;overflow:hidden;background:#1d2c45;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
@@ -51,13 +51,13 @@ h1{font:400 clamp(32px,5vw,48px)/1.05 Jua,"Noto Sans KR",sans-serif;margin:0 0 6
 #pauseB[hidden]{display:none}
 .news{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:rgba(6,10,24,.55);animation:fadein .3s ease;cursor:default;padding:16px}.news.out{opacity:0;transition:opacity .25s}
 .newsc{width:min(420px,100%);background:#17233a;border-radius:16px;padding:20px 20px 16px;box-shadow:0 18px 40px rgba(0,0,0,.45);text-align:left;color:#ecf0f6}
-.newsc b{display:block;font:400 24px Jua,sans-serif;color:#ffd36b;margin-bottom:8px}.newsc ul{margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.5;color:#d3dbe9}
+.newsc b{display:block;font:800 24px "Noto Sans KR",sans-serif;color:#ffd36b;margin-bottom:8px}.newsc ul{margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.5;color:#d3dbe9}
 .newsc button{display:block;margin-left:auto;min-height:42px;padding:0 22px}
 :root[data-theme=light] .newsc{background:#fffaf2;color:#1b2638}:root[data-theme=light] .newsc ul{color:#536079}:root[data-theme=light] .newsc b{color:#c2410c}
 :root[data-theme=light] #pauseB{background:rgba(255,250,242,.8);border-color:#cbbfa9}
 :root[data-theme=light] #pauseB i{background:#1b2638}
 .panel{background:rgba(16,26,46,.9);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:22px 26px;max-width:460px}
-.panel h2{font:400 32px/1.1 Jua,sans-serif;margin:0 0 8px}
+.panel h2{font:800 32px/1.1 "Noto Sans KR",sans-serif;margin:0 0 8px}
 .panel p{margin:0 0 14px;color:#d3dbe9}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:0 0 16px;text-align:left}
 .stats div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(255,255,255,.12);padding:4px 0}
@@ -72,7 +72,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffc2bc;outline-offse
 .sync output{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:5.5em}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:6px}
 .how div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.how h3{font:400 22px/1.2 Jua,sans-serif;margin:0 0 4px}
+.how h3{font:800 22px/1.2 "Noto Sans KR",sans-serif;margin:0 0 4px}
 .how p{margin:0;color:var(--sub);font-size:15px}
 .modes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 button.alt{background:#7fd1b0;color:#08261b}
@@ -83,23 +83,23 @@ button.alt3{background:#7cc8ff;color:#06223a}
 .logo{font:400 clamp(80px,15vw,160px)/1 Jua,sans-serif;color:#fff;margin:0;text-shadow:0 7px 0 #ff5a4e}
 .logo span{display:inline-block}
 .tagline{color:#d3dbe9;margin:18px 0 0;font-size:18px}
-button.big{font:400 28px Jua,sans-serif;min-height:64px;padding:0 56px}
+button.big{font:800 28px "Noto Sans KR",sans-serif;min-height:64px;padding:0 56px}
 .lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0 18px}
 .lv button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:8px;min-height:0;padding:16px 16px 14px;border-radius:14px;background:rgba(255,255,255,.06);color:#fff;border:1.5px solid rgba(255,255,255,.14);border-top:5px solid var(--c)}
 .lv button:hover{background:rgba(255,255,255,.12);border-color:var(--c)}
-.lv b{font:400 26px/1.1 Jua,sans-serif;color:var(--c)}
-.lv em{font:400 17px Jua,sans-serif;font-style:normal;color:#fff}
+.lv b{font:800 26px/1.1 "Noto Sans KR",sans-serif;color:var(--c)}
+.lv em{font:800 17px "Noto Sans KR",sans-serif;font-style:normal;color:#fff}
 .lv span{font-weight:400;font-size:14px;color:#c7d0e0;line-height:1.5}
 .lv i{font-style:normal;font-weight:700;font-size:13px;color:#ffd36b;margin-top:auto}
 button.link{background:none;color:#a5b1c6;min-height:36px;font-weight:400;text-decoration:underline;padding:0 10px}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:4px}
-.lvh{font:400 clamp(30px,4vw,42px)/1.1 Jua,sans-serif;margin:0 0 18px}
+.lvh{font:800 clamp(30px,4vw,42px)/1.1 "Noto Sans KR",sans-serif;margin:0 0 18px}
 .lvrow{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
 .lc{flex:0 0 130px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px;border-radius:18px;background:#18233a;border:2px solid rgba(255,255,255,.1);cursor:pointer;filter:brightness(.6) saturate(.75);transform:scale(.94);transition:flex-basis .28s ease,filter .2s,transform .2s,border-color .2s,box-shadow .2s}
 .lc:hover{filter:brightness(.85)}
 .lc .art svg{display:block;width:100%;height:auto;border-radius:10px}
 .lc .art{width:100%;transition:width .28s}
-.lc b{font:400 20px/1.1 Jua,sans-serif;color:var(--c)}
+.lc b{font:800 20px/1.1 "Noto Sans KR",sans-serif;color:var(--c)}
 .lc .dots{font-size:12px;letter-spacing:2px;color:var(--c)}
 :is(.lc,.lvd) .more{display:none;text-align:left}
 .lc .rc{font-size:12.5px;font-weight:700;color:#ffd36b;text-align:center;line-height:1.3}
@@ -109,14 +109,14 @@ button.link{background:none;color:#a5b1c6;min-height:36px;font-weight:400;text-d
 .lc.on .art{width:78%}
 .lc .dots.tx{letter-spacing:0;font-size:12.5px}
 .lc.on .more{display:flex;flex-direction:column;gap:10px;animation:rise .3s ease}
-:is(.lc,.lvd) .more p.song{font:400 17px Jua,sans-serif;color:var(--c)}
+:is(.lc,.lvd) .more p.song{font:800 17px "Noto Sans KR",sans-serif;color:var(--c)}
 :is(.lc,.lvd) .more p{margin:0;font-size:14.5px;line-height:1.55;color:#d3dbe9}
 :is(.lc,.lvd) .more i{font-style:normal;font-weight:700;font-size:13px;color:#ffd36b}
-:is(.lc,.lvd) .more button{font:400 24px Jua,sans-serif;min-height:54px;background:var(--c);color:#14111f}
+:is(.lc,.lvd) .more button{font:800 24px "Noto Sans KR",sans-serif;min-height:54px;background:var(--c);color:#14111f}
 .lc{flex-basis:108px;padding:10px}.lc:not(.on) b{font-size:17px}.lvrow{gap:10px}.lc .art{position:relative}
 .lc.hid{opacity:0;cursor:default}
 .lc.boss{position:relative}
-.lc.boss::before{content:'보스';position:absolute;top:-11px;left:50%;transform:translateX(-50%);font:400 14px/1 Jua,sans-serif;padding:5px 12px;border-radius:999px;background:#ff8ad8;color:#14111f;z-index:2;box-shadow:0 0 12px rgba(255,138,216,.7)}
+.lc.boss::before{content:'보스';position:absolute;top:-11px;left:50%;transform:translateX(-50%);font:800 14px/1 "Noto Sans KR",sans-serif;padding:5px 12px;border-radius:999px;background:#ff8ad8;color:#14111f;z-index:2;box-shadow:0 0 12px rgba(255,138,216,.7)}
 .rs-new span.tease{background:rgba(255,138,216,.15);color:#ff8ad8}
 .lvrow.ring{position:relative;display:block;height:max(560px,calc(100vh - 150px));margin:-6px 0 0}
 .lvrow.ring .lc{position:absolute;width:132px;transform:translate(-50%,-50%) scale(.94);transition:transform .28s,filter .28s,box-shadow .28s}
@@ -125,7 +125,7 @@ button.link{background:none;color:#a5b1c6;min-height:36px;font-weight:400;text-d
 .lvrow.ring .lc.on .more{display:none}.lvrow.ring .lc.on .art{width:100%}.lvrow.ring .lc.on b{font-size:18px}.lvrow.ring .lc.on .rc{font-size:12.5px}
 .lvrow.ring .lc.go{animation:zoomring .65s ease-in forwards}@keyframes zoomring{30%{transform:translate(-50%,-50%) scale(1.3)}100%{transform:translate(-50%,-50%) scale(2.2);opacity:0}}
 .lvd{position:absolute;left:50%;top:calc(50% + 96px);transform:translateX(-50%);width:min(430px,48%);text-align:left;display:flex;flex-direction:column;gap:2px}
-.lvd>b{font:400 30px/1.1 Jua,sans-serif;color:var(--c);text-align:center}.lvd>.dots{font-size:12px;letter-spacing:2px;color:var(--c);text-align:center;margin-bottom:6px}
+.lvd>b{font:800 30px/1.1 "Noto Sans KR",sans-serif;color:var(--c);text-align:center}.lvd>.dots{font-size:12px;letter-spacing:2px;color:var(--c);text-align:center;margin-bottom:6px}
 .lvd .more{display:flex!important;flex-direction:column;gap:8px;animation:rise .3s ease}.lvd .more p{font-size:13.5px!important;line-height:1.5!important}.lvd .more button{min-height:46px!important}
 .lvbr{flex-basis:100%;height:0}
 .lvback{position:absolute;top:4px;left:6px}
@@ -136,13 +136,13 @@ button.link{background:none;color:#a5b1c6;min-height:36px;font-weight:400;text-d
 .lc.lock .rc{color:#a5b1c6}
 :is(.lc,.lvd) .more p.lockmsg{color:#ffd36b;font-weight:700}
 .prac{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
-.prac>span{font:400 16px Jua,sans-serif;color:var(--c);margin-right:2px}
+.prac>span{font:800 16px "Noto Sans KR",sans-serif;color:var(--c);margin-right:2px}
 :is(.lc,.lvd) .more .prac button{font:700 13px "Noto Sans KR",sans-serif;min-height:32px;padding:0 11px;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.3)}
 :is(.lc,.lvd) .more .prac button.on{background:var(--c);border-color:var(--c);color:#14111f}
 :is(.lc,.lvd) .more button.sm2{font:700 14px "Noto Sans KR",sans-serif;min-height:38px;background:transparent;color:var(--c);border:1.5px solid var(--c)}
 :is(.lc,.lvd) .more i.pnote{min-height:1.2em;margin-top:-4px}
 .rs-new{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;margin:-8px 0 18px}
-.rs-new span{font:400 20px Jua,sans-serif;padding:4px 16px;border-radius:999px;background:rgba(255,211,107,.15);color:#ffd36b;opacity:0;transform:scale(.4);animation:pp2 .5s cubic-bezier(.2,1.6,.4,1) 2.8s forwards}
+.rs-new span{font:800 20px "Noto Sans KR",sans-serif;padding:4px 16px;border-radius:999px;background:rgba(255,211,107,.15);color:#ffd36b;opacity:0;transform:scale(.4);animation:pp2 .5s cubic-bezier(.2,1.6,.4,1) 2.8s forwards}
 .rs-tip{margin:-10px 0 16px!important;font-size:14px;color:#a5b1c6}
 .panel.wide{position:relative}
 .skbtn{position:absolute;top:4px;right:6px;display:flex;align-items:center;gap:8px;color:#fff!important;font-size:15px;min-height:40px;padding:0 16px 0 10px}
@@ -154,7 +154,7 @@ button.link{background:none;color:#a5b1c6;min-height:36px;font-weight:400;text-d
 button.skc{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:0;padding:18px 8px 12px;border-radius:16px;background:#18233a;border:2px solid rgba(255,255,255,.1);color:#fff;font-weight:400}
 button.skc:hover{border-color:rgba(255,255,255,.35)}
 button.skc.on{border-color:#ffd36b;background:#1f2d49;box-shadow:0 0 0 4px rgba(255,211,107,.2)}
-button.skc b{font:400 19px Jua,sans-serif}
+button.skc b{font:800 19px "Noto Sans KR",sans-serif}
 button.skc small{font-size:12px;color:#a5b1c6;line-height:1.35;min-height:2.7em}
 button.skc.on small{color:#ffd36b;font-weight:700}
 button.skc.lk .orb{filter:grayscale(1) brightness(.35)}
@@ -188,19 +188,19 @@ button.skb[data-id=rainbow]{background:conic-gradient(#ff5a4e,#ffd36b,#7fd1b0,#7
 .panel.leaving .lc:not(.go),.panel.leaving .lvh,.panel.leaving .hint,.panel.leaving .row{opacity:0;transition:opacity .25s}
 .hint{color:#a5b1c6;font-size:14px;margin:18px 0 0}
 .panel.result{background:none;border:0;max-width:640px;width:100%}
-.rs-lv{font:400 22px Jua,sans-serif;margin:0 0 4px;opacity:0;animation:rise .4s ease forwards}
-.rs-h{font:400 clamp(40px,6vw,64px)/1.1 Jua,sans-serif;margin:0 0 18px}
+.rs-lv{font:800 22px "Noto Sans KR",sans-serif;margin:0 0 4px;opacity:0;animation:rise .4s ease forwards}
+.rs-h{font:800 clamp(40px,6vw,64px)/1.1 "Noto Sans KR",sans-serif;margin:0 0 18px}
 .rs-h span{display:inline-block;opacity:0;animation:drop .45s cubic-bezier(.2,1.6,.4,1) forwards}
 @keyframes drop{from{opacity:0;transform:translateY(-40px) scale(1.4)}to{opacity:1;transform:none}}
 .rs-ring{position:relative;width:min(240px,60vw);margin:0 auto;opacity:0;animation:rise .4s ease .5s forwards}
 .rs-ring svg{display:block;width:100%}
 .rs-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;align-content:center}
-.rs-num b{font:400 76px/1 Jua,sans-serif;font-variant-numeric:tabular-nums}
-.rs-num span{font:400 32px Jua,sans-serif;margin-left:2px;align-self:flex-end;padding-bottom:8px}
+.rs-num b{font:800 76px/1 "Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+.rs-num span{font:800 32px "Noto Sans KR",sans-serif;margin-left:2px;align-self:flex-end;padding-bottom:8px}
 .rs-num small{flex-basis:100%;font-size:14px;color:#a5b1c6}
 .rs-num.pop b{animation:pp .4s ease}
 @keyframes pp{40%{transform:scale(1.25);color:#ffd36b}}
-.rs-tier{position:absolute;left:100%;top:50%;margin:-62px 0 0 22px;font:400 120px/1 Jua,sans-serif;color:var(--tc);text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 30px color-mix(in srgb,var(--tc) 50%,transparent);opacity:0;transform:scale(3) rotate(-12deg)}
+.rs-tier{position:absolute;left:100%;top:50%;margin:-62px 0 0 22px;font:800 120px/1 "Noto Sans KR",sans-serif;color:var(--tc);text-shadow:0 6px 0 rgba(0,0,0,.35),0 0 30px color-mix(in srgb,var(--tc) 50%,transparent);opacity:0;transform:scale(3) rotate(-12deg)}
 .rs-tier.on{animation:stamp .45s cubic-bezier(.3,1.5,.5,1) forwards}
 .rs-tier.p{background:linear-gradient(135deg,#ffd36b,#ff8ad8,#7cc8ff,#7fd1b0);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 5px 0 rgba(0,0,0,.35)) drop-shadow(0 0 16px rgba(255,138,216,.6))}
 .rs-tier.p.on{animation:stamp .45s cubic-bezier(.3,1.5,.5,1) forwards,shine 1.2s ease-in-out .5s infinite alternate}
@@ -213,7 +213,7 @@ button.skb[data-id=rainbow]{background:conic-gradient(#ff5a4e,#ffd36b,#7fd1b0,#7
 .lvrow.ring.car .lvd{left:max(16px,calc(50% - 560px));right:calc(50% + 255px);width:auto;top:55%;transform:translateY(-50%)}
 .lvrow.ring.car .lvd button[data-act=launch],.lvrow.ring.car .lvd .more>button[data-act=cumake]:not(.sm2){display:none!important}
 .carp line{stroke-linecap:round}.carp .on{stroke:rgba(255,211,107,.55);stroke-width:4}.carp .off{stroke:rgba(243,234,214,.22);stroke-width:3;stroke-dasharray:2 9}
-.lvplay{position:absolute;left:0;right:0;margin-inline:auto;width:fit-content;top:calc(55% + 122px);transform:none!important;min-width:230px;min-height:60px;padding:0 34px;border-radius:999px;font:400 27px Jua,sans-serif;background:var(--c,#ff5a4e);color:#14111f;border:0;outline:2px dashed rgba(255,255,255,.6);outline-offset:-7px;box-shadow:0 5px 0 rgba(0,0,0,.3),0 0 26px color-mix(in srgb,var(--c,#ff5a4e) 40%,transparent);z-index:5}
+.lvplay{position:absolute;left:0;right:0;margin-inline:auto;width:fit-content;top:calc(55% + 122px);transform:none!important;min-width:230px;min-height:60px;padding:0 34px;border-radius:999px;font:800 27px "Noto Sans KR",sans-serif;background:var(--c,#ff5a4e);color:#14111f;border:0;outline:2px dashed rgba(255,255,255,.6);outline-offset:-7px;box-shadow:0 5px 0 rgba(0,0,0,.3),0 0 26px color-mix(in srgb,var(--c,#ff5a4e) 40%,transparent);z-index:5}
 .lvplay.lock{filter:grayscale(.75) brightness(.7)}.lvplay.prac{background:transparent;color:#7fd1b0;outline-color:#7fd1b0}
 .skc2 .skart{display:grid!important;place-items:center;aspect-ratio:4/3;border-radius:10px;background:#1d2c45}.skc2 .skart .orb{width:62px;height:62px}
 .skc2.lock .skart .orb{filter:grayscale(1) brightness(.4)}
@@ -224,9 +224,9 @@ button.skb[data-id=rainbow]{background:conic-gradient(#ff5a4e,#ffd36b,#7fd1b0,#7
 .lvarr{position:absolute;top:55%;width:74px;height:74px;margin-top:-37px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(120,150,255,.12);box-shadow:0 0 0 2px rgba(170,190,255,.35),0 0 26px rgba(120,150,255,.25),inset 0 0 18px rgba(120,150,255,.18)!important;outline:0!important;z-index:5;transition:opacity .3s,filter .3s,scale .4s cubic-bezier(.34,1.56,.64,1)}
 .lvarr.l{left:calc(50% - 237px)}.lvarr.r{left:calc(50% + 163px)}
 .lvarr svg{width:34px;height:34px;fill:none;stroke:#dfe6ff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(160,180,255,.8))}
-.lvarr small{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font:400 16px Jua,sans-serif;color:#cfd8ff;white-space:nowrap}
+.lvarr small{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font:800 16px "Noto Sans KR",sans-serif;color:#cfd8ff;white-space:nowrap}
 .lvarr.off{opacity:.18;pointer-events:none}
-.lvrowb{position:absolute;left:calc(50% + 150px);top:calc(55% + 128px);margin-top:-24px;min-height:48px;padding:0 18px 0 12px;display:flex;align-items:center;gap:6px;border-radius:999px;border:0;background:rgba(120,150,255,.12);color:#dfe6ff;font:400 17px Jua,sans-serif;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 55%,transparent),0 0 22px color-mix(in srgb,var(--c) 30%,transparent),inset 0 0 14px rgba(120,150,255,.15)!important;outline:0!important;z-index:5;transition:opacity .3s,translate .3s}
+.lvrowb{position:absolute;left:calc(50% + 150px);top:calc(55% + 128px);margin-top:-24px;min-height:48px;padding:0 18px 0 12px;display:flex;align-items:center;gap:6px;border-radius:999px;border:0;background:rgba(120,150,255,.12);color:#dfe6ff;font:800 17px "Noto Sans KR",sans-serif;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 55%,transparent),0 0 22px color-mix(in srgb,var(--c) 30%,transparent),inset 0 0 14px rgba(120,150,255,.15)!important;outline:0!important;z-index:5;transition:opacity .3s,translate .3s}
 .lvrowb svg{width:22px;height:22px;fill:none;stroke:var(--c);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}.lvrowb path{display:none}.lvrowb[data-to='0'] .i1,.lvrowb[data-to='1'] .i0,.lvrowb[data-to='2'] .i2{display:inline}
 .lvrowb.gone{opacity:0;pointer-events:none;translate:0 -14px}.lvrow.row1 .carp{opacity:0}
 :root[data-dev=m] .lvrowb{display:none!important}
@@ -238,13 +238,13 @@ button.skb[data-id=rainbow]{background:conic-gradient(#ff5a4e,#ffd36b,#7fd1b0,#7
 .lvrow.invon .carp{opacity:0}.lvrow.invon:has(.inv.hasfire) .lvarr.l{opacity:0;pointer-events:none}
 .orb.o-fire{box-shadow:0 0 14px 3px rgba(255,120,30,.75),0 0 30px 8px rgba(255,60,0,.35);animation:fireflk .35s infinite alternate}@keyframes fireflk{to{box-shadow:0 0 18px 5px rgba(255,150,40,.85),0 -6px 34px 10px rgba(255,70,0,.4)}}.lvrow .carp{transition:opacity .3s}
 .ivc{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border-radius:18px;background:rgba(20,28,58,.55);box-shadow:0 0 0 1.5px rgba(170,190,255,.22),inset 0 0 20px rgba(120,150,255,.08);cursor:pointer;backdrop-filter:blur(3px)}
-.ivc .orb{width:50px;height:50px}.ivc b{font:400 15px Jua,sans-serif;color:var(--c);white-space:nowrap}
+.ivc .orb{width:50px;height:50px}.ivc b{font:800 15px "Noto Sans KR",sans-serif;color:var(--c);white-space:nowrap}
 .ivc.lock .orb{filter:grayscale(1) brightness(.4)}.ivc.lock b{color:#8792ad}
 .ivc.cur{box-shadow:0 0 0 2.5px var(--c),0 0 24px color-mix(in srgb,var(--c) 45%,transparent),inset 0 0 22px color-mix(in srgb,var(--c) 20%,transparent)}
-.ivc.cur{z-index:2}.ivc.cur::after{content:'사용 중';position:absolute;top:-9px;right:-6px;font:400 12px Jua,sans-serif;background:var(--c);color:#14111f;padding:1px 8px;border-radius:99px}
+.ivc.cur{z-index:2}.ivc.cur::after{content:'사용 중';position:absolute;top:-9px;right:-6px;font:800 12px "Noto Sans KR",sans-serif;background:var(--c);color:#14111f;padding:1px 8px;border-radius:99px}
 .ivc:hover{filter:brightness(1.15)}
 /* 레벨 카드 최고 티어 도장(사용자 요청): 그림 오른쪽 아래에 크게, 원 테두리 + 살짝 기울임 + 잉크 번진 그림자 */
-.lstamp{position:absolute;right:-14px;top:-12px;width:56px;height:56px;display:grid;place-items:center;border-radius:50%;border:3.5px solid var(--tc);color:var(--tc);font:400 40px/1 Jua,sans-serif;padding-top:3px;
+.lstamp{position:absolute;right:-14px;top:-12px;width:56px;height:56px;display:grid;place-items:center;border-radius:50%;border:3.5px solid var(--tc);color:var(--tc);font:800 40px/1 "Noto Sans KR",sans-serif;padding-top:3px;
   background:radial-gradient(circle,rgba(14,20,34,.78) 55%,rgba(14,20,34,.55));box-shadow:0 0 0 2px rgba(14,20,34,.6),0 0 14px color-mix(in srgb,var(--tc) 45%,transparent),inset 0 0 0 2px color-mix(in srgb,var(--tc) 35%,transparent);
   transform:rotate(-14deg);z-index:3;pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.4)}
 .lstamp.p{border-color:#ffd36b;background:radial-gradient(circle,rgba(14,20,34,.8) 55%,rgba(14,20,34,.55)),linear-gradient(#000,#000);color:transparent;background-clip:padding-box}
@@ -254,7 +254,7 @@ button.skb[data-id=rainbow]{background:conic-gradient(#ff5a4e,#ffd36b,#7fd1b0,#7
 :root[data-theme=light] .lstamp{background:rgba(255,250,242,.9)}
 @keyframes shine{to{filter:drop-shadow(0 5px 0 rgba(0,0,0,.35)) drop-shadow(0 0 26px #ffd36b) brightness(1.3)}}
 @media(max-width:700px){.rs-tier{left:auto;right:-10px;top:-10px;margin:0;font-size:72px}}
-.rs-rec{font:400 26px Jua,sans-serif;color:#ffd36b;min-height:34px;margin:8px 0;opacity:0;transform:scale(.4)}
+.rs-rec{font:800 26px "Noto Sans KR",sans-serif;color:#ffd36b;min-height:34px;margin:8px 0;opacity:0;transform:scale(.4)}
 .rs-rec.on{animation:pp2 .5s cubic-bezier(.2,1.6,.4,1) forwards}
 @keyframes pp2{to{opacity:1;transform:none}}
 .rs-rows{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px;margin:0 0 22px}
@@ -262,7 +262,7 @@ button.skb[data-id=rainbow]{background:conic-gradient(#ff5a4e,#ffd36b,#7fd1b0,#7
 .rs-rows b{color:#fff;margin-left:4px;font-variant-numeric:tabular-nums}
 .rs-btn{opacity:0;animation:rise .4s ease 2.7s forwards}
 .pz{display:flex;flex-direction:column;gap:10px;margin-top:14px}
-.pz button{min-height:52px;font:400 22px Jua,sans-serif}
+.pz button{min-height:52px;font:800 22px "Noto Sans KR",sans-serif}
 .panel.cfg.pause{max-width:360px}
 .panel.cfg{max-width:560px;width:100%}
 .cal{display:flex;flex-direction:column;align-items:center;gap:14px;margin:6px 0 18px}
@@ -271,11 +271,11 @@ button.skb[data-id=rainbow]{background:conic-gradient(#ff5a4e,#ffd36b,#7fd1b0,#7
 .cal-dots{display:flex;gap:8px}
 .cal-dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.15)}
 .cal-dots i.ok{background:#7fd1b0}.cal-dots i.early{background:#7cc8ff}.cal-dots i.late{background:#ff8a80}
-.cal-msg{font:400 22px Jua,sans-serif;color:#fff;min-height:30px;margin:0}
+.cal-msg{font:800 22px "Noto Sans KR",sans-serif;color:#fff;min-height:30px;margin:0}
 .cal-msg b{color:#ffd36b;font-weight:400}
 .cfg-list{display:flex;flex-direction:column;gap:2px;margin:8px 0 20px;text-align:left}
 .cfg-row{display:grid;grid-template-columns:90px 1fr auto;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.1)}
-.cfg-row span{font:400 19px Jua,sans-serif}
+.cfg-row span{font:800 19px "Noto Sans KR",sans-serif}
 .cfg-row input{width:100%;accent-color:#ff5a4e}
 .cfg-row output,.cfg-row b{color:#ffd36b;font-variant-numeric:tabular-nums}
 button.sm{min-height:36px;padding:0 14px;font-size:14px;color:#fff;border-color:rgba(255,255,255,.3)}
@@ -345,12 +345,12 @@ button:focus-visible,.lc:focus-visible{outline:3px solid #ffd36b!important;outli
 .pwrap.pr{--pc:#7fd1b0}
 .ptabs{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .psw{display:flex;background:rgba(0,0,0,.25);border-radius:12px;padding:3px;gap:2px}
-:is(.lc .more,.lvd .more,.msheet) .psw button.ptab{font:400 16px Jua,sans-serif;min-height:34px;padding:0 18px;border-radius:9px;background:transparent;color:rgba(243,234,214,.5);outline:0;box-shadow:none}
+:is(.lc .more,.lvd .more,.msheet) .psw button.ptab{font:800 16px "Noto Sans KR",sans-serif;min-height:34px;padding:0 18px;border-radius:9px;background:transparent;color:rgba(243,234,214,.5);outline:0;box-shadow:none}
 :is(.lc .more,.lvd .more,.msheet) .psw button.ptab.on{background:var(--pc);color:#14111f;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
 .ptabs .pnote{font-size:13px;font-style:normal;font-weight:700;color:var(--pc)}
 .pbox{background:var(--felt2);border-radius:12px;padding:8px;display:grid;grid-template-columns:1.35fr 1fr;gap:8px;outline:2px dashed rgba(127,209,176,.5);outline-offset:-4px}
 .pcell{display:flex;align-items:center;gap:8px;padding:4px 6px}
-.pcell>span{font:400 15px Jua,sans-serif;color:var(--pc);white-space:nowrap}
+.pcell>span{font:800 15px "Noto Sans KR",sans-serif;color:var(--pc);white-space:nowrap}
 .pks{display:flex;gap:4px;flex:1}
 :is(.lc .more,.lvd .more,.msheet) .pks button.pk{flex:1;font:700 13px "Noto Sans KR",sans-serif;min-height:34px;padding:0 4px;border-radius:8px;background:rgba(255,255,255,.07);color:#e9e3d4;outline:0;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
 :is(.lc .more,.lvd .more,.msheet) .pks button.pk.on{background:var(--pc);color:#10201a;box-shadow:inset 0 2px 0 rgba(0,0,0,.2)}
@@ -362,7 +362,7 @@ button:focus-visible,.lc:focus-visible{outline:3px solid #ffd36b!important;outli
 /* 기기 선택 창 */
 .devpick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 button.devb{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0;padding:20px 10px 16px;border-radius:18px;background:var(--felt2);color:#f3ead6;font-weight:400}
-button.devb b{font:400 22px Jua,sans-serif}button.devb small{font-size:13px;color:#a5b1c6}
+button.devb b{font:800 22px "Noto Sans KR",sans-serif}button.devb small{font-size:13px;color:#a5b1c6}
 button.devb.on{color:#ffd36b;box-shadow:0 0 0 3px rgba(255,211,107,.5)}
 /* 휴대폰 모드 */
 :root[data-dev=m] .band{padding:6px}
@@ -394,8 +394,8 @@ button.devb.on{color:#ffd36b;box-shadow:0 0 0 3px rgba(255,211,107,.5)}
 .mlv .mtop{position:relative;padding:12px 14px 4px;text-align:center}.mlv .mback{position:absolute;left:4px;top:8px;font-size:14px}
 .mlv .lvh{font-size:22px!important;margin:30px 0 8px!important}
 .mtabrow{display:flex;gap:8px;align-items:stretch;margin:0 14px 10px}.mtabs{flex:1;display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.07)}
-.mtab{flex:1;min-height:40px;padding:0 6px;border-radius:10px;background:none;color:#a5b1c6;font:400 16px Jua,sans-serif;outline:0!important;box-shadow:none}
-.mskb{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;width:58px;padding:4px 0;border-radius:14px;background:rgba(255,211,107,.08);color:#ffd36b;font:400 12px Jua,sans-serif;outline:0!important;box-shadow:inset 0 0 0 1.5px rgba(255,211,107,.3)}
+.mtab{flex:1;min-height:40px;padding:0 6px;border-radius:10px;background:none;color:#a5b1c6;font:800 16px "Noto Sans KR",sans-serif;outline:0!important;box-shadow:none}
+.mskb{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;width:58px;padding:4px 0;border-radius:14px;background:rgba(255,211,107,.08);color:#ffd36b;font:800 12px "Noto Sans KR",sans-serif;outline:0!important;box-shadow:inset 0 0 0 1.5px rgba(255,211,107,.3)}
 .mskb .orb.mini{width:22px;height:22px}.mskb.on{background:rgba(255,211,107,.2);box-shadow:inset 0 0 0 2px #ffd36b,0 0 14px rgba(255,211,107,.35)}
 .mtab{font-size:15px!important;padding:0 2px!important}
 .mtab.on{background:rgba(255,255,255,.14);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
@@ -407,29 +407,29 @@ button.devb.on{color:#ffd36b;box-shadow:0 0 0 3px rgba(255,211,107,.5)}
 .mth{position:relative;flex:none;width:78px;border-radius:10px;overflow:visible}.mth svg{display:block;width:100%;height:auto;border-radius:10px}
 .mth .stepn{top:-6px;left:-6px;min-width:24px;height:24px;font-size:13px}
 .mrow.lock .mth svg{filter:grayscale(1) brightness(.5)}.mrow.lock b{color:#8a94a8!important}
-.mtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mtx b{font:400 20px/1.15 Jua,sans-serif;color:var(--c)}
+.mtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mtx b{font:800 20px/1.15 "Noto Sans KR",sans-serif;color:var(--c)}
 .mdots{font-size:11px;letter-spacing:2px;color:var(--c)}.mtx small{font-size:12.5px;color:#ffd36b;font-weight:700}.mrow.lock small{color:#8a94a8}
-.mtier{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;border:3px solid var(--tc);color:var(--tc);font:400 26px/1 Jua,sans-serif;padding-top:2px;transform:rotate(-12deg)}.mtier.p{border-color:#ffd36b;color:#ff8ad8;animation:shine 1.2s ease-in-out infinite alternate}
+.mtier{flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;border:3px solid var(--tc);color:var(--tc);font:800 26px/1 "Noto Sans KR",sans-serif;padding-top:2px;transform:rotate(-12deg)}.mtier.p{border-color:#ffd36b;color:#ff8ad8;animation:shine 1.2s ease-in-out infinite alternate}
 .mlk{flex:none;width:22px;height:26px;opacity:.55;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M13 18v-5a7 7 0 0 1 14 0v5' fill='none' stroke='%23f3ead6' stroke-width='3.5' stroke-linecap='round'/%3E%3Crect x='9' y='17' width='22' height='16' rx='4' fill='%23f3ead6'/%3E%3C/svg%3E") center/contain no-repeat}
 .mrow.go{animation:mgo .6s ease-in forwards}@keyframes mgo{30%{transform:scale(1.04)}100%{transform:scale(1.15);opacity:0}}
 .msheet{flex:none;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:rgba(22,34,62,.96);border-radius:18px 18px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.4),inset 0 2px 0 color-mix(in srgb,var(--c) 60%,transparent);display:flex;flex-direction:column;gap:8px}
-.mshh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.mshh b{font:400 24px/1.1 Jua,sans-serif;color:var(--c)}.mshh span{font:400 15px Jua,sans-serif;color:color-mix(in srgb,var(--c) 70%,#fff)}
+.mshh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.mshh b{font:800 24px/1.1 "Noto Sans KR",sans-serif;color:var(--c)}.mshh span{font:800 15px "Noto Sans KR",sans-serif;color:color-mix(in srgb,var(--c) 70%,#fff)}
 .mdesc{position:relative;margin:0!important;padding-right:22px;font-size:13px!important;line-height:1.5;color:#c7d0e0!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.mdesc::after{content:'';position:absolute;right:4px;bottom:5px;width:8px;height:8px;border:solid color-mix(in srgb,var(--c) 80%,#fff);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.mdesc.open{-webkit-line-clamp:unset;display:block}.mdesc.open::after{transform:rotate(-135deg);bottom:2px}
 .msheet .lockmsg{margin:0!important;color:#ffd36b!important;font-weight:700;font-size:13.5px}
-.msheet .pgo,.msheet .mrowb .pgo{width:100%;min-height:52px;font:400 24px Jua,sans-serif;background:var(--c);color:#14111f;border-radius:999px}.msheet .pgo:disabled{filter:grayscale(.8) brightness(.6)}
+.msheet .pgo,.msheet .mrowb .pgo{width:100%;min-height:52px;font:800 24px "Noto Sans KR",sans-serif;background:var(--c);color:#14111f;border-radius:999px}.msheet .pgo:disabled{filter:grayscale(.8) brightness(.6)}
 .msheet .mrowb{display:flex;gap:8px}.msheet .sm2{flex:none;background:transparent;color:var(--c);border:1.5px solid var(--c)}
 .msheet .ptabs{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .mpv{height:170px!important;width:100%!important;margin:0 0 8px!important}
 .mskn{text-align:center;color:#a5b1c6!important;font-size:13px;margin:0 0 10px!important}
 .mskgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .mskc{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:0;padding:12px 4px 10px;border-radius:14px;background:rgba(255,255,255,.05);color:#fff;font-weight:400;outline:0!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.08)}
-.mskc .orb{width:46px;height:46px}.mskc b{font:400 15px Jua,sans-serif;color:var(--c)}.mskc small{font-size:11px;line-height:1.3;color:#8a94a8;min-height:1.3em;text-align:center}
+.mskc .orb{width:46px;height:46px}.mskc b{font:800 15px "Noto Sans KR",sans-serif;color:var(--c)}.mskc small{font-size:11px;line-height:1.3;color:#8a94a8;min-height:1.3em;text-align:center}
 .mskc.on{box-shadow:inset 0 0 0 2px var(--c),0 0 16px color-mix(in srgb,var(--c) 35%,transparent)}.mskc.on small{color:var(--c)}
 .mskc.lk .orb{filter:grayscale(1) brightness(.35)}.mskc.lk b{color:#8a94a8}
 :root[data-theme=light] .panel.mlv{background:rgba(255,250,242,.6)}:root[data-theme=light] .mrow,:root[data-theme=light] .mskc{background:rgba(27,38,56,.05);color:#1b2638}:root[data-theme=light] .msheet{background:rgba(255,250,242,.97)}:root[data-theme=light] .mdesc{color:#536079!important}:root[data-theme=light] .mtab.on{color:#1b2638;background:#fff}
 /* 해금 순서: 번호 배지 + 링 길 */
 .lvrow.ring .lc{width:122px}
-.stepn{position:absolute;top:-10px;left:-10px;z-index:3;min-width:28px;height:28px;padding:0 7px;border-radius:14px;display:grid;place-items:center;font:400 15px/1 Jua,sans-serif;background:var(--c);color:#14111f;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.stepn{position:absolute;top:-10px;left:-10px;z-index:3;min-width:28px;height:28px;padding:0 7px;border-radius:14px;display:grid;place-items:center;font:800 15px/1 "Noto Sans KR",sans-serif;background:var(--c);color:#14111f;box-shadow:0 2px 0 rgba(0,0,0,.3)}
 .stepn.lk{background:#3a4660;color:#a5b1c6}
 .rpath{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
 .rpath polyline{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
@@ -474,7 +474,7 @@ button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skb
 .msheet,:root[data-dev=m] #lvd.lvd{background:rgba(20,30,58,.55)!important;-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 -10px 30px rgba(0,0,0,.35)!important}
 .mtabs{background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 /* 유리 버튼: 타이틀로 */
-.gbtn{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px 0 8px;border-radius:12px!important;background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 1px 0 rgba(255,255,255,.18);color:#e4eaf4;font:400 16px Jua,sans-serif;text-decoration:none}
+.gbtn{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px 0 8px;border-radius:12px!important;background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 1px 0 rgba(255,255,255,.18);color:#e4eaf4;font:800 16px "Noto Sans KR",sans-serif;text-decoration:none}
 .gbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .gbtn:hover{background:rgba(255,255,255,.14)}
 .lvback.gbtn{top:10px;left:10px}.mlv .mback.gbtn{top:8px;left:8px;font-size:14px;min-height:34px;padding:0 10px 0 6px}
@@ -506,7 +506,7 @@ button,button :is(b,span,small),.mpeekh,#tbox small{font-family:"Noto Sans KR",s
 .mpeek{position:relative;margin:18px 0 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .mpeek .mlist{filter:blur(2.5px) brightness(.5) saturate(.6);pointer-events:none;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
 .mpeek.p2 .mlist{filter:blur(4px) brightness(.38) saturate(.5)}
-.mpeekh{position:absolute;z-index:2;left:50%;top:22px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:12px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);font:400 16px Jua,sans-serif;color:#e4eaf4;white-space:nowrap}
+.mpeekh{position:absolute;z-index:2;left:50%;top:22px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:12px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);font:800 16px "Noto Sans KR",sans-serif;color:#e4eaf4;white-space:nowrap}
 .mpeekh::after{content:'';width:8px;height:8px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px)}
 /* 유리창 팝업(사용자 요청 2026-12-11) */
 #ov{background:rgba(8,12,28,.28)}#ov.clear{background:none!important}
@@ -515,11 +515,11 @@ button,button :is(b,span,small),.mpeekh,#tbox small{font-family:"Noto Sans KR",s
 :root[data-theme=light] #ov{background:rgba(239,230,214,.25)}
 #tmsg,#tbox{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;text-align:center;color:#fff;z-index:3}
 #tmsg{top:max(90px,25vh);width:max-content;word-break:keep-all;text-align:center;padding:12px 28px 14px;max-width:min(560px,88%);border-radius:18px!important}
-#tmsg b{display:block;font:400 36px/1.2 Jua,sans-serif;color:#ffd36b;animation:tmpop .45s cubic-bezier(.22,1.4,.36,1)}#tmsg span{display:block;font-size:16px;color:#e4eaf4;margin-top:4px}
+#tmsg b{display:block;font:800 36px/1.2 "Noto Sans KR",sans-serif;color:#ffd36b;animation:tmpop .45s cubic-bezier(.22,1.4,.36,1)}#tmsg span{display:block;font-size:16px;color:#e4eaf4;margin-top:4px}
 :root[data-dev=m] #tmsg{top:max(70px,22vh);padding:8px 18px 10px}:root[data-dev=m] #tmsg b{font-size:26px}:root[data-dev=m] #tmsg span{font-size:13px}
 @keyframes tmpop{from{transform:scale(.6);opacity:0}}
 #tbox{top:21%;padding:16px 24px 12px;min-width:220px;max-width:88%}
-#tbox b{display:block;font:400 28px/1.2 Jua,sans-serif;margin-bottom:6px}#tbox p{margin:0 0 10px;font-size:15px;line-height:1.5;color:#e4eaf4}#tbox small{font-size:12px;color:#aab4c6}
+#tbox b{display:block;font:800 28px/1.2 "Noto Sans KR",sans-serif;margin-bottom:6px}#tbox p{margin:0 0 10px;font-size:15px;line-height:1.5;color:#e4eaf4}#tbox small{font-size:12px;color:#aab4c6}
 :root[data-theme=light] :is(#tmsg,#tbox){color:#1b2638}:root[data-theme=light] :is(#tmsg span,#tbox p){color:#3a4760}
 .orb.pl{position:relative;overflow:hidden;background:var(--tex) 0 0/200% 100% repeat-x;animation:plrot 16s linear infinite}
 .orb.pl::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.22),transparent 38%),radial-gradient(circle at 34% 32%,transparent 42%,rgba(2,4,16,.82) 100%)}
@@ -591,6 +591,10 @@ button,button :is(b,span,small),.mpeekh,#tbox small{font-family:"Noto Sans KR",s
 .lvrow.ring.car .lvd :is(.ptab,.pk,.pnote){white-space:nowrap}.lvrow.ring.car .lvd .ptabs{flex-wrap:wrap;row-gap:6px}
 .lvrow.ring.car .lvd .pbox{grid-template-columns:1fr!important;gap:2px!important}.lvrow.ring.car .lvd .pcell{justify-content:space-between}.lvrow.ring.car .lvd .pcell .pks{display:flex;gap:6px}
 .lvplay{text-align:center;justify-content:center}
+/* 버튼 글꼴: Noto Sans KR 800(사용자 2026-12-11: 레벨 정보 칸 글꼴로 통일). 숫자·설명은 Noto 그대로 */
+button,button :is(b,span,small),.mpeekh,#ov #panel.pzx button.pzb,#ov #panel.rs2 button.pzb,#ov #panel button.pzb{font-family:"Noto Sans KR",sans-serif!important;font-weight:800!important;letter-spacing:-.01em!important}
+#ov #panel.pzx button.pzb{font-size:22px!important}#ov #panel.pzx button.pzb.on{font-size:25px!important}#ov #panel.rs2 button.pzb{font-size:20px!important}#ov #panel.rs2 button.pzb.on{font-size:22px!important}
+.lvplay,.msheet .pgo,button.big{font-size:24px!important}
 </style>
 </head>
 <body>
@@ -1050,7 +1054,7 @@ function mkPat(kind){const c=document.createElement('canvas');c.width=c.height=1
 const WALLBODY='#626b80';// 약/강 벽 몸통: 차분한 짙은 회청색(흰 벽과 헷갈리지 않게), 색은 가운데 줄로만
 const PAT={s:mkPat('s'),w:mkPat('w'),n:mkPat('n'),c:mkPat('c'),k:mkPat('k')};
 function felt(x,y,w,h,col,edge){if(w<1||h<1)return;g.fillStyle=col;g.fillRect(x,y,w,h);g.strokeStyle=edge;g.setLineDash([6,5]);g.lineWidth=1.5;g.strokeRect(x+4,y+4,w-8,h-8);g.setLineDash([])}
-function tag(x,y,w,a){return;if(w.c){g.globalAlpha=a;g.font='15px Jua, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#2a2418';g.beginPath();g.arc(x,y,18,0,7);g.fill();g.fillStyle='#ffcf4a';g.fillText('튕겨!',x,y+1);g.textBaseline='alphabetic';return}if(w.x===0){g.globalAlpha=a;g.font='15px Jua, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffffff';g.beginPath();g.arc(x,y,17,0,7);g.fill();g.fillStyle='#1d2c45';g.fillText('그대로',x,y+1);g.textBaseline='alphabetic';return}g.globalAlpha=a;g.font='20px Jua, sans-serif';g.textAlign='center';g.textBaseline='middle';
+function tag(x,y,w,a){return;if(w.c){g.globalAlpha=a;g.font='800 15px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#2a2418';g.beginPath();g.arc(x,y,18,0,7);g.fill();g.fillStyle='#ffcf4a';g.fillText('튕겨!',x,y+1);g.textBaseline='alphabetic';return}if(w.x===0){g.globalAlpha=a;g.font='800 15px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffffff';g.beginPath();g.arc(x,y,17,0,7);g.fill();g.fillStyle='#1d2c45';g.fillText('그대로',x,y+1);g.textBaseline='alphabetic';return}g.globalAlpha=a;g.font='800 20px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';
   const st=Math.abs(w.x)===1;g.fillStyle=st?'#ff8a80':'#8ff0b8';g.beginPath();g.arc(x,y,15,0,7);g.fill();g.fillStyle=st?'#4a0d09':'#0b3a22';g.fillText(st?'강':'약',x,y+1);g.textBaseline='alphabetic'}
 /* ---------- 구슬 그리기 (게임 화면과 구슬 보관함 미리보기가 같이 씀) ---------- */
 const skinCols=SK=>SK.id==='fire'?['#fff3c0','#ff7a1a','#8a1d05']:SK.id==='rainbow'?['#ffffff','#c9a2ff','#4b1585']:SK.g;
@@ -1275,18 +1279,19 @@ function draw(){pumpAudio();
   if(state==='menu'&&TITLE){
     const pill=(id,x,y,w,h,txt,fs,col)=>{(TITLE.rc||(TITLE.rc={}))[id]=[x-w/2,y-h/2,w,h];const kk=TITLE.kick[id];let ox2=0,oy2=0,rot=0,sq=1;if(kk){const a=(performance.now()-kk.t0)/1000,e=Math.exp(-a*5)*Math.cos(a*22);ox2=kk.dx*30*e;oy2=kk.dy*30*e;rot=(kk.dx||kk.dy)*.12*e;sq=1+.25*Math.exp(-a*7)}
       g.save();g.translate(x+ox2,y+oy2);g.rotate(rot);kk&&kk.dy?g.scale(sq,1/sq):g.scale(1/sq,sq);
-      /* 일시정지·결과와 같은 버튼(사용자 2026-12-11): 주인공(플레이)·맞은 버튼만 금→코랄 채움, 나머지는 어두운 유리 + 살구색 글자 */const hot=id==='play'||TITLE.hit===id,rr=Math.min(14,h/2);
-      g.beginPath();g.roundRect(-w/2,-h/2,w,h,rr);
-      if(hot){const gr=g.createLinearGradient(-w/2,0,w/2,0);gr.addColorStop(0,'#ffd36b');gr.addColorStop(1,'#ff7a8a');g.shadowColor='rgba(255,140,110,.4)';g.shadowBlur=26;g.shadowOffsetY=8;g.fillStyle=gr;g.fill();g.shadowBlur=0;g.shadowOffsetY=0;
-        g.save();g.clip();const hg=g.createLinearGradient(0,-h/2,0,0);hg.addColorStop(0,'rgba(255,255,255,.35)');hg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=hg;g.fillRect(-w/2,-h/2,w,2);g.restore()}
-      else{g.fillStyle=LIGHT?'rgba(255,252,245,.85)':'rgba(10,14,32,.72)';g.fill();g.lineWidth=1;g.strokeStyle=LIGHT?'rgba(27,38,56,.15)':'rgba(255,255,255,.12)';g.stroke()}
-      g.fillStyle=hot?'#1a1024':LIGHT?'#c2410c':'#ffc38a';g.font=(hot?'800 ':'700 ')+Math.round(fs*(hot?.78:.74))+'px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,1);g.shadowBlur=0;g.textBaseline='alphabetic';g.restore()};
+      /* 버튼(사용자 2026-12-11): 플레이·맞은 버튼은 금→코랄 채움, 나머지는 어두운 유리 + 금→코랄 테두리. 글꼴 Noto Sans KR 800 */const hot=id==='play'||TITLE.hit===id,rr=Math.min(14,h/2);
+      g.beginPath();g.roundRect(-w/2,-h/2,w,h,rr);const bd=g.createLinearGradient(-w/2,0,w/2,0);bd.addColorStop(0,'#ffd36b');bd.addColorStop(1,'#ff7a8a');
+      if(hot){g.shadowColor='rgba(255,140,110,.45)';g.shadowBlur=26;g.shadowOffsetY=8;g.fillStyle=bd;g.fill();g.shadowBlur=0;g.shadowOffsetY=0;
+        g.save();g.clip();const hg=g.createLinearGradient(0,-h/2,0,-h/2+h*.45);hg.addColorStop(0,'rgba(255,255,255,.32)');hg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=hg;g.fillRect(-w/2,-h/2,w,h*.45);g.restore()}
+      else{const fg=g.createLinearGradient(0,-h/2,0,h/2);fg.addColorStop(0,LIGHT?'rgba(255,252,245,.92)':'rgba(40,46,92,.82)');fg.addColorStop(1,LIGHT?'rgba(245,238,226,.92)':'rgba(14,18,42,.86)');g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=16;g.shadowOffsetY=6;g.fillStyle=fg;g.fill();g.shadowBlur=0;g.shadowOffsetY=0;
+        g.lineWidth=1.5;g.strokeStyle=bd;g.globalAlpha=.75;g.stroke();g.globalAlpha=1;g.save();g.clip();g.fillStyle='rgba(255,255,255,.12)';g.fillRect(-w/2,-h/2,w,1.2);g.restore()}
+      g.fillStyle=hot?'#1a1024':LIGHT?'#c2410c':'#ffd9b0';g.font='800 '+Math.round(h*(hot?.46:.42))+'px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,1);g.shadowBlur=0;g.textBaseline='alphabetic';g.restore()};
     const PH=62,PY=by+RR-PH/2+6,SW=Math.min(118,W*.25),SHh=52,SX=Math.min(RX,W/2-SW+6)+SW/2-12;
     pill('play',cx,PY+PH/2,190,PH,'플레이',30,'#ff5a4e');pill('sync',cx-SX,by,SW,SHh,'싱크',24,'#7cc8ff');pill('set',cx+SX,by,SW,SHh,'설정',24,'#7fd1b0');
     // 버튼을 마우스로 누르려 하면 그때 알려 주기
     const tp=TITLE.tip;if(tp&&!TITLE.hit){const a=(performance.now()-tp.t0)/1000;if(a>3)TITLE.tip=null;else{
       const al=Math.min(1,a*5,(3-a)*2),D={play:[0,-1,'위로','플레이',cx,PY+PH+40],sync:[1,0,'오른쪽으로','싱크',cx-SX,by+SHh/2+34],set:[-1,0,'왼쪽으로','설정',cx+SX,by+SHh/2+34]}[tp.id];
-      g.globalAlpha=al;g.font='19px Jua, sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle=LIGHT?'rgba(255,250,242,.9)':'rgba(10,18,32,.85)';
+      g.globalAlpha=al;g.font='800 19px "Noto Sans KR", sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle=LIGHT?'rgba(255,250,242,.9)':'rgba(10,18,32,.85)';
       const msg='구슬을 '+D[2]+' 당겼다 놓아서 '+D[3]+'을(를) 맞히기';const m2=msg.replace('플레이을(를)','플레이를').replace('싱크을(를)','싱크를').replace('설정을(를)','설정을');
       const tw=g.measureText(m2).width/2+16,tx=Math.max(tw,Math.min(W-tw,D[4]));g.strokeText(m2,tx,D[5]);g.fillStyle='#ffd36b';g.fillText(m2,tx,D[5]);
       // 구슬에서 당기는 방향으로 깜박이는 화살표
@@ -1346,7 +1351,7 @@ function draw(){pumpAudio();
     g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;g.beginPath();g.arc(vbX,vbY,22,0,7);g.stroke();g.restore()}
   else if(held){const vert=hv,p=vert?py:px,lv=level(p),dir=Math.sign(p)||1,L=R*.6;
     const fill=lv===2?'#ff5a4e':lv===1?'#ffd36b':'rgba(255,255,255,.3)',txt=lv===2?'강':lv===1?'약':'더 당기기';
-    g.font='16px Jua, sans-serif';g.strokeStyle='rgba(255,211,107,.9)';
+    g.font='800 16px "Noto Sans KR", sans-serif';g.strokeStyle='rgba(255,211,107,.9)';
     if(vert){const gx=cx-48;g.fillStyle='rgba(255,255,255,.12)';g.fillRect(gx-3,by-L,6,L*2);g.fillStyle=fill;g.fillRect(gx-3,dir<0?by-Math.abs(p)*L:by,6,Math.abs(p)*L);g.fillStyle='rgba(255,90,78,.85)';g.fillRect(gx-9,by+dir*STRONG*L-1.5,18,3);
       
       if(lv){g.setLineDash([5,5]);g.lineWidth=2;g.beginPath();g.arc(cx,by-dir*(lv===2?1:WEAK)*R,19,0,7);g.stroke();g.setLineDash([])}}
@@ -1358,10 +1363,10 @@ function draw(){pumpAudio();
   if(flashA>0){g.fillStyle=`rgba(255,240,200,${flashA})`;g.fillRect(0,0,W,H);flashA=Math.max(0,flashA-.02)}
   // 글자
   g.textAlign='center';floats=floats.filter(f=>(f.life-=.02)>0);
-  g.font=(MOB()?22:28)+'px Jua, sans-serif';for(const f of floats){g.globalAlpha=Math.min(1,f.life*2);g.fillStyle=f.col;if(f.big){const sz=f.big===2?Math.round(84*(1+Math.max(0,f.life-1.1)*1.5)):44;g.font=sz+'px Jua, sans-serif';if(f.big===2||LIGHT){g.lineWidth=8;g.strokeStyle='rgba(30,15,50,.85)';g.strokeText(f.txt,f.x,f.y)}g.fillText(f.txt,f.x,f.y);g.font='28px Jua, sans-serif'}else{const [fx2,fy2]=RT?scr(f.x,f.y):[f.x,f.y],ag=1-f.life,sc=ag<.08?.7+ag/.08*.42:ag<.16?1.12-(ag-.08)/.08*.12:1,yy=fy2-34-ag*16;// 판정 글자: 굵고 짧게, 처음에 톡 커졌다 제자리
-      g.save();g.translate(fx2,yy);g.scale(sc,sc);g.font=`800 ${MOB()?20:25}px "Noto Sans KR", sans-serif`;if(LIGHT){g.lineWidth=5;g.strokeStyle='rgba(27,38,56,.75)';g.strokeText(f.txt,0,0)}else{g.shadowColor=f.col;g.shadowBlur=16}g.fillText(f.txt,0,0);g.shadowBlur=0;g.restore();g.font='28px Jua, sans-serif'}}g.globalAlpha=1;
+  g.font=(MOB()?22:28)+'px \"Noto Sans KR\", sans-serif';for(const f of floats){g.globalAlpha=Math.min(1,f.life*2);g.fillStyle=f.col;if(f.big){const sz=f.big===2?Math.round(84*(1+Math.max(0,f.life-1.1)*1.5)):44;g.font=sz+'px \"Noto Sans KR\", sans-serif';if(f.big===2||LIGHT){g.lineWidth=8;g.strokeStyle='rgba(30,15,50,.85)';g.strokeText(f.txt,f.x,f.y)}g.fillText(f.txt,f.x,f.y);g.font='800 28px "Noto Sans KR", sans-serif'}else{const [fx2,fy2]=RT?scr(f.x,f.y):[f.x,f.y],ag=1-f.life,sc=ag<.08?.7+ag/.08*.42:ag<.16?1.12-(ag-.08)/.08*.12:1,yy=fy2-34-ag*16;// 판정 글자: 굵고 짧게, 처음에 톡 커졌다 제자리
+      g.save();g.translate(fx2,yy);g.scale(sc,sc);g.font=`800 ${MOB()?20:25}px "Noto Sans KR", sans-serif`;if(LIGHT){g.lineWidth=5;g.strokeStyle='rgba(27,38,56,.75)';g.strokeText(f.txt,0,0)}else{g.shadowColor=f.col;g.shadowBlur=16}g.fillText(f.txt,0,0);g.shadowBlur=0;g.restore();g.font='800 28px "Noto Sans KR", sans-serif'}}g.globalAlpha=1;
   const hx=W-70;
-  if(state==='play'&&beat<LEAD&&beat>=0){g.font='56px Jua, sans-serif';g.fillStyle=th.ink;g.fillText(String(LEAD-Math.floor(beat)),cx,by-R*1.6);if(!TUT){const L=LEVELS.find(l=>l.id===mode);if(L){g.font='18px Jua, sans-serif';g.fillStyle=th.sub;g.fillText(L.n+'    ♪ '+(mode==='cu'&&CU?CU.name:SONG.name)+(PRAC?'    (연습)':''),cx,by-R*1.6+34)}}}
+  if(state==='play'&&beat<LEAD&&beat>=0){g.font='800 56px "Noto Sans KR", sans-serif';g.fillStyle=th.ink;g.fillText(String(LEAD-Math.floor(beat)),cx,by-R*1.6);if(!TUT){const L=LEVELS.find(l=>l.id===mode);if(L){g.font='800 18px "Noto Sans KR", sans-serif';g.fillStyle=th.sub;g.fillText(L.n+'    ♪ '+(mode==='cu'&&CU?CU.name:SONG.name)+(PRAC?'    (연습)':''),cx,by-R*1.6+34)}}}
   else if(state==='play'&&!TUT){cpop=Math.max(0,cpop-.06);// 연속: 가는 큰 숫자 하나 + 작은 이름표. 10 넘으면 코랄→금빛
     // 왼쪽, 체력 아래: 작은 이름표 + 가는 큰 숫자 (가운데 실과 안 겹치게)
     const mb=MOB(),cs=Math.round((mb?38:56)*(1+cpop*.15)),lx=mb?24:52,ly=mb?96:104,cy0=ly+(mb?38:54);g.textAlign='left';
@@ -1374,7 +1379,7 @@ function draw(){pumpAudio();
   if((state==='play'||state==='over')&&!TUT&&beat>=0){HPV+=(HP-HPV)*.2;HPG=HPG>HPV?Math.max(HPV,HPG-.6):HPV;hpFlash=Math.max(0,hpFlash-.04);
     const x0=70,y0=34,wB=Math.min(190,W*.2),jx=hpFlash>0?(Math.random()-.5)*6*hpFlash:0,col=HPV>50?'#7fd1b0':HPV>25?'#ffd36b':'#ff5a4e';
     if(HP<=30&&state==='play'){const pu=.5+.5*Math.sin(performance.now()/(HP<=15?110:180)),vg=g.createRadialGradient(cx,by,Math.min(W,H)*.35,cx,by,Math.hypot(W,H)*.6);vg.addColorStop(0,'rgba(255,60,60,0)');vg.addColorStop(1,`rgba(255,60,60,${(.12+.18*pu)*(1-HP/40)})`);g.fillStyle=vg;g.fillRect(0,0,W,H)}
-    g.font='22px Jua, sans-serif';g.textAlign='left';g.fillStyle=hpFlash>.3?'#ffffff':'#ff5a4e';g.fillText('♥',x0+jx,y0+8);
+    g.font='800 22px "Noto Sans KR", sans-serif';g.textAlign='left';g.fillStyle=hpFlash>.3?'#ffffff':'#ff5a4e';g.fillText('♥',x0+jx,y0+8);
     const bx=x0+26+jx;g.fillStyle=LIGHT?'rgba(27,38,56,.15)':'rgba(255,255,255,.14)';g.beginPath();g.roundRect(bx,y0-6,wB,12,6);g.fill();
     if(HPG>HPV){g.fillStyle='rgba(255,155,146,.8)';g.beginPath();g.roundRect(bx,y0-6,wB*HPG/100,12,6);g.fill()}
     if(HPV>.5){g.fillStyle=hpFlash>.5?'#ffffff':col;g.beginPath();g.roundRect(bx,y0-6,Math.max(12,wB*HPV/100),12,6);g.fill()}
@@ -1387,7 +1392,7 @@ function draw(){pumpAudio();
     if(T){g.font='800 20px "Noto Sans KR", sans-serif';g.fillStyle=T[2];if(LIGHT){g.lineWidth=4;g.strokeStyle='rgba(27,38,56,.7)';g.strokeText(T[1],W-24,102)}g.fillText(T[1],W-24,102)}g.textAlign='center'}
   if(bw&&state==='play'){const pu=.5+.5*Math.sin(performance.now()/110),r=(bw.t-OUT*SPB-t)/SPB,now0=Math.abs(r)<=.18;
     const msg=now0?'3':r>1&&r<=2.2?'1':r>.18&&r<=1?'2':'';
-    g.textAlign='center';g.font=`${Math.round(Math.min(now0?76:60,W/(now0?7:9)))}px Jua, sans-serif`;g.lineWidth=6;g.strokeStyle='rgba(20,10,40,.8)';g.strokeText(msg,Cx,H*.3);
+    g.textAlign='center';g.font=`800 ${Math.round(Math.min(now0?76:60,W/(now0?7:9)))}px "Noto Sans KR", sans-serif`;g.lineWidth=6;g.strokeStyle='rgba(20,10,40,.8)';g.strokeText(msg,Cx,H*.3);
     g.fillStyle=now0?'#ffffff':charged?'#ffd23f':`rgba(255,${200+55*pu|0},${120+100*pu|0},1)`;g.fillText(msg,Cx,H*.3);
     // 줄어드는 타이밍 고리: 구슬 둘레 고리와 겹치는 순간이 놓을 때
     if(r>-.1&&r<2.2){const rr=30+Math.max(0,r)*60,[SBX,SBY]=RT?scr(lbX,lbY):[lbX,lbY];g.strokeStyle=now0?'#ffffff':'rgba(255,210,63,.9)';g.lineWidth=now0?6:3;g.beginPath();g.arc(SBX,SBY,rr,0,7);g.stroke();
@@ -1398,7 +1403,7 @@ function draw(){pumpAudio();
     tutGuide(t,two);
     g.textAlign='left';g.font='14px "Noto Sans KR", sans-serif';g.fillStyle='rgba(255,211,107,.9)';g.fillText('튜토리얼'+(TUT.les?' · '+TUT.lvn:'')+' '+(TUT.i+1)+' / '+TSTEPS.length,state==='play'?66:16,26);g.textAlign='center';
     // 멈춘 순간: 지금 놓기 / 지금 클릭
-    if(FRZ&&FRZ.kind!=='intro'){const pu=.5+.5*Math.sin(performance.now()/160),tx=FRZ.kind==='clk'?TX('지금 클릭'):FRZ.kind==='pull'?(FRZ.o&&FRZ.o.brk?'지금 흔들기':'지금 당기기'):'지금 놓기';g.save();g.font=`${Math.round(Math.min(48,W/9))}px Jua, sans-serif`;g.textAlign='center';g.lineWidth=7;g.strokeStyle='rgba(10,18,32,.85)';
+    if(FRZ&&FRZ.kind!=='intro'){const pu=.5+.5*Math.sin(performance.now()/160),tx=FRZ.kind==='clk'?TX('지금 클릭'):FRZ.kind==='pull'?(FRZ.o&&FRZ.o.brk?'지금 흔들기':'지금 당기기'):'지금 놓기';g.save();g.font=`800 ${Math.round(Math.min(48,W/9))}px "Noto Sans KR", sans-serif`;g.textAlign='center';g.lineWidth=7;g.strokeStyle='rgba(10,18,32,.85)';
       const yy=lbY-(MOB()?160:180);g.strokeText(tx,Cx,yy);g.fillStyle=`rgba(255,${211+44*pu|0},${107+148*pu|0},1)`;g.fillText(tx,Cx,yy);
       // 무엇을 할지 한 줄 더(사용자: '지금 놓기'만 뜨면 뭘 하라는지 모름)
       const o=FRZ.o;let sub='';if(FRZ.kind==='pull'&&o){if(o.brk)sub='잡은 채로 위아래나 좌우로 흔들어 게이지 채우기';else if(o.c)sub='아무 쪽으로나 당기기';else{const U=AXU[o.ax]||AXU.v,sg=-Math.sign(o.x),dx=sg*U[0],dy=sg*U[1],dir=[Math.abs(dx)>.3?(dx<0?'왼쪽':'오른쪽'):'',Math.abs(dy)>.3?(dy<0?'위':'아래'):''].filter(Boolean).join(' ')+'로';sub=`구슬을 잡고 ${dir} ${Math.abs(o.x)>=1?'세게(빨간 눈금 넘게)':'약하게(빨간 눈금 전까지)'} 당기기`}}
@@ -1409,9 +1414,9 @@ function draw(){pumpAudio();
       const msg=!lv?'':Math.sign(p)!==-Math.sign(w.x)?'반대쪽으로 당기기':lv>need?'너무 세요. 살살 당기기':lv<need?'더 세게 당기기':'';
       if(msg){g.save();g.font=`${MOB()?20:24}px "Noto Sans KR", sans-serif`;g.font='800 '+g.font;g.textAlign='center';g.lineWidth=6;g.strokeStyle='rgba(10,18,32,.9)';const y2=lbY+(MOB()?80:96);g.strokeText(msg,Cx,y2);g.fillStyle='#ff8a80';g.fillText(msg,Cx,y2);g.restore()}}}
     // 당기는 세기 글자 (튜토리얼에서만)
-    if(held&&!charged){const lv=level(Math.abs(py)>=Math.abs(px)||!TWO?py:px);if(lv){g.font='26px Jua, sans-serif';g.fillStyle=lv===2?'#ff8a80':'#8ff0b8';g.fillText(lv===2?'세게':'약하게',lbX-90,lbY+9)}}}
+    if(held&&!charged){const lv=level(Math.abs(py)>=Math.abs(px)||!TWO?py:px);if(lv){g.font='800 26px "Noto Sans KR", sans-serif';g.fillStyle=lv===2?'#ff8a80':'#8ff0b8';g.fillText(lv===2?'세게':'약하게',lbX-90,lbY+9)}}}
   audioWatch();
-  if(PAUSED&&PAUSED.cd){const a=(performance.now()-PAUSED.cd)/1000,n=3-Math.floor(a/.5);if(n<=0){PAUSED=null;if(!FRZ)actx.resume()}else{const k=(a/.5)%1;g.globalAlpha=1-k*.6;g.font=`${Math.round(110*(1.3-k*.3))}px Jua, sans-serif`;g.textAlign='center';g.lineWidth=8;g.strokeStyle='rgba(10,18,32,.8)';g.strokeText(n,cx,by-R*1.2);g.fillStyle='#ffd36b';g.fillText(n,cx,by-R*1.2);g.globalAlpha=1}}
+  if(PAUSED&&PAUSED.cd){const a=(performance.now()-PAUSED.cd)/1000,n=3-Math.floor(a/.5);if(n<=0){PAUSED=null;if(!FRZ)actx.resume()}else{const k=(a/.5)%1;g.globalAlpha=1-k*.6;g.font=`800 ${Math.round(110*(1.3-k*.3))}px "Noto Sans KR", sans-serif`;g.textAlign='center';g.lineWidth=8;g.strokeStyle='rgba(10,18,32,.8)';g.strokeText(n,cx,by-R*1.2);g.fillStyle='#ffd36b';g.fillText(n,cx,by-R*1.2);g.globalAlpha=1}}
   if(state==='play'&&!SPINMSG&&!PAUSED&&t/SPB+SHIFT>=(SPIN2?3.5:100.6)){SPINMSG=true;if(actx&&master){const n=actx.currentTime;[0,4,7,12].forEach((m,i)=>tone(n+i*.07,mtof(62+m),.22,.08,'sawtooth'))}}
   if(state==='play'&&!REVSEEN&&!PAUSED){const rw=walls.find(w=>w.om<0&&w.res===null&&(w.t-t)/SPB<3.4);if(rw){REVSEEN=true;if(actx&&master){const n=actx.currentTime;[12,7,4,0].forEach((m,i)=>tone(n+i*.07,mtof(72+m),.22,.08,'triangle'))}}}
   // 아래 가운데: 빠름/느림 타이밍 막대 (가운데 노란 칸 = 완벽)
@@ -1421,7 +1426,7 @@ function draw(){pumpAudio();
     const ecol=e=>Math.abs(e)<=OPERF?'#ffd36b':e<0?'#7cc8ff':'#ff9b72';
     for(const h of HE){g.globalAlpha=1-(pn-h.at)/3000;g.fillStyle=ecol(h.e);g.fillRect(x0+Math.max(-.2,Math.min(.2,h.e))*sc-2,y0-11,4,22)}g.globalAlpha=1;
     g.font='12px "Noto Sans KR", sans-serif';g.fillStyle=th.sub;g.textAlign='right';g.fillText('빠름',x0-bw2/2-8,y0+4);g.textAlign='left';g.fillText('느림',x0+bw2/2+8,y0+4);g.textAlign='center';
-    const lh=HE[HE.length-1];if(lh&&pn-lh.at<900){const ms=Math.round(Math.abs(lh.e)*1000);g.font='16px Jua, sans-serif';g.fillStyle=ecol(lh.e);g.fillText(Math.abs(lh.e)<=OPERF?'완벽':(lh.e<0?'빠름 ':'느림 ')+ms+'ms',x0,y0-18)}}
+    const lh=HE[HE.length-1];if(lh&&pn-lh.at<900){const ms=Math.round(Math.abs(lh.e)*1000);g.font='800 16px "Noto Sans KR", sans-serif';g.fillStyle=ecol(lh.e);g.fillText(Math.abs(lh.e)<=OPERF?'완벽':(lh.e<0?'빠름 ':'느림 ')+ms+'ms',x0,y0-18)}}
   if(state==='play'){const gp=g.createLinearGradient(0,0,W,0);gp.addColorStop(0,'#ff7a8a');gp.addColorStop(1,'#ffd36b');g.fillStyle='rgba(255,255,255,.08)';g.fillRect(0,H-3,W,3);g.fillStyle=gp;g.fillRect(0,H-3,W*Math.min(1,Math.max(0,t/lastT)),3)}
   requestAnimationFrame(draw);
 }
@@ -1752,7 +1757,7 @@ function bossReveal(){const card=panel.querySelector('.lc.boss.hid');if(!card||s
     setTimeout(()=>{if(!alive())return;shake(14,450);const b=card.getBoundingClientRect();
       for(let i=0;i<18;i++){const s2=i%2?1:-1,d=el('div',`left:${b.left+b.width/2+s2*b.width*.3}px;top:${b.bottom-6}px;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;border-radius:50%;background:rgba(255,190,235,.75)`);
         d.animate([{transform:'translate(0,0)',opacity:.9},{transform:`translate(${s2*(40+Math.random()*110)}px,${-10-Math.random()*40}px) scale(.3)`,opacity:0}],{duration:600+Math.random()*400,easing:'ease-out',fill:'forwards'})}
-      const ban=el('div',`left:0;right:0;top:${b.bottom+26}px;text-align:center;font:400 38px Jua,sans-serif;color:#ff8ad8;text-shadow:0 0 18px rgba(255,138,216,.8),0 3px 0 #3a1240`);ban.textContent='보스 스테이지';
+      const ban=el('div',`left:0;right:0;top:${b.bottom+26}px;text-align:center;font:800 38px "Noto Sans KR",sans-serif;color:#ff8ad8;text-shadow:0 0 18px rgba(255,138,216,.8),0 3px 0 #3a1240`);ban.textContent='보스 스테이지';
       ban.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.15)',opacity:1,offset:.15},{transform:'scale(1)',opacity:1,offset:.25},{opacity:1,offset:.8},{opacity:0}],{duration:2600,fill:'forwards'});
       setTimeout(()=>{clean();if(alive()||card.isConnected){LS('pluck-boss','1');panel.querySelectorAll('.lc.hid').forEach(c=>c.classList.remove('hid'));if(state==='card'&&card.isConnected)selLv(LEVELS.findIndex(l=>l.id==='s5'))}},2400)},370)},1350)}
 
@@ -1785,10 +1790,10 @@ function lbLoop(){if(!LB)return;const {cv,g}=LB;if(!lbOn()){cv.remove();LB=null;
   LB.P=LB.P.filter(q=>(q.life-=.03)>0);for(const q of LB.P){q.x+=q.vx;q.y+=q.vy;q.vy+=.15;g.globalAlpha=Math.min(1,q.life);g.fillStyle=q.col;g.beginPath();g.arc(q.x,q.y,q.s*q.life+.5,0,7);g.fill()}g.globalAlpha=1;
   if(LB.ball||LB.pull){skidPush(LB.M,bx,by2,np)}LB.M=skidDraw(g,LB.M,SK,SG,np,LB.P);
   if(LB.sps){for(const S of LB.sps)lbSplatDraw(g,np,S);LB.sps=LB.sps.filter(S=>!S.dead)}if(LB.nk)lbNukeDraw(g,np,w,h);
-  if(LB.tip&&np-LB.tip.t<3000){const T=LB.tip,a=(np-T.t)/1000,al=Math.min(1,a*5,(3-a)*2),bt=document.getElementById('lvplay'),ty=bt&&!bt.classList.contains('gone')?bt.getBoundingClientRect().bottom+28:hy+150;g.save();g.globalAlpha=al;g.font='18px Jua, sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(10,18,32,.85)';g.fillStyle='#ffd36b';
+  if(LB.tip&&np-LB.tip.t<3000){const T=LB.tip,a=(np-T.t)/1000,al=Math.min(1,a*5,(3-a)*2),bt=document.getElementById('lvplay'),ty=bt&&!bt.classList.contains('gone')?bt.getBoundingClientRect().bottom+28:hy+150;g.save();g.globalAlpha=al;g.font='800 18px "Noto Sans KR", sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(10,18,32,.85)';g.fillStyle='#ffd36b';
     g.strokeText(T.msg,hx,ty);g.fillText(T.msg,hx,ty);
     const L=50+16*Math.sin(a*8),ux=T.ux,uy=T.uy,px2=-uy,py2=ux,sx=hx+ux*24,sy=hy+uy*24,ex=sx+ux*L,ey=sy+uy*L;g.strokeStyle='#ffd36b';g.lineWidth=4;g.setLineDash([7,5]);g.beginPath();g.moveTo(sx,sy);g.lineTo(ex,ey);g.stroke();g.setLineDash([]);g.beginPath();g.moveTo(ex+ux*16,ey+uy*16);g.lineTo(ex+px2*11,ey+py2*11);g.lineTo(ex-px2*11,ey-py2*11);g.closePath();g.fill();g.restore()}
-  if(LB.msg&&np-LB.msg.t<2600){const a=(np-LB.msg.t)/1000;g.save();g.globalAlpha=Math.min(1,a*4,(2.6-a)*2);g.font='24px Jua, sans-serif';g.textAlign='center';g.lineWidth=6;g.strokeStyle='rgba(10,18,32,.85)';g.fillStyle='#ffd36b';g.strokeText(LB.msg.txt,hx,hy-130);g.fillText(LB.msg.txt,hx,hy-130);g.restore()}
+  if(LB.msg&&np-LB.msg.t<2600){const a=(np-LB.msg.t)/1000;g.save();g.globalAlpha=Math.min(1,a*4,(2.6-a)*2);g.font='800 24px "Noto Sans KR", sans-serif';g.textAlign='center';g.lineWidth=6;g.strokeStyle='rgba(10,18,32,.85)';g.fillStyle='#ffd36b';g.strokeText(LB.msg.txt,hx,hy-130);g.fillText(LB.msg.txt,hx,hy-130);g.restore()}
   if(LB.ball&&LB.ball.nuke){const k=Math.min(1,(np-LB.ball.nuke)/140),R=22+k*k*90;bx+=(Math.random()-.5)*k*6;by2+=(Math.random()-.5)*k*6;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.5+k*.5;g.drawImage(glowSpr(k>.6?'rgba(255,240,200,1)':'rgba(255,170,90,1)'),bx-R,by2-R,R*2,R*2);
     g.globalAlpha=.6*k;g.strokeStyle='#fff2c8';g.lineWidth=2;for(let i=0;i<3;i++){const rr=(1-((np/260+i/3)%1))*120*(1-k*.4);g.beginPath();g.arc(bx,by2,rr,0,7);g.stroke()}g.restore()}
   if(vis){const pr=Math.min(1,(np-LB.resp)/250),rr=16*(LB.ball?1:pr<1?pr*(1+.3*Math.sin(pr*Math.PI)):1),st=Math.min(.4,sp/3400),an=LB.ball?Math.atan2(LB.ball.vy,LB.ball.vx):0;
@@ -1994,13 +1999,13 @@ function ghostFinger(x,y,a,press){g.save();g.globalAlpha=a;g.fillStyle='rgba(255
   if(press){g.strokeStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(x,y,22,0,7);g.stroke()}g.restore()}
 function guideArrow(x0,y0,x1,y1,col,lbl,a){const an=Math.atan2(y1-y0,x1-x0);g.save();g.globalAlpha=a;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=5;g.lineCap='round';g.setLineDash([2,10]);
   g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.setLineDash([]);g.beginPath();g.moveTo(x1+Math.cos(an)*12,y1+Math.sin(an)*12);g.lineTo(x1+Math.cos(an+2.4)*14,y1+Math.sin(an+2.4)*14);g.lineTo(x1+Math.cos(an-2.4)*14,y1+Math.sin(an-2.4)*14);g.fill();
-  if(lbl){g.font='20px Jua, sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(10,18,32,.85)';const lx=x1+Math.cos(an)*36,ly=y1+Math.sin(an)*36+7;g.strokeText(lbl,lx,ly);g.fillText(lbl,lx,ly)}g.restore()}
+  if(lbl){g.font='800 20px "Noto Sans KR", sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(10,18,32,.85)';const lx=x1+Math.cos(an)*36,ly=y1+Math.sin(an)*36+7;g.strokeText(lbl,lx,ly);g.fillText(lbl,lx,ly)}g.restore()}
 function tutGuide(t,two){const st=TSTEPS[TUT.i];if(!st||TUT.busy)return;const P=PULLPX(),ms=performance.now(),G=st.g;
   if(state==='free'&&G){const el=(ms-(TUT.st0||ms))/1000;
     if(G==='press'){if(held)return;const u=(ms%1400)/1400;g.save();g.strokeStyle='rgba(255,211,107,.9)';g.lineWidth=3;for(const k of [0,.5]){const v=(u+k)%1;g.globalAlpha=1-v;g.beginPath();g.arc(cx,by,20+v*40,0,7);g.stroke()}g.restore();ghostFinger(cx+50-Math.min(1,u*3)*50,by+50-Math.min(1,u*3)*50,.8,u>.33&&u<.8);return}
     if(G==='release'){if(!held)return;const u=(ms%1000)/1000;g.save();g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2;g.globalAlpha=1-u;g.beginPath();g.arc(lbX,lbY,24+u*36,0,7);g.stroke();g.restore();return}
     if(G==='shake'){const u=(ms%1600)/1600,o=Math.sin(u*Math.PI*10)*Math.min(1,u*4)*Math.min(1,(1-u)*4)*60;if(!held)ghostFinger(cx,by+o,.75,true);
-      else if(charge<.2){g.save();g.font='20px Jua, sans-serif';g.textAlign='center';g.fillStyle='#ffd36b';g.fillText('위아래로 흔들기',cx,by+R*.62);g.restore()}return}
+      else if(charge<.2){g.save();g.font='800 20px "Noto Sans KR", sans-serif';g.textAlign='center';g.fillStyle='#ffd36b';g.fillText('위아래로 흔들기',cx,by+R*.62);g.restore()}return}
     // 당기기 시범: G={d:1(아래)/-1(위)/0, z:'any'|'weak'|'strong'}
     const z=G.z,dep=z==='weak'?(.07+STRONG)/2:z==='strong'?Math.min(1,STRONG+.15):.45,dir=G.d||(Math.floor(ms/2600)%2?-1:1),L=dep*P,col=z==='strong'?'#ff6b5e':z==='weak'?'#7fe0a6':'#ffd36b';
     if(!held){const u=(ms%2600)/2600;let fy=by,press=false,al=.85;
@@ -2008,13 +2013,13 @@ function tutGuide(t,two){const st=TSTEPS[TUT.i];if(!st||TUT.busy)return;const P=
         const v=(u-.75)/.25;g.save();g.globalAlpha=1-v;g.fillStyle='#ffd36b';g.beginPath();g.arc(cx,by-dir*(z==='strong'?1:WEAK)*R*Math.sin(Math.min(1,v*2)*Math.PI/2),9,0,7);g.fill();g.restore()}
       if(u>.25&&u<.75)guideArrow(cx+44,by,cx+44,by+dir*L*easeIO(Math.min(1,(u-.25)/.4)),col,'',.7);
       ghostFinger(cx,fy,al,press)}
-    else if(z!=='any'){const ok=level(two?(Math.abs(py)>=Math.abs(px)?py:px):py)===(z==='weak'?1:2);g.save();g.font='22px Jua, sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(10,18,32,.85)';g.fillStyle=ok?col:'rgba(255,255,255,.8)';
+    else if(z!=='any'){const ok=level(two?(Math.abs(py)>=Math.abs(px)?py:px):py)===(z==='weak'?1:2);g.save();g.font='800 22px "Noto Sans KR", sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(10,18,32,.85)';g.fillStyle=ok?col:'rgba(255,255,255,.8)';
       const tx=ok?'지금 놓기':z==='weak'?'빨간 눈금 전까지':'빨간 눈금 넘게';g.strokeText(tx,cx,by+R*.62);g.fillText(tx,cx,by+R*.62);g.restore()}
     return}
   if(state==='play'&&st.auto){const w=walls.find(w=>w.res===null&&!w.brk&&(w.t-t)/SPB>-.1&&(w.t-t)/SPB<2.6),o=orbs.find(o=>o.res===null&&(o.t-t)/SPB>-.1&&(o.t-t)/SPB<1.2);
     if(w){const d=(w.t-t)/SPB,a=Math.min(1,(2.6-d)/.8),U0=AXU[w.ax]||AXU.h,rc=Math.cos(CUR_RT||0),rs=Math.sin(CUR_RT||0),ux=U0[0]*rc-U0[1]*rs,uy=U0[0]*rs+U0[1]*rc;
       if(w.c){for(const s of [-1,1])guideArrow(cx+ux*s*26,by+uy*s*26,cx+ux*s*90,by+uy*s*90,'#ffcf4a',s>0?'아무 쪽':'',a)}
-      else if(!w.x){g.save();g.globalAlpha=a;g.font='22px Jua, sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(10,18,32,.85)';g.fillStyle='#fff';g.strokeText('그대로',cx,by-46);g.fillText('그대로',cx,by-46);g.restore()}
+      else if(!w.x){g.save();g.globalAlpha=a;g.font='800 22px "Noto Sans KR", sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(10,18,32,.85)';g.fillStyle='#fff';g.strokeText('그대로',cx,by-46);g.fillText('그대로',cx,by-46);g.restore()}
       else{const s=-Math.sign(w.x),strong=Math.abs(w.x)>=1,len=strong?140:80;if(!held||d<.9)guideArrow(cx+ux*s*28,by+uy*s*28,cx+ux*s*len,by+uy*s*len,strong?'#ff6b5e':'#7fe0a6',FRZ?'':strong?'세게':'약하게',a)}}
     if(o&&!(w&&Math.abs(w.t-o.t)<.01&&false)){const d=(o.t-t)/SPB;if(d<.6){const v=1-d/.6;g.save();g.strokeStyle='#7cc8ff';g.lineWidth=3;g.globalAlpha=v;g.beginPath();g.arc(cx+(o.ax==='h'?0:o.pos*R),by+(o.ax==='h'?o.pos*R:0),18+(1-v)*20,0,7);g.stroke();g.restore()}}}}
 // 튜토리얼(사용자 2026-12-11 최종 모습): 처음엔 기본만(TBASE). 레벨에서 처음 나오는 기믹은 그 레벨을 시작하기 직전에 짧은 튜토리얼(LES)로 알려 주고 바로 그 레벨로
@@ -2315,8 +2320,8 @@ function pvLoop(){if(!PV)return;const cv=PV.cv;if(!cv.isConnected){PV.run=0;PV.h
   const st=Math.min(.4,sp/3400),an=Math.atan2(PV.vy,PV.vx);g.save();g.translate(bx,by2);g.rotate(an);g.scale(1+st,1-st*.55);g.rotate(-an);g.translate(-bx,-by2);if(!MEGG){orbDraw(g,bx,by2,16,SK,SG,tt);if(!LIGHT&&SK.id!=='prism'&&!PLN[SK.id])metalBall(g,null,bx,by2,16)}g.restore();
   if(PV.held){g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;g.beginPath();g.arc(bx,by2,22,0,7);g.stroke()}
   const op=skinOpen(SK),lab=(SK.id==='swirl'&&!op&&!bossSeen()?'???':SK.n)+(!op?' (아직 못 모았어요)':SK.id===curSkin().id?' (사용 중)':'');
-  g.font='17px Jua, sans-serif';g.textAlign='left';g.fillStyle=op?th.sub:'#ff9a8f';
-  if(PV.msg&&np-PV.msg.t<3200){const a=np-PV.msg.t;g.globalAlpha=Math.min(1,(3200-a)/400);g.font='21px Jua, sans-serif';g.fillStyle='#ffd36b';g.fillText(PV.msg.txt,16,30);g.globalAlpha=1}else{PV.msg=null;g.fillText(lab,16,28)}}
+  g.font='800 17px "Noto Sans KR", sans-serif';g.textAlign='left';g.fillStyle=op?th.sub:'#ff9a8f';
+  if(PV.msg&&np-PV.msg.t<3200){const a=np-PV.msg.t;g.globalAlpha=Math.min(1,(3200-a)/400);g.font='800 21px "Noto Sans KR", sans-serif';g.fillStyle='#ffd36b';g.fillText(PV.msg.txt,16,30);g.globalAlpha=1}else{PV.msg=null;g.fillText(lab,16,28)}}
 
 /* ---------- 설정 ---------- */
 function showSettings(){stopAll();state='card';ov.className='';panel.className='panel cfg';
@@ -2371,7 +2376,8 @@ function showGfxPick(){stopAll();state='card';ov.className='';panel.className='p
 function firstFlow(){if(LS('pluck-gfx')===null){showGfxPick();return}if(LS('pluck-synced')||LS('pluck-off')!==null){showTitle();showNews()}else showSync(true)}
 // 업데이트 소식(사용자 요청): 게임을 켰을 때 바뀐 점을 짧게 보여 주고, 닫으면 다음 업데이트(NEWS.v가 바뀔 때)까지 안 뜸.
 // 고칠 때마다 v와 목록을 새로 씀. 처음 하는 사람(튜토리얼 전)에게는 띄우지 않고 본 걸로 침. 이스터에그는 적지 않음
-const NEWS={v:'2026-12-11k',items:['첫 화면 플레이·싱크·설정 버튼도 새 디자인으로 바꿨어요','일시정지 화면 새 디자인. 방향키와 Enter로도 고를 수 있어요','결과 화면 새 디자인: 판정·기록·새로 열린 것을 나눠서 보여 줘요','게임 중 연속·정확도·판정 글자 모양을 바꿨어요','레벨 정보 칸에 최고 기록과 등급을 크게 보여 줘요']};
+try{document.fonts&&['800 20px "Gothic A1"','200 20px "Noto Sans KR"','800 20px "Noto Sans KR"'].forEach(f=>document.fonts.load(f))}catch(e){}
+const NEWS={v:'2026-12-11l',items:['글꼴을 노토 산스로 통일했어요','첫 화면 플레이·싱크·설정 버튼도 새 디자인으로 바꿨어요','일시정지 화면 새 디자인. 방향키와 Enter로도 고를 수 있어요','결과 화면 새 디자인: 판정·기록·새로 열린 것을 나눠서 보여 줘요','게임 중 연속·정확도·판정 글자 모양을 바꿨어요','레벨 정보 칸에 최고 기록과 등급을 크게 보여 줘요']};
 function showNews(){if(LS('pluck-news')===NEWS.v)return;if(!LS('pluck-tut')){LS('pluck-news',NEWS.v);return}const st=document.getElementById('stage');if(!st||st.querySelector('.news'))return;
   const d=document.createElement('div');d.className='news';d.innerHTML=`<div class="newsc"><b>새로 바뀐 점</b><ul>${NEWS.items.map(t=>`<li>${t}</li>`).join('')}</ul><button data-x="1">닫기</button></div>`;
   d.addEventListener('pointerdown',e=>e.stopPropagation());d.querySelector('button').onclick=()=>{LS('pluck-news',NEWS.v);d.classList.add('out');setTimeout(()=>d.remove(),250);blip(660,.08,.06,'triangle')};st.appendChild(d)}
