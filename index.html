@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 손으로 만든 장난감처럼 따뜻하고 장난스럽게 (게임)
    IDEA: 수공예 테이블. 청바지 천(데님) 위에 바느질한 펠트 조각, 산호색 실, 금빛 구슬
@@ -499,6 +499,9 @@ button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skb
 button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skbtn):not(.ptab):not(.pk):not(.mtab):not(.mrow):not(.mskc):not(.mskb):not(.devb):not(.lvarr):not(.lvrowb):not(.gbtn):not(.skb):not(.tg){background:linear-gradient(180deg,color-mix(in srgb,var(--gb,var(--acc,#ff5a4e)) 58%,transparent),color-mix(in srgb,var(--gb,var(--acc,#ff5a4e)) 30%,transparent))!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gb,var(--acc,#ff5a4e)) 90%,transparent),inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px color-mix(in srgb,var(--gb,var(--acc,#ff5a4e)) 22%,transparent)!important}
 button.alt{--gb:#7fd1b0}button.alt3{--gb:#7cc8ff}.lvplay,.msheet .pgo,:is(.lc,.lvd) .more button{--gb:var(--c,#ff5a4e)}.pwrap.pr button.pgo{--gb:#7fd1b0}
 :root[data-theme=light] button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skbtn):not(.ptab):not(.pk):not(.mtab):not(.mrow):not(.mskc):not(.mskb):not(.devb):not(.lvarr):not(.lvrowb):not(.gbtn):not(.skb):not(.tg){color:#1b2638!important;text-shadow:none}
+/* 버튼 글꼴(사용자 2026-12-11: Jua가 촌스러움) -> 고딕 굵게 */
+button,button :is(b,span,small),.mpeekh,#tbox small{font-family:"Noto Sans KR",sans-serif!important;font-weight:700!important;letter-spacing:-.02em}
+.lvplay,.msheet .pgo,button.big{font-weight:800!important;font-size:22px!important}.mtab{font-size:14px!important}
 /* 휴대폰: 다른 줄 엿보기 */
 .mpeek{position:relative;margin:18px 0 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .mpeek .mlist{filter:blur(2.5px) brightness(.5) saturate(.6);pointer-events:none;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
@@ -1114,7 +1117,7 @@ function draw(){pumpAudio();
       g.beginPath();g.roundRect(-w/2,-h/2,w,h,rr);const gr=g.createLinearGradient(0,-h/2,0,h/2);gr.addColorStop(0,ca(TITLE.hit===id?.9:.72));gr.addColorStop(1,ca(TITLE.hit===id?.62:.42));g.fillStyle=gr;g.fill();
       g.lineWidth=1.5;g.strokeStyle=ca(.95);g.stroke();
       g.save();g.clip();const hg=g.createLinearGradient(0,-h/2,0,0);hg.addColorStop(0,'rgba(255,255,255,.38)');hg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=hg;g.fillRect(-w/2,-h/2,w,h/2);g.restore();
-      g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=4;g.font=fs+'px Jua, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,2);g.shadowBlur=0;g.textBaseline='alphabetic';g.restore()};
+      g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=4;g.font='800 '+Math.round(fs*.78)+'px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,1);g.shadowBlur=0;g.textBaseline='alphabetic';g.restore()};
     const PH=62,PY=by+RR-PH/2+6,SW=Math.min(118,W*.25),SHh=52,SX=Math.min(RX,W/2-SW+6)+SW/2-12;
     pill('play',cx,PY+PH/2,190,PH,'플레이',30,'#ff5a4e');pill('sync',cx-SX,by,SW,SHh,'싱크',24,'#7cc8ff');pill('set',cx+SX,by,SW,SHh,'설정',24,'#7fd1b0');
     // 버튼을 마우스로 누르려 하면 그때 알려 주기
