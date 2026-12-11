@@ -526,6 +526,9 @@ button,button :is(b,span,small),.mpeekh,#tbox small{font-family:"Noto Sans KR",s
 @keyframes plrot{to{background-position:200% 0}}@keyframes sunpl{to{box-shadow:0 0 18px 6px rgba(255,190,60,.9),0 0 40px 14px rgba(255,120,0,.4)}}
 .ivc.lock .orb.pl,.mskc.lk .orb.pl{box-shadow:none}
 .pwrap button.ptut{align-self:center;min-height:34px!important;padding:0 16px!important;font-size:13px!important;--gb:#8fa3d8}
+.iosg .iosl{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:10px;text-align:left}.iosg .iosl li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.iosg .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#ffd36b;color:#14111f;font-weight:800;font-size:14px}.iosg .iosl div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.iosg .iosl b{font-weight:700;font-size:15px}
+.iosg .iosl i svg{width:24px;height:24px;fill:none;stroke:#7cc8ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.iosg .iosu{min-height:30px;padding:0 10px;font-size:13px}.iosg .iosn{font-size:13px;color:#aab4c6;margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -2251,7 +2254,9 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)
   else if(a==='sync')showSync();
   else if(a==='skin'){const k=SKINS.find(x=>x.id===b.dataset.id);if(skinOpen(k)){if(SKIN!==k.id){SKIN=k.id;LS('pluck-skin',SKIN);SKC=null;showSkins();blip(988,.15,.1,'triangle');blip(1319,.2,.07,'triangle',.06)}}else{b.animate([{translate:'-6px 0'},{translate:'6px 0'},{translate:'-3px 0'},{translate:'0 0'}],{duration:240});blip(200,.12,.08,'square')}}
   else if(a==='skins'){if(MOB()){MTAB=9;showLevelsM()}else{CARP=-1;showLevels()}}
-  else if(a==='dev'){DEV=b.dataset.v;LS('pluck-dev',DEV);applyDev();blip(DEV==='m'?880:660,.12,.08,'triangle');if(b.dataset.back)showSettings();else firstFlow()}
+  else if(a==='dev'){DEV=b.dataset.v;LS('pluck-dev',DEV);applyDev();blip(DEV==='m'?880:660,.12,.08,'triangle');if(b.dataset.back)showSettings();else if(DEV==='m'&&!LS('pluck-iosg')&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches))showIosGuide();else firstFlow()}
+  else if(a==='iosg'){LS('pluck-iosg','1');firstFlow()}
+  else if(a==='iosurl'){const u='https://jotdao.github.io/Pluck-/';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{b.textContent='복사했어요'},()=>{b.textContent=u})}
   else if(a==='vib'){VIB=b.dataset.v==='1';LS('pluck-vib',VIB?'1':'0');showSettings();if(VIB)buzz(120)}
   else if(a==='vibtest'){buzz([90,30,180,30,90],1,255);b.textContent=APP()?'진동 확인':'링크에선 안 돼요'}
   else if(a==='gfxpick'){GFX=b.dataset.v;LS('pluck-gfx',GFX);blip(GFX==='hi'?880:523,.12,.08,'triangle');firstFlow()}
@@ -2272,10 +2277,15 @@ function showGfxPick(){stopAll();state='card';ov.className='';panel.className='p
 function firstFlow(){if(LS('pluck-gfx')===null){showGfxPick();return}if(LS('pluck-synced')||LS('pluck-off')!==null){showTitle();showNews()}else showSync(true)}
 // 업데이트 소식(사용자 요청): 게임을 켰을 때 바뀐 점을 짧게 보여 주고, 닫으면 다음 업데이트(NEWS.v가 바뀔 때)까지 안 뜸.
 // 고칠 때마다 v와 목록을 새로 씀. 처음 하는 사람(튜토리얼 전)에게는 띄우지 않고 본 걸로 침. 이스터에그는 적지 않음
-const NEWS={v:'2026-12-11h',items:['"처음 배우기" 칸은 없어지고 1단계 튜토리얼이 됐어요. 레벨마다 그 레벨에서 새로 나오는 것만 알려 줘요','처음 하는 레벨은 튜토리얼부터 시작해요. 건너뛸 수도 있어요','다시 보고 싶으면 레벨 설명의 튜토리얼 버튼을 누르세요','세게 튕긴 소리는 높고 밝게, 살살 튕긴 소리는 낮은 현악기 소리로 나뉘었어요','새 구슬 지구·화성·태양: 모드마다 모든 레벨을 S 이상 받으면 열려요']};
+const NEWS={v:'2026-12-11i',items:['"처음 배우기" 칸은 없어지고 1단계 튜토리얼이 됐어요. 레벨마다 그 레벨에서 새로 나오는 것만 알려 줘요','처음 하는 레벨은 튜토리얼부터 시작해요. 건너뛸 수도 있어요','다시 보고 싶으면 레벨 설명의 튜토리얼 버튼을 누르세요','세게 튕긴 소리는 높고 밝게, 살살 튕긴 소리는 낮은 현악기 소리로 나뉘었어요','새 구슬 지구·화성·태양: 모드마다 모든 레벨을 S 이상 받으면 열려요']};
 function showNews(){if(LS('pluck-news')===NEWS.v)return;if(!LS('pluck-tut')){LS('pluck-news',NEWS.v);return}const st=document.getElementById('stage');if(!st||st.querySelector('.news'))return;
   const d=document.createElement('div');d.className='news';d.innerHTML=`<div class="newsc"><b>새로 바뀐 점</b><ul>${NEWS.items.map(t=>`<li>${t}</li>`).join('')}</ul><button data-x="1">닫기</button></div>`;
   d.addEventListener('pointerdown',e=>e.stopPropagation());d.querySelector('button').onclick=()=>{LS('pluck-news',NEWS.v);d.classList.add('out');setTimeout(()=>d.remove(),250);blip(660,.08,.06,'triangle')};st.appendChild(d)}
+// 휴대폰을 고른 사람에게 처음 한 번만: 아이폰 홈 화면에 웹앱 설치하는 법(사용자 2026-12-11)
+function showIosGuide(){stopAll();state='card';ov.className='';panel.className='panel cfg iosg';const onSite=/github\.io$/.test(location.hostname),SH='<svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/></svg>',PL='<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+  panel.innerHTML=`<h2>아이폰에 설치하기</h2><ol class="iosl">${onSite?'':`<li><span class="n">1</span><div><b>Safari에서 열기</b><button class="gbtn iosu" data-act="iosurl">jotdao.github.io/Pluck-</button></div></li>`}
+  <li><span class="n">${onSite?1:2}</span><div><b>공유 버튼</b><i>${SH}</i></div></li><li><span class="n">${onSite?2:3}</span><div><b>홈 화면에 추가</b><i>${PL}</i></div></li><li><span class="n">${onSite?3:4}</span><div><b>홈 화면의 pluck! 아이콘으로 실행</b></div></li></ol>
+  <p class="iosn">기록이 저장되고 전체 화면으로 열려요.</p><div class="row"><button data-act="iosg">확인</button></div>`;ov.hidden=false}
 function showDev(back){stopAll();state='card';ov.className='';panel.className='panel cfg devp';const guess=matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<700?'m':'pc';
   const phone='<svg viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="13" y="4" width="22" height="40" rx="5"/><path d="M21 38h6"/></svg>',
         pc='<svg viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="6" y="9" width="36" height="24" rx="3"/><path d="M2 39h44M18 33l-1 6M30 33l1 6"/></svg>';
