@@ -621,7 +621,7 @@ let parts=[],waves=[],pop=0,cpop=0,vib=0,flashA=0,lbX=0,lbY=0;
 // 통과 효과: 반짝이 파편 + 퍼지는 고리 + 구슬 튀기 + 실 떨림 + 화면 번쩍
 function burst(x,y,col,perfect,noMs){const n=perfect?28:16;for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,v=(perfect?5:3.5)*(.4+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:1,col:Math.random()<.35?'#ffffff':col,s:2+Math.random()*(perfect?4:3)})}
   waves.push({x,y,r:18,life:1,col});if(perfect)waves.push({x,y,r:10,life:1.2,col:'#ffffff'});pop=1;cpop=1;vib=1;flashA=perfect?.16:.07;
-  if(!noMs&&combo>0&&combo%10===0){floats.push({x:Cx,y:110,txt:combo+' 연속!',col:'#ffd36b',life:1.6,big:1});if(actx&&master){const n=actx.currentTime;[0,4,7,12].forEach((m,i)=>tone(n+i*.07,mtof(72+m),.3,.1,'triangle'))}}}
+  if(!noMs&&combo>0&&combo%10===0){floats.push({x:Cx,y:110,txt:combo+' 연속',col:'#ffd36b',life:1.6,big:1});if(actx&&master){const n=actx.currentTime;[0,4,7,12].forEach((m,i)=>tone(n+i*.07,mtof(72+m),.3,.1,'triangle'))}}}
 let lastSuper=null,streaks=[],zoom=0,hitStop=0;let rcX=0,rcY=0,charge=0,charged=false,rev=0,lastRevT=0,shX=0,shY=0,lmX=0,lmY=0,vX=0,vY=0,sgX=0,sgY=0,trX=0,trY=0,lastF=0;
 let HP=100,HPV=100,HPG=100,hpFlash=0,BROKEN=null,OVT=0,OVER=null;
 // 게임 오버 시계: 금 가는 0.45초는 그대로, 부서진 뒤 2.4초 동안 점점 느려지다 멈춤
@@ -883,7 +883,7 @@ function check(w,i,bx0,by0){
   if(ok){
     let p=w.x===0&&!w.c;if(!p&&lastRel!==null){p=Math.abs(lastRel-(w.t-OUT*SPB))<=OPERF}
     w.res=p?'p':'g';cnt[w.res]++;combo++;heal(p?3:2);best=Math.max(best,combo);
-    floats.push({x:fx,y:fy,txt:w.brk?'':w.c?(p?'완벽 회피!':'피했다!'):w.x===0?'그대로!':p?'완벽!':'통과',col:p?'#ffd36b':'#a8f0d4',life:1});if(w.brk)shatter(w);else w.flash=1;burst(fx,fy,w.brk?'#ffd23f':w.c?'#ffcf4a':Math.abs(w.x)===1?'#ff8a80':w.x?'#8ff0b8':'#ffffff',p);if(w.x!==0||w.c)chime(i);else if(actx&&master)tone(actx.currentTime,1318,.2,.07,'sine')}
+    floats.push({x:fx,y:fy,txt:w.brk?'':w.c||w.x===0?(p?'완벽':'통과'):p?'완벽':'통과',col:p?'#ffd36b':'#a8f0d4',life:1});if(w.brk)shatter(w);else w.flash=1;burst(fx,fy,w.brk?'#ffd23f':w.c?'#ffcf4a':Math.abs(w.x)===1?'#ff8a80':w.x?'#8ff0b8':'#ffffff',p);if(w.x!==0||w.c)chime(i);else if(actx&&master)tone(actx.currentTime,1318,.2,.07,'sine')}
   else{w.res='m';cnt.m++;combo=0;hurt(w.brk?20:12);shake=1;floats.push({x:fx,y:fy,txt:'부딪힘',col:'#ff9b92',life:1});if(actx)tone(actx.currentTime,90,.25,.3,'square')}
 }
 // 체력: 통과하면 조금 차고(완벽 +3, 통과 +2), 부딪히면 깎임(벽 -12, 오브 -8, 벽돌 벽 -20). 다 닳으면 게임 오버(연습·튜토리얼은 안 죽음)
@@ -929,13 +929,13 @@ function finish(){
   const bOpen=LEVELS.filter(l=>isOpen(l.id)).map(l=>l.id),bSk=SKINS.filter(skinOpen).map(k=>k.id);if(!PRAC)saveBest(mode,acc);
   const nLv=LEVELS.filter(l=>isOpen(l.id)&&!bOpen.includes(l.id)),nSk=SKINS.filter(k=>skinOpen(k)&&!bSk.includes(k.id)),nx={e1:'s1',s1:'e2',e2:'s2',s2:'s3',tri:'t2',t2:'t3',t3:'s3',s3:'s4',s4:'s5'}[mode];
   const av=ERRS.length?Math.round(ERRS.reduce((x,y)=>x+y,0)/ERRS.length*1000):null,avTxt=av===null?'-':Math.abs(av)<=10?'딱 맞음':av<0?(-av)+'ms 빠름':av+'ms 느림';
-  const T=tierOf(acc),head=acc===100?'완벽한 플레이!':cnt.m===0?'풀 콤보!':acc>=85?'실의 달인!':acc>=60?'잘 튕겼어요':'다시 도전',C=2*Math.PI*88;
+  const T=tierOf(acc),head=acc===100?'완벽한 플레이!':cnt.m===0?'풀 콤보!':acc>=85?'훌륭해요':acc>=60?'잘 튕겼어요':'다시 도전',C=2*Math.PI*88;
   const rows=[['완벽',cnt.p],['통과',cnt.g],['부딪힘',cnt.m],['최고 연속',best],['남은 체력',Math.round(HP)],['벽 + 오브',total],['평균 타이밍',avTxt]];
   panel.innerHTML=`<p class="rs-lv" style="color:${L.c}">${L.n}${PRAC?' · 연습'+(PR.sp<1?' '+PR.sp+'배':'')+(PR.mid?' 중간부터':''):''}</p>
   <h2 class="rs-h">${[...head].map((ch,i)=>`<span style="animation-delay:${.05+i*.06}s">${ch===' '?'&nbsp;':ch}</span>`).join('')}</h2>
   <div class="rs-ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="14"/><circle id="rsArc" cx="100" cy="100" r="88" fill="none" stroke="${L.c}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 100 100)"/></svg>
     <div class="rs-num"><b id="rsN">0</b><span>%</span><small>정확도</small></div><div class="rs-tier${T[1]==='P'?' p':''}" id="rsT" style="--tc:${T[2]}">${T[1]}</div></div>
-  <p class="rs-rec" id="rsRec">${rec?'최고 기록!':''}</p>
+  <p class="rs-rec" id="rsRec">${rec?'최고 기록':''}</p>
   <div class="rs-rows">${rows.map(([k,v],i)=>`<p style="animation-delay:${2+i*.12}s">${k} <b>${v}</b></p>`).join('')}</div>
   ${av!==null&&Math.abs(av)>=30&&ERRS.length>=8?`<p class="rs-tip">평균 ${Math.abs(Math.round(av))}ms ${av>0?'늦음':'빠름'}. 싱크를 다시 맞춰 보세요.</p>`:''}
   ${nLv.length||nSk.length?`<div class="rs-new">${nLv.map(l=>l.id==='s5'?`<span class="tease">어디선가 금 가는 소리가...</span>`:`<span>새 단계 열림: ${l.n}</span>`).join('')}${nSk.map(k=>`<span class="go" data-act="skins">새 구슬: ${k.n}</span>`).join('')}</div>`:''}
@@ -1124,7 +1124,7 @@ function draw(){pumpAudio();
     const tp=TITLE.tip;if(tp&&!TITLE.hit){const a=(performance.now()-tp.t0)/1000;if(a>3)TITLE.tip=null;else{
       const al=Math.min(1,a*5,(3-a)*2),D={play:[0,-1,'위로','플레이',cx,PY+PH+40],sync:[1,0,'오른쪽으로','싱크',cx-SX,by+SHh/2+34],set:[-1,0,'왼쪽으로','설정',cx+SX,by+SHh/2+34]}[tp.id];
       g.globalAlpha=al;g.font='19px Jua, sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle=LIGHT?'rgba(255,250,242,.9)':'rgba(10,18,32,.85)';
-      const msg='구슬을 '+D[2]+' 당겼다 놓아서 '+D[3]+'을(를) 맞혀요!';const m2=msg.replace('플레이을(를)','플레이를').replace('싱크을(를)','싱크를').replace('설정을(를)','설정을');
+      const msg='구슬을 '+D[2]+' 당겼다 놓아서 '+D[3]+'을(를) 맞히기';const m2=msg.replace('플레이을(를)','플레이를').replace('싱크을(를)','싱크를').replace('설정을(를)','설정을');
       const tw=g.measureText(m2).width/2+16,tx=Math.max(tw,Math.min(W-tw,D[4]));g.strokeText(m2,tx,D[5]);g.fillStyle='#ffd36b';g.fillText(m2,tx,D[5]);
       // 구슬에서 당기는 방향으로 깜박이는 화살표
       const L=60+20*Math.sin(a*8),ex=bX+D[0]*L,ey=bY+D[1]*L;g.strokeStyle='#ffd36b';g.lineWidth=4;g.setLineDash([7,5]);g.beginPath();g.moveTo(bX+D[0]*24,bY+D[1]*24);g.lineTo(ex,ey);g.stroke();g.setLineDash([]);
@@ -1240,8 +1240,8 @@ function draw(){pumpAudio();
     if(held&&!charged){const lv=level(Math.abs(py)>=Math.abs(px)||!TWO?py:px);if(lv){g.font='26px Jua, sans-serif';g.fillStyle=lv===2?'#ff8a80':'#8ff0b8';g.fillText(lv===2?'세게':'약하게',lbX-90,lbY+9)}}}
   audioWatch();
   if(PAUSED&&PAUSED.cd){const a=(performance.now()-PAUSED.cd)/1000,n=3-Math.floor(a/.5);if(n<=0){PAUSED=null;if(!FRZ)actx.resume()}else{const k=(a/.5)%1;g.globalAlpha=1-k*.6;g.font=`${Math.round(110*(1.3-k*.3))}px Jua, sans-serif`;g.textAlign='center';g.lineWidth=8;g.strokeStyle='rgba(10,18,32,.8)';g.strokeText(n,cx,by-R*1.2);g.fillStyle='#ffd36b';g.fillText(n,cx,by-R*1.2);g.globalAlpha=1}}
-  if(state==='play'&&!SPINMSG&&!PAUSED&&t/SPB+SHIFT>=(SPIN2?3.5:100.6)){SPINMSG=true;floats.push({x:Cx,y:H*.3,txt:SPIN2?'바깥 판이 돌아요!':'이제 진짜 돈다!',col:'#ff8ad8',life:1.8,big:1});if(actx&&master){const n=actx.currentTime;[0,4,7,12].forEach((m,i)=>tone(n+i*.07,mtof(62+m),.22,.08,'sawtooth'))}}
-  if(state==='play'&&!REVSEEN&&!PAUSED){const rw=walls.find(w=>w.om<0&&w.res===null&&(w.t-t)/SPB<3.4);if(rw){REVSEEN=true;floats.push({x:Cx,y:H*.3,txt:'반대로 돈다!',col:'#c9a2ff',life:1.8,big:1});if(actx&&master){const n=actx.currentTime;[12,7,4,0].forEach((m,i)=>tone(n+i*.07,mtof(72+m),.22,.08,'triangle'))}}}
+  if(state==='play'&&!SPINMSG&&!PAUSED&&t/SPB+SHIFT>=(SPIN2?3.5:100.6)){SPINMSG=true;if(actx&&master){const n=actx.currentTime;[0,4,7,12].forEach((m,i)=>tone(n+i*.07,mtof(62+m),.22,.08,'sawtooth'))}}
+  if(state==='play'&&!REVSEEN&&!PAUSED){const rw=walls.find(w=>w.om<0&&w.res===null&&(w.t-t)/SPB<3.4);if(rw){REVSEEN=true;if(actx&&master){const n=actx.currentTime;[12,7,4,0].forEach((m,i)=>tone(n+i*.07,mtof(72+m),.22,.08,'triangle'))}}}
   // 아래 가운데: 빠름/느림 타이밍 막대 (가운데 노란 칸 = 완벽)
   if(state==='play'&&beat>=0){const bw2=MOB()?Math.min(200,W*.46):Math.min(220,W*.3),x0=MOB()?cx:64+bw2/2,y0=MOB()?H-26:H-30,sc=bw2/2/.2,pn=performance.now();HE=HE.filter(h=>pn-h.at<3000);
     g.fillStyle=LIGHT?'rgba(27,38,56,.12)':'rgba(255,255,255,.12)';g.fillRect(x0-bw2/2,y0-3,bw2,6);g.fillStyle='rgba(255,211,107,.45)';g.fillRect(x0-OPERF*sc,y0-3,OPERF*2*sc,6);
@@ -1261,7 +1261,7 @@ function hitErr(t){if(state!=='play')return;let bd=null;for(const w of walls){if
   if(bd!==null&&Math.abs(bd)<=.35){HE.push({e:bd,at:performance.now()});ERRS.push(bd)}}
 function clickOrb(){const t=now();const o=orbs.find(o=>o.res===null&&Math.abs(t-o.t)<=OWIN);if(!o)return;buzz(16,0,120);
   const p=Math.abs(t-o.t)<=OPERF;o.res=p?'p':'g';heal(p?3:2);HE.push({e:t-o.t,at:performance.now()});ERRS.push(t-o.t);cnt[o.res]++;combo++;best=Math.max(best,combo);
-  floats.push({x:lbX,y:lbY,txt:p?'완벽!':'좋아',col:p?'#ffd36b':'#9fd0ff',life:1});burst(lbX,lbY,'#9fd0ff',p);
+  floats.push({x:lbX,y:lbY,txt:p?'완벽':'좋아',col:p?'#ffd36b':'#9fd0ff',life:1});burst(lbX,lbY,'#9fd0ff',p);
   // 오브 타격감(사용자: 와장창까진 아니고 화면 전체가 톡): 화면 살짝 앞으로 튀어나왔다 돌아옴 + 아주 잠깐 멈춤 + 옅은 번쩍 + 파란 고리 + 짧은 진동
   zoom=Math.max(zoom,p?.38:.24);shake=Math.max(shake,p?.32:.2);flashA=Math.max(flashA,p?.14:.08);pop=Math.max(pop,.7);if(p)hitStop=Math.max(hitStop,2);
   waves.push({x:lbX,y:lbY,r:14,life:p?1:.75,col:'#bfe4ff'});OPOPS.push({x:lbX,y:lbY,t0:performance.now(),p,dr:Array.from({length:p?9:7},(_,k)=>({a:k/(p?9:7)*Math.PI*2+Math.random()*.4,v:.8+Math.random()*.5}))});buzz(p?28:18,0,p?150:110);
@@ -1577,7 +1577,7 @@ function bossReveal(){const card=panel.querySelector('.lc.boss.hid');if(!card||s
     setTimeout(()=>{if(!alive())return;shake(14,450);const b=card.getBoundingClientRect();
       for(let i=0;i<18;i++){const s2=i%2?1:-1,d=el('div',`left:${b.left+b.width/2+s2*b.width*.3}px;top:${b.bottom-6}px;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;border-radius:50%;background:rgba(255,190,235,.75)`);
         d.animate([{transform:'translate(0,0)',opacity:.9},{transform:`translate(${s2*(40+Math.random()*110)}px,${-10-Math.random()*40}px) scale(.3)`,opacity:0}],{duration:600+Math.random()*400,easing:'ease-out',fill:'forwards'})}
-      const ban=el('div',`left:0;right:0;top:${b.bottom+26}px;text-align:center;font:400 38px Jua,sans-serif;color:#ff8ad8;text-shadow:0 0 18px rgba(255,138,216,.8),0 3px 0 #3a1240`);ban.textContent='보스 스테이지 등장!';
+      const ban=el('div',`left:0;right:0;top:${b.bottom+26}px;text-align:center;font:400 38px Jua,sans-serif;color:#ff8ad8;text-shadow:0 0 18px rgba(255,138,216,.8),0 3px 0 #3a1240`);ban.textContent='보스 스테이지';
       ban.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.15)',opacity:1,offset:.15},{transform:'scale(1)',opacity:1,offset:.25},{opacity:1,offset:.8},{opacity:0}],{duration:2600,fill:'forwards'});
       setTimeout(()=>{clean();if(alive()||card.isConnected){LS('pluck-boss','1');panel.querySelectorAll('.lc.hid').forEach(c=>c.classList.remove('hid'));if(state==='card'&&card.isConnected)selLv(LEVELS.findIndex(l=>l.id==='s5'))}},2400)},370)},1350)}
 
@@ -1670,7 +1670,7 @@ function lvPlayLabel(){const bt=document.getElementById('lvplay');if(!bt)return;
 // 안내: 맞힐 곳 반대쪽으로 당기라는 화살표(마우스로 누르면 나옴)
 function lvTip(el){if(!LB)return;const [hx,hy]=lbHome();el=el||document.getElementById('lvplay');if(!el)return;const r=el.getBoundingClientRect(),tx=r.left+r.width/2-hx,ty=r.top+r.height/2-hy,d=Math.hypot(tx,ty)||1;
   const nm=el.id==='lvplay'?'버튼':el.classList.contains('lvarr')?'화살표':'구슬',dw=Math.abs(tx)>Math.abs(ty)?(tx>0?'왼쪽':'오른쪽'):(ty>0?'위':'아래');
-  LB.tip={t:performance.now(),ux:-tx/d,uy:-ty/d,msg:`구슬을 ${dw}로 당겼다 놓아서 ${nm}${nm==="화살표"?"를":"을"} 맞혀요!`};
+  LB.tip={t:performance.now(),ux:-tx/d,uy:-ty/d,msg:`구슬을 ${dw}로 당겼다 놓아서 ${nm}${nm==="화살표"?"를":"을"} 맞히기`};
   el.animate([{translate:'0 0'},{translate:'0 4px'},{translate:'0 -2px'},{translate:'0 0'}],{duration:260});blip(330,.1,.07,'triangle');blip(262,.14,.06,'triangle',.07)}
 function lvPlayHit(){launch()}
 function invHit(j,el){const k=SKINS[j];LB.hov=null;invInfo(j);
@@ -1960,7 +1960,7 @@ function calStart(){calKill();const o=sfxOut(),spb=60/88,n0=actx.currentTime+.6;
   panel.querySelectorAll('#calD i').forEach(d=>d.className='');panel.querySelector('#calM').textContent='세는 중... 4';
   const b=panel.querySelector('#calB'),m=panel.querySelector('#calM');
   (function loop(){if(!CAL||!CAL.run)return;const u=(actx.currentTime-(actx.outputLatency||0)-CAL.n0)/spb,k=Math.floor(u),ph=u-k;
-    if(u>=0&&k<16){b.style.transform=`scale(${1+.35*Math.max(0,1-ph*4)})`;b.classList.toggle('pre',k<4);if(k<4)m.textContent='세는 중... '+(4-k);else if(!CAL.taps.length)m.textContent='따라 눌러요!'}
+    if(u>=0&&k<16){b.style.transform=`scale(${1+.35*Math.max(0,1-ph*4)})`;b.classList.toggle('pre',k<4);if(k<4)m.textContent='세는 중... '+(4-k);else if(!CAL.taps.length)m.textContent='따라 누르기'}
     if(u>16.6){calEnd();return}requestAnimationFrame(loop)})()}
 function calTap(){if(!CAL||!CAL.run)return;const tt=actx.currentTime-(actx.outputLatency||0),u=(tt-CAL.n0)/CAL.spb,k=Math.round(u);
   if(k<4||k>15)return;const e=(u-k)*CAL.spb;if(Math.abs(e)>CAL.spb*.45||CAL.taps.some(x=>x.k===k))return;CAL.taps.push({k,e});
@@ -2007,7 +2007,7 @@ async function recStart(){if(!CU)return;try{await cuBuf()}catch(e){return}if(REC
   const o=sfxOut(),src=actx.createBufferSource();src.buffer=CU.buf;src.connect(o);const st=actx.currentTime+.5;src.start(st);
   const R0=REC={run:1,src,st,taps:[],dur:CU.buf.duration};
   panel.querySelector('#recRow').innerHTML='<button data-act="recstop">여기까지</button><button class="ghost" style="color:#fff" data-act="recgo">처음부터 다시</button>';
-  const p=panel.querySelector('#recP');panel.querySelector('#recM').textContent='노래에 맞춰 클릭!';
+  const p=panel.querySelector('#recP');panel.querySelector('#recM').textContent='노래에 맞춰 클릭';
   (function loop(){if(REC!==R0||!R0.run)return;const u=(actx.currentTime-R0.st)/R0.dur;p.style.width=Math.max(0,Math.min(100,u*100))+'%';if(u>=1){recEnd();return}requestAnimationFrame(loop)})()}
 function recTap(){if(!REC||!REC.run)return;const s=actx.currentTime-(actx.outputLatency||0)-REC.st-offset();if(s<0)return;REC.taps.push(s);
   const m=panel.querySelector('#recM');if(m)m.textContent='벽 '+REC.taps.length+'개';const b=panel.querySelector('#recB');if(b)b.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:180})}
