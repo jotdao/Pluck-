@@ -1232,6 +1232,10 @@ function draw(){pumpAudio();
       const o=FRZ.o;let sub='';if(FRZ.kind==='pull'&&o){if(o.brk)sub='잡은 채로 위아래나 좌우로 흔들어 게이지 채우기';else if(o.c)sub='아무 쪽으로나 당기기';else{const U=AXU[o.ax]||AXU.v,sg=-Math.sign(o.x),dir=U[1]?(sg<0?'위로':'아래로'):(sg<0?'왼쪽으로':'오른쪽으로');sub=`구슬을 잡고 ${dir} ${Math.abs(o.x)>=1?'세게(빨간 눈금 넘게)':'약하게(빨간 눈금 전까지)'} 당기기`}}
       else if(FRZ.kind==='rel')sub=held?'손을 떼서 튕기기':'구슬을 당겼다가 손 떼기';else if(FRZ.kind==='clk')sub='튕기지 말고 한 번 누르기';
       if(sub){sub=TX(sub);g.font=`${MOB()?15:17}px "Noto Sans KR", sans-serif`;g.lineWidth=5;g.strokeStyle='rgba(10,18,32,.9)';g.strokeText(sub,Cx,yy+34);g.fillStyle='#fff';g.fillText(sub,Cx,yy+34)}g.restore()}
+    // 잘못 당기면 바로 알려 주기(사용자: 살살 당겨야 할 때 세게 당기면 알려 줘)
+    if(state==='play'&&held&&!charged){const w=walls.find(w=>w.res===null&&w.x&&!w.c&&!w.brk&&(w.t-t)/SPB<2.2&&(w.t-t)/SPB>-.1);if(w){const U=AXU[w.ax]||AXU.v,p=px*U[0]+py*U[1],lv=level(p),need=Math.abs(w.x)>=1?2:1;
+      const msg=!lv?'':Math.sign(p)!==-Math.sign(w.x)?'반대쪽으로 당기기':lv>need?'너무 세요. 살살 당기기':lv<need?'더 세게 당기기':'';
+      if(msg){g.save();g.font=`${MOB()?20:24}px "Noto Sans KR", sans-serif`;g.font='800 '+g.font;g.textAlign='center';g.lineWidth=6;g.strokeStyle='rgba(10,18,32,.9)';const y2=lbY+(MOB()?80:96);g.strokeText(msg,Cx,y2);g.fillStyle='#ff8a80';g.fillText(msg,Cx,y2);g.restore()}}}
     // 당기는 세기 글자 (튜토리얼에서만)
     if(held&&!charged){const lv=level(Math.abs(py)>=Math.abs(px)||!TWO?py:px);if(lv){g.font='26px Jua, sans-serif';g.fillStyle=lv===2?'#ff8a80':'#8ff0b8';g.fillText(lv===2?'세게':'약하게',lbX-90,lbY+9)}}}
   audioWatch();
