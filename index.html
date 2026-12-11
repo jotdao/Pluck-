@@ -741,9 +741,15 @@ function hat(t,vol){if(DEFER)return defer(t,hat,arguments);const s=actx.createBu
 function harmMidi(strong){const tn=now(),tb=tn/SPB,w=walls.find(x=>!x.brk&&x.res===null&&x.t>tn-.15*SPB),wb=w?w.b:tb+OUT,
     c=((Math.floor((wb+SHIFT-LEAD)/4)%4)+4)%4,ch=(SONG.ch[c]||SONG.ch[0]).slice(0,3),pcs=ch.map(n=>n%12);
   let m=null,best=-1e9;for(const n of MELNOW){const nb=n.b-SHIFT;if(nb<=wb+.01&&nb>best){best=nb;m=n.n}}
-  let hi=m!=null?m-12:ch[2];while(hi>74)hi-=12;while(hi<57)hi+=12;if(strong)return hi;
-  for(let k=hi-3;k>=40;k--)if(pcs.includes(k%12))return k;return hi-12}
-function twang(strong,vert){if(!actx||!master)return;const t=actx.currentTime,f=state==='play'&&SONG&&SONG.ch&&walls.length?mtof(harmMidi(strong)):(strong?262:196)*(vert?1:1.5),o=actx.createOscillator(),lp=actx.createBiquadFilter(),v=actx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*1.03,t);o.frequency.exponentialRampToValueAtTime(f,t+.06);lp.type='lowpass';lp.frequency.setValueAtTime(3800,t);lp.frequency.exponentialRampToValueAtTime(420,t+.45);v.gain.setValueAtTime(.22,t);v.gain.exponentialRampToValueAtTime(.0001,t+.6);o.connect(lp).connect(v).connect(master);o.start(t);o.stop(t+.65)}
+  // 세게 = 높은 음역(67~79), 살살 = 낮은 음역(60 이하, 세게보다 최소 한 옥타브 아래). 사용자: 높고 낮음이 확실히 구분되게
+  let hi=m!=null?m:ch[2];while(hi>79)hi-=12;while(hi<67)hi+=12;if(strong)return hi;
+  for(let k=Math.min(60,hi-12);k>=43;k--)if(pcs.includes(k%12))return k;return hi-19}
+function twang(strong,vert){if(!actx||!master)return;const t=actx.currentTime,f=state==='play'&&SONG&&SONG.ch&&walls.length?mtof(harmMidi(strong)):(strong?440:131)*(vert?1:1.5),o=actx.createOscillator(),lp=actx.createBiquadFilter(),v=actx.createGain();
+  // 세게: 밝고 쨍한 톱니+한 옥타브 위 겹침, 길게 / 살살: 둥근 삼각파, 어둡고 짧게
+  if(strong){o.type='sawtooth';o.frequency.setValueAtTime(f*1.04,t);o.frequency.exponentialRampToValueAtTime(f,t+.05);lp.type='lowpass';lp.frequency.setValueAtTime(6000,t);lp.frequency.exponentialRampToValueAtTime(700,t+.55);v.gain.setValueAtTime(.24,t);v.gain.exponentialRampToValueAtTime(.0001,t+.75);
+    const o2=actx.createOscillator(),v2=actx.createGain();o2.type='square';o2.frequency.value=f*2;v2.gain.setValueAtTime(.05,t);v2.gain.exponentialRampToValueAtTime(.0001,t+.3);o2.connect(v2).connect(lp);o2.start(t);o2.stop(t+.32)}
+  else{o.type='triangle';o.frequency.setValueAtTime(f*1.01,t);o.frequency.exponentialRampToValueAtTime(f,t+.08);lp.type='lowpass';lp.frequency.setValueAtTime(1500,t);lp.frequency.exponentialRampToValueAtTime(300,t+.35);v.gain.setValueAtTime(.34,t);v.gain.exponentialRampToValueAtTime(.0001,t+.45)}
+  o.connect(lp).connect(v).connect(master);o.start(t);o.stop(t+.8)}
 const mtof=m=>440*2**((m-69)/12),bass=[45,41,48,43],chords=[[69,72,76],[65,69,72],[67,72,76],[67,71,74]];
 function freshMaster(){if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();noiseBuf=actx.createBuffer(1,actx.sampleRate*.1|0,actx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   actx.resume();if(master)master.disconnect();master=actx.createGain();master.gain.value=.7*VOL;master.connect(actx.destination)}
@@ -2257,7 +2263,7 @@ function showGfxPick(){stopAll();state='card';ov.className='';panel.className='p
 function firstFlow(){if(LS('pluck-gfx')===null){showGfxPick();return}if(LS('pluck-synced')||LS('pluck-off')!==null){showTitle();showNews()}else showSync(true)}
 // 업데이트 소식(사용자 요청): 게임을 켰을 때 바뀐 점을 짧게 보여 주고, 닫으면 다음 업데이트(NEWS.v가 바뀔 때)까지 안 뜸.
 // 고칠 때마다 v와 목록을 새로 씀. 처음 하는 사람(튜토리얼 전)에게는 띄우지 않고 본 걸로 침. 이스터에그는 적지 않음
-const NEWS={v:'2026-12-11e',items:['튜토리얼이 나뉘었어요. 처음엔 기본만 하고, 새 기믹은 그 기믹이 처음 나오는 레벨 바로 앞에서 알려 줘요','새 구슬 지구·화성·태양: 모드마다 모든 레벨을 S 이상 받으면 열려요']};
+const NEWS={v:'2026-12-11f',items:['세게 튕긴 소리는 높고 밝게, 살살 튕긴 소리는 낮고 둥글게 확실히 나뉘었어요','튜토리얼이 나뉘었어요. 처음엔 기본만 하고, 새 기믹은 그 기믹이 처음 나오는 레벨 바로 앞에서 알려 줘요','새 구슬 지구·화성·태양: 모드마다 모든 레벨을 S 이상 받으면 열려요']};
 function showNews(){if(LS('pluck-news')===NEWS.v)return;if(!LS('pluck-tut')){LS('pluck-news',NEWS.v);return}const st=document.getElementById('stage');if(!st||st.querySelector('.news'))return;
   const d=document.createElement('div');d.className='news';d.innerHTML=`<div class="newsc"><b>새로 바뀐 점</b><ul>${NEWS.items.map(t=>`<li>${t}</li>`).join('')}</ul><button data-x="1">닫기</button></div>`;
   d.addEventListener('pointerdown',e=>e.stopPropagation());d.querySelector('button').onclick=()=>{LS('pluck-news',NEWS.v);d.classList.add('out');setTimeout(()=>d.remove(),250);blip(660,.08,.06,'triangle')};st.appendChild(d)}
