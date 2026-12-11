@@ -845,6 +845,7 @@ function begin(ws,os,used,two,end){OPERF=!TUT&&(HARD(mode)||BOSSY(mode))?.06:.1;
 SONGS.s6=SONGS.s5;SONGS.e1={...SONGS.s1,name:'첫 걸음'};SONGS.e2={...SONGS.s2,name:'옆걸음'};
 function start(m){
   if(m)mode=m;if(mode==='cu'){startCu();return}
+  if(lesPend(mode).length){tutStart(lesPend(mode)[0],mode);return}// 이 레벨에서 처음 나오는 기믹은 바로 앞에서 튜토리얼로
   TUT=null;tutMsg=null;PRAC=!!PR.on;if(!PR.on){PR.sp=1;PR.mid=0}SHIFT=PR.mid?(BOSSY(mode)?64:32):0;BPM=TEMPO[mode]*PR.sp;SPB=60/BPM;SONG=SONGS[mode==='s6'?'s5':mode];STAY=(HARD(mode)||BOSSY(mode))?.06:.22;BACK=(HARD(mode)||BOSSY(mode))?.22:.3;ARENA=BOSSY(mode);SPIN2=mode==='s6';REVSEEN=false;SPINMSG=!BOSSY(mode);
   const pick=(b,ax)=>TAX.includes(ax)?ax+(((Math.floor(b)*3)%5)<2?'0':'1'):ax==='v'?(((Math.floor(b)*5)%7)<3?'L':'Rt'):(((Math.floor(b)*3)%5)<2?'T':'B');
   const G=genChart(mode);MELNOW=G.mel;
@@ -1135,7 +1136,7 @@ function draw(){pumpAudio();
    if(dt>0){LV.vx=(nx-LV.x)/dt;LV.vy=(ny-LV.y)/dt}LV.x=nx;LV.y=ny}
   const vbX=cx+LV.x*RX,vbY=by+LV.y*RR,vSp=Math.hypot(LV.vx*RX,LV.vy*RR);lbX=vbX;lbY=vbY;
   TRAIL.push([vbX,vbY,vSp]);if(TRAIL.length>7)TRAIL.shift();
-  const RT=ARENA&&(state==='play'||state==='over')?(SPIN2?rot6At:rotAt)(Math.max(0,t/SPB+SHIFT)):0,RQ=SPIN2?Math.round(RT/(Math.PI/2))*(Math.PI/2):RT;CUR_RT=RQ;rePull();const RC=Math.cos(RT),RS=Math.sin(RT),scr=(x,y)=>[cx+(x-cx)*RC-(y-by)*RS,by+(x-cx)*RS+(y-by)*RC];
+  const RT=ARENA&&(state==='play'||state==='over')?(ROTL||(SPIN2?rot6At:rotAt))(Math.max(0,t/SPB+SHIFT)):0,RQ=SPIN2?Math.round(RT/(Math.PI/2))*(Math.PI/2):RT;CUR_RT=RQ;rePull();const RC=Math.cos(RT),RS=Math.sin(RT),scr=(x,y)=>[cx+(x-cx)*RC-(y-by)*RS,by+(x-cx)*RS+(y-by)*RC];
   g.save();g.translate(sh,sh*.7);if(RT){g.translate(cx,by);g.rotate(RT);g.translate(-cx,-by)}if(zoom>0){const z=1+zoom*.09;g.translate(lbX,lbY);g.scale(z,z);g.translate(-lbX,-lbY);zoom=Math.max(0,zoom-.06)}
   const hv=!two||Math.abs(py)>=Math.abs(px),hl=held?level(TRI()?triPick(px,py).s:hv?py:px):0;
   const bw=walls.find(w=>w.brk&&w.res===null&&(w.t-t)/SPB<3.2&&(w.t-t)/SPB>-.2);
@@ -1304,12 +1305,12 @@ function draw(){pumpAudio();
   if(TUT&&(state==='play'||state==='free')){
     tutFreeze(t);
     tutGuide(t,two);
-    g.textAlign='left';g.font='14px "Noto Sans KR", sans-serif';g.fillStyle='rgba(255,211,107,.9)';g.fillText('튜토리얼 '+(TUT.i+1)+' / '+TSTEPS.length,state==='play'?66:16,26);g.textAlign='center';
+    g.textAlign='left';g.font='14px "Noto Sans KR", sans-serif';g.fillStyle='rgba(255,211,107,.9)';g.fillText('튜토리얼'+(TUT.les?' · '+LESN[TUT.les]:'')+' '+(TUT.i+1)+' / '+TSTEPS.length,state==='play'?66:16,26);g.textAlign='center';
     // 멈춘 순간: 지금 놓기 / 지금 클릭
     if(FRZ&&FRZ.kind!=='intro'){const pu=.5+.5*Math.sin(performance.now()/160),tx=FRZ.kind==='clk'?TX('지금 클릭'):FRZ.kind==='pull'?(FRZ.o&&FRZ.o.brk?'지금 흔들기':'지금 당기기'):'지금 놓기';g.save();g.font=`${Math.round(Math.min(48,W/9))}px Jua, sans-serif`;g.textAlign='center';g.lineWidth=7;g.strokeStyle='rgba(10,18,32,.85)';
       const yy=lbY-(MOB()?160:180);g.strokeText(tx,Cx,yy);g.fillStyle=`rgba(255,${211+44*pu|0},${107+148*pu|0},1)`;g.fillText(tx,Cx,yy);
       // 무엇을 할지 한 줄 더(사용자: '지금 놓기'만 뜨면 뭘 하라는지 모름)
-      const o=FRZ.o;let sub='';if(FRZ.kind==='pull'&&o){if(o.brk)sub='잡은 채로 위아래나 좌우로 흔들어 게이지 채우기';else if(o.c)sub='아무 쪽으로나 당기기';else{const U=AXU[o.ax]||AXU.v,sg=-Math.sign(o.x),dir=U[1]?(sg<0?'위로':'아래로'):(sg<0?'왼쪽으로':'오른쪽으로');sub=`구슬을 잡고 ${dir} ${Math.abs(o.x)>=1?'세게(빨간 눈금 넘게)':'약하게(빨간 눈금 전까지)'} 당기기`}}
+      const o=FRZ.o;let sub='';if(FRZ.kind==='pull'&&o){if(o.brk)sub='잡은 채로 위아래나 좌우로 흔들어 게이지 채우기';else if(o.c)sub='아무 쪽으로나 당기기';else{const U=AXU[o.ax]||AXU.v,sg=-Math.sign(o.x),dx=sg*U[0],dy=sg*U[1],dir=[Math.abs(dx)>.3?(dx<0?'왼쪽':'오른쪽'):'',Math.abs(dy)>.3?(dy<0?'위':'아래'):''].filter(Boolean).join(' ')+'로';sub=`구슬을 잡고 ${dir} ${Math.abs(o.x)>=1?'세게(빨간 눈금 넘게)':'약하게(빨간 눈금 전까지)'} 당기기`}}
       else if(FRZ.kind==='rel')sub=held?'손을 떼서 튕기기':'구슬을 당겼다가 손 떼기';else if(FRZ.kind==='clk')sub='튕기지 말고 한 번 누르기';
       if(sub){sub=TX(sub);g.font=`${MOB()?15:17}px "Noto Sans KR", sans-serif`;g.lineWidth=5;g.strokeStyle='rgba(10,18,32,.9)';g.strokeText(sub,Cx,yy+34);g.fillStyle='#fff';g.fillText(sub,Cx,yy+34)}g.restore()}
     // 잘못 당기면 바로 알려 주기(사용자: 살살 당겨야 할 때 세게 당기면 알려 줘)
@@ -1430,7 +1431,7 @@ const pracHtml=()=>{const on=pracOn(),opt=(a,v,t,cur)=>`<button class="pk${cur?'
   (on?`<div class="pbox"><div class="pcell"><span>속도</span><div class="pks">${[1,.75,.5].map(v=>opt('sp',v,v===1?'보통':v+'배',PR.sp===v)).join('')}</div></div><div class="pcell"><span>시작</span><div class="pks">${opt('from',0,'처음',!PR.mid)+opt('from',1,'중간',!!PR.mid)}</div></div></div>`:'')+
   `<button class="pgo" data-act="launch">${on?'연습 시작':'플레이'}</button></div>`};
 function pracSync(){panel.querySelectorAll('.pwrap').forEach(e=>{e.outerHTML=pracHtml()});blip(700,.06,.06,'triangle')}
-function stopAll(){frzKill();SCHQ=[];SCHI=0;ARENA=false;SPIN2=false;CUR_RT=0;MELNOW=[];SHIFT=0;PRAC=false;REVSEEN=true;SPINMSG=true;if(REC){REC.run=0;try{REC.src.stop()}catch(_){}REC=null}if(PAUSED){PAUSED=null;if(actx)actx.resume()}TITLE=null;calKill();if(CAL)CAL.run=0;CAL=null;if(master)master.disconnect();master=null;walls=[];orbs=[];TUT=null;tutMsg=null;resetRun();TWO=false;USED=[]}
+function stopAll(){frzKill();ROTL=null;SCHQ=[];SCHI=0;ARENA=false;SPIN2=false;CUR_RT=0;MELNOW=[];SHIFT=0;PRAC=false;REVSEEN=true;SPINMSG=true;if(REC){REC.run=0;try{REC.src.stop()}catch(_){}REC=null}if(PAUSED){PAUSED=null;if(actx)actx.resume()}TITLE=null;calKill();if(CAL)CAL.run=0;CAL=null;if(master)master.disconnect();master=null;walls=[];orbs=[];TUT=null;tutMsg=null;resetRun();TWO=false;USED=[]}
 // 로고를 때리는 손맛: 구슬이 튕겨 돌아오고, 맞은 자리 근처 글자일수록 세게 날아갔다 돌아옴
 function logoHit(lg,hx,ly,t){
   const cur=fpos(flY,t);flY={t,from:cur!==null?cur:-1,to:0};
@@ -1890,7 +1891,7 @@ function tutFreeze(t){if(state!=='play'||PAUSED||!TUT||!actx)return;if(FRZ){if(F
   if(it[2]==='pull'&&pullOk(it[0]))return;
   if(it[2]==='rel'&&lastRel!==null&&t-lastRel>=0&&t-lastRel<.45*SPB)return;
   frz(it[2],t,it[0])}
-const TW=(b,x,o={})=>{const ax=o.ax||'h';return{b,t:b*SPB,ax,x,c:!!o.c,brk:!!o.brk,res:null,pv:ax==='h'?(Math.floor(b)%2?'B':'T'):(Math.floor(b)%2?'Rt':'L')}};
+const TW=(b,x,o={})=>{const ax=o.ax||'h';return{b,t:b*SPB,ax,x,c:!!o.c,brk:!!o.brk,om:o.om||1,res:null,pv:TAX.includes(ax)?ax+(Math.floor(b)%2?'1':'0'):ax==='h'?(Math.floor(b)%2?'B':'T'):(Math.floor(b)%2?'Rt':'L')}};
 const TO=(b,pos=0,ax='h')=>({b,t:b*SPB,ax,pos,res:null,pv:ax==='h'?(Math.floor(b)%2?'B':'T'):(Math.floor(b)%2?'Rt':'L')});
 const VT=['T','B'];
 // 튜토리얼 안내 연출: 반투명 '유령 손가락'이 먼저 시범을 보이고, 벽이 오면 당길 방향·세기를 화살표로 미리 보여 줌
@@ -1917,12 +1918,13 @@ function tutGuide(t,two){const st=TSTEPS[TUT.i];if(!st||TUT.busy)return;const P=
       const tx=ok?'지금 놓기':z==='weak'?'빨간 눈금 전까지':'빨간 눈금 넘게';g.strokeText(tx,cx,by+R*.62);g.fillText(tx,cx,by+R*.62);g.restore()}
     return}
   if(state==='play'&&st.auto){const w=walls.find(w=>w.res===null&&!w.brk&&(w.t-t)/SPB>-.1&&(w.t-t)/SPB<2.6),o=orbs.find(o=>o.res===null&&(o.t-t)/SPB>-.1&&(o.t-t)/SPB<1.2);
-    if(w){const d=(w.t-t)/SPB,a=Math.min(1,(2.6-d)/.8),vert=w.ax==='h',ux=vert?0:1,uy=vert?1:0;
+    if(w){const d=(w.t-t)/SPB,a=Math.min(1,(2.6-d)/.8),U0=AXU[w.ax]||AXU.h,rc=Math.cos(CUR_RT||0),rs=Math.sin(CUR_RT||0),ux=U0[0]*rc-U0[1]*rs,uy=U0[0]*rs+U0[1]*rc;
       if(w.c){for(const s of [-1,1])guideArrow(cx+ux*s*26,by+uy*s*26,cx+ux*s*90,by+uy*s*90,'#ffcf4a',s>0?'아무 쪽':'',a)}
       else if(!w.x){g.save();g.globalAlpha=a;g.font='22px Jua, sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(10,18,32,.85)';g.fillStyle='#fff';g.strokeText('그대로',cx,by-46);g.fillText('그대로',cx,by-46);g.restore()}
       else{const s=-Math.sign(w.x),strong=Math.abs(w.x)>=1,len=strong?140:80;if(!held||d<.9)guideArrow(cx+ux*s*28,by+uy*s*28,cx+ux*s*len,by+uy*s*len,strong?'#ff6b5e':'#7fe0a6',FRZ?'':strong?'세게':'약하게',a)}}
     if(o&&!(w&&Math.abs(w.t-o.t)<.01&&false)){const d=(o.t-t)/SPB;if(d<.6){const v=1-d/.6;g.save();g.strokeStyle='#7cc8ff';g.lineWidth=3;g.globalAlpha=v;g.beginPath();g.arc(cx+(o.ax==='h'?0:o.pos*R),by+(o.ax==='h'?o.pos*R:0),18+(1-v)*20,0,7);g.stroke();g.restore()}}}}
-const TSTEPS=[
+// 튜토리얼(사용자 2026-12-11 최종 모습): 처음엔 기본만(TBASE). 레벨에서 처음 나오는 기믹은 그 레벨을 시작하기 직전에 짧은 튜토리얼(LES)로 알려 주고 바로 그 레벨로
+const TBASE=[
  {free:1,g:'press',t:'구슬 누르고 있기',s:'아무 키도 돼요',done:e=>e==='grab',quick:1},
  {free:1,g:{d:1,z:'any'},t:'아래로 끌기',s:'',done:(e,v,d)=>e==='pull'&&v>=1&&d>0,quick:1},
  {free:1,g:'release',t:'놓기',s:'당긴 반대쪽으로 튕겨요',done:(e,v)=>e==='pluck'&&v>=1},
@@ -1933,25 +1935,61 @@ const TSTEPS=[
  {intro:['초록색 벽','약하게 당기기'],t:'초록색 벽: 약하게',s:'',need:3,auto:1,mk:()=>[[TW(6,.5),TW(8,.5),TW(10,-.5),TW(12,-.5)],[]]},
  {intro:['빨간색 벽','세게 당기기'],t:'빨간색 벽: 세게',s:'',need:3,auto:1,mk:()=>[[TW(6,1),TW(8,1),TW(10,-1),TW(12,-1)],[]]},
  {intro:['화살표 없이','초록색 = 약하게, 빨간색 = 세게'],t:'색 보고 세기 고르기',s:'',need:3,mk:()=>[[TW(6,.5),TW(8,.5),TW(10,-1),TW(12,-1)],[]]},
+];
+const A4=['L','Rt','T','B'],TAXS=TAX.flatMap(k=>[k+'0',k+'1']);
+const LES={
+ wf:[
  {intro:['하얀 벽','그대로 두기'],t:'하얀 벽: 그대로',s:'',need:2,auto:1,mk:()=>[[TW(6,0),TW(8,0),TW(10,0)],[]]},
  {intro:['펜스','방향, 세기 상관없이 튕기기만 하면 돼요'],t:'펜스: 튕기기만',s:'',need:2,auto:1,mk:()=>[[TW(6,0,{c:1}),TW(8,0,{c:1}),TW(10,0,{c:1})],[]]},
- {free:1,two:1,t:'좌우로 당겼다 놓기',s:'옆에서 오는 벽은 좌우로',done:(e,v,d)=>e==='pluck'&&v>=1&&Math.abs(d)===2},
- {intro:['옆에서 오는 벽','좌우로 튕기기'],t:'좌우로 튕기기',s:'',need:3,two:1,auto:1,mk:()=>[[TW(6,.5,{ax:'v'}),TW(8,.5,{ax:'v'}),TW(10,-.5,{ax:'v'}),TW(12,-.5,{ax:'v'})],[]]},
- {intro:['파란 오브','구슬에 닿을 때 클릭'],t:'오브: 클릭',s:'튕기지 않기',need:3,auto:1,mk:()=>[[],[TO(6),TO(8),TO(10),TO(12)]]},
- {intro:['구멍 안 오브','튕기고, 닿을 때 클릭'],t:'튕기고 클릭',s:'',need:3,auto:1,mk:()=>[[TW(6,.5),TW(8,.5),TW(10,-.5),TW(12,-.5)],[TO(6,.5),TO(8,.5),TO(10,-.5),TO(12,-.5)]]},
  {free:1,g:'shake',t:'잡은 채로 흔들기',s:'게이지가 찰 때까지',done:e=>e==='charged',quick:1},
  {free:1,g:'release',t:'놓아서 임팩트',s:'당긴 반대쪽으로 나가요',done:e=>e==='super'},
  {intro:['소행성','구멍이 없어서 임팩트로만 부서져요. 화면이 보라색으로 변하기 시작하면 좌우나 상하로 흔들어 게이지를 채우고, 세 번째 박자에 놓기'],t:'흔들어서 게이지 채우기',s:'세 번째 박자에 놓기',need:1,mk:()=>[[TW(9,0,{brk:1}),TW(15,0,{brk:1})],[]]},
-];
-function tutStart(){stopAll();SONG=SONGS.tut;BPM=60;SPB=60/BPM;STAY=.22;BACK=.3;ov.className='';TUT={i:0,busy:false};state='card';tutStep()}
+ ],
+ side:[
+ {free:1,two:1,t:'좌우로 당겼다 놓기',s:'옆에서 오는 벽은 좌우로',done:(e,v,d)=>e==='pluck'&&v>=1&&Math.abs(d)===2},
+ {intro:['옆에서 오는 벽','좌우로 튕기기'],t:'좌우로 튕기기',s:'',need:3,two:1,auto:1,mk:()=>[[TW(6,.5,{ax:'v'}),TW(8,.5,{ax:'v'}),TW(10,-.5,{ax:'v'}),TW(12,-.5,{ax:'v'})],[]]},
+ ],
+ mix:[
+ {intro:['사방에서','위아래 벽과 옆 벽이 섞여 와요'],t:'벽 방향 보고 당기기',s:'',need:3,two:1,auto:1,axes:A4,mk:()=>[[TW(6,.5),TW(8,.5,{ax:'v'}),TW(10,-.5),TW(12,-.5,{ax:'v'})],[]]},
+ {intro:['화살표 없이','방향과 색 보고 당기기'],t:'방향·색 보고 당기기',s:'',need:3,two:1,axes:A4,mk:()=>[[TW(6,1,{ax:'v'}),TW(8,-.5),TW(10,.5,{ax:'v'}),TW(12,-1)],[]]},
+ ],
+ orb:[
+ {intro:['파란 오브','구슬에 닿을 때 클릭'],t:'오브: 클릭',s:'튕기지 않기',need:3,auto:1,mk:()=>[[],[TO(6),TO(8),TO(10),TO(12)]]},
+ {intro:['구멍 안 오브','튕기고, 닿을 때 클릭'],t:'튕기고 클릭',s:'',need:3,auto:1,mk:()=>[[TW(6,.5),TW(8,.5),TW(10,-.5),TW(12,-.5)],[TO(6,.5),TO(8,.5),TO(10,-.5),TO(12,-.5)]]},
+ ],
+ rev:[
+ {intro:['반대로 도는 벽','반대쪽에서 돌아와요. 튕기는 건 같아요'],t:'반대로 도는 벽',s:'',need:3,auto:1,mk:()=>[[TW(6,.5,{om:-1}),TW(8,.5,{om:-1}),TW(10,-.5,{om:-1}),TW(12,-.5,{om:-1})],[]]},
+ ],
+ tri:[
+ {intro:['tri-pluck','실이 세 갈래예요. 벽이 오는 쪽 구멍으로 튕기기'],t:'세 방향',s:'',need:3,two:1,auto:1,axes:TAXS,mk:()=>[[TW(6,.5,{ax:'ta'}),TW(8,.5,{ax:'tb'}),TW(10,.5,{ax:'tc'}),TW(12,-.5,{ax:'ta'})],[]]},
+ {intro:['화살표 없이','방향과 색 보고 당기기'],t:'방향·색 보고 당기기',s:'',need:3,two:1,axes:TAXS,mk:()=>[[TW(6,-.5,{ax:'tb'}),TW(8,-.5,{ax:'tc'}),TW(10,1,{ax:'ta'}),TW(12,1,{ax:'tb'})],[]]},
+ ],
+ var:[
+ {intro:['제각각','벽마다 빠르기가 달라요. 박자에 맞춰 놓기'],t:'빠르기가 다른 벽',s:'',need:3,auto:1,mk:()=>[[TW(6,.5,{om:.55}),TW(8,.5,{om:1.8}),TW(10,-.5,{om:.7}),TW(12,-.5,{om:1.5})],[]]},
+ ],
+ spin:[
+ {intro:['빙글빙글','화면이 돌아요. 벽이 오는 방향 보고 당기기'],t:'도는 화면',s:'',need:3,two:1,auto:1,axes:A4,mk:()=>[[TW(6,.5),TW(8,.5,{ax:'v'}),TW(10,-.5),TW(12,-.5,{ax:'v'})],[]]},
+ ],
+ board:[
+ {intro:['돌림판','바깥 판만 돌아요. 실은 그대로'],t:'도는 판',s:'',need:3,two:1,auto:1,axes:A4,mk:()=>[[TW(6,.5),TW(8,.5,{ax:'v'}),TW(10,-.5),TW(12,-.5,{ax:'v'})],[]]},
+ ],
+};
+const LESN={wf:'하얀 벽·펜스·소행성',side:'옆 벽',mix:'사방에서',orb:'오브',rev:'반대로 도는 벽',tri:'tri-pluck',var:'제각각',spin:'빙글빙글',board:'돌림판'};
+const LESC={wf:{mode:'s1'},side:{mode:'e2'},mix:{mode:'s2'},orb:{mode:'s1'},rev:{mode:'s1'},tri:{mode:'tri'},var:{mode:'s1'},spin:{mode:'s5',arena:1,rot:[[3,0],[7,30],[11,-30],[15,25],[18,0]]},board:{mode:'s6',arena:1,spin2:1,rot:[[3,0],[7,35],[11,-35],[15,30],[18,0]]}};
+const LVLES=(()=>{const a=['wf'],b=[...a,'side'],c=[...b,'mix'],d=[...c,'orb','rev'],e=[...d,'var'],t=['wf','tri'];return{s1:a,e2:b,s2:c,s3:d,s4:e,s5:[...e,'spin'],s6:[...e,'board'],tri:t,t2:[...t,'orb','rev'],t3:[...t,'orb','rev','var']}})();
+const lesPend=id=>(LVLES[id]||[]).filter(k=>LS('pluck-les-'+k)!=='1');
+const kfRot=K=>b=>{if(b<=K[0][0])return 0;for(let i=1;i<K.length;i++){const [b1,a1]=K[i];if(b<b1){const [b0,a0]=K[i-1],u=(b-b0)/(b1-b0);return (a0+(a1-a0)*(1-Math.cos(Math.PI*u))/2)*Math.PI/180}}return K[K.length-1][1]*Math.PI/180};
+let TSTEPS=TBASE,ROTL=null;
+function tutStart(les,after){stopAll();const C=(les&&LESC[les])||{};mode=C.mode||'s1';SONG=SONGS.tut;BPM=60;SPB=60/BPM;STAY=.22;BACK=.3;ov.className='';TSTEPS=les?LES[les]:TBASE;TUT={i:0,busy:false,les:les||null,after:after||null};ARENA=!!C.arena;SPIN2=!!C.spin2;ROTL=C.rot?kfRot(C.rot):null;state='card';tutStep()}
+function tutSkip(){const T=TUT;if(T&&T.les){lesPend(T.after).forEach(k=>LS('pluck-les-'+k,'1'));TUT=null;start(T.after)}else{LS('pluck-tut','1');showLevels()}}
 function tutStep(){const st=TSTEPS[TUT.i];if(!st){tutDone();return}
   if(st.card&&!TUT.carded){TUT.carded=true;tutCard(st.card[0],st.card[1],[['해보기','go']]);return}
   TUT.carded=false;TUT.busy=false;TUT.k=0;TUT.intro=0;TUT.st0=performance.now();tutMsg={t:st.t,s:st.s};
   document.getElementById('keys').textContent='튜토리얼 · Esc를 누르면 레벨 선택으로';
   if(st.free){walls=[];orbs=[];resetRun();USED=[];TWO=!!st.two;size();freshMaster();state='free';ov.hidden=true;return}
-  const [ws,os]=st.mk();begin(ws,os,st.two?['L','Rt']:VT,!!st.two,tutSegEnd)}
+  const [ws,os]=st.mk();begin(ws,os,st.axes||(st.two?['L','Rt']:VT),!!st.two,tutSegEnd)}
 function tutCard(h,body,btns){frzKill();state='card';held=false;walls=[];orbs=[];panel.className='panel';
-  panel.innerHTML=`<p class="step">튜토리얼 ${TUT.i+1} / ${TSTEPS.length}</p><h2>${h}</h2><p>${TX(body)}</p><div class="row">${btns.map(([l,a],k)=>`<button data-act="${a}"${k?' class="ghost" style="color:#fff"':''}>${l}</button>`).join('')}</div><div class="row"><button class="link" data-act="skip">튜토리얼 건너뛰고 레벨 선택으로</button></div>`;ov.hidden=false}
+  panel.innerHTML=`<p class="step">튜토리얼${TUT.les?' · '+LESN[TUT.les]:''} ${TUT.i+1} / ${TSTEPS.length}</p><h2>${h}</h2><p>${TX(body)}</p><div class="row">${btns.map(([l,a],k)=>`<button data-act="${a}"${k?' class="ghost" style="color:#fff"':''}>${l}</button>`).join('')}</div><div class="row"><button class="link" data-act="skip">${TUT&&TUT.les?'건너뛰고 레벨 시작':'튜토리얼 건너뛰고 레벨 선택으로'}</button></div>`;ov.hidden=false}
 function tutEv(ev,v,d){if(!TUT||TUT.busy||state!=='free')return;const st=TSTEPS[TUT.i];if(!st||!st.done||!st.done(ev,v,d))return;
   if(st.times&&(TUT.k=(TUT.k||0)+1)<st.times){floats.push({x:Cx,y:H*.5-R*1.3,txt:'한 번 더',col:'#ffd36b',life:1,big:1});if(actx&&master)tone(actx.currentTime,mtof(76),.2,.08,'triangle');return}TUT.k=0;
   floats.push({x:Cx,y:H*.5-R*1.3,txt:'좋아요',col:'#ffd36b',life:1.2,big:1});
@@ -1962,7 +2000,9 @@ function tutSegEnd(){const st=TSTEPS[TUT.i],ok=cnt.p+cnt.g,tot=walls.length+orbs
   if(ok>=st.need){TUT.i++;floats=[];
     if(TSTEPS[TUT.i]&&TSTEPS[TUT.i].card){tutStep()}else tutStep()}
   else{TUT.carded=true;tutCard('한 번 더',`${tot}개 중 ${ok}개 통과. ${st.need}개 이상이면 다음으로`,[['다시 하기','go'],['넘어가기','next']])}}
-function tutDone(){LS('pluck-tut','1');stopAll();state='card';panel.className='panel';
+function tutDone(){const T=TUT;if(T&&T.les){LS('pluck-les-'+T.les,'1');stopAll();TUT=null;if(lesPend(T.after).length){start(T.after);return}const L=LEVELS.find(l=>l.id===T.after);state='card';panel.className='panel';
+    panel.innerHTML=`<p class="step">튜토리얼 끝</p><h2 style="color:${L.c}">${L.n}</h2><div class="row"><button data-act="lvl" data-id="${T.after}">시작</button><button class="ghost" style="color:#fff" data-act="levels">레벨 선택</button></div>`;ov.hidden=false;return}
+  LS('pluck-tut','1');stopAll();state='card';panel.className='panel';
   panel.innerHTML=`<h2>튜토리얼 끝</h2><div class="row"><button data-act="lvl" data-id="e1">1단계 시작</button><button class="ghost" style="color:#fff" data-act="levels">레벨 선택</button></div>`;ov.hidden=false;TUT=null}
 panel.addEventListener('click',e=>{const b=e.target.closest('[data-act=launch],[data-mode],[data-act]');if(!b)return;e.stopPropagation();
   if(b.dataset.mode){if(b.classList.contains('alt'))PR={on:0,sp:1,mid:0};start(b.dataset.mode);return}
@@ -1992,7 +2032,7 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-act=launch],[
   else if(a==='lvl'){b.dataset.id==='tut'?tutStart():start(b.dataset.id)}
   else if(a==='go')tutStep();
   else if(a==='next'){TUT.carded=false;TUT.i++;tutStep()}
-  else if(a==='skip'){LS('pluck-tut','1');showLevels()}});
+  else if(a==='skip')tutSkip()});
 document.getElementById('again').addEventListener('click',()=>{if(state==='play'&&!PAUSED)pauseGame();else showLevels()});
 /* ---------- 일시정지 ---------- */
 // 버그 수정(사용자: 다시 하기 누르면 가끔 먹통): 게임 시계는 소리 시계(actx.currentTime)라서, 휴대폰이 소리를 멈춰 두면(잠금·다른 앱 소리·전화 뒤 iOS 'interrupted' 등)
@@ -2203,11 +2243,11 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)
   else if(a==='gfx'){GFX=b.dataset.v;LS('pluck-gfx',GFX);showSettings();blip(GFX==='hi'?880:523,.12,.08,'triangle')}
   else if(a==='sens'){SENSK=b.dataset.v;STRONG=SENS[SENSK];LS('pluck-sens',SENSK);showSettings();blip({hi:880,mid:660,lo:494}[SENSK],.12,.08,'triangle')}
   else if(a==='unlock'){if(!unlockAll())LS('pluck-boss','0');LS('pluck-unlockall',unlockAll()?'0':'1');SKC=null;showSettings();blip(660,.12,.08,'triangle')}
-  else if(a==='tutagain')tutStart();
+  else if(a==='tutagain'){Object.keys(LES).forEach(k=>LS('pluck-les-'+k,'0'));tutStart()}
   else if(a==='fs'){const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen&&d.requestFullscreen()).catch?.(()=>{});setTimeout(()=>{b.textContent=document.fullscreenElement?'끄기':'켜기'},300)}
   else if(a==='wipe'){if(b.dataset.sure){['e1','e2','s1','s2','tri','t2','t3','s3','s4','s5','s6','cu'].forEach(m=>{try{localStorage.removeItem('pluck-best-'+m)}catch(_){}});LS('pluck-boss','0');LS('pluck-bosskey','0');SKC=null;b.textContent='지웠어요';b.disabled=true}else{b.dataset.sure=1;b.textContent='정말 지울까요?'}}});
 
-skipBtn.addEventListener('click',e=>{e.stopPropagation();LS('pluck-tut','1');showLevels()});
+skipBtn.addEventListener('click',e=>{e.stopPropagation();tutSkip()});
 // 처음 켤 때 그래픽 저/고 물어보기(사용자 요청). 'pluck-gfx' 저장 전이면 한 번 물어봄
 function showGfxPick(){stopAll();state='card';ov.className='';panel.className='panel cfg devp';
   const lo='<svg viewBox="0 0 48 48" width="56" height="56"><circle cx="24" cy="24" r="11" fill="currentColor" opacity=".85"/></svg>',
@@ -2217,7 +2257,7 @@ function showGfxPick(){stopAll();state='card';ov.className='';panel.className='p
 function firstFlow(){if(LS('pluck-gfx')===null){showGfxPick();return}if(LS('pluck-synced')||LS('pluck-off')!==null){showTitle();showNews()}else showSync(true)}
 // 업데이트 소식(사용자 요청): 게임을 켰을 때 바뀐 점을 짧게 보여 주고, 닫으면 다음 업데이트(NEWS.v가 바뀔 때)까지 안 뜸.
 // 고칠 때마다 v와 목록을 새로 씀. 처음 하는 사람(튜토리얼 전)에게는 띄우지 않고 본 걸로 침. 이스터에그는 적지 않음
-const NEWS={v:'2026-12-11d',items:['새 구슬 지구·화성·태양이 생겼어요','모드마다 모든 레벨을 S 이상 받으면 열려요: 일반 모드는 지구, tri-pluck은 화성, Vol-pluck은 태양']};
+const NEWS={v:'2026-12-11e',items:['튜토리얼이 나뉘었어요. 처음엔 기본만 하고, 새 기믹은 그 기믹이 처음 나오는 레벨 바로 앞에서 알려 줘요','새 구슬 지구·화성·태양: 모드마다 모든 레벨을 S 이상 받으면 열려요']};
 function showNews(){if(LS('pluck-news')===NEWS.v)return;if(!LS('pluck-tut')){LS('pluck-news',NEWS.v);return}const st=document.getElementById('stage');if(!st||st.querySelector('.news'))return;
   const d=document.createElement('div');d.className='news';d.innerHTML=`<div class="newsc"><b>새로 바뀐 점</b><ul>${NEWS.items.map(t=>`<li>${t}</li>`).join('')}</ul><button data-x="1">닫기</button></div>`;
   d.addEventListener('pointerdown',e=>e.stopPropagation());d.querySelector('button').onclick=()=>{LS('pluck-news',NEWS.v);d.classList.add('out');setTimeout(()=>d.remove(),250);blip(660,.08,.06,'triangle')};st.appendChild(d)}
