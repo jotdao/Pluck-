@@ -484,7 +484,7 @@ button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skb
 .lvrowb .chev{width:18px;height:18px;stroke:#dfe6ff;stroke-width:3.5}.lvrowb .chev path{display:inline!important}
 /* 다른 줄 엿보기: 지금 줄 아래로 흐리고 어둡게 겹쳐 보여서 줄이 더 있다는 걸 알려 줌 */
 .lvrow.car .lc{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(26,36,70,.78)!important}.lvrow.car .lc.on{background:color-mix(in srgb,var(--c) 16%,rgba(26,36,70,.85))!important}
-.lvrow.car .lc.peek{filter:blur(2.5px) brightness(.55) saturate(.6)!important;cursor:pointer}
+.lvrow.car .lc.peek{filter:blur(3px) brightness(.5) saturate(.6)!important;cursor:pointer}
 .lvrow.car .lc.peek2{filter:blur(4px) brightness(.4) saturate(.5)!important}
 .lvrow.car .lc.peek:hover{filter:blur(1px) brightness(.8)!important}
 /* 레벨 태그(기호만, 누르거나 올리면 뜻) */
@@ -495,8 +495,18 @@ button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skb
 #tagtip{position:fixed;z-index:60;pointer-events:none;padding:8px 12px;border-radius:12px;max-width:240px;font-size:13px;line-height:1.45;color:#e4eaf4;text-align:left;transform:translate(-50%,calc(-100% - 10px))}
 #tagtip b{display:block;font:400 17px Jua,sans-serif;color:var(--tc)}
 .msheet .tags{justify-content:flex-start;margin:0}.msheet .mshh .dots{font-size:12px;letter-spacing:2px;color:var(--c)}
+/* 색유리 버튼(사용자 2026-12-11) */
+button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skbtn):not(.ptab):not(.pk):not(.mtab):not(.mrow):not(.mskc):not(.mskb):not(.devb):not(.lvarr):not(.lvrowb):not(.gbtn):not(.skb):not(.tg){background:linear-gradient(180deg,color-mix(in srgb,var(--gb,var(--acc,#ff5a4e)) 58%,transparent),color-mix(in srgb,var(--gb,var(--acc,#ff5a4e)) 30%,transparent))!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gb,var(--acc,#ff5a4e)) 90%,transparent),inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px color-mix(in srgb,var(--gb,var(--acc,#ff5a4e)) 22%,transparent)!important}
+button.alt{--gb:#7fd1b0}button.alt3{--gb:#7cc8ff}.lvplay,.msheet .pgo,:is(.lc,.lvd) .more button{--gb:var(--c,#ff5a4e)}.pwrap.pr button.pgo{--gb:#7fd1b0}
+:root[data-theme=light] button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skbtn):not(.ptab):not(.pk):not(.mtab):not(.mrow):not(.mskc):not(.mskb):not(.devb):not(.lvarr):not(.lvrowb):not(.gbtn):not(.skb):not(.tg){color:#1b2638!important;text-shadow:none}
+/* 휴대폰: 다른 줄 엿보기 */
+.mpeek{position:relative;margin:18px 0 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mpeek .mlist{filter:blur(2.5px) brightness(.5) saturate(.6);pointer-events:none;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
+.mpeek.p2 .mlist{filter:blur(4px) brightness(.38) saturate(.5)}
+.mpeekh{position:absolute;z-index:2;left:50%;top:22px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:12px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);font:400 16px Jua,sans-serif;color:#e4eaf4;white-space:nowrap}
+.mpeekh::after{content:'';width:8px;height:8px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px)}
 /* 유리창 팝업(사용자 요청 2026-12-11) */
-#ov{background:rgba(8,12,28,.28)}
+#ov{background:rgba(8,12,28,.28)}#ov.clear{background:none!important}
 .glass,.panel:not(.wide):not(.title):not(.result),.newsc{background:rgba(255,255,255,.08)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.22)!important;outline:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 18px 44px rgba(0,0,0,.35)!important;border-radius:20px}
 :root[data-theme=light] :is(.glass,.panel:not(.wide):not(.title):not(.result),.newsc){background:rgba(255,255,255,.5)!important;border-color:rgba(255,255,255,.75)!important;color:#1b2638}
 :root[data-theme=light] #ov{background:rgba(239,230,214,.25)}
@@ -1100,7 +1110,11 @@ function draw(){pumpAudio();
   if(state==='menu'&&TITLE){
     const pill=(id,x,y,w,h,txt,fs,col)=>{(TITLE.rc||(TITLE.rc={}))[id]=[x-w/2,y-h/2,w,h];const kk=TITLE.kick[id];let ox2=0,oy2=0,rot=0,sq=1;if(kk){const a=(performance.now()-kk.t0)/1000,e=Math.exp(-a*5)*Math.cos(a*22);ox2=kk.dx*30*e;oy2=kk.dy*30*e;rot=(kk.dx||kk.dy)*.12*e;sq=1+.25*Math.exp(-a*7)}
       g.save();g.translate(x+ox2,y+oy2);g.rotate(rot);kk&&kk.dy?g.scale(sq,1/sq):g.scale(1/sq,sq);
-      g.fillStyle=TITLE.hit===id?'#ffd36b':col;g.beginPath();g.roundRect(-w/2,-h/2,w,h,h/2);g.fill();g.setLineDash([5,4]);g.strokeStyle='rgba(255,255,255,.62)';g.lineWidth=1.5;g.beginPath();g.roundRect(-w/2+6,-h/2+6,w-12,h-12,(h-12)/2);g.stroke();g.setLineDash([]);g.fillStyle='#14111f';g.font=fs+'px Jua, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,2);g.textBaseline='alphabetic';g.restore()};
+      /* 색유리 버튼(사용자 2026-12-11: 재봉 점선 빼고 색유리로) */const c0=TITLE.hit===id?'#ffd36b':col,rr=Math.min(16,h/2),ca=a=>c0+Math.round(a*255).toString(16).padStart(2,'0');
+      g.beginPath();g.roundRect(-w/2,-h/2,w,h,rr);const gr=g.createLinearGradient(0,-h/2,0,h/2);gr.addColorStop(0,ca(TITLE.hit===id?.9:.72));gr.addColorStop(1,ca(TITLE.hit===id?.62:.42));g.fillStyle=gr;g.fill();
+      g.lineWidth=1.5;g.strokeStyle=ca(.95);g.stroke();
+      g.save();g.clip();const hg=g.createLinearGradient(0,-h/2,0,0);hg.addColorStop(0,'rgba(255,255,255,.38)');hg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=hg;g.fillRect(-w/2,-h/2,w,h/2);g.restore();
+      g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=4;g.font=fs+'px Jua, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,2);g.shadowBlur=0;g.textBaseline='alphabetic';g.restore()};
     const PH=62,PY=by+RR-PH/2+6,SW=Math.min(118,W*.25),SHh=52,SX=Math.min(RX,W/2-SW+6)+SW/2-12;
     pill('play',cx,PY+PH/2,190,PH,'플레이',30,'#ff5a4e');pill('sync',cx-SX,by,SW,SHh,'싱크',24,'#7cc8ff');pill('set',cx+SX,by,SW,SHh,'설정',24,'#7fd1b0');
     // 버튼을 마우스로 누르려 하면 그때 알려 주기
@@ -1453,11 +1467,14 @@ function showLevelsM(){stopAll();state='card';ov.className='';panel.className='p
   const tab=(v,t)=>`<button class="mtab${MTAB===v?' on':''}" data-act="mtab" data-v="${v}">${t}</button>`;
   let body='';
   if(MTAB!==9){const ids=rowIdx(MTAB);if(!ids.includes(lvI))lvI=LRMEM[MTAB]!=null&&ids.includes(LRMEM[MTAB])?LRMEM[MTAB]:ids[0];
-    body=`<div class="mlist lvrow">${ids.map((k,j)=>{const l=LEVELS[k],op=isOpen(l.id),cu=l.id==='cu',b=bestOf(l.id),TT=l.id!=='tut'&&b?tierOf(b):null;
+    const mrowH=(k,j,pk)=>{const l=LEVELS[k],op=isOpen(l.id),cu=l.id==='cu',b=bestOf(l.id),TT=l.id!=='tut'&&b?tierOf(b):null;
       const sub=l.id==='tut'?(LS('pluck-tut')?'완료했어요':'아직 안 했어요'):cu?(CU&&CU.taps?'내가 만든 채보':'아직 없음'):!op?'잠김':b?`최고 ${b}%`:'기록 없음';
-      return `<button class="mrow${op?'':' lock'}${k===lvI?' on':''}${j&&!cu?' lnk'+(op?' lit':''):''}" style="--c:${l.c}" data-act="msel" data-i="${k}">
+      return `<${pk?'div':'button'} class="mrow${op?'':' lock'}${!pk&&k===lvI?' on':''}${j&&!cu?' lnk'+(op?' lit':''):''}" style="--c:${l.c}"${pk?'':` data-act="msel" data-i="${k}"`}>
         <span class="mth">${stepBadge(l.id)}${art(l.id)}</span><span class="mtx"><b>${l.n}</b><span class="mdots">${cu?'직접 만들기':l.lv?'●'.repeat(Math.min(4,l.lv))+'○'.repeat(Math.max(0,4-l.lv))+(l.lv>4?'★':''):'연습'}</span><small>${sub}</small></span>
-        ${TT?`<span class="mtier${TT[1]==='P'?' p':''}" style="--tc:${TT[2]}">${TT[1]}</span>`:op?'':'<span class="mlk"></span>'}</button>`}).join('')}</div>`}
+        ${TT?`<span class="mtier${TT[1]==='P'?' p':''}" style="--tc:${TT[2]}">${TT[1]}</span>`:op?'':'<span class="mlk"></span>'}</${pk?'div':'button'}>`};
+    // 다른 줄 엿보기(사용자 2026-12-11): 목록 아래에 다음 카테고리 줄을 흐리고 어둡게 보여 줌. 누르면 그 탭으로
+    const pks=[1,2].map(d=>(MTAB+d)%3).filter(r=>rowIdx(r).length);
+    body=`<div class="mlist lvrow">${ids.map((k,j)=>mrowH(k,j)).join('')}</div>${pks.map((r,n)=>`<div class="mpeek${n?' p2':''}" data-act="mtab" data-v="${r}"><span class="mpeekh">${ROWN[r]}</span><div class="mlist">${rowIdx(r).slice(0,n?2:3).map((k,j)=>mrowH(k,j,1)).join('')}</div></div>`).join('')}`}
   else{const cur=curSkin(),n=SKINS.filter(skinOpen).length;
     body=`<canvas id="pvc" class="pv mpv"></canvas><p class="mskn">${n} / ${VSK().length}개 모았어요</p>
     <div class="mskgrid">${VSK().map(k=>{const o=skinOpen(k),on=cur.id===k.id,q=k.id==='swirl'&&!o&&!bossSeen();return `<button class="mskc${on?' on':''}${o?'':' lk'}" style="--c:${k.g?k.g[1]:'#ffd36b'}" data-act="skin" data-id="${k.id}">${orbHtml(k)}<b>${q?'???':k.n}</b><small>${on?'사용 중':o?'':skinMsg(k)}</small></button>`}).join('')}</div>`}
@@ -1624,10 +1641,10 @@ function layoutCar(){const row=panel.querySelector('.lvrow.car');if(!row)return;
   const rk={},RA=[rowAll(0),rowAll(1),rowAll(2)];RA.forEach(a=>a.forEach((k,j)=>rk[k]=j));
   const items=[...row.querySelectorAll('.lc')].map(c=>({c,p:+c.dataset.i})),X={};
   for(const it of items){const r=rowOf(LEVELS[it.p].id),sel=r===LROW?lvI:(LRMEM[r]??RA[r][0]),P=INV?(RA[r][0]??0):sel,o=(rk[it.p]??it.p)-(rk[P]??0),a=Math.abs(o),dr=r-LROW,
-      pk=dr?(dr+3)%3:0,pkOk=pk&&rowIdx(r).length&&(pk===1||rowIdx((LROW+1)%3).length),
-      x=W/2+(a===0?0:Math.sign(o)*(SP*1.05+(a-1)*SP*.84)*(pk?.78:1))+(INV?W*.75:0),sc=(a===0?1.1:a===1?.84:a===2?.72:.64)*(pk?(pk===1&&pkOk?.86:.74):1),op=INV||a>3?0:pk?(a<=(pk===1&&pkOk?2:1)?(pk===1&&pkOk?.6:.35):0):a===3?.4:a===2?.85:1;
+      NR=rowNextR(),pk=dr?(r===NR?1:2):0,pkOk=pk===1,
+      x=W/2+(a===0?0:Math.sign(o)*(SP*1.05+(a-1)*SP*.84))+(INV?W*.75:0),sc=(a===0?1.1:a===1?.84:a===2?.72:.64)*(pk?.9:1),op=INV||a>3?0:pk?(pkOk&&a<=3?(a<=1?.7:.45):0):a===3?.4:a===2?.85:1;
     it.c.classList.toggle('peek',!!pk&&op>0);it.c.classList.toggle('peek2',pk===2||(pk===1&&!pkOk));
-    it.c.style.left=x+'px';it.c.style.top=(cy+(pk?(pk===1&&pkOk?58:96):0))+'px';it.c.style.setProperty('--s',sc);it.c.style.opacity=it.c.classList.contains('hid')?0:op;it.c.style.pointerEvents=op?'':'none';it.c.style.zIndex=pk?(pk===1?8:4)-a:20-a;X[it.p]=x}
+    it.c.style.left=x+'px';it.c.style.top=(pk?H+12:cy)+'px';it.c.style.setProperty('--s',sc);it.c.style.opacity=it.c.classList.contains('hid')?0:op;it.c.style.pointerEvents=op?'':'none';it.c.style.zIndex=pk?6-a:20-a;X[it.p]=x}
   const sv=row.querySelector('.carp');if(sv){sv.setAttribute('viewBox',`0 0 ${W} ${H}`);const seq=ORDER.filter(id=>!BOSSY(id)||bossSeen());if(bossSeen())seq.push('s6');let out='';
     for(let i=1;i<seq.length;i++){const a=LEVELS.findIndex(l=>l.id===seq[i-1]),b=LEVELS.findIndex(l=>l.id===seq[i]);if(X[a]==null||X[b]==null)continue;out+=`<line x1="${X[a]}" y1="${cy}" x2="${X[b]}" y2="${cy}" class="${isOpen(seq[i])?'on':'off'}"/>`}sv.innerHTML=out}
   // 양옆 화살표: 갈 곳이 없으면 흐리게, 맨 앞 레벨에선 왼쪽이 '구슬', 구슬 고르는 곳에선 오른쪽이 '레벨'
@@ -2104,7 +2121,7 @@ function showGfxPick(){stopAll();state='card';ov.className='';panel.className='p
 function firstFlow(){if(LS('pluck-gfx')===null){showGfxPick();return}if(LS('pluck-synced')||LS('pluck-off')!==null){showTitle();showNews()}else showSync(true)}
 // 업데이트 소식(사용자 요청): 게임을 켰을 때 바뀐 점을 짧게 보여 주고, 닫으면 다음 업데이트(NEWS.v가 바뀔 때)까지 안 뜸.
 // 고칠 때마다 v와 목록을 새로 씀. 처음 하는 사람(튜토리얼 전)에게는 띄우지 않고 본 걸로 침. 이스터에그는 적지 않음
-const NEWS={v:'2026-12-11a',items:['튜토리얼을 새로 만들었어요. 장애물이 올 때 멈춰서 알려 주고, 놓을 순간에 기다려 줘요','레벨 설명이 기호 태그로 바뀌었어요. 누르면 뜻이 나와요','벽돌 벽은 소행성으로, 화면은 유리 느낌으로 바뀌었어요','임팩트가 당긴 반대쪽으로 나가요','다시 시작할 때 멈추거나 켠 직후 소리가 안 나던 문제를 고쳤어요']};
+const NEWS={v:'2026-12-11b',items:['튜토리얼을 새로 만들었어요. 장애물이 올 때 멈춰서 알려 주고, 놓을 순간에 기다려 줘요','레벨 설명이 기호 태그로 바뀌었어요. 누르면 뜻이 나와요','벽돌 벽은 소행성으로, 창과 버튼은 색유리 느낌으로 바뀌었어요','레벨 선택 아래쪽에 다른 줄(tri-pluck, Vol-pluck)이 흐리게 보여요','임팩트가 당긴 반대쪽으로 나가요','다시 시작할 때 멈추거나 켠 직후 소리가 안 나던 문제를 고쳤어요']};
 function showNews(){if(LS('pluck-news')===NEWS.v)return;if(!LS('pluck-tut')){LS('pluck-news',NEWS.v);return}const st=document.getElementById('stage');if(!st||st.querySelector('.news'))return;
   const d=document.createElement('div');d.className='news';d.innerHTML=`<div class="newsc"><b>새로 바뀐 점</b><ul>${NEWS.items.map(t=>`<li>${t}</li>`).join('')}</ul><button data-x="1">닫기</button></div>`;
   d.addEventListener('pointerdown',e=>e.stopPropagation());d.querySelector('button').onclick=()=>{LS('pluck-news',NEWS.v);d.classList.add('out');setTimeout(()=>d.remove(),250);blip(660,.08,.06,'triangle')};st.appendChild(d)}

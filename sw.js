@@ -1,5 +1,5 @@
 // pluck! 서비스워커: 인터넷 되면 최신 게임, 안 되면 저장해 둔 게임
-const VERSION = '1663e5c3c4';
+const VERSION = '3cae2c575b';
 const CACHE = 'pluck-' + VERSION;
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 
