@@ -614,6 +614,24 @@ button,button :is(b,span,small),.mpeekh,#ov #panel.pzx button.pzb,#ov #panel.rs2
 .lvd .ld2b strong,.ms2b strong,.mbest strong{white-space:nowrap}
 .mtab.on{background:linear-gradient(90deg,rgba(244,250,255,.16),rgba(143,208,255,.22))!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(150,210,255,.5)!important}
 :root[data-theme=light] .mtx b,:root[data-theme=light] .ms2l b,:root[data-theme=light] .mbest strong,:root[data-theme=light] .ms2b strong{color:#1b2638!important}
+/* 사용자 피드백 반영(2026-12-11): 제목 없앰, 위 가운데 모드 탭, 오른쪽 위 구슬 버튼, 화살표는 레벨 넘기기만 */
+.ctabs{position:absolute!important;left:50%!important;top:8px!important;transform:translateX(-50%)!important;z-index:6!important;display:flex!important;gap:4px!important;padding:4px!important;border-radius:14px!important;background:rgba(10,14,32,.6)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;transition:opacity .25s!important}
+.ctabs.dim{opacity:0!important;pointer-events:none!important}
+#ov #panel .ctabs button.ctab{all:unset!important;cursor:pointer!important;padding:9px 20px!important;border-radius:10px!important;font:800 15px "Noto Sans KR",sans-serif!important;color:#9fb0cc!important;transition:background .18s,color .18s!important}
+#ov #panel .ctabs button.ctab.on{background:linear-gradient(90deg,#f4faff,#8fd0ff)!important;color:#0d1b3a!important}
+#ov #panel .ctabs button.ctab:not(.on):hover{color:#e8f2ff!important;background:rgba(255,255,255,.06)!important}
+.invb{white-space:nowrap!important;width:auto!important;position:absolute!important;right:max(16px,calc(50% - 560px))!important;top:8px!important;z-index:6!important;display:inline-flex!important;align-items:center!important;gap:8px!important;padding:0 16px 0 10px!important}.invb .orb{width:24px!important;height:24px!important}
+.invb .ivt{font-style:normal}.invb.on{box-shadow:inset 0 0 0 1.5px rgba(150,210,255,.85)!important}
+.lvrowb{display:none!important}.lvarr.off{opacity:0!important}
+.pact{display:flex;gap:8px}
+#ov #panel button.pchip{all:unset!important;box-sizing:border-box!important;flex:1!important;text-align:center!important;cursor:pointer!important;min-height:42px!important;line-height:42px!important;border-radius:12px!important;font:800 15px "Noto Sans KR",sans-serif!important;color:#cfe6ff!important;background:rgba(10,14,32,.55)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)!important;transition:background .18s!important}
+#ov #panel button.pchip:hover{background:rgba(255,255,255,.08)!important}
+#ov #panel button.pchip.on{background:linear-gradient(90deg,#9ff0c8,#6fd3b0)!important;color:#0d2a20!important;box-shadow:none!important}
+.tags{gap:6px!important}.tg{width:auto!important;height:32px!important;padding:0 10px 0 6px;display:inline-flex!important;align-items:center;gap:4px}.tg svg{width:20px!important;height:20px!important}
+.tg small{font:700 12px "Noto Sans KR",sans-serif;color:var(--tc);white-space:nowrap}
+.ivc,.mskc{position:relative}.ivlk{position:absolute;left:50%;top:30px;width:22px;height:22px;transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M13 18v-5a7 7 0 0 1 14 0v5' fill='none' stroke='%23e8f2ff' stroke-width='3.5' stroke-linecap='round'/%3E%3Crect x='9' y='17' width='22' height='17' rx='4' fill='%23e8f2ff'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.9;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.mskc .ivlk{top:22px}
+.mlv .mtop{min-height:46px;padding:0!important}
 </style>
 </head>
 <body>
@@ -1323,7 +1341,7 @@ function draw(){pumpAudio();
     if(!flY)TITLE.lh=0;
     if(!TITLE.hit){
       // 눈에 보이는 구슬이 버튼 면에 닿는 순간 판정(판정 위치가 먼저 닿아도 됨)
-      if(Math.max(bY,vbY)+16>=PY+4)pillHit('play',cx,PY,0,1,t,()=>LS('pluck-tut')?showLevels():start('e1'),RX,RR);
+      if(Math.max(bY,vbY)+16>=PY+4)pillHit('play',cx,PY,0,1,t,()=>LS('pluck-tut')?(CARP=null,MTAB=MTAB===9?null:MTAB,showLevels()):start('e1'),RX,RR);
       else if(Math.min(bX,vbX)-16<=cx-SX+SW/2-4)pillHit('sync',cx-SX+SW/2,by,-1,0,t,showSync,RX,RR);
       else if(Math.max(bX,vbX)+16>=cx+SX-SW/2+4)pillHit('set',cx+SX-SW/2,by,1,0,t,showSettings,RX,RR)}}
   // 실과 구슬 (돌림판: 실은 화면에 고정, 90도 단위로만 맞춰 그림)
@@ -1543,9 +1561,9 @@ let SKIN=LS('pluck-skin')||'gold',SKC=null;
 const curSkin=()=>SKC||(SKC=(()=>{const k=SKINS.find(x=>x.id===SKIN);return k&&skinOpen(k)?k:SKINS[0]})());
 const pracOn=()=>!!PR.on;
 const pracHtml=id=>{const on=pracOn(),opt=(a,v,t,cur)=>`<button class="pk${cur?' on':''}" data-act="${a}" data-v="${v}">${t}</button>`;
-  return `<div class="pwrap${on?' pr':''}" data-id="${id||''}"><div class="ptabs"><div class="psw"><button class="ptab${on?'':' on'}" data-act="pm" data-v="0">도전</button><button class="ptab${on?' on':''}" data-act="pm" data-v="1">연습</button></div></div>`+
+  return `<div class="pwrap${on?' pr':''}" data-id="${id||''}"><div class="pact"><button class="pchip${on?' on':''}" data-act="pm" data-v="${on?0:1}">연습 모드${on?' 끄기':''}</button>${LVNEW[id]?`<button class="pchip" data-act="lvtut" data-id="${id}">튜토리얼</button>`:''}</div>`+
   (on?`<div class="pbox"><div class="pcell"><span>속도</span><div class="pks">${[1,.75,.5].map(v=>opt('sp',v,v===1?'보통':v+'배',PR.sp===v)).join('')}</div></div><div class="pcell"><span>시작</span><div class="pks">${opt('from',0,'처음',!PR.mid)+opt('from',1,'중간',!!PR.mid)}</div></div></div>`:'')+
-  `<button class="pgo" data-act="launch">${on?'연습 시작':'플레이'}</button>${LVNEW[id]?`<button class="ptut" data-act="lvtut" data-id="${id}">튜토리얼</button>`:''}</div>`};
+  `<button class="pgo" data-act="launch">${on?'연습 시작':'플레이'}</button></div>`};
 function pracSync(){panel.querySelectorAll('.pwrap').forEach(e=>{e.outerHTML=pracHtml(e.dataset.id)});blip(700,.06,.06,'triangle')}
 function stopAll(){frzKill();ROTL=null;SCHQ=[];SCHI=0;ARENA=false;SPIN2=false;CUR_RT=0;MELNOW=[];SHIFT=0;PRAC=false;REVSEEN=true;SPINMSG=true;if(REC){REC.run=0;try{REC.src.stop()}catch(_){}REC=null}if(PAUSED){PAUSED=null;if(actx)actx.resume()}TITLE=null;calKill();if(CAL)CAL.run=0;CAL=null;if(master)master.disconnect();master=null;walls=[];orbs=[];TUT=null;tutMsg=null;resetRun();TWO=false;USED=[]}
 // 로고를 때리는 손맛: 구슬이 튕겨 돌아오고, 맞은 자리 근처 글자일수록 세게 날아갔다 돌아옴
@@ -1654,7 +1672,7 @@ const TAGD={ud:['#9fd4ff','상하 모드','기둥이 위·아래에서 와요','
  var:['#ffb36b','변속','기둥마다 움직이는 빠르기가 달라요','<path d="M6 12h10M6 20h22M6 28h14"/><path d="M14 9l3 3-3 3M26 17l3 3-3 3M18 25l3 3-3 3"/>'],
  rot:['#ff8ad8','회전','판이 돌아가요','<path d="M31 14A13 13 0 1 0 33 24"/><path d="M33 6v8h-8"/>']};
 const TAGS={e1:['ud','slow'],s1:['ud','mid'],e2:['lr','mid'],s2:['all','mid'],tri:['tri','mid'],t2:['tri','mid','orb'],t3:['tri','fast','orb','var'],s3:['all','mid','orb'],s4:['all','fast','orb','var'],s5:['all','fast','orb','var','rot'],s6:['all','fast','orb','var','rot']};
-const tagsHtml=id=>TAGS[id]?`<div class="tags">${TAGS[id].map(k=>`<span class="tg" data-tg="${k}" style="--tc:${TAGD[k][0]}" role="img" aria-label="${TAGD[k][1]}"><svg viewBox="0 0 40 40">${TAGD[k][3]}</svg></span>`).join('')}</div>`:'';
+const tagsHtml=id=>TAGS[id]?`<div class="tags">${TAGS[id].map(k=>`<span class="tg" data-tg="${k}" style="--tc:${TAGD[k][0]}" role="img" aria-label="${TAGD[k][1]}"><svg viewBox="0 0 40 40">${TAGD[k][3]}</svg><small>${TAGD[k][1].replace(' 모드','')}</small></span>`).join('')}</div>`:'';
 const descHtml=l=>TAGS[l.id]?tagsHtml(l.id):`<p>${l.d}</p>`;
 {let tip=null,tt=0;const show=el=>{const d=TAGD[el.dataset.tg];if(!d)return;if(!tip){tip=document.createElement('div');tip.id='tagtip';tip.className='glass';document.body.appendChild(tip)}
   tip.style.setProperty('--tc',d[0]);tip.innerHTML=`<b>${d[1]}:</b> ${d[2]}`;const r=el.getBoundingClientRect();tip.style.left=Math.max(130,Math.min(innerWidth-130,r.left+r.width/2))+'px';tip.style.top=r.top+'px';tip.hidden=false;
@@ -1686,8 +1704,8 @@ function showLevelsM(){stopAll();state='card';ov.className='';panel.className='p
     body=`<div class="mlist lvrow">${ids.map((k,j)=>mrowH(k,j)).join('')}</div>${pks.map((r,n)=>`<div class="mpeek${n?' p2':''}" data-act="mtab" data-v="${r}"><span class="mpeekh">${ROWN[r]}</span><div class="mlist">${rowIdx(r).slice(0,n?2:3).map((k,j)=>mrowH(k,j,1)).join('')}</div></div>`).join('')}`}
   else{const cur=curSkin(),n=SKINS.filter(skinOpen).length;
     body=`<canvas id="pvc" class="pv mpv"></canvas><p class="mskn">${n} / ${VSK().length}개 모았어요</p>
-    <div class="mskgrid">${VSK().map(k=>{const o=skinOpen(k),on=cur.id===k.id,q=(k.id==='swirl'||k.id==='sun')&&!o&&!bossSeen();return `<button class="mskc${on?' on':''}${o?'':' lk'}" style="--c:${k.g?k.g[1]:'#ffd36b'}" data-act="skin" data-id="${k.id}">${orbHtml(k)}<b>${q?'???':k.n}</b><small>${on?'사용 중':o?'':skinMsg(k)}</small></button>`}).join('')}</div>`}
-  panel.innerHTML=`<div class="mtop"><button class="gbtn mback" data-act="title"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>타이틀</button><h2 class="lvh">어디로 튕겨 볼까요?</h2></div>
+    <div class="mskgrid">${VSK().map(k=>{const o=skinOpen(k),on=cur.id===k.id,q=(k.id==='swirl'||k.id==='sun')&&!o&&!bossSeen();return `<button class="mskc${on?' on':''}${o?'':' lk'}" style="--c:${k.g?k.g[1]:'#ffd36b'}" data-act="skin" data-id="${k.id}">${orbHtml(k)}${o?'':'<span class="ivlk"></span>'}<b>${q?'???':k.n}</b><small>${on?'사용 중':o?'':skinMsg(k)}</small></button>`}).join('')}</div>`}
+  panel.innerHTML=`<div class="mtop"><button class="gbtn mback" data-act="title"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>타이틀</button></div>
     <div class="mtabrow"><div class="mtabs">${tab(0,'일반 모드')+tab(1,'tri-pluck')+(rowIdx(2).length?tab(2,'Vol-pluck'):'')}</div><button class="mskb${MTAB===9?' on':''}" data-act="mtab" data-v="9" aria-label="구슬 고르기">${orbHtml(curSkin(),1)}<span>구슬</span></button></div><div class="mscroll">${body}</div>${MTAB!==9?'<div class="msheet" id="msheet"></div>':''}`;
   ov.hidden=false;document.getElementById('keys').textContent='';
   if(MTAB!==9){mSel(lvI,true);const on=panel.querySelector('.mrow.on');if(on)on.scrollIntoView({block:'nearest'})}else{pvStart();
@@ -1700,7 +1718,7 @@ function mSel(i,quiet){lvI=i;LROW=rowOf(LEVELS[i].id);LRMEM[LROW]=i;CARP=null;pa
   if(!quiet){blip(660+i*40,.09,.08,'triangle');buzz(12,0,60)}}
 function showLevels(){if(MOB()){showLevelsM();return}stopAll();state='card';ov.className='';panel.className='panel title wide';
   if(!LS('pluck-tut'))lvI=0;showLevels.seen=1;
-  layRing();panel.innerHTML=`<h2 class="lvh">어디로 튕겨 볼까요?</h2><div class="lvrow ring${MOB()?'':' car'}">${MOB()?ringPath():'<svg class="rpath carp" aria-hidden="true"></svg>'}${LEVELS.map((l,k)=>{const b=l.id==='tut'?(LS('pluck-tut')?'완료했어요':''):bestOf(l.id)?'최고 '+bestOf(l.id)+'%':'',TT=l.id!=='tut'&&bestOf(l.id)?tierOf(bestOf(l.id)):null;
+  layRing();panel.innerHTML=`${MOB()?'':`<div class="ctabs" id="ctabs">${[0,1,2].filter(r=>rowIdx(r).length).map(r=>`<button class="ctab" data-act="crow" data-v="${r}">${ROWN[r]}</button>`).join('')}</div><button class="gbtn invb" id="invb" data-act="invb">${orbHtml(curSkin(),1)}<em class="ivt">구슬</em></button>`}<div class="lvrow ring${MOB()?'':' car'}">${MOB()?ringPath():'<svg class="rpath carp" aria-hidden="true"></svg>'}${LEVELS.map((l,k)=>{const b=l.id==='tut'?(LS('pluck-tut')?'완료했어요':''):bestOf(l.id)?'최고 '+bestOf(l.id)+'%':'',TT=l.id!=='tut'&&bestOf(l.id)?tierOf(bestOf(l.id)):null;
     const op=isOpen(l.id),cu=l.id==='cu',ct=cu&&CU&&CU.taps;
     return `<div class="lc${op?'':' lock'}${BOSSY(l.id)?' boss'+(bossSeen()?'':' hid'):''}" style="--c:${l.c};left:${50+42*Math.cos(RINGA[k]*Math.PI/180)}%;top:${50+38*Math.sin(RINGA[k]*Math.PI/180)}%" data-act="sel" data-i="${k}">${stepBadge(l.id)}<div class="art">${art(l.id)}</div>${TT?`<span class="lstamp${TT[1]==='P'?' p':''}" style="--tc:${TT[2]}" aria-label="최고 티어 ${TT[1]}">${TT[1]}</span>`:''}<b>${l.n}</b><span class="dots${l.lv?'':' tx'}">${cu?'직접 만들기':l.lv?'●'.repeat(Math.min(4,l.lv))+'○'.repeat(Math.max(0,4-l.lv))+(l.lv>4?'★':''):'연습'}</span>
     <span class="rc">${!op?'잠김':cu&&!ct?'아직 없음':b||(l.id==='tut'?'아직 안 했어요':'기록 없음')}</span><div class="more"><p class="song">♪ ${cu?(CU?esc(CU.name):'아직 고른 노래 없음'):SONGS[l.id].name}</p>${descHtml(l)}
@@ -1839,7 +1857,7 @@ const ROWB='<button class="lvrowb" id="lvrowb" data-act="row"><svg viewBox="0 0 
 function skinCards(){const cur=curSkin();return SKINS.map((k,j)=>{const o=skinOpen(k),on=cur.id===k.id;return `<div class="lc skc2${o?'':' lock'}${on?' cur':''}" style="--c:${k.g?k.g[1]:'#ffd36b'}" data-act="selsk" data-j="${j}"><div class="art skart">${orbHtml(k)}</div><b>${(k.id==='swirl'||k.id==='sun')&&!o&&!bossSeen()?'???':k.n}</b><span class="rc">${on?'사용 중':o?'':skinMsg(k)}</span></div>`}).join('')}
 const ARRS=[-1,1].map(d=>`<button class="lvarr ${d<0?'l':'r'}" id="lvarr${d<0?'L':'R'}" data-act="arr" data-d="${d}" aria-label="${d<0?'왼쪽':'오른쪽'}"><svg viewBox="0 0 40 40"><path d="${d<0?'M25 8 L12 20 L25 32':'M15 8 L28 20 L15 32'}"/></svg><small></small></button>`).join('');
 // 구슬 고르는 곳(인벤토리): 레벨 맨 왼쪽에서 한 칸 더 왼쪽으로 가면 들어옴. 구슬을 튕겨 원하는 칸을 맞히면 그 구슬로 바뀜
-function invHtml(){const cur=curSkin();return `<div class="inv${skinOpen(SKINS[8])?' hasfire':''}" id="inv">${SKINS.map((k,j)=>{const o=skinOpen(k),q=(k.id==='swirl'||k.id==='sun')&&!o&&!bossSeen();if(k.id==='fire'&&!o)return '';const PP={earth:[121.4,240],mars:[58.6,240],sun:[30,300]}[k.id],an=(PP?PP[0]:k.id==='fire'?180:k.id==='prism'?90:200+140*j/7)*Math.PI/180,RR=PP?PP[1]:k.id==='fire'?200:k.id==='prism'?205:320;return `<div class="ivc${o?'':' lock'}${cur.id===k.id?' cur':''}" data-act="ivc" data-j="${j}" style="--c:${k.g?k.g[1]:'#ffd36b'};left:${(Math.cos(an)*RR).toFixed(1)}px;top:${(Math.sin(an)*RR).toFixed(1)}px;--dl:${j*35}ms">${orbHtml(k)}<b>${q?'???':k.n}</b></div>`}).join('')}</div>`}
+function invHtml(){const cur=curSkin();return `<div class="inv${skinOpen(SKINS[8])?' hasfire':''}" id="inv">${SKINS.map((k,j)=>{const o=skinOpen(k),q=(k.id==='swirl'||k.id==='sun')&&!o&&!bossSeen();if(k.id==='fire'&&!o)return '';const PP={earth:[121.4,240],mars:[58.6,240],sun:[30,300]}[k.id],an=(PP?PP[0]:k.id==='fire'?180:k.id==='prism'?90:200+140*j/7)*Math.PI/180,RR=PP?PP[1]:k.id==='fire'?200:k.id==='prism'?205:320;return `<div class="ivc${o?'':' lock'}${cur.id===k.id?' cur':''}" data-act="ivc" data-j="${j}" style="--c:${k.g?k.g[1]:'#ffd36b'};left:${(Math.cos(an)*RR).toFixed(1)}px;top:${(Math.sin(an)*RR).toFixed(1)}px;--dl:${j*35}ms">${orbHtml(k)}${o?'':'<span class="ivlk"></span>'}<b>${q?'???':k.n}</b></div>`}).join('')}</div>`}
 function invInfo(j){const D=panel.querySelector('#lvd');if(!D)return;const k=SKINS[j],o=skinOpen(k),on=curSkin().id===k.id,n=SKINS.filter(skinOpen).length,q=(k.id==='swirl'||k.id==='sun')&&!o&&!bossSeen();
   D.style.setProperty('--c',k.g?k.g[1]:'#ffd36b');D.className='lvd'+(o?'':' lock');
   D.innerHTML=`<b>${q?'???':k.n}</b><span class="dots tx">구슬 ${n} / ${VSK().length}</span><div class="more"><p class="song">${on?'지금 쓰고 있는 구슬':o?'맞히면 이 구슬로 바뀌어요':''}</p>${o?'':`<p class="lockmsg">${q?'???':skinMsg(k)}</p>`}</div>`}
@@ -1849,7 +1867,7 @@ function carGo(p,quiet){if(MOB())return;const L=LEVELS.length;p=Math.max(-1,Math
   CARP=-1;panel.querySelectorAll('.lvrow .lc').forEach(c=>c.classList.remove('on'));if(LB)LB.hov=null;
   invInfo(Math.max(0,SKINS.findIndex(k=>k.id===curSkin().id)));
   layoutCar();if(!quiet){blip(440,.09,.08,'triangle');buzz(12,0,80)}}
-function layoutCar(){const row=panel.querySelector('.lvrow.car');if(!row)return;const W=row.clientWidth,H=row.clientHeight,cy=Math.max(120,H*.21),SP=Math.min(178,W/6.6),INV=CARP!==null&&CARP<0;
+function layoutCar(){const row=panel.querySelector('.lvrow.car');if(!row)return;const W=row.clientWidth,H=row.clientHeight,cy=Math.max(150,H*.21+28),SP=Math.min(178,W/6.6),INV=CARP!==null&&CARP<0;
   row.classList.toggle('invon',INV);row.classList.toggle('row1',LROW!==0);
   const rk={},RA=[rowAll(0),rowAll(1),rowAll(2)];RA.forEach(a=>a.forEach((k,j)=>rk[k]=j));
   const items=[...row.querySelectorAll('.lc')].map(c=>({c,p:+c.dataset.i})),X={};
@@ -1862,7 +1880,9 @@ function layoutCar(){const row=panel.querySelector('.lvrow.car');if(!row)return;
     for(let i=1;i<seq.length;i++){const a=LEVELS.findIndex(l=>l.id===seq[i-1]),b=LEVELS.findIndex(l=>l.id===seq[i]);if(X[a]==null||X[b]==null)continue;out+=`<line x1="${X[a]}" y1="${cy}" x2="${X[b]}" y2="${cy}" class="${isOpen(seq[i])?'on':'off'}"/>`}sv.innerHTML=out}
   // 양옆 화살표: 갈 곳이 없으면 흐리게, 맨 앞 레벨에선 왼쪽이 '구슬', 구슬 고르는 곳에선 오른쪽이 '레벨'
   const aL=row.querySelector('#lvarrL'),aR=row.querySelector('#lvarrR');if(aL&&aR){const nx=rowNext(lvI,1),pv=rowNext(lvI,-1);
-    aL.classList.toggle('off',INV);aR.classList.toggle('off',!INV&&nx==null);aL.querySelector('small').textContent=!INV&&pv===-1?'구슬':'';aR.querySelector('small').textContent=INV?'레벨':''}
+    aL.classList.toggle('off',INV||pv===-1);aR.classList.toggle('off',!INV&&nx==null);aL.querySelector('small').textContent='';aR.querySelector('small').textContent=INV?'레벨':''}
+  panel.querySelectorAll('.ctab').forEach(t=>t.classList.toggle('on',!INV&&+t.dataset.v===LROW));const ct=panel.querySelector('#ctabs');if(ct)ct.classList.toggle('dim',INV);
+  const ib=panel.querySelector('#invb');if(ib){ib.classList.toggle('on',INV);ib.querySelector('.ivt').textContent=INV?'레벨':'구슬'}
   const rb=row.querySelector('#lvrowb');if(rb){rb.classList.toggle('gone',INV);const to=rowNextR();rb.dataset.to=to;rb.classList.toggle('gone',INV||to===LROW);rb.querySelector('span').textContent=to?ROWN[to]:'일반 모드로';rb.style.setProperty('--c',['#9fb4ff','#ffcf6b','#ff8ad8'][to])}}
 addEventListener('resize',()=>{if(panel.querySelector('.lvrow.car'))layoutCar()});
 function lvPlayLabel(){const bt=document.getElementById('lvplay');if(!bt)return;if(CARP!==null&&CARP<0){bt.classList.add('gone');return}bt.classList.remove('gone');
@@ -2132,7 +2152,7 @@ function tutDone(){const T=TUT;if(T&&T.les){LS('pluck-lt-'+T.after,'1');LS('pluc
 panel.addEventListener('click',e=>{const b=e.target.closest('[data-act=launch],[data-mode],[data-act]');if(!b)return;e.stopPropagation();
   if(b.dataset.mode){if(b.classList.contains('alt'))PR={on:0,sp:1,mid:0};start(b.dataset.mode);return}
   const a=b.dataset.act;
-  if(a==='play'){blip(392,.15,.1,'triangle');blip(784,.25,.08,'triangle',.08);LS('pluck-tut')?showLevels():start('e1')}
+  if(a==='play'){blip(392,.15,.1,'triangle');blip(784,.25,.08,'triangle',.08);LS('pluck-tut')?(CARP=null,MTAB=MTAB===9?null:MTAB,showLevels()):start('e1')}
   else if(a==='sel'&&b.classList.contains('hid')){const n=performance.now();bossTap=n-bossTapT<1500?bossTap+1:1;bossTapT=n;if(bossTap>=5&&!panel.querySelector('.lc.boss.hid[data-rev]')){bossTap=0;LS('pluck-bosskey','1');LS('pluck-boss','0');showLevels()}}
   else if(a==='sel'){+b.dataset.i===lvI?0:selLv(+b.dataset.i)}
   else if(a==='launch')launch();
@@ -2142,6 +2162,8 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-act=launch],[
   else if(a==='lvplay')lvTip();
   else if(a==='arr'){const d=+b.dataset.d;b.animate([{translate:'0 0',scale:1},{translate:`${d*6}px 0`,scale:.94},{translate:'0 0',scale:1}],{duration:220,easing:'ease-out'});carStep(d)}
   else if(a==='row')rowGo()
+  else if(a==='crow'){const to=+b.dataset.v,ar=rowIdx(to);if(CARP!==null&&CARP<0){LROW=to}if(ar.length&&(to!==LROW||CARP<0)){LROW=to;selLv(LRMEM[to]!=null&&ar.includes(LRMEM[to])?LRMEM[to]:ar[0],true);layoutCar();lvPlayLabel&&lvPlayLabel();blip(520+to*130,.08,.07,'triangle')}}
+  else if(a==='invb'){if(CARP!==null&&CARP<0){const ar=rowIdx(LROW);selLv(LRMEM[LROW]??ar[0])}else carGo(-1)}
   else if(a==='ivc')lvTip(b);
   else if(a==='slow'){PR={on:1,sp:.75,mid:0};start(mode)}
   else if(a==='pm'){if(+b.dataset.v!==PR.on){PR.on=+b.dataset.v;if(PR.on&&PR.sp===1&&!PR.mid)PR.sp=.75;pracSync()}}
@@ -2398,7 +2420,7 @@ function firstFlow(){if(LS('pluck-gfx')===null){showGfxPick();return}if(LS('pluc
 // 업데이트 소식(사용자 요청): 게임을 켰을 때 바뀐 점을 짧게 보여 주고, 닫으면 다음 업데이트(NEWS.v가 바뀔 때)까지 안 뜸.
 // 고칠 때마다 v와 목록을 새로 씀. 처음 하는 사람(튜토리얼 전)에게는 띄우지 않고 본 걸로 침. 이스터에그는 적지 않음
 try{document.fonts&&['200 20px "Noto Sans KR"','800 20px "Noto Sans KR"'].forEach(f=>document.fonts.load(f))}catch(e){}
-const NEWS={v:'2026-12-11n',items:['버튼·강조 색을 흰색과 하늘색으로 바꿨어요','연속 숫자를 화면 위 가운데로 옮겼어요','휴대폰 레벨 선택 새 디자인: 최고 기록과 등급을 크게','글꼴을 노토 산스로 통일했어요','첫 화면 플레이·싱크·설정 버튼도 새 디자인으로 바꿨어요','일시정지 화면 새 디자인. 방향키와 Enter로도 고를 수 있어요','결과 화면 새 디자인: 판정·기록·새로 열린 것을 나눠서 보여 줘요','게임 중 연속·정확도·판정 글자 모양을 바꿨어요','레벨 정보 칸에 최고 기록과 등급을 크게 보여 줘요']};
+const NEWS={v:'2026-12-11o',items:['레벨 선택: 위에 모드 탭, 오른쪽 위에 구슬 버튼','연습 모드·튜토리얼 버튼을 나란히, 기호 옆에 이름','잠긴 구슬에 자물쇠 표시','버튼·강조 색을 흰색과 하늘색으로 바꿨어요','연속 숫자를 화면 위 가운데로 옮겼어요','휴대폰 레벨 선택 새 디자인: 최고 기록과 등급을 크게','글꼴을 노토 산스로 통일했어요','첫 화면 플레이·싱크·설정 버튼도 새 디자인으로 바꿨어요','일시정지 화면 새 디자인. 방향키와 Enter로도 고를 수 있어요','결과 화면 새 디자인: 판정·기록·새로 열린 것을 나눠서 보여 줘요','게임 중 연속·정확도·판정 글자 모양을 바꿨어요','레벨 정보 칸에 최고 기록과 등급을 크게 보여 줘요']};
 function showNews(){if(LS('pluck-news')===NEWS.v)return;if(!LS('pluck-tut')){LS('pluck-news',NEWS.v);return}const st=document.getElementById('stage');if(!st||st.querySelector('.news'))return;
   const d=document.createElement('div');d.className='news';d.innerHTML=`<div class="newsc"><b>새로 바뀐 점</b><ul>${NEWS.items.map(t=>`<li>${t}</li>`).join('')}</ul><button data-x="1">닫기</button></div>`;
   d.addEventListener('pointerdown',e=>e.stopPropagation());d.querySelector('button').onclick=()=>{LS('pluck-news',NEWS.v);d.classList.add('out');setTimeout(()=>d.remove(),250);blip(660,.08,.06,'triangle')};st.appendChild(d)}
