@@ -280,7 +280,7 @@ button.skb[data-id=rainbow]{background:conic-gradient(#ff5a4e,#ffd36b,#7fd1b0,#7
 .cfg-row output,.cfg-row b{color:#ffd36b;font-variant-numeric:tabular-nums}
 button.sm{min-height:36px;padding:0 14px;font-size:14px;color:#fff;border-color:rgba(255,255,255,.3)}
 .seg{display:flex;gap:6px}
-button.sm.on{background:#ff5a4e;border-color:#ff5a4e;color:#2b0705!important}
+button.sm.on{background:linear-gradient(90deg,#f4faff,#8fd0ff)!important;border-color:transparent!important;color:#0d1b3a!important}
 :root[data-theme=light] .stage{background:#efe6d6}
 :root[data-theme=light] #ov{background:rgba(239,230,214,.55);color:#1b2638}
 :root[data-theme=light] #ov.clear{background:none}
@@ -495,8 +495,9 @@ button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skb
 #tagtip{position:fixed;z-index:60;pointer-events:none;padding:8px 12px;border-radius:12px;max-width:240px;font-size:13px;line-height:1.45;color:#e4eaf4;text-align:left;transform:translate(-50%,calc(-100% - 10px))}
 #tagtip b{font-weight:800;color:var(--tc)}
 .msheet .tags{justify-content:flex-start;margin:0}.msheet .mshh .dots{font-size:12px;letter-spacing:2px;color:var(--c)}
-/* 색유리 버튼(사용자 2026-12-11) */
-button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skbtn):not(.ptab):not(.pk):not(.mtab):not(.mrow):not(.mskc):not(.mskb):not(.devb):not(.lvarr):not(.lvrowb):not(.gbtn):not(.skb):not(.tg){background:linear-gradient(180deg,color-mix(in srgb,var(--gb,var(--acc,#ff5a4e)) 58%,transparent),color-mix(in srgb,var(--gb,var(--acc,#ff5a4e)) 30%,transparent))!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gb,var(--acc,#ff5a4e)) 90%,transparent),inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px color-mix(in srgb,var(--gb,var(--acc,#ff5a4e)) 22%,transparent)!important}
+/* 버튼(사용자 2026-12-11 흰색·하늘색 통일): 기본은 어두운 유리 + 하늘색 글자, 줄의 첫 버튼(주인공)은 흰→하늘 채움 */
+button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skbtn):not(.ptab):not(.pk):not(.mtab):not(.mrow):not(.mskc):not(.mskb):not(.devb):not(.lvarr):not(.lvrowb):not(.gbtn):not(.skb):not(.tg){background:rgba(10,14,32,.62)!important;color:#cfe6ff!important;text-shadow:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.08)!important;border-radius:14px!important;font-weight:800!important}
+:is(.row,.mrowb,.cal-row)>button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skbtn):not(.ptab):not(.pk):not(.mtab):not(.mrow):not(.mskc):not(.mskb):not(.devb):not(.lvarr):not(.lvrowb):not(.gbtn):not(.skb):not(.tg):first-child:not(:only-child),.row>button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skbtn):not(.ptab):not(.pk):not(.mtab):not(.mrow):not(.mskc):not(.mskb):not(.devb):not(.lvarr):not(.lvrowb):not(.gbtn):not(.skb):not(.tg).prim{background:linear-gradient(90deg,#f4faff,#8fd0ff)!important;color:#0d1b3a!important;box-shadow:0 8px 22px rgba(120,190,255,.28),inset 0 1px 0 rgba(255,255,255,.6)!important}
 button.alt{--gb:#7fd1b0}button.alt3{--gb:#7cc8ff}.lvplay,.msheet .pgo,:is(.lc,.lvd) .more button{--gb:var(--c,#ff5a4e)}.pwrap.pr button.pgo{--gb:#7fd1b0}
 :root[data-theme=light] button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skbtn):not(.ptab):not(.pk):not(.mtab):not(.mrow):not(.mskc):not(.mskb):not(.devb):not(.lvarr):not(.lvrowb):not(.gbtn):not(.skb):not(.tg){color:#1b2638!important;text-shadow:none}
 /* 버튼 글꼴(사용자 2026-12-11: Jua가 촌스러움) -> 고딕 굵게 */
@@ -637,6 +638,20 @@ button,button :is(b,span,small),.mpeekh,#ov #panel.pzx button.pzb,#ov #panel.rs2
 #modei #micx button{all:unset;box-sizing:border-box;flex:1;text-align:center;cursor:pointer;height:46px;line-height:46px;border-radius:12px;font:800 16px "Noto Sans KR",sans-serif!important;color:#cfe6ff!important;background:rgba(10,14,32,.6)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)!important}
 #modei #micx button.mig{background:linear-gradient(90deg,#f4faff,#8fd0ff)!important;color:#0d1b3a!important;box-shadow:0 8px 22px rgba(120,190,255,.3)!important}
 .ctabs[hidden]{display:none!important}
+/* 애플 디자인 원칙 반영(사용자 2026-12-11) */
+input[type=range]{accent-color:#8fd0ff}
+.panel.cfg{max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
+#newsDot{position:absolute;right:18px;top:16px;z-index:30;display:inline-flex!important;align-items:center;gap:7px;font:800 14px "Noto Sans KR",sans-serif!important;color:#cfe6ff!important;min-height:36px;padding:0 14px 0 12px!important}
+#newsDot i{width:8px;height:8px;border-radius:50%;background:#8fd0ff;box-shadow:0 0 8px #8fd0ff}
+.newsc.glass{background:linear-gradient(160deg,rgba(28,32,64,.88),rgba(12,14,34,.92))!important}.newsc.glass b{color:#fff!important}.newsc .row{display:flex}.newsc .row button{flex:1}
+/* 5. 컴퓨터 레벨 카드 등급: 동그라미 도장 대신 빛나는 글자 */
+.lstamp{border:0!important;background:none!important;width:auto!important;height:auto!important;right:12px!important;top:10px!important;font-size:30px!important;padding:0!important;transform:none!important;text-shadow:0 0 14px color-mix(in srgb,var(--tc) 60%,transparent),0 2px 0 rgba(0,0,0,.4)!important}
+.lstamp.p{color:#ff8ad8!important}
+/* 7. 작은 글씨·누르는 칸 키우기 */
+.lvd .ld2h small,.lvd .ld2b small,.ms2l small,.ms2b small,.mtx small{font-size:13px!important}
+.tg{height:38px!important;padding:0 12px 0 8px!important}.tg small{font-size:13px!important}.tg svg{width:22px!important;height:22px!important}
+#ov #panel button.pchip{min-height:46px!important;line-height:46px!important;font-size:16px!important}
+.pks button.pk{min-height:40px!important}
 </style>
 </head>
 <body>
@@ -1250,7 +1265,7 @@ function draw(){pumpAudio();
   const a=fpos(flX,t),b=fpos(flY,t);if(a===null&&flX){VW.vx-=flX.to*2.4;flX=null}if(b===null&&flY){VW.vy-=flY.to*2.4;flY=null}
   ox=a!==null?a:(held?px*HOLDMAX:0);oy=b!==null?b:(held?py*HOLDMAX:0);
   const TT=state==='menu'&&TITLE,RR=TT?Math.max(R,Math.min(W*.3,H*.28)):R,RX=TT?Math.max(RR,Math.min(W*.33,400)):R,bX=cx+ox*RX,bY=by+oy*RR;lbX=bX;lbY=bY;
-  if(state==='play'){while(state==='play'&&walls[wi]&&t>=walls[wi].t){check(walls[wi],wi,bX,bY);wi++}for(const o of orbs)if(state==='play'&&o.res===null&&t>o.t+OWIN){o.res='m';cnt.m++;combo=0;floats.push({x:bX,y:bY,txt:'놓침',col:'#9fd0ff',life:1});hurt(8)}if(state==='play'&&t>lastT+1.2){state='done';held=false;stage.classList.remove('hold');onEnd&&onEnd()}}
+  if(state==='play'){while(state==='play'&&walls[wi]&&t>=walls[wi].t){check(walls[wi],wi,bX,bY);wi++}for(const o of orbs)if(state==='play'&&o.res===null&&t>o.t+OWIN){o.res='m';cnt.m++;combo=0;floats.push({x:bX,y:bY,txt:'부딪힘',col:'#ff9b92',life:1});hurt(8)}if(state==='play'&&t>lastT+1.2){state='done';held=false;stage.classList.remove('hold');onEnd&&onEnd()}}
   const sh=shake>0?(Math.random()-.5)*16*shake*RMF:0;shake=Math.max(0,shake-.045);const hs=hitStop>0;if(hs)hitStop--;
   // 눈에 보이는 구슬 = 튕김 곡선(판정보다 탄력 있게) + 용수철 출렁임. 잡고 있을 땐 마우스를 옆 방향까지 바로 따라옴
   {const av=fposV(flX,t),bv=fposV(flY,t),tx=av!==null?av:held?(TWO?px:rawX*.7)*HV:0,ty=bv!==null?bv:held?py*HV:0,np=performance.now(),dt=Math.min(.033,lastVT?(np-lastVT)/1000:0);lastVT=np;
@@ -1429,7 +1444,7 @@ function draw(){pumpAudio();
     g.textAlign='center'}
   // 오른쪽 위: 지금까지의 평균 정확도
   if(state==='play'&&beat>=LEAD&&!TUT){const n=cnt.p+cnt.g+cnt.m,acc=n?(cnt.p+cnt.g*.9)/n*100:null,T=acc===null?null:tierOf(Math.round(acc));
-    g.textAlign='right';g.font='600 11px "Noto Sans KR", sans-serif';g.fillStyle=th.sub;if(g.letterSpacing!==undefined)g.letterSpacing='1px';g.fillText('정확도',W-21,40);if(g.letterSpacing!==undefined)g.letterSpacing='0px';
+    g.textAlign='right';g.font='600 13px "Noto Sans KR", sans-serif';g.fillStyle=th.sub;if(g.letterSpacing!==undefined)g.letterSpacing='1px';g.fillText('정확도',W-21,40);if(g.letterSpacing!==undefined)g.letterSpacing='0px';
     g.font='300 15px "Noto Sans KR", sans-serif';const pw=g.measureText('%').width;g.fillStyle=th.sub;if(acc!==null)g.fillText('%',W-24,74);
     g.font=`300 ${MOB()?28:34}px "Noto Sans KR", sans-serif`;g.fillStyle=th.ink;g.fillText(acc===null?'-':acc.toFixed(1),W-24-(acc===null?0:pw+3),74);
     if(T){g.font='800 20px "Noto Sans KR", sans-serif';g.fillStyle=T[2];if(LIGHT){g.lineWidth=4;g.strokeStyle='rgba(27,38,56,.7)';g.strokeText(T[1],W-24,102)}g.fillText(T[1],W-24,102)}g.textAlign='center'}
@@ -1481,7 +1496,7 @@ function hitErr(t){if(state!=='play')return;let bd=null;for(const w of walls){if
   if(bd!==null&&Math.abs(bd)<=.35){HE.push({e:bd,at:performance.now()});ERRS.push(bd)}}
 function clickOrb(){const t=now();const o=orbs.find(o=>o.res===null&&Math.abs(t-o.t)<=OWIN);if(!o)return;buzz(16,0,120);
   const p=Math.abs(t-o.t)<=OPERF;o.res=p?'p':'g';heal(p?3:2);HE.push({e:t-o.t,at:performance.now()});ERRS.push(t-o.t);cnt[o.res]++;combo++;best=Math.max(best,combo);
-  floats.push({x:lbX,y:lbY,txt:p?'완벽':'좋아',col:p?'#ffd36b':'#9fd0ff',life:1});burst(lbX,lbY,'#9fd0ff',p);
+  floats.push({x:lbX,y:lbY,txt:p?'완벽':'통과',col:p?'#ffd36b':'#a8f0d4',life:1});burst(lbX,lbY,'#9fd0ff',p);
   // 오브 타격감(사용자: 와장창까진 아니고 화면 전체가 톡): 화면 살짝 앞으로 튀어나왔다 돌아옴 + 아주 잠깐 멈춤 + 옅은 번쩍 + 파란 고리 + 짧은 진동
   zoom=Math.max(zoom,p?.38:.24);shake=Math.max(shake,p?.32:.2);flashA=Math.max(flashA,p?.14:.08);pop=Math.max(pop,.7);if(p)hitStop=Math.max(hitStop,2);
   waves.push({x:lbX,y:lbY,r:14,life:p?1:.75,col:'#bfe4ff'});OPOPS.push({x:lbX,y:lbY,t0:performance.now(),p,dr:Array.from({length:p?9:7},(_,k)=>({a:k/(p?9:7)*Math.PI*2+Math.random()*.4,v:.8+Math.random()*.5}))});buzz(p?28:18,0,p?150:110);
@@ -1570,7 +1585,7 @@ const pracHtml=id=>{const on=pracOn(),opt=(a,v,t,cur)=>`<button class="pk${cur?'
   (on?`<div class="pbox"><div class="pcell"><span>속도</span><div class="pks">${[1,.75,.5].map(v=>opt('sp',v,v===1?'보통':v+'배',PR.sp===v)).join('')}</div></div><div class="pcell"><span>시작</span><div class="pks">${opt('from',0,'처음',!PR.mid)+opt('from',1,'중간',!!PR.mid)}</div></div></div>`:'')+
   `<button class="pgo" data-act="launch">${on?'연습 시작':'플레이'}</button></div>`};
 function pracSync(){panel.querySelectorAll('.pwrap').forEach(e=>{e.outerHTML=pracHtml(e.dataset.id)});blip(700,.06,.06,'triangle')}
-function stopAll(){frzKill();ROTL=null;SCHQ=[];SCHI=0;ARENA=false;SPIN2=false;CUR_RT=0;MELNOW=[];SHIFT=0;PRAC=false;REVSEEN=true;SPINMSG=true;if(REC){REC.run=0;try{REC.src.stop()}catch(_){}REC=null}if(PAUSED){PAUSED=null;if(actx)actx.resume()}TITLE=null;calKill();if(CAL)CAL.run=0;CAL=null;if(master)master.disconnect();master=null;walls=[];orbs=[];TUT=null;tutMsg=null;resetRun();TWO=false;USED=[]}
+function stopAll(){{const nd=document.getElementById('newsDot');if(nd)nd.remove()}frzKill();ROTL=null;SCHQ=[];SCHI=0;ARENA=false;SPIN2=false;CUR_RT=0;MELNOW=[];SHIFT=0;PRAC=false;REVSEEN=true;SPINMSG=true;if(REC){REC.run=0;try{REC.src.stop()}catch(_){}REC=null}if(PAUSED){PAUSED=null;if(actx)actx.resume()}TITLE=null;calKill();if(CAL)CAL.run=0;CAL=null;if(master)master.disconnect();master=null;walls=[];orbs=[];TUT=null;tutMsg=null;resetRun();TWO=false;USED=[]}
 // 로고를 때리는 손맛: 구슬이 튕겨 돌아오고, 맞은 자리 근처 글자일수록 세게 날아갔다 돌아옴
 function logoHit(lg,hx,ly,t){
   const cur=fpos(flY,t);flY={t,from:cur!==null?cur:-1,to:0};
@@ -1627,7 +1642,7 @@ function pillHit(id,x,y,dx,dy,t,fn,RX,RR){
   impactSnd();setTimeout(()=>{blip(523,.4,.08,'triangle');blip(784,.5,.08,'triangle',.06);blip(1047,.5,.07,'triangle',.12)},180);
   setTimeout(()=>{if(TITLE&&TITLE.hit===id)fn()},800)}
 
-function showTitle(){stopAll();state='menu';TITLE={hit:0,kick:{}};TWO=true;nextIdle=performance.now()+1200;panel.className='panel title';
+function showTitle(){setTimeout(()=>{if(state==='menu')showNews()},900);stopAll();state='menu';TITLE={hit:0,kick:{}};TWO=true;nextIdle=performance.now()+1200;panel.className='panel title';
   panel.innerHTML=`<h1 class="logo" id="logo" style="margin-bottom:300px">${[...'pluck!'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}</h1>`;ov.className='clear';ov.hidden=false;
   document.getElementById('keys').textContent='마우스 + 클릭(또는 아무 키)으로 해요'}
 function art(id){const P='<circle r="5" fill="#2c3e5e" stroke="#ffd36b" stroke-width="1.2"',ball='<circle cx="60" cy="45" r="6.5" fill="url(#gb'+id+')"/>',
@@ -1755,7 +1770,7 @@ function selLv(i,quiet){if(MOB()&&panel.querySelector('.mlist')){const a=rowIdx(
       (lid==='cu'?'':`<div class="ld2b"><div><small>최고 기록</small><strong>${bv?bv+'<i>%</i>':(op?'-':'잠김')}</strong></div>${TT?`<em style="--tc:${TT[2]}">${TT[1]}</em>`:''}</div>`)+sc.querySelector('.more').outerHTML}
   layoutCar();if(!quiet){blip(660+lvI*90,.09,.08,'triangle');buzz(12,0,80)}}
 function launch(){const c=panel.querySelector('.lvrow .lc.on:not(.skc2),.mlist .mrow.on');if(!c||c.classList.contains('go'))return;buzz([30,40,50],0,160);const lid=LEVELS[lvI].id;
-  if(!isOpen(lid)){c.animate([{translate:'-8px 0'},{translate:'8px 0'},{translate:'-4px 0'},{translate:'0 0'}],{duration:260});blip(180,.15,.1,'square');return}
+  if(!isOpen(lid)){if(LB&&!MOB()){const pb=document.getElementById('lvplay'),r=pb&&pb.getBoundingClientRect();LB.msg={t:performance.now(),txt:lockMsg(lid),y:r?r.bottom+34:undefined}}c.animate([{translate:'-8px 0'},{translate:'8px 0'},{translate:'-4px 0'},{translate:'0 0'}],{duration:260});blip(180,.15,.1,'square');return}
   if(lid==='cu'&&!(CU&&CU.taps)){showCuMaker();return}
   c.classList.add('go');panel.classList.add('leaving');CARP=null;
   blip(220,.5,.18,'sawtooth',0,1400);blip(523,.5,.1,'triangle',.28);blip(659,.5,.1,'triangle',.32);blip(784,.6,.1,'triangle',.36);blip(1568,.4,.06,'sine',.4);vib=1;pop=1;
@@ -1837,7 +1852,7 @@ function lbLoop(){if(!LB)return;const {cv,g}=LB;if(!lbOn()){cv.remove();LB=null;
   if(LB.tip&&np-LB.tip.t<3000){const T=LB.tip,a=(np-T.t)/1000,al=Math.min(1,a*5,(3-a)*2),bt=document.getElementById('lvplay'),ty=bt&&!bt.classList.contains('gone')?bt.getBoundingClientRect().bottom+28:hy+150;g.save();g.globalAlpha=al;g.font='800 18px "Noto Sans KR", sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(10,18,32,.85)';g.fillStyle='#ffd36b';
     g.strokeText(T.msg,hx,ty);g.fillText(T.msg,hx,ty);
     const L=50+16*Math.sin(a*8),ux=T.ux,uy=T.uy,px2=-uy,py2=ux,sx=hx+ux*24,sy=hy+uy*24,ex=sx+ux*L,ey=sy+uy*L;g.strokeStyle='#ffd36b';g.lineWidth=4;g.setLineDash([7,5]);g.beginPath();g.moveTo(sx,sy);g.lineTo(ex,ey);g.stroke();g.setLineDash([]);g.beginPath();g.moveTo(ex+ux*16,ey+uy*16);g.lineTo(ex+px2*11,ey+py2*11);g.lineTo(ex-px2*11,ey-py2*11);g.closePath();g.fill();g.restore()}
-  if(LB.msg&&np-LB.msg.t<2600){const a=(np-LB.msg.t)/1000;g.save();g.globalAlpha=Math.min(1,a*4,(2.6-a)*2);g.font='800 24px "Noto Sans KR", sans-serif';g.textAlign='center';g.lineWidth=6;g.strokeStyle='rgba(10,18,32,.85)';g.fillStyle='#ffd36b';g.strokeText(LB.msg.txt,hx,hy-130);g.fillText(LB.msg.txt,hx,hy-130);g.restore()}
+  if(LB.msg&&np-LB.msg.t<2600){const a=(np-LB.msg.t)/1000;g.save();g.globalAlpha=Math.min(1,a*4,(2.6-a)*2);const my=LB.msg.y??hy-130;g.font=LB.msg.y?'800 18px "Noto Sans KR", sans-serif':'800 24px "Noto Sans KR", sans-serif';g.textAlign='center';g.lineWidth=6;g.strokeStyle='rgba(10,18,32,.85)';g.fillStyle=LB.msg.y?'#cfe6ff':'#ffd36b';g.strokeText(LB.msg.txt,hx,my);g.fillText(LB.msg.txt,hx,my);g.restore()}
   if(LB.ball&&LB.ball.nuke){const k=Math.min(1,(np-LB.ball.nuke)/140),R=22+k*k*90;bx+=(Math.random()-.5)*k*6;by2+=(Math.random()-.5)*k*6;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.5+k*.5;g.drawImage(glowSpr(k>.6?'rgba(255,240,200,1)':'rgba(255,170,90,1)'),bx-R,by2-R,R*2,R*2);
     g.globalAlpha=.6*k;g.strokeStyle='#fff2c8';g.lineWidth=2;for(let i=0;i<3;i++){const rr=(1-((np/260+i/3)%1))*120*(1-k*.4);g.beginPath();g.arc(bx,by2,rr,0,7);g.stroke()}g.restore()}
   if(vis){const pr=Math.min(1,(np-LB.resp)/250),rr=16*(LB.ball?1:pr<1?pr*(1+.3*Math.sin(pr*Math.PI)):1),st=Math.min(.4,sp/3400),an=LB.ball?Math.atan2(LB.ball.vy,LB.ball.vx):0;
@@ -2228,7 +2243,7 @@ window.__appShow=()=>{try{if(actx&&!PAUSED&&state!=='play')actx.resume()}catch(_
 panel.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!PAUSED)return;const a=b.dataset.act;e.stopPropagation();
   if(a==='resume')resumeGame();
   else if(a==='restart'){PAUSED=null;actx.resume();if(TUT){TUT.carded=true;tutStep()}else start(mode)}
-  else if(a==='pmenu'){PAUSED=null;actx.resume();showLevels()}},true);
+  else if(a==='pmenu'){const pr=lastT?now()/lastT:0;if(!TUT&&!PRAC&&pr>.3&&!b.dataset.sure){b.dataset.sure='1';b.textContent='한 번 더 누르면 나가요';blip(300,.1,.08,'triangle');return}PAUSED=null;actx.resume();showLevels()}},true);
 /* ---------- 싱크 맞추기: 똑 소리에 맞춰 누르면 평균 차이로 싱크 자동 설정 ---------- */
 const fmtMs=v=>(v>0?'+':'')+v+'ms';
 function showSync(first){stopAll();state='card';ov.className='';panel.className='panel cfg';LS('pluck-synced','1');showSync.first=!!first;
@@ -2384,7 +2399,7 @@ function showSettings(){stopAll();state='card';ov.className='';panel.className='
     <div class="cfg-row"><span>싱크</span><b>${fmtMs(syncMs)}</b><button class="ghost sm" data-act="sync">다시 맞추기</button></div>
     <div class="cfg-row"><span>튜토리얼</span><b>1단계</b><button class="ghost sm" data-act="tutagain">다시 하기</button></div>
     <div class="cfg-row"><span>전체 화면</span><b></b><button class="ghost sm" data-act="fs">${document.fullscreenElement?'끄기':'켜기'}</button></div>
-    <div class="cfg-row"><span>단계 잠금</span><b>${unlockAll()?'모두 열림':''}</b><button class="ghost sm" data-act="unlock">${unlockAll()?'다시 잠그기':'잠금 풀기 (테스트용)'}</button></div>
+    ${unlockAll()||LS('pluck-devtools')==='1'?'':'<!--'}<div class="cfg-row"><span>단계 잠금</span><b>${unlockAll()?'모두 열림':''}</b><button class="ghost sm" data-act="unlock">${unlockAll()?'다시 잠그기':'잠금 풀기 (테스트용)'}</button></div>${unlockAll()||LS('pluck-devtools')==='1'?'':'-->'}
     <div class="cfg-row"><span>기록</span><b></b><button class="ghost sm" data-act="wipe">기록 지우기</button></div>
   </div>
   <div class="row"><button data-act="title">돌아가기</button></div>`;
@@ -2431,10 +2446,13 @@ const MODEI={1:['tri-pluck','실이 세 갈래로 뻗어 있고, 장애물도 �
 function modeIntro(){if(state!=='card'||document.querySelector('.news,.modei'))return;for(const r of [1,2]){if(LS('pluck-mi-'+r)==='1'||!rowIdx(r).length)continue;
   LS('pluck-mi-'+r,'1');const M=MODEI[r],d=document.createElement('div');d.className='news modei';d.id='modei';d.innerHTML=`<div class="newsc glass mic" id="micx"><small>새 모드</small><b>${M[0]}</b><p>${M[1]}</p>${M[2]?`<p>${M[2]}</p>`:''}<div class="row"><button data-x="1">확인</button><button data-x="1" data-go="${r}" class="mig">바로 보기</button></div></div>`;
   document.body.appendChild(d);d.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b&&e.target!==d)return;d.remove();if(b&&b.dataset.go){const to=+b.dataset.go;if(MOB()){MTAB=to;showLevelsM()}else{const ar=rowIdx(to);LROW=to;CARP=null;selLv(LRMEM[to]!=null&&ar.includes(LRMEM[to])?LRMEM[to]:ar[0],true);layoutCar()}}setTimeout(modeIntro,300)});return}}
-const NEWS={v:'2026-12-11p',items:['tri-pluck·Vol-pluck은 열리기 전엔 안 보이고, 처음 열리면 짧은 안내가 나와요','레벨 선택: 위에 모드 탭, 오른쪽 위에 구슬 버튼','연습 모드·튜토리얼 버튼을 나란히, 기호 옆에 이름','잠긴 구슬에 자물쇠 표시','버튼·강조 색을 흰색과 하늘색으로 바꿨어요','연속 숫자를 화면 위 가운데로 옮겼어요','휴대폰 레벨 선택 새 디자인: 최고 기록과 등급을 크게','글꼴을 노토 산스로 통일했어요','첫 화면 플레이·싱크·설정 버튼도 새 디자인으로 바꿨어요','일시정지 화면 새 디자인. 방향키와 Enter로도 고를 수 있어요','결과 화면 새 디자인: 판정·기록·새로 열린 것을 나눠서 보여 줘요','게임 중 연속·정확도·판정 글자 모양을 바꿨어요','레벨 정보 칸에 최고 기록과 등급을 크게 보여 줘요']};
-function showNews(){if(LS('pluck-news')===NEWS.v)return;if(!LS('pluck-tut')){LS('pluck-news',NEWS.v);return}const st=document.getElementById('stage');if(!st||st.querySelector('.news'))return;
-  const d=document.createElement('div');d.className='news';d.innerHTML=`<div class="newsc"><b>새로 바뀐 점</b><ul>${NEWS.items.map(t=>`<li>${t}</li>`).join('')}</ul><button data-x="1">닫기</button></div>`;
-  d.addEventListener('pointerdown',e=>e.stopPropagation());d.querySelector('button').onclick=()=>{LS('pluck-news',NEWS.v);d.classList.add('out');setTimeout(()=>d.remove(),250);blip(660,.08,.06,'triangle')};st.appendChild(d)}
+const NEWS={v:'2026-12-11q',items:['화면 디자인을 흰색·하늘색으로 통일했어요 (설정·게임 오버·싱크·튜토리얼 창 포함)','레벨 선택: 위에 모드 탭, 오른쪽 위에 구슬 버튼','오브 판정 글자도 완벽·통과·부딪힘으로 통일','진행 30%가 넘으면 레벨 선택으로 나가기 전에 한 번 더 확인','잠긴 레벨을 누르면 열리는 조건이 떠요']};
+function showNews(){if(LS('pluck-news')===NEWS.v)return;if(!LS('pluck-tut')){LS('pluck-news',NEWS.v);return}const st=document.getElementById('stage');if(!st||st.querySelector('.news,#newsDot')||state!=='menu')return;
+  // 애플 원칙 '방해하지 않기'(사용자 2026-12-11): 가운데를 막지 않고 작은 버튼만. 누르면 열림
+  const dot=document.createElement('button');dot.id='newsDot';dot.className='gbtn';dot.innerHTML='<i></i>바뀐 점';st.appendChild(dot);
+  dot.addEventListener('pointerdown',e=>e.stopPropagation());dot.onclick=()=>{dot.remove();
+  const d=document.createElement('div');d.className='news';d.innerHTML=`<div class="newsc glass"><b>바뀐 점</b><ul>${NEWS.items.map(t=>`<li>${t}</li>`).join('')}</ul><div class="row"><button data-x="1">닫기</button></div></div>`;
+  d.addEventListener('pointerdown',e=>e.stopPropagation());d.querySelector('button').onclick=()=>{LS('pluck-news',NEWS.v);d.classList.add('out');setTimeout(()=>d.remove(),250);blip(660,.08,.06,'triangle')};st.appendChild(d)}}
 // 휴대폰을 고른 사람에게 처음 한 번만: 아이폰 홈 화면에 웹앱 설치하는 법(사용자 2026-12-11)
 function showIosGuide(){stopAll();state='card';ov.className='';panel.className='panel cfg iosg';const onSite=/github\.io$/.test(location.hostname),SH='<svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/></svg>',PL='<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
   panel.innerHTML=`<h2>아이폰에 설치하기</h2><ol class="iosl">${onSite?'':`<li><span class="n">1</span><div><b>Safari에서 열기</b><button class="gbtn iosu" data-act="iosurl">jotdao.github.io/Pluck-</button></div></li>`}
