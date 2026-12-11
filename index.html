@@ -514,8 +514,10 @@ button,button :is(b,span,small),.mpeekh,#tbox small{font-family:"Noto Sans KR",s
 :root[data-theme=light] :is(.glass,.panel:not(.wide):not(.title):not(.result),.newsc){background:rgba(255,255,255,.5)!important;border-color:rgba(255,255,255,.75)!important;color:#1b2638}
 :root[data-theme=light] #ov{background:rgba(239,230,214,.25)}
 #tmsg,#tbox{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;text-align:center;color:#fff;z-index:3}
-#tmsg{top:78px;left:18px;transform:none;text-align:left;padding:8px 16px;max-width:min(320px,70%);border-radius:14px!important}
-#tmsg b{display:block;font:400 22px/1.25 Jua,sans-serif}#tmsg span{display:block;font-size:13px;color:#d3dbe9;margin-top:2px}
+#tmsg{top:max(90px,25vh);width:max-content;word-break:keep-all;text-align:center;padding:12px 28px 14px;max-width:min(560px,88%);border-radius:18px!important}
+#tmsg b{display:block;font:400 36px/1.2 Jua,sans-serif;color:#ffd36b;animation:tmpop .45s cubic-bezier(.22,1.4,.36,1)}#tmsg span{display:block;font-size:16px;color:#e4eaf4;margin-top:4px}
+:root[data-dev=m] #tmsg{top:max(70px,22vh);padding:8px 18px 10px}:root[data-dev=m] #tmsg b{font-size:26px}:root[data-dev=m] #tmsg span{font-size:13px}
+@keyframes tmpop{from{transform:scale(.6);opacity:0}}
 #tbox{top:21%;padding:16px 24px 12px;min-width:220px;max-width:88%}
 #tbox b{display:block;font:400 28px/1.2 Jua,sans-serif;margin-bottom:6px}#tbox p{margin:0 0 10px;font-size:15px;line-height:1.5;color:#e4eaf4}#tbox small{font-size:12px;color:#aab4c6}
 :root[data-theme=light] :is(#tmsg,#tbox){color:#1b2638}:root[data-theme=light] :is(#tmsg span,#tbox p){color:#3a4760}
@@ -1314,7 +1316,7 @@ function draw(){pumpAudio();
     // 줄어드는 타이밍 고리: 구슬 둘레 고리와 겹치는 순간이 놓을 때
     if(r>-.1&&r<2.2){const rr=30+Math.max(0,r)*60,[SBX,SBY]=RT?scr(lbX,lbY):[lbX,lbY];g.strokeStyle=now0?'#ffffff':'rgba(255,210,63,.9)';g.lineWidth=now0?6:3;g.beginPath();g.arc(SBX,SBY,rr,0,7);g.stroke();
       g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;g.setLineDash([4,4]);g.beginPath();g.arc(SBX,SBY,30,0,7);g.stroke();g.setLineDash([])}}
-  tmsgSync(TUT&&(state==='play'||state==='free')?tutMsg:null);
+  tmsgSync(TUT&&(state==='play'||state==='free')&&!FRZ?tutMsg:null);// 멈춤 글자가 뜨면 겹치지 않게 숨김
   if(TUT&&(state==='play'||state==='free')){
     tutFreeze(t);
     tutGuide(t,two);
