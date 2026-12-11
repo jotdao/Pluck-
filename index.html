@@ -45,7 +45,7 @@ h1{font:400 clamp(32px,5vw,48px)/1.05 Jua,"Noto Sans KR",sans-serif;margin:0 0 6
 .go-btn{opacity:0;animation:rise .4s ease 1.6s forwards}
 #ov.solid{background:radial-gradient(circle at 50% 40%,#1d2c45,#0c1424 75%)}
 #skipTut{position:absolute;top:12px;right:12px;z-index:2;color:#fff;border-color:rgba(255,255,255,.35);background:rgba(10,18,32,.55);min-height:38px;padding:0 16px;font-size:14px}
-#skipTut[hidden]{display:none}
+#skipTut[hidden],#nextTut[hidden]{display:none}#nextTut{position:absolute;top:60px;right:12px;z-index:2;color:#fff;border-color:rgba(255,255,255,.35);background:rgba(10,18,32,.55);min-height:34px;padding:0 14px;font-size:13px}
 #pauseB{position:absolute;top:12px;left:12px;z-index:2;width:44px;height:44px;min-height:0;padding:0;border-radius:12px;background:rgba(10,18,32,.45);border:1.5px solid rgba(255,255,255,.25);display:flex;gap:6px;align-items:center;justify-content:center}
 #pauseB i{display:block;width:5px;height:16px;border-radius:2px;background:#fff}
 #pauseB[hidden]{display:none}
@@ -538,7 +538,7 @@ button,button :is(b,span,small),.mpeekh,#tbox small{font-family:"Noto Sans KR",s
   <div class="stage" id="stage">
     <canvas id="cv"></canvas>
     <button id="pauseB" hidden aria-label="일시정지"><i></i><i></i></button>
-    <button id="skipTut" class="ghost" hidden>튜토리얼 건너뛰기 ›</button>
+    <button id="skipTut" class="ghost" hidden>튜토리얼 건너뛰기 ›</button><button id="nextTut" class="ghost" hidden>다음 단계 ›</button>
     <div id="tmsg" class="glass" hidden></div><div id="tbox" class="glass" hidden></div>
     <div id="ov"><div class="panel" id="panel"></div></div>
   </div>
@@ -551,7 +551,7 @@ button,button :is(b,span,small),.mpeekh,#tbox small{font-family:"Noto Sans KR",s
 <script>
 {
 const cv=document.getElementById('cv'),g=cv.getContext('2d'),stage=document.getElementById('stage');
-const pauseBtn=document.getElementById('pauseB'),skipBtn=document.getElementById('skipTut'),ov=document.getElementById('ov'),panel=document.getElementById('panel');
+const pauseBtn=document.getElementById('pauseB'),skipBtn=document.getElementById('skipTut'),nextBtn=document.getElementById('nextTut'),ov=document.getElementById('ov'),panel=document.getElementById('panel');
 let BPM=88,SPB=60/BPM;let STAY=.22,BACK=.3;const LEAD=4,GAP=.25,OUT=.5,WEAK=.5,HOLDMAX=.16;
 // 세게 당기기 감도(설정): 높게=예전 값, 보통/낮게는 더 많이 당겨야 '강'
 const SENS={hi:.65,mid:.8,lo:.92};let SENSK='mid';try{SENSK=localStorage.getItem('pluck-sens')||'mid'}catch(_){}if(!SENS[SENSK])SENSK='mid';let STRONG=SENS[SENSK];
@@ -1133,7 +1133,7 @@ let TWK=null;function twinkle(g,W,H){if(LIGHT)return;if(!TWK||TWK.W!==W||TWK.H!=
   const t=performance.now()/1000;g.save();g.fillStyle='#fff';for(const [x,y,ph,sp,r] of TWK.a){const k=.5+.5*Math.sin(t*sp+ph);if(k<.35)continue;g.globalAlpha=(k-.35)*1.1;g.beginPath();g.arc(x,y,r*(.6+k*.5),0,7);g.fill();if(k>.9){g.globalAlpha=(k-.9)*5;g.fillRect(x-r*4,y-.5,r*8,1);g.fillRect(x-.5,y-r*4,1,r*8)}}g.restore()}
 let TWL=null;function twill(){const k=LIGHT?1:0;if(!TWL)TWL=[];if(!TWL[k]){const c=document.createElement('canvas');c.width=c.height=12;const q=c.getContext('2d');q.strokeStyle=k?'rgba(60,40,10,.05)':'rgba(255,255,255,.045)';q.lineWidth=2;for(let i=-12;i<=24;i+=6){q.beginPath();q.moveTo(i,0);q.lineTo(i+12,12);q.stroke()}TWL[k]=g.createPattern(c,'repeat')}return TWL[k]}
 function draw(){pumpAudio();
-  const t=now(),beat=state==='play'?t/SPB:-1,two=TWO;skipBtn.hidden=!(TUT&&(state==='play'||state==='free'))||PAUSED;pauseBtn.hidden=!(state==='play'&&beat>=0)||PAUSED;
+  const t=now(),beat=state==='play'?t/SPB:-1,two=TWO;skipBtn.hidden=!(TUT&&(state==='play'||state==='free'))||PAUSED;nextBtn.hidden=skipBtn.hidden||!!(TUT&&TUT.busy);pauseBtn.hidden=!(state==='play'&&beat>=0)||PAUSED;
   if(state==='menu'&&TITLE&&!flY&&!held&&performance.now()>nextIdle&&performance.now()-lastTouch>5000){nextIdle=performance.now()+1500;flY={t,from:0,to:(Math.random()<.5?-1:1)*WEAK*.8};vib=1}
   const a=fpos(flX,t),b=fpos(flY,t);if(a===null&&flX){VW.vx-=flX.to*2.4;flX=null}if(b===null&&flY){VW.vy-=flY.to*2.4;flY=null}
   ox=a!==null?a:(held?px*HOLDMAX:0);oy=b!==null?b:(held?py*HOLDMAX:0);
@@ -1370,7 +1370,7 @@ const cl=v=>Math.max(-1,Math.min(1,v));
 let curX=0,curY=0,keyHeld=null;
 function grab(x,y){lastTouch=performance.now();rawX=rawY=0;if(state==='menu'&&!master)freshMaster();if(state==='play'){if(FRZ&&FRZ.kind==='clk')unfrz();clickOrb()}held=true;dX=x;dY=y;SMX=SMY=0;tutEv('grab',1);px=py=0;charge=0;charged=false;rev=0;shX=shY=0;rcX=rcY=0;lmX=x;lmY=y;vX=vY=0;sgX=sgY=0;trX=trY=0;stage.classList.add('hold')}
 stage.addEventListener('pointerdown',e=>{if(PAUSED||e.target.closest('#pauseB'))return;if(TITLE&&!TITLE.hit&&TITLE.rc){const sr=stage.getBoundingClientRect(),x=e.clientX-sr.left,y=e.clientY-sr.top;for(const id in TITLE.rc){const [rx,ry,rw,rh]=TITLE.rc[id];if(x>=rx&&x<=rx+rw&&y>=ry&&y<=ry+rh){/* 플레이는 구슬로 맞혀야만 들어감(사용자 요청): 누르면 버튼이 살짝 흔들리고 가이드(문구+화살표 3초) */if(id==='play'){TITLE.tip={id,t0:performance.now()};TITLE.kick[id]={t0:performance.now(),dx:0,dy:.6};blip(330,.1,.07,'triangle');blip(262,.14,.06,'triangle',.07);e.preventDefault();return}/* 싱크·설정은 마우스로 눌러도 들어감 */TITLE.hit=id;TITLE.kick[id]={t0:performance.now(),dx:0,dy:0};pop=1;flashA=.15;blip(523,.12,.09,'triangle');blip(784,.18,.08,'triangle',.06);const go={play:()=>LS('pluck-tut')?showLevels():start('e1'),sync:showSync,set:showSettings}[id];setTimeout(()=>{if(TITLE&&TITLE.hit===id)go()},320);e.preventDefault();return}}}
-  if((e.target.closest('#ov,#skipTut')&&!(TITLE&&!TITLE.hit))||(state!=='play'&&state!=='free'&&!(state==='menu'&&TITLE&&!TITLE.hit)))return;e.preventDefault();grab(e.clientX,e.clientY);try{stage.setPointerCapture(e.pointerId)}catch(_){}});
+  if((e.target.closest('#ov,#skipTut,#nextTut')&&!(TITLE&&!TITLE.hit))||(state!=='play'&&state!=='free'&&!(state==='menu'&&TITLE&&!TITLE.hit)))return;e.preventDefault();grab(e.clientX,e.clientY);try{stage.setPointerCapture(e.pointerId)}catch(_){}});
 addEventListener('keydown',e=>{if(REC&&REC.run&&e.key!=='Escape'){if(!e.repeat&&!['Tab','Shift','Meta','Control','Alt'].includes(e.key)){e.preventDefault();recTap()}return}
   if(CAL&&CAL.run){if(!e.repeat&&!['Escape','Tab','Shift','Meta','Control','Alt'].includes(e.key)){e.preventDefault();calTap()}if(e.key!=='Escape')return}
   if(e.key==='Escape'&&panel.classList.contains('skins')){showLevels();return}
@@ -2000,6 +2000,7 @@ function tutStart(les,after){stopAll();const C=(les&&LESC[les[0]])||{},L=after&&
   if(les){TUT.carded=true;held=false;walls=[];orbs=[];panel.className='panel';panel.innerHTML=`<p class="step">튜토리얼</p><h2 style="color:${L.c}">${L.n}</h2><p>${les.map(k=>LESN[k]).join(', ')}</p><div class="row"><button data-act="go">튜토리얼 시작</button><button class="ghost" style="color:#fff" data-act="skip">건너뛰고 레벨 시작</button></div>`;ov.hidden=false;return}
   tutStep()}
 const lvTut=id=>tutStart(LVNEW[id],id);
+function tutNext(){const T=TUT;if(!T)return;stopAll();TUT=T;const C=(T.les&&LESC[T.les[0]])||{};ARENA=!!C.arena;SPIN2=!!C.spin2;ROTL=C.rot?kfRot(C.rot):null;floats=[];T.i++;T.busy=false;T.carded=false;tutStep()}
 function tutSkip(){const T=TUT;if(T&&T.les){LS('pluck-lt-'+T.after,'1');LS('pluck-tut','1');TUT=null;start(T.after)}else{LS('pluck-tut','1');showLevels()}}
 function tutStep(){const st=TSTEPS[TUT.i];if(!st){tutDone();return}
   if(st.card&&!TUT.carded){TUT.carded=true;tutCard(st.card[0],st.card[1],[['해보기','go']]);return}
@@ -2270,6 +2271,9 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)
   else if(a==='wipe'){if(b.dataset.sure){['e1','e2','s1','s2','tri','t2','t3','s3','s4','s5','s6','cu'].forEach(m=>{try{localStorage.removeItem('pluck-best-'+m)}catch(_){}});LS('pluck-boss','0');LS('pluck-bosskey','0');SKC=null;b.textContent='지웠어요';b.disabled=true}else{b.dataset.sure=1;b.textContent='정말 지울까요?'}}});
 
 skipBtn.addEventListener('click',e=>{e.stopPropagation();tutSkip()});
+// 튜토리얼 소단계 넘기기(사용자 2026-12-11)
+nextBtn.addEventListener('click',e=>{e.stopPropagation();tutNext()});
+nextBtn.addEventListener('pointerdown',e=>e.stopPropagation());
 // 처음 켤 때 그래픽 저/고 물어보기(사용자 요청). 'pluck-gfx' 저장 전이면 한 번 물어봄
 function showGfxPick(){stopAll();state='card';ov.className='';panel.className='panel cfg devp';
   const lo='<svg viewBox="0 0 48 48" width="56" height="56"><circle cx="24" cy="24" r="11" fill="currentColor" opacity=".85"/></svg>',
