@@ -17,9 +17,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@200;300;400;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 손으로 만든 장난감처럼 따뜻하고 장난스럽게 (게임)
-   IDEA: 수공예 테이블. 청바지 천(데님) 위에 바느질한 펠트 조각, 산호색 실, 금빛 구슬
+   IDEA: 수공예 테이블. 청바지 천(데님) 위에 바느질한 펠트 조각, 산호색 실, 금빛 볼
    PICTURE: 화면 가득 게임판. 바탕은 데님 결(사선 능직), 메뉴 판·카드·버튼은 점선 바느질 자국이 있는 펠트 조각
-   COLOUR: 데님 #1f3354, 펠트 #1a2c4b, 크림 실 #f3ead6, 산호 실 #ff5a4e(주인공), 금빛 구슬 / 밝게 = 크림 펠트
+   COLOUR: 데님 #1f3354, 펠트 #1a2c4b, 크림 실 #f3ead6, 산호 실 #ff5a4e(주인공), 금빛 볼 / 밝게 = 크림 펠트
    TYPE: Noto Sans KR(제목 800·큰 숫자 200·본문). Jua는 로고만
    LAYOUT: 게임판이 화면 전체, 메뉴는 그 위에 펠트 조각으로 얹힘. 대담함은 바느질 자국 한 곳에만 */
 :root{color-scheme:light dark;--bg:light-dark(#f3eee6,#0f1828);--ink:light-dark(#1b2638,#ecf0f6);--sub:light-dark(#536079,#a5b1c6);--card:light-dark(#fffaf2,#17233a);--line:light-dark(#dccfba,#2a3a58);--acc:#ff5a4e}
@@ -230,7 +230,7 @@ button.skb[data-id=rainbow]{background:conic-gradient(#ff5a4e,#ffd36b,#7fd1b0,#7
 .lvrowb svg{width:22px;height:22px;fill:none;stroke:var(--c);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}.lvrowb path{display:none}.lvrowb[data-to='0'] .i1,.lvrowb[data-to='1'] .i0,.lvrowb[data-to='2'] .i2{display:inline}
 .lvrowb.gone{opacity:0;pointer-events:none;translate:0 -14px}.lvrow.row1 .carp{opacity:0}
 :root[data-dev=m] .lvrowb{display:none!important}
-/* 구슬 칸: 가운데 구슬을 중심으로 위쪽 반원에 같은 거리로 늘어놓음(어느 칸이든 막힘 없이 맞힐 수 있게) */
+/* 볼 칸: 가운데 볼을 중심으로 위쪽 반원에 같은 거리로 늘어놓음(어느 칸이든 막힘 없이 맞힐 수 있게) */
 .inv{position:absolute;left:50%;top:55%;width:0;height:0;pointer-events:none;z-index:4}
 .inv .ivc{position:absolute;width:92px;box-sizing:border-box;transform:translate(-50%,-50%) scale(.4);opacity:0;pointer-events:none;transition:opacity .3s var(--dl),transform .45s cubic-bezier(.25,1.4,.5,1) var(--dl),filter .2s}
 .lvrow.invon .inv .ivc{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
@@ -615,7 +615,7 @@ button,button :is(b,span,small),.mpeekh,#ov #panel.pzx button.pzb,#ov #panel.rs2
 .lvd .ld2b strong,.ms2b strong,.mbest strong{white-space:nowrap}
 .mtab.on{background:linear-gradient(90deg,rgba(244,250,255,.16),rgba(143,208,255,.22))!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(150,210,255,.5)!important}
 :root[data-theme=light] .mtx b,:root[data-theme=light] .ms2l b,:root[data-theme=light] .mbest strong,:root[data-theme=light] .ms2b strong{color:#1b2638!important}
-/* 사용자 피드백 반영(2026-12-11): 제목 없앰, 위 가운데 모드 탭, 오른쪽 위 구슬 버튼, 화살표는 레벨 넘기기만 */
+/* 사용자 피드백 반영(2026-12-11): 제목 없앰, 위 가운데 모드 탭, 오른쪽 위 볼 버튼, 화살표는 레벨 넘기기만 */
 .ctabs{position:absolute!important;left:50%!important;top:8px!important;transform:translateX(-50%)!important;z-index:6!important;display:flex!important;gap:4px!important;padding:4px!important;border-radius:14px!important;background:rgba(10,14,32,.6)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;transition:opacity .25s!important}
 .ctabs.dim{opacity:0!important;pointer-events:none!important}
 #ov #panel .ctabs button.ctab{all:unset!important;cursor:pointer!important;padding:9px 20px!important;border-radius:10px!important;font:800 15px "Noto Sans KR",sans-serif!important;color:#9fb0cc!important;transition:background .18s,color .18s!important}
@@ -682,7 +682,7 @@ const pauseBtn=document.getElementById('pauseB'),skipBtn=document.getElementById
 let BPM=88,SPB=60/BPM;let STAY=.22,BACK=.3;const LEAD=4,GAP=.25,OUT=.5,WEAK=.5,HOLDMAX=.16;
 // 세게 당기기 감도(설정): 높게=예전 값, 보통/낮게는 더 많이 당겨야 '강'
 const SENS={hi:.65,mid:.8,lo:.92};let SENSK='mid';try{SENSK=localStorage.getItem('pluck-sens')||'mid'}catch(_){}if(!SENS[SENSK])SENSK='mid';let STRONG=SENS[SENSK];
-// 그래픽(사용자 요청): 저(기본) = 막대는 몸통+가운데 색 줄, 오브는 가벼운 빛, 구슬 기본. 고 = 막대 빛 계산(바닥·구슬 조명·그림자), 화려한 오브, 금속 반사 구슬
+// 그래픽(사용자 요청): 저(기본) = 막대는 몸통+가운데 색 줄, 오브는 가벼운 빛, 볼 기본. 고 = 막대 빛 계산(바닥·볼 조명·그림자), 화려한 오브, 금속 반사 볼
 let GFX='lo';try{GFX=localStorage.getItem('pluck-gfx')==='hi'?'hi':'lo'}catch(_){}const HIQ=()=>GFX==='hi';
 // 노래마다 멜로디를 만들고, 벽이 그 멜로디를 따라옴: 음이 올라가면 위(왼쪽) 구멍, 내려가면 아래(오른쪽), 크게 뛰면 강, 같은 음이면 흰 벽
 const OWIN=.14,SUPER=1.35;
@@ -743,7 +743,7 @@ const ROTK=[[4,0],[12,8],[20,-8],[28,10],[36,0],
   [72,30],[76,-30],[80,45],[84,-45],[88,60],[92,-60],[96,90],[100,0],
   [104,180],[107,60],[111,-200],[114,-80],[118,240],[121,120],[125,-180],[128,-60],[132,0]];
 // 돌림판(s6): 실을 거는 핀은 화면에 고정, 벽이 오는 바깥 판만 부드럽게 회전(핸들처럼 천천히, 후반엔 한 바퀴씩).
-// 구슬은 판 기준으로 날아가 구멍을 지나고, 실은 고정된 핀에서 구슬까지 늘어나 보임. 당기기 방향은 가장 가까운 90도 기준.
+// 볼은 판 기준으로 날아가 구멍을 지나고, 실은 고정된 핀에서 볼까지 늘어나 보임. 당기기 방향은 가장 가까운 90도 기준.
 // 판이 45도(+90도의 배수)를 지나는 순간 앞뒤로는 판정이 없게 벽을 빼 둠.
 const K6=[[4,0],[12,14],[20,-14],[28,18],[36,0],[44,-24],[52,24],[60,-30],[68,0],[76,90],[84,64],[92,116],[100,90],[108,180],[116,152],[124,270],[132,360]];
 const rot6At=b=>{if(b<=K6[0][0])return 0;for(let i=1;i<K6.length;i++){const [b1,a1]=K6[i];if(b<b1){const [b0,a0]=K6[i-1],u=(b-b0)/(b1-b0);return (a0+(a1-a0)*(1-Math.cos(Math.PI*u))/2)*Math.PI/180}}return K6[K6.length-1][1]*Math.PI/180};
@@ -757,7 +757,7 @@ let W=0,H=0,DPR=1,R=200,cx=0,by=0,PX=100,PY=100;
 const RMF=matchMedia('(prefers-reduced-motion: reduce)').matches?.35:1;
 let actx=null,master=null,t0=0,state='menu',wi=0,floats=[],combo=0,best=0,cnt={p:0,g:0,m:0},shake=0;
 let parts=[],waves=[],pop=0,cpop=0,vib=0,flashA=0,lbX=0,lbY=0;
-// 통과 효과: 반짝이 파편 + 퍼지는 고리 + 구슬 튀기 + 실 떨림 + 화면 번쩍
+// 통과 효과: 반짝이 파편 + 퍼지는 고리 + 볼 튀기 + 실 떨림 + 화면 번쩍
 function burst(x,y,col,perfect,noMs){const n=perfect?28:16;for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,v=(perfect?5:3.5)*(.4+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:1,col:Math.random()<.35?'#ffffff':col,s:2+Math.random()*(perfect?4:3)})}
   waves.push({x,y,r:18,life:1,col});if(perfect)waves.push({x,y,r:10,life:1.2,col:'#ffffff'});pop=1;cpop=1;vib=1;flashA=perfect?.16:.07;
   if(!noMs&&combo>0&&combo%10===0){floats.push({x:Cx,y:110,txt:combo+' 연속',col:'#ffd36b',life:1.6,big:1});if(actx&&master){const n=actx.currentTime;[0,4,7,12].forEach((m,i)=>tone(n+i*.07,mtof(72+m),.3,.1,'triangle'))}}}
@@ -771,7 +771,7 @@ function overClock(){const e=(performance.now()-OVER.t0)/1000,u=overU();return O
 const PTf=()=>state==='over'&&OVER?(overU()<0?1:Math.max(.02,.34*(1-overU())**1.6)):1;
 let MARKS=[];
 let VW={x:0,y:0,vx:0,vy:0},LV={x:0,y:0,vx:0,vy:0},REBASE=false,lastVT=0,rawX=0,rawY=0,TRAIL=[];const HV=.24;
-// 보이는 구슬의 튕김 곡선: 판정 곡선보다 빠르게 출발해서 목표를 살짝 지나쳤다 돌아옴(s가 클수록 더 지나침)
+// 보이는 볼의 튕김 곡선: 판정 곡선보다 빠르게 출발해서 목표를 살짝 지나쳤다 돌아옴(s가 클수록 더 지나침)
 const eb=(k,s)=>1+(s+1)*(k-1)**3+s*(k-1)**2;
 function fposV(fl,t){if(!fl)return null;const u=(t-fl.t)/SPB;if(u<0)return fl.from;if(u<OUT)return fl.from+(fl.to-fl.from)*eb(u/OUT,fl.s||1.7);if(u<OUT+STAY)return fl.to;if(u<OUT+STAY+BACK)return fl.to*(1-eio((u-OUT-STAY)/BACK));return null}
 let held=false,dX=0,dY=0,px=0,py=0,flX=null,flY=null,ox=0,oy=0,lastRel=null;
@@ -797,7 +797,7 @@ let SZ=1,OPOPS=[],BLIGHT=[];
 // ---- 막대 조명: 실제 빛 계산(사용자: "레이트레이싱처럼 실제 빛을 계산해서") ----
 // 막대 = 바닥에서 높이 TH만큼 떠 있는 가는 형광등(선 광원). 바닥 한 점이 받는 빛 = 선 위 모든 점에서 오는 빛(거리 제곱에 반비례 × 비스듬히 닿는 각도)을 적분한 값.
 // 닫힌 식: E = h/D² · [ t/√(t²+D²) ] (양 끝 차이), D = √(d²+h²). 길이별로 한 번만 픽셀마다 계산해 두고(TLC) 그대로 겹침.
-// 구슬도 같은 식으로 받는 빛을 계산해 빛 받는 쪽이 물들고, 반대쪽 바닥에 그림자가 생김(BLIGHT).
+// 볼도 같은 식으로 받는 빛을 계산해 빛 받는 쪽이 물들고, 반대쪽 바닥에 그림자가 생김(BLIGHT).
 const TLC={},TLH=()=>16*SZ,TLP=()=>Math.round(96*SZ);
 const tlE=(t,d,L,h)=>{const D2=d*d+h*h,f=u=>u/Math.sqrt(u*u+D2);return h*(f(L-t)+f(t))/D2};
 function tlSprite(rgb,L){const Lb=Math.max(16,Math.round(L/16)*16),key=rgb+'|'+Lb+'|'+SZ;if(TLC[key])return TLC[key];const P=TLP(),h=TLH(),W=Lb+P*2,Hh=P*2,c=document.createElement('canvas');c.width=W;c.height=Hh;
@@ -808,7 +808,7 @@ function tlSprite(rgb,L){const Lb=Math.max(16,Math.round(L/16)*16),key=rgb+'|'+L
   q.putImageData(im,0,0);return TLC[key]={c,Lb,P}}
 function tubeLight(a0,a1,lc){const L=Math.hypot(a1[0]-a0[0],a1[1]-a0[1]);if(L<4)return;const rgb=lc[2],S=tlSprite(rgb,L),ga=g.globalAlpha,gc=g.globalCompositeOperation;
   g.save();g.globalCompositeOperation='lighter';g.translate(a0[0],a0[1]);g.rotate(Math.atan2(a1[1]-a0[1],a1[0]-a0[0]));const sx=L/S.Lb;g.scale(sx,1);g.globalAlpha=ga;g.drawImage(S.c,-S.P/sx,-S.P,S.c.width-2*S.P+2*S.P/sx,S.c.height);g.restore();g.globalAlpha=ga;g.globalCompositeOperation=gc;
-  // 구슬이 받는 빛(같은 식, 구슬은 바닥보다 조금 위라 높이를 더함)
+  // 볼이 받는 빛(같은 식, 볼은 바닥보다 조금 위라 높이를 더함)
   if(typeof vbX==='number'){const ux=(a1[0]-a0[0])/L,uy=(a1[1]-a0[1])/L,rx=vbX-a0[0],ry=vbY-a0[1],t=rx*ux+ry*uy,d=Math.abs(rx*uy-ry*ux);if(d<TLP()*1.2){const E=tlE(t,d,L,TLH()+10*SZ)/tlE(L/2,0,L,TLH()+10*SZ);
     if(E>.02){const ct=Math.max(0,Math.min(L,t));BLIGHT.push({rgb,E:E*ga,lx:a0[0]+ux*ct,ly:a0[1]+uy*ct})}}}}
 
@@ -829,7 +829,7 @@ function orbSprite3(tint){const key=tint+'|'+SZ;if(ORBC[key])return ORBC[key];co
     const an=Math.atan2(dy,dx),gl=.035*Math.exp(-r/(26*SZ))*Math.pow(Math.abs(Math.cos(an*3)),40);R+=T[1][0]*gl;G+=T[1][1]*gl;B+=T[1][2]*gl;
     const edge=1-Math.pow(r/S,4),tm=v=>255*(1-Math.exp(-v/255*2.2))*edge,k=(y*W+x)*4;d[k]=tm(R);d[k+1]=tm(G);d[k+2]=tm(B);d[k+3]=Math.max(d[k],d[k+1],d[k+2])}
   q.putImageData(im,0,0);return ORBC[key]=c}
-// 금속 구슬(사용자 요청): 주변을 볼록거울처럼 비춤. src 캔버스가 있으면 지금 그려진 화면에서 구슬 둘레를 떠 와 줄여 넣고(overlay+screen),
+// 금속 볼(사용자 요청): 주변을 볼록거울처럼 비춤. src 캔버스가 있으면 지금 그려진 화면에서 볼 둘레를 떠 와 줄여 넣고(overlay+screen),
 // 없으면(레벨 선택처럼 화면이 따로 있을 때) 남색 하늘·밝은 지평선·빨간 실을 그린 가짜 주변을 비춤. 가장자리는 더 많이 비추고(프레넬) 날카로운 하이라이트
 function metalBall(q,src,x,y,rr){q.save();q.beginPath();q.arc(x,y,rr,0,7);q.clip();
   if(src){const m=q.getTransform(),cxp=m.a*x+m.c*y+m.e,cyp=m.b*x+m.d*y+m.f,sc=Math.hypot(m.a,m.b),sz=rr*7*sc;
@@ -844,10 +844,10 @@ function orbGlow(x,y,a,seed,near){const V=orbVar(seed||0),tint=V.hue<.3?0:V.hue>
     fl=.9+.05*Math.sin(ph*V.fq)+.03*Math.sin(ph*13.7+V.rot)+.02*Math.sin(ph*29),k=V.sc*(1+(near||0)*.25)*(.97+.03*fl);
   g.save();g.translate(x,y);g.rotate(V.rot);g.globalCompositeOperation=LIGHT?'source-over':'lighter';g.globalAlpha=Math.max(0,Math.min(1,a*fl*(HIQ()?1:.92)));
   g.drawImage(sp,-S*k,-S*k,S*2*k,S*2*k);g.restore();
-  // 고 그래픽: 오브도 하나의 점 조명 -> 가까운 구슬을 비춤(같은 BLIGHT 사용)
+  // 고 그래픽: 오브도 하나의 점 조명 -> 가까운 볼을 비춤(같은 BLIGHT 사용)
   if(HIQ()&&!LIGHT&&typeof vbX==='number'){const h=34*SZ,dd=Math.hypot(vbX-x,vbY-y),E=Math.pow(h*h/(dd*dd+h*h),1.5)*V.sc*a;if(E>.03)BLIGHT.push({rgb:tint===0?'110,215,255':tint===1?'130,180,255':'160,150,255',E:E*.9,lx:x,ly:y})}}
 // OPOPS: 오브가 맞는 순간 작게 퐁 터지는 모양(0.32초)
-// 휴대폰에선 화면이 작아 벽·구슬·축 굵기를 R에 맞춰 줄임
+// 휴대폰에선 화면이 작아 벽·볼·축 굵기를 R에 맞춰 줄임
 const triL=()=>Math.min(by-50,R*2.2,(cx-40)/.866,(H-by-60)/.5);
 function size(){const r=stage.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);
   Cx=cx=W/2;by=H/2;R=MOB()?Math.min(W*.25,H*.16,130):Math.min(H*.21,W*.2,175);SZ=MOB()?Math.max(.62,Math.min(1,R/140)):1;const E=22;
@@ -921,8 +921,8 @@ const SONGS={
   // 튜토리얼 "첫 튕김": 다장조, 느긋한 종소리
   tut:{name:'첫 튕김',bass:[48,43,45,41],ch:[[72,76,79],[71,74,79],[72,76,81],[72,77,81]],
     beat(t,b,c,S){const h=SPB/2,w=rl(b);if(b%2===0)kick(t);tone(t,mtof(S.bass[c]),SPB*.95,.16,'sine');tone(t,mtof(S.ch[c][b%3]),.6,.05,'sine');tone(t+h,mtof(S.ch[c][(b+1)%3]+12),.35,w?.05:.03,'sine');hat(t+h,w?.07:.045);if(w)relHit(t+h,S,c,.7,'sine')}},
-  // 1단계 "실과 구슬": 가단조, 처음 그 노래
-  s1:{name:'실과 구슬',bass:[45,41,48,43],ch:[[69,72,76],[65,69,72],[67,72,76],[67,71,74]],
+  // 1단계 "실과 볼": 가단조, 처음 그 노래
+  s1:{name:'실과 볼',bass:[45,41,48,43],ch:[[69,72,76],[65,69,72],[67,72,76],[67,71,74]],
     beat(t,b,c,S){const h=SPB/2,w=rl(b);kick(t);if(b%2)snare(t,.07);hat(t,.02);tone(t,mtof(S.bass[c]),h*.9,.2,'triangle');tone(t+h,mtof(S.bass[c]+12),h*.8,w?.16:.1,'triangle');hat(t+h,.1);tone(t+h,mtof(S.ch[c][b%3]),.25,.05,'triangle');if(w)relHit(t+h,S,c,.9,'triangle')}},
   // 2단계 "펑키 줄넘기": 라 도리안, 통통 튀는 베이스 + 손뼉
   s2:{name:'펑키 줄넘기',bass:[38,43,41,45],ch:[[62,65,69,72],[67,71,74,77],[65,69,72,76],[64,69,73,76]],
@@ -971,7 +971,7 @@ function schedule0(){
 }
 function chime(i){if(!actx)return;const c=SONG.ch[Math.floor((walls[i].b-LEAD)/4)%4];tone(actx.currentTime,mtof(c[i%3]+12),.4,.12,'sine')}
 
-/* ---------- 구슬 움직임: 놓으면 반 박자 만에 목표 도착, 잠깐 머문 뒤 복귀 (축마다 따로) ---------- */
+/* ---------- 볼 움직임: 놓으면 반 박자 만에 목표 도착, 잠깐 머문 뒤 복귀 (축마다 따로) ---------- */
 const now=()=>state==='over'&&OVER?overClock():state==='play'&&actx?(FRZ?FRZ.t:actx.currentTime-t0-(actx.outputLatency||0)-offset()):performance.now()/1000;
 const eo=k=>1-(1-k)**3,eio=k=>k<.5?4*k*k*k:1-(-2*k+2)**3/2;
 function fpos(fl,t){if(!fl)return null;const u=(t-fl.t)/SPB;
@@ -999,7 +999,7 @@ function start(m){
   if(SPIN2){ROT6=mkRot6();const gone=x=>!x.brk&&ROT6.some(r=>Math.abs(x.b-r.s)<.9);ws=ws.filter(x=>!gone(x));os=os.filter(x=>!gone(x))}
   if(SHIFT){const keep=x=>x.b>SHIFT+LEAD+.5;ws=ws.filter(keep);os=os.filter(keep);for(const x of [...ws,...os])x.b-=SHIFT}
   for(const x of [...ws,...os])x.t=x.b*SPB;
-  document.getElementById('keys').textContent=(PRAC?'연습 중 · ':'')+(mode==='s4'?'제각각 · 벽마다 도는 속도가 달라요':mode==='s1'||mode==='e1'?'멜로디가 올라가면 위, 내려가면 아래 구멍':mode==='e2'?'옆에서 오는 벽은 좌우로':mode==='s2'?'옆 벽은 좌우로, 위·아래 벽은 위아래로':mode==='t3'?'세모 폭주 · 벽마다 도는 속도가 달라요':TRM(mode)?'세 갈래 실, 세 방향 벽':'파란 오브는 구슬에 닿을 때 클릭');
+  document.getElementById('keys').textContent=(PRAC?'연습 중 · ':'')+(mode==='s4'?'제각각 · 벽마다 도는 속도가 달라요':mode==='s1'||mode==='e1'?'멜로디가 올라가면 위, 내려가면 아래 구멍':mode==='e2'?'옆에서 오는 벽은 좌우로':mode==='s2'?'옆 벽은 좌우로, 위·아래 벽은 위아래로':mode==='t3'?'세모 폭주 · 벽마다 도는 속도가 달라요':TRM(mode)?'세 갈래 실, 세 방향 벽':'파란 오브는 볼에 닿을 때 클릭');
   begin(ws,os,TRM(mode)?TAX.flatMap(k=>[k+'0',k+'1']):mode==='s1'||mode==='e1'?['T','B']:mode==='e2'?['L','Rt']:['L','Rt','T','B'],mode!=='s1'&&mode!=='e1',finish);
 }
 // 소행성(사용자 2026-12-11: 벽돌 벽 -> 우주 컨셉 소행성, 성운 느낌): 울퉁불퉁한 바위 여러 개 + 보라·분홍·하늘 성운 안개. 벽마다 한 번만 그려 두고 돌려서 씀
@@ -1019,7 +1019,7 @@ function shatter(w){const p=PIV[w.pv];
   // 벽 조각: 크고 많이, 빙글빙글
   for(let k=0;k<110;k++){const r=30+Math.random()*(p.D+R*1.7-30),x=p.x+Math.cos(p.a0)*r,y=p.y+Math.sin(p.a0)*r,a=Math.atan2(y-lbY,x-lbX)+(Math.random()-.5)*1.2,v=4+Math.random()*10*(1-Math.min(1,Math.hypot(x-lbX,y-lbY)/400))+2;
     parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,life:1.6,col:['#5d5470','#8a7f9e','#3c3448','#c9a2ff','#ffd23f'][k%5],s:5+Math.random()*10,sq:1,rot:Math.random()*7,vr:(Math.random()-.5)*.5})}
-  // 구슬에서 뻗는 섬광 줄기
+  // 볼에서 뻗는 섬광 줄기
   for(let k=0;k<18;k++)streaks.push({x:lbX,y:lbY,a:k/18*Math.PI*2+Math.random()*.2,len:0,life:1});
   waves.push({x:lbX,y:lbY,r:20,life:1.4,col:'#ffffff'},{x:lbX,y:lbY,r:10,life:1.6,col:'#ffd23f'},{x:lbX,y:lbY,r:0,life:1.8,col:'#a7a3c9'});
   shake=1.6;flashA=.55;zoom=1;hitStop=6;buzz([90,30,180,30,90],0,255);
@@ -1044,7 +1044,7 @@ const APP=()=>!!window.PluckNative;let VIB=true;try{VIB=localStorage.getItem('pl
 const buzz=(pat,force,amp)=>{if(!VIB&&!force)return;try{if(APP()){const ps=[].concat(pat).join(',');if(PluckNative.vibrateA)PluckNative.vibrateA(ps,Math.max(1,Math.min(255,amp||200)));else PluckNative.vibrate(ps)}else if(MOB()&&navigator.vibrate)navigator.vibrate(pat)}catch(_){}};
 function hurt(n){buzz(n>=20?[50,30,80]:40,0,n>=20?220:170);if(TUT||state!=='play')return;HP=Math.max(0,HP-n);hpFlash=1;if(HP<=0&&!PRAC)gameOver()}
 function gameOver(){const st=now();OVT=st;OVER={t0:performance.now(),st,cracks:[]};state='over';held=false;keyHeld=null;stage.classList.remove('hold');charge=0;charged=false;
-  // 1) 먼저 구슬에 금이 쩍쩍 감
+  // 1) 먼저 볼에 금이 쩍쩍 감
   for(let k=0;k<6;k++){let a=k/6*Math.PI*2+Math.random()*.6,r=2,pts=[[0,0]];while(r<17){r+=3+Math.random()*4;a+=(Math.random()-.5)*.9;pts.push([Math.cos(a)*r,Math.sin(a)*r])}OVER.cracks.push(pts)}
   shake=.5;hpFlash=1;
   if(actx){[0,.14,.3].forEach((d,i)=>{blip(2400+i*500,.05,.12,'square',d);blip(140,.12,.12,'sine',d)})}
@@ -1081,7 +1081,7 @@ function finish(){
   const T=tierOf(acc),head=acc===100?'완벽한 플레이!':cnt.m===0?'풀 콤보!':acc>=85?'훌륭해요':acc>=60?'잘 튕겼어요':'다시 도전',C=2*Math.PI*88;
   // 결과 화면 v2(사용자 2026-12-12, 참고 화면에서 배운 원리): 가운데 큰 정확도 하나가 주인공, 왼쪽 칸=판정 숫자(이름 작게·숫자 크게), 오른쪽 칸=기록·보상, 아래 버튼은 고른 것만 꽉 찬 색
   const J=[['완벽',cnt.p,'#ffd36b'],['통과',cnt.g,'#7fe0a6'],['부딪힘',cnt.m,'#ff7d72']],X=[['최고 연속',best],['남은 체력',Math.round(HP)],['평균 타이밍',avTxt]];
-  const nxOk=nx&&isOpen(nx)&&(nx!=='s5'||bossSeen()),newH=[...nLv.map(l=>l.id==='s5'?`<p class="tease">어디선가 금 가는 소리가...</p>`:`<p><small>새 단계</small><b>${l.n}</b></p>`),...nSk.map(k=>`<p class="go" data-act="skins"><small>새 구슬</small><b>${k.n}</b>${orbHtml(k,1)}</p>`)].join('');
+  const nxOk=nx&&isOpen(nx)&&(nx!=='s5'||bossSeen()),newH=[...nLv.map(l=>l.id==='s5'?`<p class="tease">어디선가 금 가는 소리가...</p>`:`<p><small>새 단계</small><b>${l.n}</b></p>`),...nSk.map(k=>`<p class="go" data-act="skins"><small>새 볼</small><b>${k.n}</b>${orbHtml(k,1)}</p>`)].join('');
   panel.innerHTML=`<div class="r2top"><p class="rs-lv" style="color:${L.c}">${L.n}${PRAC?' · 연습'+(PR.sp<1?' '+PR.sp+'배':'')+(PR.mid?' 중간부터':''):''}</p>
   <h2 class="rs-h">${[...head].map((ch,i)=>`<span style="animation-delay:${.05+i*.06}s">${ch===' '?'&nbsp;':ch}</span>`).join('')}</h2></div>
   <div class="r2grid">
@@ -1119,7 +1119,7 @@ const PAT={s:mkPat('s'),w:mkPat('w'),n:mkPat('n'),c:mkPat('c'),k:mkPat('k')};
 function felt(x,y,w,h,col,edge){if(w<1||h<1)return;g.fillStyle=col;g.fillRect(x,y,w,h);g.strokeStyle=edge;g.setLineDash([6,5]);g.lineWidth=1.5;g.strokeRect(x+4,y+4,w-8,h-8);g.setLineDash([])}
 function tag(x,y,w,a){return;if(w.c){g.globalAlpha=a;g.font='800 15px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#2a2418';g.beginPath();g.arc(x,y,18,0,7);g.fill();g.fillStyle='#ffcf4a';g.fillText('튕겨!',x,y+1);g.textBaseline='alphabetic';return}if(w.x===0){g.globalAlpha=a;g.font='800 15px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffffff';g.beginPath();g.arc(x,y,17,0,7);g.fill();g.fillStyle='#1d2c45';g.fillText('그대로',x,y+1);g.textBaseline='alphabetic';return}g.globalAlpha=a;g.font='800 20px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';
   const st=Math.abs(w.x)===1;g.fillStyle=st?'#ff8a80':'#8ff0b8';g.beginPath();g.arc(x,y,15,0,7);g.fill();g.fillStyle=st?'#4a0d09':'#0b3a22';g.fillText(st?'강':'약',x,y+1);g.textBaseline='alphabetic'}
-/* ---------- 구슬 그리기 (게임 화면과 구슬 보관함 미리보기가 같이 씀) ---------- */
+/* ---------- 볼 그리기 (게임 화면과 볼 보관함 미리보기가 같이 씀) ---------- */
 const skinCols=SK=>SK.id==='fire'?['#fff3c0','#ff7a1a','#8a1d05']:SK.id==='rainbow'?['#ffffff','#c9a2ff','#4b1585']:SK.g;
 function starSpark(pa,x,y){pa.push({x:x+(Math.random()-.5)*26,y:y+(Math.random()-.5)*26,vx:(Math.random()-.5)*.6,vy:-.4-Math.random()*.6,life:.7,col:Math.random()<.5?'#fff6c8':'#c9b4ff',s:1.5+Math.random()*2})}
 function skidPush(M,x,y,np){const L=M[M.length-1],dd=L?Math.hypot(L.x-x,L.y-y):0;if(!L||dd>1.5)M.push({x,y,t:np,h:((L?L.h:Math.random()*360)+dd*2.6)%360})}
@@ -1162,7 +1162,7 @@ function prismSpin(g,x,y){const n=performance.now()/1000;let S=PSPIN.get(g);if(!
   if(Math.hypot(dx,dy)>260){S.vx=S.vy=0;return S.th}// 순간 이동(다시 생김)은 가속도로 안 침
   const vx=dx/dt,vy=dy/dt,ax=(vx-S.vx)/dt,ay=(vy-S.vy)/dt;S.vx=vx;S.vy=vy;const ux=Math.cos(S.th+Math.PI),uy=Math.sin(S.th+Math.PI);
   S.om+=-.0075*(ux*ay-uy*ax)*dt;S.om=Math.max(-45,Math.min(45,S.om))*Math.exp(-1.1*dt);S.th+=S.om*dt;return S.th}
-// 행성 구슬(사용자 2026-12-11): 모드마다 모든 레벨 S 이상이면 열림. 지구(일반 모드)·화성(tri-pluck)·태양(Vol-pluck)
+// 행성 볼(사용자 2026-12-11): 모드마다 모든 레벨 S 이상이면 열림. 지구(일반 모드)·화성(tri-pluck)·태양(Vol-pluck)
 // 경도로 이어지는 텍스처(256x128)를 미리 만들고, 구 모양으로 감아 돌린 장면을 90장까지 그때그때 저장해 씀
 const PLN={earth:1,mars:1,sun:1},PLV=[['e1','s1','e2','s2','s3','s4'],['tri','t2','t3'],['s5','s6']];
 const PLT={},PLF={},PLS=96,PLFN=90;
@@ -1229,13 +1229,13 @@ function orbDraw(g,x,y,rr,SK,SG,tt){
   if(PLN[SK.id]){planetDraw(g,x,y,rr,SK.id,tt);return}
   if(SK.id==='rainbow'&&g.createConicGradient){const cg=g.createConicGradient(tt*1.2,x,y);['#ff4d5e','#ff9f43','#ffe14d','#4fd67a','#3fa8ff','#5b5bff','#b05cff','#ff4d5e'].forEach((c,i,A)=>cg.addColorStop(i/(A.length-1),c));
     g.fillStyle=cg;g.beginPath();g.arc(x,y,rr,0,7);g.fill();const sh2=g.createRadialGradient(x-6,y-7,1,x,y,rr);sh2.addColorStop(0,'rgba(255,255,255,.85)');sh2.addColorStop(.35,'rgba(255,255,255,.1)');sh2.addColorStop(.8,'rgba(0,0,0,0)');sh2.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=sh2;g.fill()}
-  else if(SK.id==='fire'){// 불꽃 구슬: 녹아 끓는 심 + 둘레로 너울대는 불꽃 혀
+  else if(SK.id==='fire'){// 불꽃 볼: 녹아 끓는 심 + 둘레로 너울대는 불꽃 혀
     g.save();g.globalCompositeOperation='lighter';for(let i=0;i<9;i++){const a=i/9*6.283+Math.sin(tt*3+i)*.3,L=rr*(1.25+.45*Math.sin(tt*11+i*2.3)),up=-.55;const tx=x+Math.cos(a)*L,ty=y+Math.sin(a)*L+up*rr*.6,mx=x+Math.cos(a+.35)*rr*.9,my=y+Math.sin(a+.35)*rr*.9;
       g.globalAlpha=.35;g.fillStyle=i%2?'#ff5a14':'#ffb02e';g.beginPath();g.moveTo(x+Math.cos(a-.5)*rr*.8,y+Math.sin(a-.5)*rr*.8);g.quadraticCurveTo(mx,my,tx,ty);g.quadraticCurveTo(x+Math.cos(a-.2)*rr*1.1,y+Math.sin(a-.2)*rr*1.1,x+Math.cos(a+.5)*rr*.8,y+Math.sin(a+.5)*rr*.8);g.fill()}
     g.globalAlpha=.5;g.drawImage(glowSpr('rgba(255,120,30,1)'),x-rr*2.6,y-rr*2.6,rr*5.2,rr*5.2);g.restore();
     const gr=g.createRadialGradient(x-rr*.25,y-rr*.3,1,x,y,rr);gr.addColorStop(0,'#fffbe0');gr.addColorStop(.3,'#ffd24a');gr.addColorStop(.7,'#ff6a12');gr.addColorStop(1,'#7a1602');g.fillStyle=gr;g.beginPath();g.arc(x,y,rr,0,7);g.fill();
     g.save();g.beginPath();g.arc(x,y,rr,0,7);g.clip();g.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const a=tt*2+i*1.7,d=rr*.45*Math.sin(tt*3+i);g.globalAlpha=.35;g.drawImage(glowSpr('rgba(255,230,120,1)'),x+Math.cos(a)*d-rr*.6,y+Math.sin(a)*d-rr*.6,rr*1.2,rr*1.2)}g.restore()}
-  else if(SK.id==='prism'){// 프리즘(사용자: 구슬 말고 다른 모양, 튕길 때 물리대로 돌게): 세모 조각
+  else if(SK.id==='prism'){// 프리즘(사용자: 볼 말고 다른 모양, 튕길 때 물리대로 돌게): 세모 조각
     // 무게중심이 실 묶인 점(가운데)에서 꼭짓점 쪽으로 살짝 치우친 강체로 봄. 묶인 점이 가속하면 관성 때문에 돌림힘이 생겨 빙글 돌고, 공기 저항으로 천천히 멈춤
     const th=prismSpin(g,x,y),R0=rr*1.32,P=[0,1,2].map(i=>[x+Math.cos(th+i*2.0944)*R0,y+Math.sin(th+i*2.0944)*R0]);
     const tri=()=>{g.beginPath();for(let i=0;i<3;i++){const a=P[i],b=P[(i+1)%3],c=P[(i+2)%3],m1=[(a[0]*.82+b[0]*.18),(a[1]*.82+b[1]*.18)],m0=[(a[0]*.82+c[0]*.18),(a[1]*.82+c[1]*.18)];i?g.lineTo(m0[0],m0[1]):g.moveTo(m0[0],m0[1]);g.quadraticCurveTo(a[0],a[1],m1[0],m1[1])}g.closePath()};
@@ -1273,7 +1273,7 @@ function draw(){pumpAudio();
   const TT=state==='menu'&&TITLE,RR=TT?Math.max(R,Math.min(W*.3,H*.28)):R,RX=TT?Math.max(RR,Math.min(W*.33,400)):R,bX=cx+ox*RX,bY=by+oy*RR;lbX=bX;lbY=bY;
   if(state==='play'){while(state==='play'&&walls[wi]&&t>=walls[wi].t){check(walls[wi],wi,bX,bY);wi++}for(const o of orbs)if(state==='play'&&o.res===null&&t>o.t+OWIN){o.res='m';cnt.m++;combo=0;floats.push({x:bX,y:bY,txt:'부딪힘',col:'#ff9b92',life:1});hurt(8)}if(state==='play'&&t>lastT+1.2){state='done';held=false;stage.classList.remove('hold');onEnd&&onEnd()}}
   const sh=shake>0?(Math.random()-.5)*16*shake*RMF:0;shake=Math.max(0,shake-.045);const hs=hitStop>0;if(hs)hitStop--;
-  // 눈에 보이는 구슬 = 튕김 곡선(판정보다 탄력 있게) + 용수철 출렁임. 잡고 있을 땐 마우스를 옆 방향까지 바로 따라옴
+  // 눈에 보이는 볼 = 튕김 곡선(판정보다 탄력 있게) + 용수철 출렁임. 잡고 있을 땐 마우스를 옆 방향까지 바로 따라옴
   {const av=fposV(flX,t),bv=fposV(flY,t),tx=av!==null?av:held?(TWO?px:rawX*.7)*HV:0,ty=bv!==null?bv:held?py*HV:0,np=performance.now(),dt=Math.min(.033,lastVT?(np-lastVT)/1000:0);lastVT=np;
    if(REBASE){VW.x=LV.x-tx;VW.y=LV.y-ty;REBASE=false}
    if(!hs&&dt>0)for(let k=0;k<3;k++){const h=dt/3;VW.vx+=(-640*VW.x-10*VW.vx)*h;VW.vy+=(-640*VW.y-10*VW.vy)*h;VW.x+=VW.vx*h;VW.y+=VW.vy*h}
@@ -1295,7 +1295,7 @@ function draw(){pumpAudio();
   g.fillStyle=th.dot;if(TRI()){const L=triL();g.save();g.strokeStyle=th.dot;g.lineWidth=1.5;g.setLineDash([6,8]);g.beginPath();TAX.forEach((k,i)=>{const x=cx-AXU[k][0]*L,y=by-AXU[k][1]*L;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.stroke();g.restore();
     for(const k of TAX)for(const m of [-1,-.5,.5,1]){g.beginPath();g.arc(cx+m*R*AXU[k][0],by+m*R*AXU[k][1],3,0,7);g.fill()}}
   else for(const m of [-1,-.5,.5,1]){if(two){g.beginPath();g.arc(cx+m*R,by,3,0,7);g.fill()}g.beginPath();g.arc(cx,by+m*R,3,0,7);g.fill()}
-  // 다음 벽의 구멍 자리를 실 위에 표시: 그 벽 색 점 + 박자에 맞춰 숨 쉬는 고리 (구슬이 가야 할 곳)
+  // 다음 벽의 구멍 자리를 실 위에 표시: 그 벽 색 점 + 박자에 맞춰 숨 쉬는 고리 (볼이 가야 할 곳)
   if(state==='play'){const nw=walls.find(w=>w.res===null&&!w.brk&&!w.c&&w.x&&(w.t-t)/SPB>-.05&&(w.t-t)/SPB<2.6);
     if(nw){const d=(nw.t-t)/SPB,a=Math.min(1,(2.6-d)/.9),strong=Math.abs(nw.x)>=1,col=strong?'255,120,108':'127,224,166',hx=cx+nw.x*R*(AXU[nw.ax]||AXU.v)[0],hy=by+nw.x*R*(AXU[nw.ax]||AXU.v)[1],br=(1-((beat%1)+1)%1);
       g.save();g.fillStyle=`rgba(${col},${.9*a})`;g.beginPath();g.arc(hx,hy,7,0,7);g.fill();g.strokeStyle=`rgba(${col},${.55*a*(.4+.6*br)})`;g.lineWidth=2.5;g.beginPath();g.arc(hx,hy,12+6*(1-br),0,7);g.stroke();g.restore()}}
@@ -1338,7 +1338,7 @@ function draw(){pumpAudio();
   if(!hs)parts=parts.filter(q=>(q.life-=.025*PT)>0);for(const q of parts){if(!hs){q.x+=q.vx*PT;q.y+=q.vy*PT;q.vy+=.12*PT;q.vx*=1-.02*PT;if(q.vr)q.rot+=q.vr*PT}g.globalAlpha=Math.min(1,q.life);g.fillStyle=q.col;if(q.sq){g.save();g.translate(q.x,q.y);g.rotate(q.rot||0);g.fillRect(-q.s/2,-q.s/2,q.s,q.s);g.restore()}else{g.beginPath();g.arc(q.x,q.y,q.s*q.life+.5,0,7);g.fill()}}
   streaks=streaks.filter(k=>(k.life-=.035*PW)>0);g.lineCap='round';for(const k of streaks){k.len+=26*PW;const r1=k.len*.35,r2=k.len;g.globalAlpha=k.life;g.strokeStyle='#fff6c8';g.lineWidth=5*k.life;g.beginPath();g.moveTo(k.x+Math.cos(k.a)*r1,k.y+Math.sin(k.a)*r1);g.lineTo(k.x+Math.cos(k.a)*r2,k.y+Math.sin(k.a)*r2);g.stroke()}
   g.globalAlpha=1;
-  // 타이틀: 구슬로 맞히는 과녁 (아래 = 플레이, 왼쪽 = 싱크, 오른쪽 = 설정)
+  // 타이틀: 볼로 맞히는 과녁 (아래 = 플레이, 왼쪽 = 싱크, 오른쪽 = 설정)
   if(state==='menu'&&TITLE){
     const pill=(id,x,y,w,h,txt,fs,col)=>{(TITLE.rc||(TITLE.rc={}))[id]=[x-w/2,y-h/2,w,h];const kk=TITLE.kick[id];let ox2=0,oy2=0,rot=0,sq=1;if(kk){const a=(performance.now()-kk.t0)/1000,e=Math.exp(-a*5)*Math.cos(a*22);ox2=kk.dx*30*e;oy2=kk.dy*30*e;rot=(kk.dx||kk.dy)*.12*e;sq=1+.25*Math.exp(-a*7)}
       g.save();g.translate(x+ox2,y+oy2);g.rotate(rot);kk&&kk.dy?g.scale(sq,1/sq):g.scale(1/sq,sq);
@@ -1355,9 +1355,9 @@ function draw(){pumpAudio();
     const tp=TITLE.tip;if(tp&&!TITLE.hit){const a=(performance.now()-tp.t0)/1000;if(a>3)TITLE.tip=null;else{
       const al=Math.min(1,a*5,(3-a)*2),D={play:[0,-1,'위로','플레이',cx,PY+PH+40],sync:[1,0,'오른쪽으로','싱크',cx-SX,by+SHh/2+34],set:[-1,0,'왼쪽으로','설정',cx+SX,by+SHh/2+34]}[tp.id];
       g.globalAlpha=al;g.font='800 19px "Noto Sans KR", sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle=LIGHT?'rgba(255,250,242,.9)':'rgba(10,18,32,.85)';
-      const msg='구슬을 '+D[2]+' 당겼다 놓아서 '+D[3]+'을(를) 맞히기';const m2=msg.replace('플레이을(를)','플레이를').replace('싱크을(를)','싱크를').replace('설정을(를)','설정을');
+      const msg='볼을 '+D[2]+' 당겼다 놓아서 '+D[3]+'을(를) 맞히기';const m2=msg.replace('플레이을(를)','플레이를').replace('싱크을(를)','싱크를').replace('설정을(를)','설정을');
       const tw=g.measureText(m2).width/2+16,tx=Math.max(tw,Math.min(W-tw,D[4]));g.strokeText(m2,tx,D[5]);g.fillStyle='#ffd36b';g.fillText(m2,tx,D[5]);
-      // 구슬에서 당기는 방향으로 깜박이는 화살표
+      // 볼에서 당기는 방향으로 깜박이는 화살표
       const L=60+20*Math.sin(a*8),ex=bX+D[0]*L,ey=bY+D[1]*L;g.strokeStyle='#ffd36b';g.lineWidth=4;g.setLineDash([7,5]);g.beginPath();g.moveTo(bX+D[0]*24,bY+D[1]*24);g.lineTo(ex,ey);g.stroke();g.setLineDash([]);
       g.beginPath();g.moveTo(ex+D[0]*16,ey+D[1]*16);g.lineTo(ex-D[1]*12,ey+D[0]*12);g.lineTo(ex+D[1]*12,ey-D[0]*12);g.closePath();g.fillStyle='#ffd36b';g.fill();g.globalAlpha=1}}
     const lg=document.getElementById('logo');if(lg){const mb=Math.round(2*RR+90)+'px';if(lg.style.marginBottom!==mb)lg.style.marginBottom=mb}
@@ -1366,13 +1366,13 @@ function draw(){pumpAudio();
       if(bY-16<=lb&&bX>lr.left-sr.left&&bX<lr.right-sr.left){TITLE.lh=1;if(lastSuper!==null&&t-lastSuper<1.5&&!TITLE.smash)logoSmash(lg,bX+sr.left,lb,t);else if(!TITLE.smash)logoHit(lg,bX+sr.left,lb,t)}}
     if(!flY)TITLE.lh=0;
     if(!TITLE.hit){
-      // 눈에 보이는 구슬이 버튼 면에 닿는 순간 판정(판정 위치가 먼저 닿아도 됨)
+      // 눈에 보이는 볼이 버튼 면에 닿는 순간 판정(판정 위치가 먼저 닿아도 됨)
       if(Math.max(bY,vbY)+16>=PY+4)pillHit('play',cx,PY,0,1,t,()=>LS('pluck-tut')?(CARP=null,MTAB=MTAB===9?null:MTAB,showLevels()):start('e1'),RX,RR);
       else if(Math.min(bX,vbX)-16<=cx-SX+SW/2-4)pillHit('sync',cx-SX+SW/2,by,-1,0,t,showSync,RX,RR);
       else if(Math.max(bX,vbX)+16>=cx+SX-SW/2+4)pillHit('set',cx+SX-SW/2,by,1,0,t,showSettings,RX,RR)}}
-  // 실과 구슬 (돌림판: 실은 화면에 고정, 90도 단위로만 맞춰 그림)
+  // 실과 볼 (돌림판: 실은 화면에 고정, 90도 단위로만 맞춰 그림)
   const pulse=state==='play'&&beat>=0?Math.max(0,1-ph*3):0,SV=Math.min(by-50,R*2.2),SH=Math.min(cx-60,R*2.6);
-  let pins=[[cx-SH,by],[cx+SH,by]];if(two)pins.push([cx,by-SV],[cx,by+SV]);if(TRI()){const L=triL();pins=TAX.map(k=>[cx-AXU[k][0]*L,by-AXU[k][1]*L])}if(state==='menu'&&TITLE&&TITLE.geo){const q=TITLE.geo;pins=[[cx-q.sx,by],[cx+q.sx,by],[cx,q.lb],[cx,q.py]]}if(LB)pins=[];if((SPIN2||ARENA)&&!BROKEN){/* 빙글빙글·돌림판(돌아가는 단계) 모두 십자 실 대신 말뚝+고무줄(사용자 요청) */pins=[];// 돌림판: 긴 실 대신 가운데 말뚝에 고무줄로 묶인 구슬. 늘어날수록 가늘어지고 색이 옅어짐
+  let pins=[[cx-SH,by],[cx+SH,by]];if(two)pins.push([cx,by-SV],[cx,by+SV]);if(TRI()){const L=triL();pins=TAX.map(k=>[cx-AXU[k][0]*L,by-AXU[k][1]*L])}if(state==='menu'&&TITLE&&TITLE.geo){const q=TITLE.geo;pins=[[cx-q.sx,by],[cx+q.sx,by],[cx,q.lb],[cx,q.py]]}if(LB)pins=[];if((SPIN2||ARENA)&&!BROKEN){/* 빙글빙글·돌림판(돌아가는 단계) 모두 십자 실 대신 말뚝+고무줄(사용자 요청) */pins=[];// 돌림판: 긴 실 대신 가운데 말뚝에 고무줄로 묶인 볼. 늘어날수록 가늘어지고 색이 옅어짐
     const dx=vbX-cx,dy=vbY-by,len=Math.hypot(dx,dy),nx=len?-dy/len:0,ny=len?dx/len:1,st=Math.min(1,len/(R*1.2)),wd=(7-st*3.5)*SZ,sp=(5-st*3.5)*SZ,tq=performance.now()/1000;
     g.lineCap='round';for(const sd of [-1,1]){g.strokeStyle=`rgb(${214-st*30},${92+st*40},${70+st*30})`;g.lineWidth=wd;g.beginPath();g.moveTo(cx+nx*sd*sp*.6,by+ny*sd*sp*.6);
       for(let k=1;k<=16;k++){const u=k/16,o=Math.sin(Math.PI*u)*Math.sin(tq*48+sd)*vib*6;g.lineTo(cx+dx*u+nx*(sd*sp*(1-u*.4)+o),by+dy*u+ny*(sd*sp*(1-u*.4)+o))}g.stroke()}
@@ -1384,15 +1384,15 @@ function draw(){pumpAudio();
   for(const [x,y] of pins){g.fillStyle='#c8cfdb';g.beginPath();g.arc(x,y,7+pulse*3,0,7);g.fill()}
   const SK=curSkin(),SG=skinCols(SK);if(SK.id==='star'&&Math.random()<.35)starSpark(parts,vbX,vbY);
   pop=Math.max(0,pop-.07);
-  // 지나간 자리에 자국(스키드 마크): 특수 구슬은 화려하게, 일반 구슬은 가늘게
+  // 지나간 자리에 자국(스키드 마크): 특수 볼은 화려하게, 일반 볼은 가늘게
   {const np=performance.now();if(!BROKEN)skidPush(MARKS,vbX,vbY,np);MARKS=skidDraw(g,MARKS,SK,SG,np,parts)}
   for(let k=0;!BROKEN&&k<TRAIL.length-1;k++){const [x,y,v]=TRAIL[k];if(v<500)continue;g.globalAlpha=Math.min(.35,(v-500)/2500)*(k+1)/TRAIL.length;g.fillStyle=SG[1];g.beginPath();g.arc(x,y,14*SZ,0,7);g.fill()}g.globalAlpha=1;
   if(!BROKEN&&!LB){const st=Math.min(.4,vSp/3400),an=Math.atan2(LV.vy*RR,LV.vx*RX),rr=16*Math.max(.8,SZ)*(1+pop*.4);g.save();g.translate(vbX,vbY);g.rotate(an);g.scale(1+st,1-st*.55);g.rotate(-an);g.translate(-vbX,-vbY);
    if(BLIGHT.length&&!LIGHT&&HIQ()){/* 그림자: 빛 반대쪽 바닥으로 길게(빛이 셀수록 진하게) */for(const b of BLIGHT){const dx=vbX-b.lx,dy=vbY-b.ly,dl=Math.hypot(dx,dy)||1,e=Math.min(1,b.E);g.save();g.translate(vbX+dx/dl*rr*.9,vbY+dy/dl*rr*.9);g.rotate(Math.atan2(dy,dx));
        const sg=g.createRadialGradient(0,0,0,0,0,rr*1.6);sg.addColorStop(0,`rgba(5,8,16,${.45*e})`);sg.addColorStop(1,'rgba(5,8,16,0)');g.fillStyle=sg;g.scale(1.6,.8);g.beginPath();g.arc(0,0,rr*1.6,0,7);g.fill();g.restore()}}
    orbDraw(g,vbX,vbY,rr,SK,SG,tt);
-   if(!LIGHT&&SK.id!=='prism'&&!PLN[SK.id])metalBall(g,cv,vbX,vbY,rr);/* 금속 구슬: 저 그래픽에서도(사용자 요청) */
-   if(BLIGHT.length&&!LIGHT&&HIQ()){/* 구슬이 받은 빛: 막대 쪽 면이 그 색으로 물듦 + 작은 반사광 */g.save();g.globalCompositeOperation='lighter';g.beginPath();g.arc(vbX,vbY,rr,0,7);g.clip();
+   if(!LIGHT&&SK.id!=='prism'&&!PLN[SK.id])metalBall(g,cv,vbX,vbY,rr);/* 금속 볼: 저 그래픽에서도(사용자 요청) */
+   if(BLIGHT.length&&!LIGHT&&HIQ()){/* 볼이 받은 빛: 막대 쪽 면이 그 색으로 물듦 + 작은 반사광 */g.save();g.globalCompositeOperation='lighter';g.beginPath();g.arc(vbX,vbY,rr,0,7);g.clip();
      for(const b of BLIGHT){const dx=b.lx-vbX,dy=b.ly-vbY,dl=Math.hypot(dx,dy)||1,e=Math.min(1,b.E),hx=vbX+dx/dl*rr*.55,hy=vbY+dy/dl*rr*.55,lg=g.createRadialGradient(hx,hy,0,hx,hy,rr*1.5);
        lg.addColorStop(0,`rgba(${b.rgb},${.75*e})`);lg.addColorStop(1,`rgba(${b.rgb},0)`);g.fillStyle=lg;g.fillRect(vbX-rr,vbY-rr,rr*2,rr*2);
        g.fillStyle=`rgba(255,255,255,${.55*e})`;g.beginPath();g.arc(vbX+dx/dl*rr*.62,vbY+dy/dl*rr*.62,rr*.16,0,7);g.fill()}g.restore()}
@@ -1458,7 +1458,7 @@ function draw(){pumpAudio();
     const msg=now0?'3':r>1&&r<=2.2?'1':r>.18&&r<=1?'2':'';
     g.textAlign='center';g.font=`800 ${Math.round(Math.min(now0?76:60,W/(now0?7:9)))}px "Noto Sans KR", sans-serif`;g.lineWidth=6;g.strokeStyle='rgba(20,10,40,.8)';g.strokeText(msg,Cx,H*.3);
     g.fillStyle=now0?'#ffffff':charged?'#ffd23f':`rgba(255,${200+55*pu|0},${120+100*pu|0},1)`;g.fillText(msg,Cx,H*.3);
-    // 줄어드는 타이밍 고리: 구슬 둘레 고리와 겹치는 순간이 놓을 때
+    // 줄어드는 타이밍 고리: 볼 둘레 고리와 겹치는 순간이 놓을 때
     if(r>-.1&&r<2.2){const rr=30+Math.max(0,r)*60,[SBX,SBY]=RT?scr(lbX,lbY):[lbX,lbY];g.strokeStyle=now0?'#ffffff':'rgba(255,210,63,.9)';g.lineWidth=now0?6:3;g.beginPath();g.arc(SBX,SBY,rr,0,7);g.stroke();
       g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;g.setLineDash([4,4]);g.beginPath();g.arc(SBX,SBY,30,0,7);g.stroke();g.setLineDash([])}}
   tmsgSync(TUT&&(state==='play'||state==='free')&&!FRZ?tutMsg:null);// 멈춤 글자가 뜨면 겹치지 않게 숨김
@@ -1470,8 +1470,8 @@ function draw(){pumpAudio();
     if(FRZ&&FRZ.kind!=='intro'){const pu=.5+.5*Math.sin(performance.now()/160),tx=FRZ.kind==='clk'?TX('지금 클릭'):FRZ.kind==='pull'?(FRZ.o&&FRZ.o.brk?'지금 흔들기':'지금 당기기'):'지금 놓기';g.save();g.font=`800 ${Math.round(Math.min(48,W/9))}px "Noto Sans KR", sans-serif`;g.textAlign='center';g.lineWidth=7;g.strokeStyle='rgba(10,18,32,.85)';
       const yy=lbY-(MOB()?160:180);g.strokeText(tx,Cx,yy);g.fillStyle=`rgba(255,${211+44*pu|0},${107+148*pu|0},1)`;g.fillText(tx,Cx,yy);
       // 무엇을 할지 한 줄 더(사용자: '지금 놓기'만 뜨면 뭘 하라는지 모름)
-      const o=FRZ.o;let sub='';if(FRZ.kind==='pull'&&o){if(o.brk)sub='잡은 채로 위아래나 좌우로 흔들어 게이지 채우기';else if(o.c)sub='아무 쪽으로나 당기기';else{const U=AXU[o.ax]||AXU.v,sg=-Math.sign(o.x),dx=sg*U[0],dy=sg*U[1],dir=[Math.abs(dx)>.3?(dx<0?'왼쪽':'오른쪽'):'',Math.abs(dy)>.3?(dy<0?'위':'아래'):''].filter(Boolean).join(' ')+'로';sub=`구슬을 잡고 ${dir} ${Math.abs(o.x)>=1?'세게(빨간 눈금 넘게)':'약하게(빨간 눈금 전까지)'} 당기기`}}
-      else if(FRZ.kind==='rel')sub=held?'손을 떼서 튕기기':'구슬을 당겼다가 손 떼기';else if(FRZ.kind==='clk')sub='튕기지 말고 한 번 누르기';
+      const o=FRZ.o;let sub='';if(FRZ.kind==='pull'&&o){if(o.brk)sub='잡은 채로 위아래나 좌우로 흔들어 게이지 채우기';else if(o.c)sub='아무 쪽으로나 당기기';else{const U=AXU[o.ax]||AXU.v,sg=-Math.sign(o.x),dx=sg*U[0],dy=sg*U[1],dir=[Math.abs(dx)>.3?(dx<0?'왼쪽':'오른쪽'):'',Math.abs(dy)>.3?(dy<0?'위':'아래'):''].filter(Boolean).join(' ')+'로';sub=`볼을 잡고 ${dir} ${Math.abs(o.x)>=1?'세게(빨간 눈금 넘게)':'약하게(빨간 눈금 전까지)'} 당기기`}}
+      else if(FRZ.kind==='rel')sub=held?'손을 떼서 튕기기':'볼을 당겼다가 손 떼기';else if(FRZ.kind==='clk')sub='튕기지 말고 한 번 누르기';
       if(sub){sub=TX(sub);g.font=`${MOB()?15:17}px "Noto Sans KR", sans-serif`;g.lineWidth=5;g.strokeStyle='rgba(10,18,32,.9)';g.strokeText(sub,Cx,yy+34);g.fillStyle='#fff';g.fillText(sub,Cx,yy+34)}g.restore()}
     // 잘못 당기면 바로 알려 주기(사용자: 살살 당겨야 할 때 세게 당기면 알려 줘)
     if(state==='play'&&held&&!charged){const w=walls.find(w=>w.res===null&&w.x&&!w.c&&!w.brk&&(w.t-t)/SPB<2.2&&(w.t-t)/SPB>-.1);if(w){const U=AXU[w.ax]||AXU.v,p=px*U[0]+py*U[1],lv=level(p),need=Math.abs(w.x)>=1?2:1;
@@ -1514,7 +1514,7 @@ const cl=v=>Math.max(-1,Math.min(1,v));
 // 잡기: 마우스 클릭 또는 키보드 키 (키를 누르고 있는 동안 마우스를 움직이면 당겨짐)
 let curX=0,curY=0,keyHeld=null;
 function grab(x,y){lastTouch=performance.now();rawX=rawY=0;if(state==='menu'&&!master)freshMaster();if(state==='play'){if(FRZ&&FRZ.kind==='clk')unfrz();clickOrb()}held=true;dX=x;dY=y;SMX=SMY=0;tutEv('grab',1);px=py=0;charge=0;charged=false;rev=0;shX=shY=0;rcX=rcY=0;lmX=x;lmY=y;vX=vY=0;sgX=sgY=0;trX=trY=0;stage.classList.add('hold')}
-stage.addEventListener('pointerdown',e=>{if(PAUSED||e.target.closest('#pauseB'))return;if(TITLE&&!TITLE.hit&&TITLE.rc){const sr=stage.getBoundingClientRect(),x=e.clientX-sr.left,y=e.clientY-sr.top;for(const id in TITLE.rc){const [rx,ry,rw,rh]=TITLE.rc[id];if(x>=rx&&x<=rx+rw&&y>=ry&&y<=ry+rh){/* 플레이는 구슬로 맞혀야만 들어감(사용자 요청): 누르면 버튼이 살짝 흔들리고 가이드(문구+화살표 3초) */if(id==='play'){TITLE.tip={id,t0:performance.now()};TITLE.kick[id]={t0:performance.now(),dx:0,dy:.6};blip(330,.1,.07,'triangle');blip(262,.14,.06,'triangle',.07);e.preventDefault();return}/* 싱크·설정은 마우스로 눌러도 들어감 */TITLE.hit=id;TITLE.kick[id]={t0:performance.now(),dx:0,dy:0};pop=1;flashA=.15;blip(523,.12,.09,'triangle');blip(784,.18,.08,'triangle',.06);const go={play:()=>LS('pluck-tut')?showLevels():start('e1'),sync:showSync,set:showSettings}[id];setTimeout(()=>{if(TITLE&&TITLE.hit===id)go()},320);e.preventDefault();return}}}
+stage.addEventListener('pointerdown',e=>{if(PAUSED||e.target.closest('#pauseB'))return;if(TITLE&&!TITLE.hit&&TITLE.rc){const sr=stage.getBoundingClientRect(),x=e.clientX-sr.left,y=e.clientY-sr.top;for(const id in TITLE.rc){const [rx,ry,rw,rh]=TITLE.rc[id];if(x>=rx&&x<=rx+rw&&y>=ry&&y<=ry+rh){/* 플레이는 볼로 맞혀야만 들어감(사용자 요청): 누르면 버튼이 살짝 흔들리고 가이드(문구+화살표 3초) */if(id==='play'){TITLE.tip={id,t0:performance.now()};TITLE.kick[id]={t0:performance.now(),dx:0,dy:.6};blip(330,.1,.07,'triangle');blip(262,.14,.06,'triangle',.07);e.preventDefault();return}/* 싱크·설정은 마우스로 눌러도 들어감 */TITLE.hit=id;TITLE.kick[id]={t0:performance.now(),dx:0,dy:0};pop=1;flashA=.15;blip(523,.12,.09,'triangle');blip(784,.18,.08,'triangle',.06);const go={play:()=>LS('pluck-tut')?showLevels():start('e1'),sync:showSync,set:showSettings}[id];setTimeout(()=>{if(TITLE&&TITLE.hit===id)go()},320);e.preventDefault();return}}}
   if((e.target.closest('#ov,#skipTut,#nextTut')&&!(TITLE&&!TITLE.hit))||(state!=='play'&&state!=='free'&&!(state==='menu'&&TITLE&&!TITLE.hit)))return;e.preventDefault();grab(e.clientX,e.clientY);try{stage.setPointerCapture(e.pointerId)}catch(_){}});
 addEventListener('keydown',e=>{if(REC&&REC.run&&e.key!=='Escape'){if(!e.repeat&&!['Tab','Shift','Meta','Control','Alt'].includes(e.key)){e.preventDefault();recTap()}return}
   if(CAL&&CAL.run){if(!e.repeat&&!['Escape','Tab','Shift','Meta','Control','Alt'].includes(e.key)){e.preventDefault();calTap()}if(e.key!=='Escape')return}
@@ -1575,12 +1575,12 @@ const bossSeen=()=>isOpen('s5')&&LS('pluck-boss')==='1';
 // 예전 순서에서 이미 기록이 있는 단계는 새 순서 때문에 잠기지 않게 함
 const isOpen=id=>id==='s6'?isOpen('s5'):unlockAll()||(id==='s5'&&LS('pluck-bosskey')==='1')||id==='tut'||(id==='e1'||id==='cu'?true:bestOf(id)>0||(id==='s1'&&bestOf('s2')>0)||bestOf(NEED[id][0])>=NEED[id][1]);
 const lockMsg=id=>NEED[id]?`${TRM(NEED[id][0])?'':(ORDER.indexOf(NEED[id][0])+1)+'번 '}'${LEVELS.find(l=>l.id===NEED[id][0]).n}'에서 ${NEED[id][2]} 이상 받으면 열려요`:'튜토리얼을 끝내거나 건너뛰면 열려요';
-// 구슬 스킨: 티어로 얻음
+// 볼 스킨: 티어로 얻음
 const SKINS=[{id:'gold',n:'금빛',g:['#fff3c4','#f6c445','#a8771a']},{id:'ruby',n:'루비',g:['#ffd6dc','#ff4d64','#8a0f24'],need:['s1','A']},{id:'emerald',n:'에메랄드',g:['#d8ffe9','#2fd383','#0b6b3c'],need:['s2','A']},
   {id:'sapphire',n:'사파이어',g:['#d6ecff','#3d8bff','#0f2f8a'],need:['s3','A']},{id:'amethyst',n:'자수정',g:['#f1dcff','#b05cff','#4b1585'],need:['s4','A']},{id:'swirl',n:'소용돌이',g:['#ffe3f4','#ff5fc4','#6a1b7a'],need:['s5','A']},{id:'rainbow',n:'무지개',need:['any','S']},{id:'star',n:'별빛',g:['#ffffff','#fff6c8','#b49cff'],need:['any','P']},{id:'fire',n:'불꽃',g:['#fff3c0','#ff7a1a','#8a1d05'],need:['egg']},{id:'prism',n:'프리즘',g:['#ffffff','#bfe8ff','#2c4a7a'],need:['t3','A']},
   {id:'earth',n:'지구',g:['#d6f0ff','#4aa3ff','#0b2e6b'],need:['row',0]},{id:'mars',n:'화성',g:['#ffd8c0','#e8703a','#5a1e0c'],need:['row',1]},{id:'sun',n:'태양',g:['#fffbe0','#ffc23a','#d14a00'],need:['row',2]}];
 const TMIN={P:100,S:95,A:90};
-const VSK=()=>SKINS.filter(k=>k.id!=='fire'||skinOpen(k));// 비밀 구슬은 열리기 전엔 숨김
+const VSK=()=>SKINS.filter(k=>k.id!=='fire'||skinOpen(k));// 비밀 볼은 열리기 전엔 숨김
 const skinOpen=k=>k.need&&k.need[0]==='egg'?(LS('pluck-fire')==='1'||LS('pluck-allskins')==='1'||unlockAll()):!k.need||unlockAll()||LS('pluck-allskins')==='1'||(k.need[0]==='row'?PLV[k.need[1]].every(m=>bestOf(m)>=TMIN.S):k.need[0]==='any'?['e1','e2','s1','s2','tri','t2','t3','s3','s4','s5','s6'].some(m=>bestOf(m)>=TMIN[k.need[1]]):bestOf(k.need[0])>=TMIN[k.need[1]]);
 const skinMsg=k=>k.need&&k.need[0]==='egg'?'???':(k.id==='swirl'||k.id==='sun')&&!bossSeen()?'???':k.need[0]==='row'?`'${ROWN[k.need[1]]}' 모든 레벨 S 이상`:k.need[0]==='any'?`아무 단계에서나 ${k.need[1]}${k.need[1]==='P'?'(100%)':' 이상'}`:`'${LEVELS.find(l=>l.id===k.need[0]).n}' ${k.need[1]} 이상`;
 let SKIN=LS('pluck-skin')||'gold',SKC=null;
@@ -1592,7 +1592,7 @@ const pracHtml=id=>{const on=pracOn(),opt=(a,v,t,cur)=>`<button class="pk${cur?'
   `<button class="pgo" data-act="launch">${on?'연습 시작':'플레이'}</button></div>`};
 function pracSync(){panel.querySelectorAll('.pwrap').forEach(e=>{e.outerHTML=pracHtml(e.dataset.id)});blip(700,.06,.06,'triangle')}
 function stopAll(){{const nd=document.getElementById('newsDot');if(nd)nd.remove()}frzKill();ROTL=null;SCHQ=[];SCHI=0;ARENA=false;SPIN2=false;CUR_RT=0;MELNOW=[];SHIFT=0;PRAC=false;REVSEEN=true;SPINMSG=true;if(REC){REC.run=0;try{REC.src.stop()}catch(_){}REC=null}if(PAUSED){PAUSED=null;if(actx)actx.resume()}TITLE=null;calKill();if(CAL)CAL.run=0;CAL=null;if(master)master.disconnect();master=null;walls=[];orbs=[];TUT=null;tutMsg=null;resetRun();TWO=false;USED=[]}
-// 로고를 때리는 손맛: 구슬이 튕겨 돌아오고, 맞은 자리 근처 글자일수록 세게 날아갔다 돌아옴
+// 로고를 때리는 손맛: 볼이 튕겨 돌아오고, 맞은 자리 근처 글자일수록 세게 날아갔다 돌아옴
 function logoHit(lg,hx,ly,t){
   const cur=fpos(flY,t);flY={t,from:cur!==null?cur:-1,to:0};
   hitStop=5;shake=1.1;flashA=.22;zoom=.5;pop=1;vib=1;
@@ -1631,10 +1631,10 @@ function impactSnd(big){if(actx){const o=sfxOut(),n=actx.currentTime;
     const os=actx.createOscillator(),gn=actx.createGain();os.type='sine';os.frequency.setValueAtTime(180,n);os.frequency.exponentialRampToValueAtTime(40,n+.18);gn.gain.setValueAtTime(.8,n);gn.gain.exponentialRampToValueAtTime(.001,n+.25);os.connect(gn).connect(o);os.start(n);os.stop(n+.26);
     if(noiseBuf){const sb=actx.createBufferSource(),f=actx.createBiquadFilter(),v=actx.createGain();sb.buffer=noiseBuf;f.type='bandpass';f.frequency.value=2200;v.gain.setValueAtTime(.7,n);v.gain.exponentialRampToValueAtTime(.001,n+.09);sb.connect(f).connect(v).connect(o);sb.start(n);sb.stop(n+.1)}
     blip(880,.18,.06,'square',.02,330)}}
-// 버튼(과녁) 맞히기: 구슬이 튕겨 돌아오고, 버튼이 맞은 방향으로 밀렸다 출렁이며 돌아옴
+// 버튼(과녁) 맞히기: 볼이 튕겨 돌아오고, 버튼이 맞은 방향으로 밀렸다 출렁이며 돌아옴
 function pillHit(id,x,y,dx,dy,t,fn,RX,RR){
   TITLE.hit=id;TITLE.kick[id]={t0:performance.now(),dx,dy};
-  // 실제로 부딪힌 것처럼: 구슬을 버튼 면에 붙이고, 면에 수직인 속도는 반대로(탄성 .55), 면을 따라가는 속도는 살려서 비스듬히 튕겨 나감.
+  // 실제로 부딪힌 것처럼: 볼을 버튼 면에 붙이고, 면에 수직인 속도는 반대로(탄성 .55), 면을 따라가는 속도는 살려서 비스듬히 튕겨 나감.
   // 그 뒤엔 실이 당기는 용수철 힘으로 가운데로 돌아오며 출렁임(TITLE.phys)
   const P={x:LV.x,y:LV.y,vx:LV.vx,vy:LV.vy,dx,dy,cx:dx?(x-16*dx-cx)/RX:0,cy:dy?(y-16*dy-by)/RR:0};
   const vin=Math.max(3,dy?P.vy*dy:P.vx*dx);
@@ -1694,7 +1694,7 @@ const TAGD={ud:['#9fd4ff','상하 모드','기둥이 위·아래에서 와요','
  slow:['#7fe0a6','느린 판정','기둥이 천천히 움직여요','<path d="M16 12l8 8-8 8"/>'],
  mid:['#ffd36b','보통 판정','기둥이 보통 빠르기로 움직여요','<path d="M11 12l8 8-8 8M21 12l8 8-8 8"/>'],
  fast:['#ff8a80','빠른 판정','기둥이 빠르게 움직이고, 완벽 판정도 좁아요','<path d="M6 12l8 8-8 8M16 12l8 8-8 8M26 12l8 8-8 8"/>'],
- orb:['#7cc8ff','오브','파란 오브가 나와요. 구슬에 닿을 때 눌러요','<circle cx="20" cy="20" r="11" opacity=".45"/><circle class="f" cx="20" cy="20" r="6"/>'],
+ orb:['#7cc8ff','오브','파란 오브가 나와요. 볼에 닿을 때 눌러요','<circle cx="20" cy="20" r="11" opacity=".45"/><circle class="f" cx="20" cy="20" r="6"/>'],
  var:['#ffb36b','변속','기둥마다 움직이는 빠르기가 달라요','<path d="M6 12h10M6 20h22M6 28h14"/><path d="M14 9l3 3-3 3M26 17l3 3-3 3M18 25l3 3-3 3"/>'],
  rot:['#ff8ad8','회전','판이 돌아가요','<path d="M31 14A13 13 0 1 0 33 24"/><path d="M33 6v8h-8"/>']};
 const TAGS={e1:['ud','slow'],s1:['ud','mid'],e2:['lr','mid'],s2:['all','mid'],tri:['tri','mid'],t2:['tri','mid','orb'],t3:['tri','fast','orb','var'],s3:['all','mid','orb'],s4:['all','fast','orb','var'],s5:['all','fast','orb','var','rot'],s6:['all','fast','orb','var','rot']};
@@ -1709,8 +1709,8 @@ const descHtml=l=>TAGS[l.id]?tagsHtml(l.id):`<p>${l.d}</p>`;
 let lvI=0,sfx=null;
 function sfxOut(){/* 버그 수정: 예전엔 효과음마다 freshMaster()로 노래 출력(master)을 갈아 끼워서 노래가 1초쯤 끊겼음 */if(!actx||!master)freshMaster();else if(actx.state==='suspended'&&!PAUSED&&!FRZ)actx.resume();if(!sfx){sfx=actx.createGain();sfx.connect(actx.destination)}sfx.gain.value=.8*VOL;return sfx}
 function blip(f,d,v,type,when=0,slide){const o=sfxOut(),n=actx.currentTime+when,os=actx.createOscillator(),gn=actx.createGain();os.type=type;os.frequency.setValueAtTime(f,n);if(slide)os.frequency.exponentialRampToValueAtTime(slide,n+d*.8);gn.gain.setValueAtTime(0,n);gn.gain.linearRampToValueAtTime(v,n+.005);gn.gain.exponentialRampToValueAtTime(.0001,n+d);os.connect(gn).connect(o);os.start(n);os.stop(n+d+.02)}
-// 휴대폰 레벨 선택(사용자: 복잡하고 인터페이스 별로, 구슬 보관함 구형 체제, 비율 안 맞음, tri-pluck 분리 안 됨):
-// 위 탭 [일반 모드 | tri-pluck | 구슬] + 가운데 세로 목록(해금 순서대로 줄로 이어짐) + 아래 고정 시트(설명·도전/연습·플레이). 구슬은 탭 안에서 바로 고름
+// 휴대폰 레벨 선택(사용자: 복잡하고 인터페이스 별로, 볼 보관함 구형 체제, 비율 안 맞음, tri-pluck 분리 안 됨):
+// 위 탭 [일반 모드 | tri-pluck | 볼] + 가운데 세로 목록(해금 순서대로 줄로 이어짐) + 아래 고정 시트(설명·도전/연습·플레이). 볼은 탭 안에서 바로 고름
 let MTAB=null;
 function showLevelsM(){stopAll();state='card';ov.className='';panel.className='panel wide mlv';
   if(!LS('pluck-tut'))lvI=0;showLevels.seen=1;
@@ -1732,7 +1732,7 @@ function showLevelsM(){stopAll();state='card';ov.className='';panel.className='p
     body=`<canvas id="pvc" class="pv mpv"></canvas><p class="mskn">${n} / ${VSK().length}개 모았어요</p>
     <div class="mskgrid">${VSK().map(k=>{const o=skinOpen(k),on=cur.id===k.id,q=(k.id==='swirl'||k.id==='sun')&&!o&&!bossSeen();return `<button class="mskc${on?' on':''}${o?'':' lk'}" style="--c:${k.g?k.g[1]:'#ffd36b'}" data-act="skin" data-id="${k.id}">${orbHtml(k)}${o?'':'<span class="ivlk"></span>'}<b>${q?'???':k.n}</b><small>${on?'사용 중':o?'':skinMsg(k)}</small></button>`}).join('')}</div>`}
   panel.innerHTML=`<div class="mtop"><button class="gbtn mback" data-act="title"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>타이틀</button></div>
-    <div class="mtabrow"><div class="mtabs${rowIdx(1).length||rowIdx(2).length?'':' one'}">${tab(0,'일반 모드')+(rowIdx(1).length?tab(1,'tri-pluck'):'')+(rowIdx(2).length?tab(2,'Vol-pluck'):'')}</div><button class="mskb${MTAB===9?' on':''}" data-act="mtab" data-v="9" aria-label="구슬 고르기">${orbHtml(curSkin(),1)}<span>구슬</span></button></div><div class="mscroll">${body}</div>${MTAB!==9?'<div class="msheet" id="msheet"></div>':''}`;
+    <div class="mtabrow"><div class="mtabs${rowIdx(1).length||rowIdx(2).length?'':' one'}">${tab(0,'일반 모드')+(rowIdx(1).length?tab(1,'tri-pluck'):'')+(rowIdx(2).length?tab(2,'Vol-pluck'):'')}</div><button class="mskb${MTAB===9?' on':''}" data-act="mtab" data-v="9" aria-label="볼 고르기">${orbHtml(curSkin(),1)}<span>볼</span></button></div><div class="mscroll">${body}</div>${MTAB!==9?'<div class="msheet" id="msheet"></div>':''}`;
   ov.hidden=false;document.getElementById('keys').textContent='';setTimeout(modeIntro,500);
   if(MTAB!==9){mSel(lvI,true);const on=panel.querySelector('.mrow.on');if(on)on.scrollIntoView({block:'nearest'})}else{pvStart();
     panel.querySelectorAll('button.mskc').forEach(b=>{b.onpointerenter=()=>{if(PV)PV.hov=SKINS.find(x=>x.id===b.dataset.id)};b.onpointerleave=()=>{if(PV)PV.hov=null}})}}
@@ -1744,17 +1744,17 @@ function mSel(i,quiet){lvI=i;LROW=rowOf(LEVELS[i].id);LRMEM[LROW]=i;CARP=null;pa
   if(!quiet){blip(660+i*40,.09,.08,'triangle');buzz(12,0,60)}}
 function showLevels(){if(MOB()){showLevelsM();return}stopAll();state='card';ov.className='';panel.className='panel title wide';
   if(!LS('pluck-tut'))lvI=0;showLevels.seen=1;
-  layRing();panel.innerHTML=`${MOB()?'':`<div class="ctabs" id="ctabs"${[0,1,2].filter(r=>rowIdx(r).length).length<2?' hidden':''}>${[0,1,2].filter(r=>rowIdx(r).length).map(r=>`<button class="ctab" data-act="crow" data-v="${r}">${ROWN[r]}</button>`).join('')}</div><button class="gbtn invb" id="invb" data-act="invb">${orbHtml(curSkin(),1)}<em class="ivt">구슬</em></button>`}<div class="lvrow ring${MOB()?'':' car'}">${MOB()?ringPath():'<svg class="rpath carp" aria-hidden="true"></svg>'}${LEVELS.map((l,k)=>{const b=l.id==='tut'?(LS('pluck-tut')?'완료했어요':''):bestOf(l.id)?'최고 '+bestOf(l.id)+'%':'',TT=l.id!=='tut'&&bestOf(l.id)?tierOf(bestOf(l.id)):null;
+  layRing();panel.innerHTML=`${MOB()?'':`<div class="ctabs" id="ctabs"${[0,1,2].filter(r=>rowIdx(r).length).length<2?' hidden':''}>${[0,1,2].filter(r=>rowIdx(r).length).map(r=>`<button class="ctab" data-act="crow" data-v="${r}">${ROWN[r]}</button>`).join('')}</div><button class="gbtn invb" id="invb" data-act="invb">${orbHtml(curSkin(),1)}<em class="ivt">볼</em></button>`}<div class="lvrow ring${MOB()?'':' car'}">${MOB()?ringPath():'<svg class="rpath carp" aria-hidden="true"></svg>'}${LEVELS.map((l,k)=>{const b=l.id==='tut'?(LS('pluck-tut')?'완료했어요':''):bestOf(l.id)?'최고 '+bestOf(l.id)+'%':'',TT=l.id!=='tut'&&bestOf(l.id)?tierOf(bestOf(l.id)):null;
     const op=isOpen(l.id),cu=l.id==='cu',ct=cu&&CU&&CU.taps;
     return `<div class="lc${op?'':' lock'}${BOSSY(l.id)?' boss'+(bossSeen()?'':' hid'):''}" style="--c:${l.c};left:${50+42*Math.cos(RINGA[k]*Math.PI/180)}%;top:${50+38*Math.sin(RINGA[k]*Math.PI/180)}%" data-act="sel" data-i="${k}">${stepBadge(l.id)}<div class="art">${art(l.id)}</div>${TT?`<span class="lstamp${TT[1]==='P'?' p':''}" style="--tc:${TT[2]}" aria-label="최고 티어 ${TT[1]}">${TT[1]}</span>`:''}<b>${l.n}</b><span class="dots${l.lv?'':' tx'}">${cu?'직접 만들기':l.lv?'●'.repeat(Math.min(4,l.lv))+'○'.repeat(Math.max(0,4-l.lv))+(l.lv>4?'★':''):'연습'}</span>
     <span class="rc">${!op?'잠김':cu&&!ct?'아직 없음':b||(l.id==='tut'?'아직 안 했어요':'기록 없음')}</span><div class="more"><p class="song">♪ ${cu?(CU?esc(CU.name):'아직 고른 노래 없음'):SONGS[l.id].name}</p>${descHtml(l)}
     ${!op?`<p class="lockmsg">${lockMsg(l.id)}</p>`:cu?(ct?`<button data-act="launch">플레이</button><button class="sm2" data-act="cumake">채보 다시 만들기</button>`:`<button data-act="cumake">만들러 가기</button>`):l.lv?pracHtml(l.id):'<button data-act="launch">플레이</button>'}</div></div>`}).join('')}<div class="lvd" id="lvd"></div>${MOB()?'':'<button class="lvplay" id="lvplay" data-act="lvplay">플레이</button>'+ARRS+ROWB+invHtml()}</div>
   <button class="gbtn lvback" data-act="title"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>타이틀</button>
-  ${MOB()?`<button class="ghost skbtn" data-act="skins">${orbHtml(curSkin(),1)}구슬</button>`:''}`;ov.hidden=false;const keepP=CARP!==null&&CARP<0?CARP:null;
+  ${MOB()?`<button class="ghost skbtn" data-act="skins">${orbHtml(curSkin(),1)}볼</button>`:''}`;ov.hidden=false;const keepP=CARP!==null&&CARP<0?CARP:null;
   if(BOSSY(LEVELS[lvI].id)&&!bossSeen())lvI=LEVELS.findIndex(l=>l.id==='s4');
   setTimeout(modeIntro,500);selLv(lvI,true);if(keepP!==null&&!MOB())carGo(keepP,true);document.getElementById('keys').textContent='';lbStart();
   if(isOpen('s5')&&!bossSeen())setTimeout(bossReveal,900)}
-// 레벨 카드 자리: 가운데 구슬을 빙 둘러쌈(아래 가운데는 설명 칸). 왼쪽부터 시계 방향
+// 레벨 카드 자리: 가운데 볼을 빙 둘러쌈(아래 가운데는 설명 칸). 왼쪽부터 시계 방향
 // 카드 9장(튜토리얼~돌림판)은 타원 둘레를 '실제 화면 거리'로 똑같이 나눠 배치(옆쪽에서 겹치지 않게), 내 노래는 왼쪽 아래
 let RINGA=[150,180,210,240,270,300,330,0,30,112];
 function layRing(){const W=Math.min(innerWidth*.94,1240),H=Math.max(560,innerHeight-150),a=.42*W,b=.38*H,A0=156,A1=388,N=200,acc=[0];
@@ -1826,7 +1826,7 @@ function bossReveal(){const card=panel.querySelector('.lc.boss.hid');if(!card||s
       ban.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.15)',opacity:1,offset:.15},{transform:'scale(1)',opacity:1,offset:.25},{opacity:1,offset:.8},{opacity:0}],{duration:2600,fill:'forwards'});
       setTimeout(()=>{clean();if(alive()||card.isConnected){LS('pluck-boss','1');panel.querySelectorAll('.lc.hid').forEach(c=>c.classList.remove('hid'));if(state==='card'&&card.isConnected)selLv(LEVELS.findIndex(l=>l.id==='s5'));setTimeout(modeIntro,600)}},2400)},370)},1350)}
 
-/* ---------- 레벨 선택의 새총 구슬: 화면 아래 실에 걸린 구슬을 당겼다 놓으면 날아가서 카드를 맞힘 ----------
+/* ---------- 레벨 선택의 새총 볼: 화면 아래 실에 걸린 볼을 당겼다 놓으면 날아가서 카드를 맞힘 ----------
    맞은 카드가 열려 있지 않으면 그 카드를 고르고(커짐), 이미 고른 카드를 맞히면 바로 시작. 카드는 마우스 클릭도 그대로 됨 */
 let LB=null;
 function lbStart(){if(MOB())return;if(LB&&LB.cv.isConnected){LB.run=1;return}
@@ -1838,17 +1838,17 @@ function lbLoop(){if(!LB)return;const {cv,g}=LB;if(!lbOn()){cv.remove();LB=null;
   const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
   const np=performance.now(),dt=Math.min(.033,(np-LB.lt)/1000);LB.lt=np;const [hx,hy]=lbHome(),SK=CARP!==null&&CARP<0&&LB.hov!=null&&SKINS[LB.hov]?SKINS[LB.hov]:curSkin(),SG=skinCols(SK),tt=np/1000;lvPlayLabel();
-  // 날아가는 구슬
+  // 날아가는 볼
   let bx=hx,by2=hy,sp=0,vis=np>LB.resp;
   if(LB.ball){const B=LB.ball;for(let k=0;k<3;k++){const d=dt/3;B.x+=B.vx*d;B.y+=B.vy*d;if(!B.hit)(panel.querySelector('.lvrow.car')?lbCarTest:lbHitTest)(B);if(B.hit)break}bx=B.x;by2=B.y;sp=Math.hypot(B.vx,B.vy);
-    // 어디든 맞으면 구슬이 산산조각 나고 바로 제자리에 다시 생김(사용자 요청: 튕겨 나가는 걸 기다리기 귀찮음)
-    // 틈을 통과한 구슬: 느려지며 빛을 모으다(0.55초) 그 자리에서 대폭발
+    // 어디든 맞으면 볼이 산산조각 나고 바로 제자리에 다시 생김(사용자 요청: 튕겨 나가는 걸 기다리기 귀찮음)
+    // 틈을 통과한 볼: 느려지며 빛을 모으다(0.55초) 그 자리에서 대폭발
     // 빛을 모으며 제목 글씨까지 날아가 부딪히면 터짐(사용자 요청). 못 맞히면 1.6초 뒤 그 자리에서
     if(B.nuke&&!B.hit){const T=panel.querySelector('.lvh'),r=T&&T.getBoundingClientRect();if(r&&B.x>r.left-6&&B.x<r.right+6&&B.y>r.top-4&&B.y<r.bottom+4){B.hit=1;B.boom=1;B.title=1}else if(np-B.nuke>1600||B.y<-20){B.hit=1;B.boom=1}}
     if(B.hit){if(B.boom)lbNuke(B,np);else lbSplat(B,SK,np);LB.ball=null;LB.resp=np+(B.boom?1400:90);LB.M=[];bx=hx;by2=hy;sp=0;vis=false}
     if(LB.ball&&!B.nuke&&(B.y>h+60||B.x<-60||B.x>w+60||B.y<-200||np-B.t0>2600)){LB.ball=null;LB.resp=np+250;LB.M=[];bx=hx;by2=hy;sp=0;vis=false}}
   else if(LB.pull){bx=hx+LB.pull[0];by2=Math.min(lbHome()[2],hy+LB.pull[1])}
-  // 실: 양쪽 기둥에서 구슬(또는 쉬는 자리)까지
+  // 실: 양쪽 기둥에서 볼(또는 쉬는 자리)까지
   const PL=[[hx-110,hy],[hx+110,hy],[hx,hy-90],[hx,hy+90]],rest=!LB.ball;g.strokeStyle='#ff5a4e';g.lineWidth=3;g.lineCap='round';
   for(const [x,y] of PL){g.beginPath();g.moveTo(x,y);g.lineTo(rest&&vis?bx:hx,rest&&vis?by2:hy);g.stroke()}
   for(const [x,y] of PL){g.fillStyle='#c8cfdb';g.beginPath();g.arc(x,y,6,0,7);g.fill()}
@@ -1868,8 +1868,8 @@ function lbLoop(){if(!LB)return;const {cv,g}=LB;if(!lbOn()){cv.remove();LB=null;
       // 날아갈 방향 점선(짧게)
       if(d>20){const vx=-LB.pull[0]*LBK,vy=-LB.pull[1]*LBK;g.fillStyle='rgba(255,211,107,.8)';for(let i=1;i<=6;i++){const t2=i*.045;g.beginPath();g.arc(bx+vx*t2,by2+vy*t2,3.2-i*.3,0,7);g.fill()}}}}}
 const LBK=22;
-// ---- 레벨 선택 v5(사용자 요청): 가로 한 줄. 구슬을 오른쪽으로 튕기면 오른쪽 칸, 왼쪽이면 왼쪽 칸, 아래 버튼을 맞히면 시작/장착.
-// 레벨들 왼쪽에는 구슬(스킨) 카드가 이어짐(예전 '구슬 보관함' 대신). CARP = 지금 가운데 칸(0 이상 = 레벨 번호, 음수 = 구슬 -1 금빛, -2 루비 …)
+// ---- 레벨 선택 v5(사용자 요청): 가로 한 줄. 볼을 오른쪽으로 튕기면 오른쪽 칸, 왼쪽이면 왼쪽 칸, 아래 버튼을 맞히면 시작/장착.
+// 레벨들 왼쪽에는 볼(스킨) 카드가 이어짐(예전 '볼 보관함' 대신). CARP = 지금 가운데 칸(0 이상 = 레벨 번호, 음수 = 볼 -1 금빛, -2 루비 …)
 let CARP=null,LBSQ='',LBSQT=0,LROW=0;const LRMEM=[null,null];
 // 레벨 줄(사용자 요청): 기본 줄(상하좌우) / 삼각형 줄. 위쪽 '줄 바꾸기' 버튼으로 넘어감
 // 줄(카테고리): 0 일반 모드, 1 tri-pluck(세모), 2 Vol-pluck(빙글빙글·돌림판, 사용자 이름). 보스는 등장 연출 전엔 일반 줄 빈칸 자리
@@ -1882,11 +1882,11 @@ function rowGo(){if(MOB()||CARP!==null&&CARP<0)return;const to=rowNextR(),a=rowI
 const ROWB='<button class="lvrowb" id="lvrowb" data-act="row"><svg viewBox="0 0 40 40"><path class="i0" d="M20 7 L34 31 L6 31 Z"/><path class="i1" d="M20 6 V34 M6 20 H34"/><path class="i2" d="M31 13 A13 13 0 1 0 33 24 M31 5 V13 H23"/></svg><span></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>';
 function skinCards(){const cur=curSkin();return SKINS.map((k,j)=>{const o=skinOpen(k),on=cur.id===k.id;return `<div class="lc skc2${o?'':' lock'}${on?' cur':''}" style="--c:${k.g?k.g[1]:'#ffd36b'}" data-act="selsk" data-j="${j}"><div class="art skart">${orbHtml(k)}</div><b>${(k.id==='swirl'||k.id==='sun')&&!o&&!bossSeen()?'???':k.n}</b><span class="rc">${on?'사용 중':o?'':skinMsg(k)}</span></div>`}).join('')}
 const ARRS=[-1,1].map(d=>`<button class="lvarr ${d<0?'l':'r'}" id="lvarr${d<0?'L':'R'}" data-act="arr" data-d="${d}" aria-label="${d<0?'왼쪽':'오른쪽'}"><svg viewBox="0 0 40 40"><path d="${d<0?'M25 8 L12 20 L25 32':'M15 8 L28 20 L15 32'}"/></svg><small></small></button>`).join('');
-// 구슬 고르는 곳(인벤토리): 레벨 맨 왼쪽에서 한 칸 더 왼쪽으로 가면 들어옴. 구슬을 튕겨 원하는 칸을 맞히면 그 구슬로 바뀜
+// 볼 고르는 곳(인벤토리): 레벨 맨 왼쪽에서 한 칸 더 왼쪽으로 가면 들어옴. 볼을 튕겨 원하는 칸을 맞히면 그 볼로 바뀜
 function invHtml(){const cur=curSkin();return `<div class="inv${skinOpen(SKINS[8])?' hasfire':''}" id="inv">${SKINS.map((k,j)=>{const o=skinOpen(k),q=(k.id==='swirl'||k.id==='sun')&&!o&&!bossSeen();if(k.id==='fire'&&!o)return '';const PP={earth:[121.4,240],mars:[58.6,240],sun:[30,300]}[k.id],an=(PP?PP[0]:k.id==='fire'?180:k.id==='prism'?90:200+140*j/7)*Math.PI/180,RR=PP?PP[1]:k.id==='fire'?200:k.id==='prism'?205:320;return `<div class="ivc${o?'':' lock'}${cur.id===k.id?' cur':''}" data-act="ivc" data-j="${j}" style="--c:${k.g?k.g[1]:'#ffd36b'};left:${(Math.cos(an)*RR).toFixed(1)}px;top:${(Math.sin(an)*RR).toFixed(1)}px;--dl:${j*35}ms">${orbHtml(k)}${o?'':'<span class="ivlk"></span>'}<b>${q?'???':k.n}</b></div>`}).join('')}</div>`}
 function invInfo(j){const D=panel.querySelector('#lvd');if(!D)return;const k=SKINS[j],o=skinOpen(k),on=curSkin().id===k.id,n=SKINS.filter(skinOpen).length,q=(k.id==='swirl'||k.id==='sun')&&!o&&!bossSeen();
   D.style.setProperty('--c',k.g?k.g[1]:'#ffd36b');D.className='lvd'+(o?'':' lock');
-  D.innerHTML=`<b>${q?'???':k.n}</b><span class="dots tx">구슬 ${n} / ${VSK().length}</span><div class="more"><p class="song">${on?'지금 쓰고 있는 구슬':o?'맞히면 이 구슬로 바뀌어요':''}</p>${o?'':`<p class="lockmsg">${q?'???':skinMsg(k)}</p>`}</div>`}
+  D.innerHTML=`<b>${q?'???':k.n}</b><span class="dots tx">볼 ${n} / ${VSK().length}</span><div class="more"><p class="song">${on?'지금 쓰고 있는 볼':o?'맞히면 이 볼로 바뀌어요':''}</p>${o?'':`<p class="lockmsg">${q?'???':skinMsg(k)}</p>`}</div>`}
 function carGo(p,quiet){if(MOB())return;const L=LEVELS.length;p=Math.max(-1,Math.min(L-1,p));
   if(p>=0){if(p===CARP&&!quiet)return;const d=p<(CARP??0)?-1:1;let q=p;while(q>=0&&q<L&&BOSSY(LEVELS[q].id)&&!bossSeen())q+=d;if(q>=L)return;if(q>=0){selLv(q,quiet);return}p=-1}
   if(CARP===-1&&!quiet)return;
@@ -1904,11 +1904,11 @@ function layoutCar(){const row=panel.querySelector('.lvrow.car');if(!row)return;
     it.c.style.left=x+'px';it.c.style.top=(pk?H+12:cy)+'px';it.c.style.setProperty('--s',sc);it.c.style.opacity=it.c.classList.contains('hid')?0:op;it.c.style.pointerEvents=op?'':'none';it.c.style.zIndex=pk?6-a:20-a;X[it.p]=x}
   const sv=row.querySelector('.carp');if(sv){sv.setAttribute('viewBox',`0 0 ${W} ${H}`);const seq=ORDER.filter(id=>!BOSSY(id)||bossSeen());if(bossSeen())seq.push('s6');let out='';
     for(let i=1;i<seq.length;i++){const a=LEVELS.findIndex(l=>l.id===seq[i-1]),b=LEVELS.findIndex(l=>l.id===seq[i]);if(X[a]==null||X[b]==null)continue;out+=`<line x1="${X[a]}" y1="${cy}" x2="${X[b]}" y2="${cy}" class="${isOpen(seq[i])?'on':'off'}"/>`}sv.innerHTML=out}
-  // 양옆 화살표: 갈 곳이 없으면 흐리게, 맨 앞 레벨에선 왼쪽이 '구슬', 구슬 고르는 곳에선 오른쪽이 '레벨'
+  // 양옆 화살표: 갈 곳이 없으면 흐리게, 맨 앞 레벨에선 왼쪽이 '볼', 볼 고르는 곳에선 오른쪽이 '레벨'
   const aL=row.querySelector('#lvarrL'),aR=row.querySelector('#lvarrR');if(aL&&aR){const nx=rowNext(lvI,1),pv=rowNext(lvI,-1);
     aL.classList.toggle('off',INV||pv===-1);aR.classList.toggle('off',!INV&&nx==null);aL.querySelector('small').textContent='';aR.querySelector('small').textContent=INV?'레벨':''}
   panel.querySelectorAll('.ctab').forEach(t=>t.classList.toggle('on',!INV&&+t.dataset.v===LROW));const ct=panel.querySelector('#ctabs');if(ct)ct.classList.toggle('dim',INV);
-  const ib=panel.querySelector('#invb');if(ib){ib.classList.toggle('on',INV);ib.querySelector('.ivt').textContent=INV?'레벨':'구슬'}
+  const ib=panel.querySelector('#invb');if(ib){ib.classList.toggle('on',INV);ib.querySelector('.ivt').textContent=INV?'레벨':'볼'}
   const rb=row.querySelector('#lvrowb');if(rb){rb.classList.toggle('gone',INV);const to=rowNextR();rb.dataset.to=to;rb.classList.toggle('gone',INV||to===LROW);rb.querySelector('span').textContent=to?ROWN[to]:'일반 모드로';rb.style.setProperty('--c',['#9fb4ff','#ffcf6b','#ff8ad8'][to])}}
 addEventListener('resize',()=>{if(panel.querySelector('.lvrow.car'))layoutCar()});
 function lvPlayLabel(){const bt=document.getElementById('lvplay');if(!bt)return;if(CARP!==null&&CARP<0){bt.classList.add('gone');return}bt.classList.remove('gone');
@@ -1917,8 +1917,8 @@ function lvPlayLabel(){const bt=document.getElementById('lvplay');if(!bt)return;
   if(bt.textContent!==t)bt.textContent=t;bt.classList.toggle('lock',!op);bt.classList.toggle('prac',t==='연습 시작');bt.style.setProperty('--c',L.c)}
 // 안내: 맞힐 곳 반대쪽으로 당기라는 화살표(마우스로 누르면 나옴)
 function lvTip(el){if(!LB)return;const [hx,hy]=lbHome();el=el||document.getElementById('lvplay');if(!el)return;const r=el.getBoundingClientRect(),tx=r.left+r.width/2-hx,ty=r.top+r.height/2-hy,d=Math.hypot(tx,ty)||1;
-  const nm=el.id==='lvplay'?'버튼':el.classList.contains('lvarr')?'화살표':'구슬',dw=Math.abs(tx)>Math.abs(ty)?(tx>0?'왼쪽':'오른쪽'):(ty>0?'위':'아래');
-  LB.tip={t:performance.now(),ux:-tx/d,uy:-ty/d,msg:`구슬을 ${dw}로 당겼다 놓아서 ${nm}${nm==="화살표"?"를":"을"} 맞히기`};
+  const nm=el.id==='lvplay'?'버튼':el.classList.contains('lvarr')?'화살표':'볼',dw=Math.abs(tx)>Math.abs(ty)?(tx>0?'왼쪽':'오른쪽'):(ty>0?'위':'아래');
+  LB.tip={t:performance.now(),ux:-tx/d,uy:-ty/d,msg:`볼을 ${dw}로 당겼다 놓아서 ${nm}${nm==="화살표"?"를":"을"} 맞히기`};
   el.animate([{translate:'0 0'},{translate:'0 4px'},{translate:'0 -2px'},{translate:'0 0'}],{duration:260});blip(330,.1,.07,'triangle');blip(262,.14,.06,'triangle',.07)}
 function lvPlayHit(){launch()}
 function invHit(j,el){const k=SKINS[j];LB.hov=null;invInfo(j);
@@ -1928,12 +1928,12 @@ function invHit(j,el){const k=SKINS[j];LB.hov=null;invInfo(j);
   panel.querySelectorAll('.ivc').forEach(c=>c.classList.toggle('cur',+c.dataset.j===j));invInfo(j)}
 function lbSecret(dir){const n=performance.now();if(n-LBSQT>2500)LBSQ='';LBSQT=n;LBSQ=(LBSQ+dir).slice(-8);if(LBSQ!=='URDLURDL')return;LBSQ='';
   const on=LS('pluck-allskins')!=='1';LS('pluck-allskins',on?'1':'0');SKC=null;if(on)[523,659,784,1047,1319].forEach((f,i)=>blip(f,.35,.09,'triangle',i*.07));else blip(330,.3,.1,'square');
-  CARP=-1;showLevels();if(LB){LB.msg={t:n,txt:on?'비밀 해제! 모든 구슬이 열렸어요':'비밀 잠금! 원래대로 돌아왔어요'};const [hx,hy]=lbHome();if(on)for(let i=0;i<80;i++){const a=Math.random()*7,v=2+Math.random()*5;LB.P.push({x:hx,y:hy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:1+Math.random()*.7,col:`hsl(${Math.random()*360|0},95%,65%)`,s:2+Math.random()*2.5})}}}
+  CARP=-1;showLevels();if(LB){LB.msg={t:n,txt:on?'비밀 해제! 모든 볼이 열렸어요':'비밀 잠금! 원래대로 돌아왔어요'};const [hx,hy]=lbHome();if(on)for(let i=0;i<80;i++){const a=Math.random()*7,v=2+Math.random()*5;LB.P.push({x:hx,y:hy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:1+Math.random()*.7,col:`hsl(${Math.random()*360|0},95%,65%)`,s:2+Math.random()*2.5})}}}
 const lbIn=(B,el,m=12)=>{if(!el||el.classList.contains('off')||el.classList.contains('gone'))return null;const r=el.getBoundingClientRect();return B.x>r.left-m&&B.x<r.right+m&&B.y>r.top-m&&B.y<r.bottom+m?r:null};
 function lbCarTest(B){const spark=()=>{for(let k=0;k<18;k++){const a=Math.random()*7,v=1.5+Math.random()*4;LB.P.push({x:B.x,y:B.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.9,col:k%2?'#ffd36b':'#fff',s:2+Math.random()*2.5})}},
     bump=(el,dx,dy)=>el.animate([{translate:'0 0',scale:1},{translate:`${dx}px ${dy}px`,scale:.94},{translate:'0 0',scale:1}],{duration:260,easing:'ease-out'}),INV=CARP!==null&&CARP<0;
   for(const d of [-1,1]){const el=document.getElementById(d<0?'lvarrL':'lvarrR');if(!lbIn(B,el,10))continue;B.hit=1;B.vx*=-.35;B.vy*=.4;bump(el,d*8,0);B.el=el;
-    // 구슬 고르는 곳에서 비밀 순서(위·오른쪽·아래·왼쪽 두 바퀴)를 하는 중이면 나가지 않음
+    // 볼 고르는 곳에서 비밀 순서(위·오른쪽·아래·왼쪽 두 바퀴)를 하는 중이면 나가지 않음
     if(INV&&d>0&&(LBSQ.endsWith('UR')||LBSQ.endsWith('URDLUR'))&&performance.now()-LBSQT<2500)return;
     carStep(d);return}
   // 이스터에그(사용자 요청): 사파이어와 자수정 사이 좁은 틈(바로 위)을 정확히 통과하면 핵폭발
@@ -1943,7 +1943,7 @@ function lbCarTest(B){const spark=()=>{for(let k=0;k<18;k++){const a=Math.random
   const bt=document.getElementById('lvplay');if(lbIn(B,bt)&&B.vy>0){B.hit=1;B.vy*=-.35;B.vx*=.5;bump(bt,0,8);B.el=bt;setTimeout(()=>{if(lbOn())lvPlayHit()},170)}}
 panel.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('.ivc');if(!c||!LB||!(CARP<0))return;LB.hov=+c.dataset.j;invInfo(LB.hov)});
 panel.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('.ivc');if(!c||!LB||(e.relatedTarget&&c.contains(e.relatedTarget)))return;LB.hov=null});
-// 맞으면(사용자: "탁 붙어서 표면에 스며드는 느낌, 고퀄로"): 구슬이 면에 붙어 납작해짐 -> 맞은 자리에서 빛나는 물감처럼 면을 따라 번짐(덩어리+모세관 줄기+물결)
+// 맞으면(사용자: "탁 붙어서 표면에 스며드는 느낌, 고퀄로"): 볼이 면에 붙어 납작해짐 -> 맞은 자리에서 빛나는 물감처럼 면을 따라 번짐(덩어리+모세관 줄기+물결)
 //   -> 번진 빛이 면 속으로 배어들며 옅어지고, 면 전체가 그 색으로 한 번 물듦. 번짐은 맞은 버튼/칸 모양 안으로만(클립)
 const GLW=new Map();function glowSpr(col){let c=GLW.get(col);if(c)return c;c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);
   gr.addColorStop(0,col);gr.addColorStop(.35,col.replace(/[\d.]+\)$/,'.45)'));gr.addColorStop(1,col.replace(/[\d.]+\)$/,'0)'));x.fillStyle=gr;x.fillRect(0,0,64,64);GLW.set(col,c);return c}
@@ -1958,7 +1958,7 @@ function lbSplat(B,SK,np){const el=B.el,r=el?el.getBoundingClientRect():{left:B.
   (LB.sps=LB.sps||[]).push({t:np,lt:np,an,ix,iy,el,rad,bl,tn,SK,cols,M,sp:[],done:0});splatSnd();buzz([28,40,14],0,230)}
 function lbSplatDraw(g,np,S){const e=(np-S.t)/1000;if(e>1.25){S.dead=1;return}const dt=Math.min(.05,(np-S.lt)/1000);S.lt=np;
   const r=S.el&&S.el.isConnected?S.el.getBoundingClientRect():null;if(!r){S.dead=1;return}const x0=r.left+S.ix,y0=r.top+S.iy,SG=skinCols(S.SK),ease=u=>1-Math.pow(1-Math.max(0,Math.min(1,u)),3);
-  // 0) 맞는 순간: 면에 붙어 납작해지는 구슬 + 하얀 번쩍
+  // 0) 맞는 순간: 면에 붙어 납작해지는 볼 + 하얀 번쩍
   if(e<.2){const k=e/.2,sq=1-.55*ease(k*1.6),rr=16*(1+k*.25);g.save();g.globalAlpha=1-Math.max(0,k-.55)/.45;g.translate(x0,y0);g.rotate(S.an);g.scale(sq,(1/sq)*.92);g.rotate(-S.an);orbDraw(g,0,0,rr,S.SK,SG,np/1000);if(S.SK.id!=='prism'&&!PLN[S.SK.id])metalBall(g,null,0,0,rr);g.restore();
     g.save();g.globalCompositeOperation='lighter';g.globalAlpha=(1-k)*.9;g.drawImage(glowSpr('rgba(255,255,255,1)'),x0-60*(.5+k),y0-60*(.5+k),120*(.5+k),120*(.5+k));g.restore()}
   // 맞은 면 모양 안으로 자름
@@ -1981,11 +1981,11 @@ function lbSplatDraw(g,np,S){const e=(np-S.t)/1000;if(e>1.25){S.dead=1;return}co
   if(e>.3&&e<.9&&Math.random()<.7)S.sp.push({x:r.left+Math.random()*r.width,y:r.top+Math.random()*r.height,vy:-20-Math.random()*40,l:1,c:S.cols[Math.random()*3|0]});
   g.save();g.globalCompositeOperation='lighter';S.sp=S.sp.filter(p=>(p.l-=dt*1.6)>0);for(const p of S.sp){p.y+=p.vy*dt;g.globalAlpha=p.l*.8;g.drawImage(glowSpr(hexA(p.c,1)),p.x-6,p.y-6,12,12)}g.restore();
   if(e>.45&&!S.done){S.done=1;S.el.animate([{filter:'brightness(1)'},{filter:`brightness(1.6) drop-shadow(0 0 16px ${hexA(S.cols[1],.9)})`},{filter:'brightness(1)'}],{duration:620,easing:'ease-out'});absorbSnd();buzz(12,0,90)}}
-// ---- 대폭발 이스터에그(사용자: 쏜 구슬이 터뜨리는 느낌, 무중력이라 버섯구름 말고 그냥 큰 폭발)
-//   구슬이 틈을 지나면 느려지며 빛을 모으고 -> 그 자리에서 번쩍, 구 모양 불덩이, 충격파 3겹, 사방으로 곧게 날아가는 불똥(중력 없음), 퍼지는 플라스마 구름, 빛살
+// ---- 대폭발 이스터에그(사용자: 쏜 볼이 터뜨리는 느낌, 무중력이라 버섯구름 말고 그냥 큰 폭발)
+//   볼이 틈을 지나면 느려지며 빛을 모으고 -> 그 자리에서 번쩍, 구 모양 불덩이, 충격파 3겹, 사방으로 곧게 날아가는 불똥(중력 없음), 퍼지는 플라스마 구름, 빛살
 function lbNuke(B,np){const x=B.x,y=B.y,P=[],D=[],BG=B.title?1.5:1;if(B.title)titleBlast(x,y);
-  // 비밀 구슬 '불꽃' 열기(사용자 요청). 폭발이 가라앉을 때 구슬 칸 왼쪽(왼쪽 화살표 자리)에 나타남
-  const first=LS('pluck-fire')!=='1';LS('pluck-fire','1');SKC=null;setTimeout(()=>{if(!lbOn()||!(CARP<0))return;const iv=panel.querySelector('#inv');if(!iv)return;iv.outerHTML=invHtml();const f=panel.querySelector('.ivc[data-j="8"]');if(f&&first){f.animate([{scale:.2,filter:'brightness(3)'},{scale:1.3,filter:'brightness(1.8)',offset:.5},{scale:1,filter:'brightness(1)'}],{duration:700,easing:'cubic-bezier(.3,1.5,.5,1)'});invInfo(8);if(LB)LB.msg={t:performance.now(),txt:'새 구슬: 불꽃'};[523,659,784,1047].forEach((q,i)=>blip(q,.3,.06,'triangle',i*.07))}},first?1900:0);
+  // 비밀 볼 '불꽃' 열기(사용자 요청). 폭발이 가라앉을 때 볼 칸 왼쪽(왼쪽 화살표 자리)에 나타남
+  const first=LS('pluck-fire')!=='1';LS('pluck-fire','1');SKC=null;setTimeout(()=>{if(!lbOn()||!(CARP<0))return;const iv=panel.querySelector('#inv');if(!iv)return;iv.outerHTML=invHtml();const f=panel.querySelector('.ivc[data-j="8"]');if(f&&first){f.animate([{scale:.2,filter:'brightness(3)'},{scale:1.3,filter:'brightness(1.8)',offset:.5},{scale:1,filter:'brightness(1)'}],{duration:700,easing:'cubic-bezier(.3,1.5,.5,1)'});invInfo(8);if(LB)LB.msg={t:performance.now(),txt:'새 볼: 불꽃'};[523,659,784,1047].forEach((q,i)=>blip(q,.3,.06,'triangle',i*.07))}},first?1900:0);
   for(let i=0;i<170*BG;i++){const a=Math.random()*6.283,v=(60+Math.pow(Math.random(),.6)*520)*BG;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:(26+Math.random()*50)*BG,c:['255,170,70','255,110,60','255,80,150','140,120,255','255,230,160'][i%5],l:1.6+Math.random()*1.4})}
   for(let i=0;i<160*BG;i++){const a=Math.random()*6.283,v=(500+Math.random()*1500)*BG;D.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.8+Math.random()*1.1,s:1+Math.random()*2.2})}
   const RY=[];for(let i=0;i<14;i++)RY.push({a:Math.random()*6.283,L:.6+Math.random()*.8,w:2+Math.random()*5});
@@ -2092,7 +2092,7 @@ function tutGuide(t,two){const st=TSTEPS[TUT.i];if(!st||TUT.busy)return;const P=
     if(o&&!(w&&Math.abs(w.t-o.t)<.01&&false)){const d=(o.t-t)/SPB;if(d<.6){const v=1-d/.6;g.save();g.strokeStyle='#7cc8ff';g.lineWidth=3;g.globalAlpha=v;g.beginPath();g.arc(cx+(o.ax==='h'?0:o.pos*R),by+(o.ax==='h'?o.pos*R:0),18+(1-v)*20,0,7);g.stroke();g.restore()}}}}
 // 튜토리얼(사용자 2026-12-11 최종 모습): 처음엔 기본만(TBASE). 레벨에서 처음 나오는 기믹은 그 레벨을 시작하기 직전에 짧은 튜토리얼(LES)로 알려 주고 바로 그 레벨로
 const TBASE=[
- {free:1,g:'press',t:'구슬 누르고 있기',s:'아무 키도 돼요',done:e=>e==='grab',quick:1},
+ {free:1,g:'press',t:'볼 누르고 있기',s:'아무 키도 돼요',done:e=>e==='grab',quick:1},
  {free:1,g:{d:1,z:'any'},t:'아래로 끌기',s:'',done:(e,v,d)=>e==='pull'&&v>=1&&d>0,quick:1},
  {free:1,g:'release',t:'놓기',s:'당긴 반대쪽으로 튕겨요',done:(e,v)=>e==='pluck'&&v>=1},
  {free:1,g:{d:-1,z:'any'},t:'위로 당겼다 놓기',s:'',done:(e,v,d)=>e==='pluck'&&v>=1&&d<0},
@@ -2122,7 +2122,7 @@ const LES={
  {intro:['화살표 없이','방향과 색 보고 당기기'],t:'방향·색 보고 당기기',s:'',need:3,two:1,axes:A4,mk:()=>[[TW(6,1,{ax:'v'}),TW(8,-.5),TW(10,.5,{ax:'v'}),TW(12,-1)],[]]},
  ],
  orb:[
- {intro:['파란 오브','구슬에 닿을 때 클릭'],t:'오브: 클릭',s:'튕기지 않기',need:3,auto:1,mk:()=>[[],[TO(6),TO(8),TO(10),TO(12)]]},
+ {intro:['파란 오브','볼에 닿을 때 클릭'],t:'오브: 클릭',s:'튕기지 않기',need:3,auto:1,mk:()=>[[],[TO(6),TO(8),TO(10),TO(12)]]},
  {intro:['구멍 안 오브','튕기고, 닿을 때 클릭'],t:'튕기고 클릭',s:'',need:3,auto:1,mk:()=>[[TW(6,.5),TW(8,.5),TW(10,-.5),TW(12,-.5)],[TO(6,.5),TO(8,.5),TO(10,-.5),TO(12,-.5)]]},
  ],
  rev:[
@@ -2323,23 +2323,23 @@ function recEnd(){if(!REC)return;const R0=REC;REC=null;R0.run=0;try{R0.src.stop(
   if(R0.taps.length<4){showCuMaker('너무 적게 눌렀어요. 4번 이상 눌러 주세요');return}
   CU.taps=R0.taps;LS('pluck-best-cu','0');cuSave();showCuMaker('완성! 벽 '+cuChart(CU.taps).length+'개짜리 채보가 생겼어요');blip(784,.3,.1,'triangle');blip(1175,.4,.08,'triangle',.06)}
 
-/* ---------- 구슬 보관함: 티어로 모은 구슬 고르기 ---------- */
+/* ---------- 볼 보관함: 티어로 모은 볼 고르기 ---------- */
 const orbHtml=(k,mini)=>`<span class="orb o-${k.id}${PLN[k.id]?' pl':''}${mini?' mini':''}" style="${PLN[k.id]?`--tex:url(${plURL(k.id)});`:''}--a:${k.g?k.g[0]:'#fff'};--b:${k.g?k.g[1]:'#f0f'};--c2:${k.g?k.g[2]:'#00f'}"></span>`;
 function showSkins(){if(MOB()){MTAB=9;showLevelsM();return}stopAll();state='card';ov.className='';panel.className='panel wide skins';
   const cur=curSkin(),n=SKINS.filter(skinOpen).length;
-  panel.innerHTML=`<h2 class="lvh">구슬 고르기</h2><p class="sk-sub">${n} / ${VSK().length}개 모았어요</p>
+  panel.innerHTML=`<h2 class="lvh">볼 고르기</h2><p class="sk-sub">${n} / ${VSK().length}개 모았어요</p>
   <div class="skrow">${VSK().map(k=>{const o=skinOpen(k),on=cur.id===k.id;return `<button class="skc${on?' on':''}${o?'':' lk'}" data-act="skin" data-id="${k.id}">${orbHtml(k)}<b>${(k.id==='swirl'||k.id==='sun')&&!o&&!bossSeen()?'???':k.n}</b><small>${on?'사용 중':o?'고르기':skinMsg(k)}</small></button>`}).join('')}</div>
   <canvas id="pvc" class="pv"></canvas>
   <div class="row"><button data-act="levels">돌아가기</button></div>`;
   ov.hidden=false;document.getElementById('keys').textContent='';pvStart();
   panel.querySelectorAll('button.skc').forEach(b=>{b.onpointerenter=()=>{if(PV)PV.hov=SKINS.find(x=>x.id===b.dataset.id)};b.onpointerleave=()=>{if(PV)PV.hov=null}})}
 
-/* 구슬 보관함 미리보기: 실에 매달린 구슬. 가만히 두면 알아서 튕기고, 잡아 당겼다 놓으면 직접 튕겨짐.
-   카드에 마우스를 올리면 그 구슬(잠긴 것도)을 미리 보여 줌 */
+/* 볼 보관함 미리보기: 실에 매달린 볼. 가만히 두면 알아서 튕기고, 잡아 당겼다 놓으면 직접 튕겨짐.
+   카드에 마우스를 올리면 그 볼(잠긴 것도)을 미리 보여 줌 */
 let PV=null;
 function pvSnd(pw){try{const o0=sfxOut(),t=actx.currentTime,f=196+70*pw,o=actx.createOscillator(),lp=actx.createBiquadFilter(),v=actx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*1.03,t);o.frequency.exponentialRampToValueAtTime(f,t+.06);lp.type='lowpass';lp.frequency.setValueAtTime(3400,t);lp.frequency.exponentialRampToValueAtTime(420,t+.4);v.gain.setValueAtTime(.15,t);v.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(lp).connect(v).connect(o0);o.start(t);o.stop(t+.55)}catch(_){}}
-// 휴대폰 이스터에그(사용자 요청: 휴대폰에서도 불꽃 구슬 얻게): 구슬 탭 미리보기 구슬을 '정확히 위로, 끝까지' 당겼다 놓으면
-// 구슬이 미리보기 칸을 뚫고 빛을 모으며 제목까지 날아가 크게 터짐(컴퓨터 대폭발과 같은 연출 lbNuke/lbNukeDraw를 겹친 캔버스에 그림) -> 불꽃 구슬 열림
+// 휴대폰 이스터에그(사용자 요청: 휴대폰에서도 불꽃 볼 얻게): 볼 탭 미리보기 볼을 '정확히 위로, 끝까지' 당겼다 놓으면
+// 볼이 미리보기 칸을 뚫고 빛을 모으며 제목까지 날아가 크게 터짐(컴퓨터 대폭발과 같은 연출 lbNuke/lbNukeDraw를 겹친 캔버스에 그림) -> 불꽃 볼 열림
 let MEGG=null;
 function mEgg(x0,y0){if(MEGG)return;const T=panel.querySelector('.lvh');if(!T)return;const tr=T.getBoundingClientRect(),x1=tr.left+tr.width/2,y1=tr.top+tr.height/2;
   const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60';document.body.appendChild(cv);
@@ -2352,7 +2352,7 @@ function mEgg(x0,y0){if(MEGG)return;const T=panel.querySelector('.lvh');if(!T)re
       if(u>=1){const sv=LB;LB={nk:null};lbNuke({x:x1,y:y1,title:1},np);MEGG.nk=LB.nk;LB=sv}}
     else{const sv=LB;LB={nk:MEGG.nk};lbNukeDraw(g,np,W,H);MEGG.nk=LB.nk;LB=sv;
       if(!MEGG.nk){cv.remove();MEGG=null;if(state==='card'&&panel.classList.contains('mlv')){MTAB=9;showLevelsM();const f=panel.querySelector('.mskc[data-id="fire"]');
-        if(f){f.scrollIntoView({block:'nearest'});f.animate([{scale:.2,filter:'brightness(3)'},{scale:1.25,filter:'brightness(1.8)',offset:.5},{scale:1,filter:'brightness(1)'}],{duration:700,easing:'cubic-bezier(.3,1.5,.5,1)'});[523,659,784,1047].forEach((q,i)=>blip(q,.3,.06,'triangle',i*.07));if(PV)PV.msg={t:performance.now(),txt:'새 구슬: 불꽃'}}}return}}
+        if(f){f.scrollIntoView({block:'nearest'});f.animate([{scale:.2,filter:'brightness(3)'},{scale:1.25,filter:'brightness(1.8)',offset:.5},{scale:1,filter:'brightness(1)'}],{duration:700,easing:'cubic-bezier(.3,1.5,.5,1)'});[523,659,784,1047].forEach((q,i)=>blip(q,.3,.06,'triangle',i*.07));if(PV)PV.msg={t:performance.now(),txt:'새 볼: 불꽃'}}}return}}
     requestAnimationFrame(loop)})()}
 function pvStart(){const cv=document.getElementById('pvc');if(!cv)return;
   if(!PV)PV={x:0,y:0,vx:0,vy:0,held:0,hx:0,hy:0,M:[],P:[],T:[],vib:0,last:0,seq:0,hov:null,shown:null,force:1,lt:0,run:0};
@@ -2362,10 +2362,10 @@ function pvStart(){const cv=document.getElementById('pvc');if(!cv)return;
   cv.onpointermove=e=>{if(!PV.held)return;const [x,y]=pos(e);let dx=x-PV.ax,dy=y-PV.ay;const d=Math.hypot(dx,dy),m=95;if(d>m){dx*=m/d;dy*=m/d}PV.hx=dx;PV.hy=dy};
   cv.onpointerup=cv.onpointercancel=()=>{if(!PV.held)return;PV.held=0;const d=Math.hypot(PV.hx,PV.hy);if(d>5){PV.vx=-PV.hx*14;PV.vy=-PV.hy*14;PV.vib=Math.min(1,d/60);pvSnd(d/95);const fx=-PV.hx,fy=-PV.hy;if(MOB()&&d>=55&&fy<0&&Math.abs(fx)<-fy*.07&&panel.classList.contains('mlv')){const r=cv.getBoundingClientRect();mEgg(r.left+r.width/2+PV.x,r.top+r.height/2+PV.y)}pvSecret(Math.abs(fx)>Math.abs(fy)?(fx>0?'R':'L'):(fy>0?'D':'U'))}PV.last=performance.now()};
   if(!PV.run){PV.run=1;PV.lt=performance.now();requestAnimationFrame(pvLoop)}}
-// 비밀: 미리보기 구슬을 위 -> 오른쪽 -> 아래 -> 왼쪽으로 튕기기를 두 바퀴(시계 방향으로 빙글빙글) 하면 모든 구슬이 열림. 한 번 더 하면 원래대로
+// 비밀: 미리보기 볼을 위 -> 오른쪽 -> 아래 -> 왼쪽으로 튕기기를 두 바퀴(시계 방향으로 빙글빙글) 하면 모든 볼이 열림. 한 번 더 하면 원래대로
 function pvSecret(dir){const n=performance.now();if(n-(PV.sqT||0)>2500)PV.sq='';PV.sqT=n;PV.sq=((PV.sq||'')+dir).slice(-8);
   if(PV.sq!=='URDLURDL')return;PV.sq='';const on=LS('pluck-allskins')!=='1';LS('pluck-allskins',on?'1':'0');SKC=null;
-  const msg={t:n,txt:on?'비밀 해제! 모든 구슬이 열렸어요':'비밀 잠금! 원래대로 돌아왔어요'};
+  const msg={t:n,txt:on?'비밀 해제! 모든 볼이 열렸어요':'비밀 잠금! 원래대로 돌아왔어요'};
   if(on){const w=PV.cv.clientWidth,h=PV.cv.clientHeight;for(let i=0;i<80;i++){const a=Math.random()*7,v=2+Math.random()*5;PV.P.push({x:w/2+PV.x,y:h/2+PV.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:1+Math.random()*.7,col:`hsl(${Math.random()*360|0},95%,65%)`,s:2+Math.random()*2.5})}
     [523,659,784,1047,1319].forEach((f,i)=>blip(f,.35,.09,'triangle',i*.07))}else blip(330,.3,.1,'square');
   showSkins();PV.msg=msg}
@@ -2404,7 +2404,7 @@ function showSettings(){stopAll();state='card';ov.className='';panel.className='
     <div class="cfg-row"><span>화면</span><b></b><div class="seg"><button class="ghost sm${LIGHT?'':' on'}" data-act="dark">어둡게</button><button class="ghost sm${LIGHT?' on':''}" data-act="light">밝게</button></div></div>
     <div class="cfg-row"><span>기기</span><b></b><div class="seg">${[['m','휴대폰'],['pc','태블릿·컴퓨터']].map(([k,n])=>`<button class="ghost sm${(MOB()?'m':'pc')===k?' on':''}" data-act="dev" data-v="${k}" data-back="1">${n}</button>`).join('')}</div></div>
     <div class="cfg-row"><span>진동</span><b>${APP()?(PluckNative.ok()?'':'진동 장치 없음'):'앱 전용'}</b><div class="seg"><button class="ghost sm${VIB?' on':''}" data-act="vib" data-v="1">켜기</button><button class="ghost sm${VIB?'':' on'}" data-act="vib" data-v="0">끄기</button><button class="ghost sm" data-act="vibtest">테스트</button></div></div>
-    <div class="cfg-row"><span>그래픽</span><b>${GFX==='hi'?'빛 계산·금속 구슬':''}</b><div class="seg">${[['lo','가볍게'],['hi','화려하게']].map(([k,n])=>`<button class="ghost sm${GFX===k?' on':''}" data-act="gfx" data-v="${k}">${n}</button>`).join('')}</div></div>
+    <div class="cfg-row"><span>그래픽</span><b>${GFX==='hi'?'빛 계산·금속 볼':''}</b><div class="seg">${[['lo','가볍게'],['hi','화려하게']].map(([k,n])=>`<button class="ghost sm${GFX===k?' on':''}" data-act="gfx" data-v="${k}">${n}</button>`).join('')}</div></div>
     <div class="cfg-row"><span>당기기 감도</span><b>${{hi:'세게가 쉽게',mid:'',lo:'꽉 당겨야 세게'}[SENSK]}</b><div class="seg">${[['hi','높게'],['mid','보통'],['lo','낮게']].map(([k,n])=>`<button class="ghost sm${SENSK===k?' on':''}" data-act="sens" data-v="${k}">${n}</button>`).join('')}</div></div>
     <div class="cfg-row"><span>싱크</span><b>${fmtMs(syncMs)}</b><button class="ghost sm" data-act="sync">다시 맞추기</button></div>
     <div class="cfg-row"><span>튜토리얼</span><b>1단계</b><button class="ghost sm" data-act="tutagain">다시 하기</button></div>
@@ -2456,7 +2456,7 @@ const MODEI={1:['tri-pluck','실이 세 갈래로 뻗어 있고, 장애물도 �
 function modeIntro(){if(state!=='card'||document.querySelector('.news,.modei'))return;for(const r of [1,2]){if(LS('pluck-mi-'+r)==='1'||!rowIdx(r).length)continue;
   LS('pluck-mi-'+r,'1');const M=MODEI[r],d=document.createElement('div');d.className='news modei';d.id='modei';d.innerHTML=`<div class="newsc glass mic" id="micx"><small>새 모드</small><b>${M[0]}</b><p>${M[1]}</p>${M[2]?`<p>${M[2]}</p>`:''}<div class="row"><button data-x="1">확인</button><button data-x="1" data-go="${r}" class="mig">바로 보기</button></div></div>`;
   document.body.appendChild(d);d.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b&&e.target!==d)return;d.remove();if(b&&b.dataset.go){const to=+b.dataset.go;if(MOB()){MTAB=to;showLevelsM()}else{const ar=rowIdx(to);LROW=to;CARP=null;selLv(LRMEM[to]!=null&&ar.includes(LRMEM[to])?LRMEM[to]:ar[0],true);layoutCar()}}setTimeout(modeIntro,300)});return}}
-const NEWS={v:'2026-12-11s',items:['휴대폰 결과 화면 버튼을 아래에 고정했어요','결과 화면: 방향키·Enter, R로 다시 하기','설정의 기록 지우기를 맨 아래로 옮겼어요','잠긴 레벨 글자를 더 밝게 했어요']};
+const NEWS={v:'2026-12-11t',items:['구슬을 볼로 이름을 바꿨어요','휴대폰 결과 화면 버튼을 아래에 고정했어요','결과 화면: 방향키·Enter, R로 다시 하기','설정의 기록 지우기를 맨 아래로 옮겼어요','잠긴 레벨 글자를 더 밝게 했어요']};
 function showNews(){if(LS('pluck-news')===NEWS.v)return;if(!LS('pluck-tut')){LS('pluck-news',NEWS.v);return}const st=document.getElementById('stage');if(!st||st.querySelector('.news,#newsDot')||state!=='menu')return;
   // 애플 원칙 '방해하지 않기'(사용자 2026-12-11): 가운데를 막지 않고 작은 버튼만. 누르면 열림
   const dot=document.createElement('button');dot.id='newsDot';dot.className='gbtn';dot.innerHTML='<i></i>바뀐 점';st.appendChild(dot);
