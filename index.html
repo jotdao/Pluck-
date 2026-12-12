@@ -36,7 +36,7 @@ h1{font:800 clamp(32px,5vw,48px)/1.05 "Noto Sans KR",sans-serif;margin:0 0 6px;t
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
 #ov{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;background:rgba(10,18,32,.5);color:#fff;text-align:center;padding:16px;cursor:default}
 #ov[hidden]{display:none}
-#ov.clear{background:none;pointer-events:none}
+#ov.clear{background:none;pointer-events:none;overflow:hidden}/* 로고 부술 때 날아간 글자 때문에 스크롤 막대가 생기던 것 막음(사용자 2026-12-12) */
 #ov.dim{background:rgba(10,18,32,.72);animation:fadein .7s ease}@keyframes fadein{from{opacity:0}}
 :root[data-theme=light] #ov.dim{background:rgba(239,230,214,.78)}
 .rs-h.over{color:#ff7d72}
@@ -2531,7 +2531,7 @@ const MODEI={1:['tri-pluck','실이 세 갈래로 뻗어 있고, 장애물도 �
 function modeIntro(){if(state!=='card'||document.querySelector('.news,.modei'))return;for(const r of [1,2]){if(LS('pluck-mi-'+r)==='1'||!rowIdx(r).length)continue;
   LS('pluck-mi-'+r,'1');const M=MODEI[r],d=document.createElement('div');d.className='news modei';d.id='modei';d.innerHTML=`<div class="newsc glass mic" id="micx"><small>새 모드</small><b>${M[0]}</b><p>${M[1]}</p>${M[2]?`<p>${M[2]}</p>`:''}<div class="row"><button data-x="1">확인</button><button data-x="1" data-go="${r}" class="mig">바로 보기</button></div></div>`;
   document.body.appendChild(d);d.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b&&e.target!==d)return;d.remove();if(b&&b.dataset.go){const to=+b.dataset.go;if(MOB()){MTAB=to;showLevelsM()}else{const ar=rowIdx(to);LROW=to;CARP=null;selLv(LRMEM[to]!=null&&ar.includes(LRMEM[to])?LRMEM[to]:ar[0],true);layoutCar()}}setTimeout(modeIntro,300)});return}}
-const NEWS={v:'2026-12-12j',items:['로고: 실 위에 볼이 놓인 모양으로 바꿨어요','정보 카드 테두리·창 제목·카드 반응을 다듬었어요','켠 직후 타이틀에서 실 소리가 안 나던 문제를 고쳤어요','로고를 새로 디자인했어요','소행성, 지구·화성·태양 볼을 새 그림으로 바꿨어요']};
+const NEWS={v:'2026-12-12k',items:['로고: 실 위에 볼이 놓인 모양으로 바꿨어요','정보 카드 테두리·창 제목·카드 반응을 다듬었어요','켠 직후 타이틀에서 실 소리가 안 나던 문제를 고쳤어요','로고를 새로 디자인했어요','소행성, 지구·화성·태양 볼을 새 그림으로 바꿨어요']};
 function showNews(){if(LS('pluck-news')===NEWS.v)return;if(!LS('pluck-tut')){LS('pluck-news',NEWS.v);return}const st=document.getElementById('stage');if(!st||st.querySelector('.news,#newsDot')||state!=='menu')return;
   // 애플 원칙 '방해하지 않기'(사용자 2026-12-11): 가운데를 막지 않고 작은 버튼만. 누르면 열림
   const dot=document.createElement('button');dot.id='newsDot';dot.className='gbtn';dot.innerHTML='<i></i>바뀐 점';st.appendChild(dot);
