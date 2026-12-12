@@ -2267,7 +2267,13 @@ function audioWatch(){if(state!=='play'||PAUSED||FRZ||!actx){AW.c=-1;return}cons
 // 타이틀에서 만든 소리가 계속 잠들어 있었고(켠 직후 소리 안 남), 레벨 시작은 0.65초 뒤 타이머 안에서 깨우려다 거절돼 시계가 멈췄음.
 // 이제 어느 화면이든 손길마다 깨우고, 첫 손길에 무음 한 번 재생해 아이폰 소리를 풀어 둠
 let AUNL=false;
-const audioPoke=()=>{if(FRZ||PAUSED)return;/* 아이폰(17+): 무음 스위치가 켜져 있어도 게임 소리가 나게 */try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(_){}if(!actx||!master){try{freshMaster()}catch(_){return}}
+let ARES=0;const AACT={touchend:1,pointerup:1,click:1,keydown:1};
+const audioPoke=e=>{if(FRZ||PAUSED)return;
+  /* 아이폰 웹앱(사용자 2026-12-12 "타이틀에서 소리 안 남"): 손길 밖에서 만들어진 소리 장치는 깨워도 안 켜질 때가 있음.
+     예전에 깨운 지 0.4초가 지났는데도 꺼져 있으면, 이번 손길(손 뗄 때·클릭) 안에서 장치를 새로 만듦. 게임 중엔 안 함 */
+  if(e&&AACT[e.type]&&actx&&actx.state!=='running'&&state!=='play'){const n=performance.now();
+    if(ARES&&n-ARES>400){try{actx.close()}catch(_){}actx=null;master=null;sfx=null;ARES=0}else if(!ARES)ARES=n}
+  if(actx&&actx.state==='running')ARES=0;/* 아이폰(17+): 무음 스위치가 켜져 있어도 게임 소리가 나게 */try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(_){}if(!actx||!master){try{freshMaster()}catch(_){return}}
   if(actx.state!=='running')try{const p=actx.resume();if(p&&p.catch)p.catch(()=>{})}catch(_){}
   // 무음 재생은 소리가 실제로 켜질 때까지 손길마다(휴대폰은 손 뗄 때만 허락하는 경우가 있음)
   if(!AUNL||actx.state!=='running'){try{const b=actx.createBuffer(1,1,22050),src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);src.start(0)}catch(_){}AUNL=actx.state==='running'}};
@@ -2499,7 +2505,7 @@ const MODEI={1:['tri-pluck','실이 세 갈래로 뻗어 있고, 장애물도 �
 function modeIntro(){if(state!=='card'||document.querySelector('.news,.modei'))return;for(const r of [1,2]){if(LS('pluck-mi-'+r)==='1'||!rowIdx(r).length)continue;
   LS('pluck-mi-'+r,'1');const M=MODEI[r],d=document.createElement('div');d.className='news modei';d.id='modei';d.innerHTML=`<div class="newsc glass mic" id="micx"><small>새 모드</small><b>${M[0]}</b><p>${M[1]}</p>${M[2]?`<p>${M[2]}</p>`:''}<div class="row"><button data-x="1">확인</button><button data-x="1" data-go="${r}" class="mig">바로 보기</button></div></div>`;
   document.body.appendChild(d);d.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b&&e.target!==d)return;d.remove();if(b&&b.dataset.go){const to=+b.dataset.go;if(MOB()){MTAB=to;showLevelsM()}else{const ar=rowIdx(to);LROW=to;CARP=null;selLv(LRMEM[to]!=null&&ar.includes(LRMEM[to])?LRMEM[to]:ar[0],true);layoutCar()}}setTimeout(modeIntro,300)});return}}
-const NEWS={v:'2026-12-12g',items:['켠 직후 타이틀에서 실 소리가 안 나던 문제를 고쳤어요','로고를 새로 디자인했어요','소행성, 지구·화성·태양 볼을 새 그림으로 바꿨어요']};
+const NEWS={v:'2026-12-12h',items:['켠 직후 타이틀에서 실 소리가 안 나던 문제를 고쳤어요','로고를 새로 디자인했어요','소행성, 지구·화성·태양 볼을 새 그림으로 바꿨어요']};
 function showNews(){if(LS('pluck-news')===NEWS.v)return;if(!LS('pluck-tut')){LS('pluck-news',NEWS.v);return}const st=document.getElementById('stage');if(!st||st.querySelector('.news,#newsDot')||state!=='menu')return;
   // 애플 원칙 '방해하지 않기'(사용자 2026-12-11): 가운데를 막지 않고 작은 버튼만. 누르면 열림
   const dot=document.createElement('button');dot.id='newsDot';dot.className='gbtn';dot.innerHTML='<i></i>바뀐 점';st.appendChild(dot);
