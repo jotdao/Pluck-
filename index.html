@@ -749,6 +749,8 @@ button.lvarr:not(:disabled):active{scale:.92;transition:scale .24s cubic-bezier(
 :root[data-theme=light] .lc .tband i{color:#1b2638}
 .lvrow.car .lc{background:#1a2446!important}.lvrow.car .lc.on{background:color-mix(in srgb,var(--c) 16%,#1a2446)!important}
 .lvrow.car .lc.peek{background:rgba(26,36,70,.78)!important}
+/* 번호 배지 숫자 정가운데로(Noto 숫자가 글꼴 특성상 아래로 쏠림, 사용자 2026-12-14) */
+.stepn{box-sizing:border-box;padding-bottom:.14em!important}
 </style>
 </head>
 <body>
@@ -2593,7 +2595,7 @@ const MODEI={1:['tri-pluck','실이 세 갈래로 뻗어 있고, 장애물도 �
 function modeIntro(){if(state!=='card'||document.querySelector('.news,.modei'))return;for(const r of [1,2]){if(LS('pluck-mi-'+r)==='1'||!rowIdx(r).length)continue;
   LS('pluck-mi-'+r,'1');const M=MODEI[r],d=document.createElement('div');d.className='news modei';d.id='modei';d.innerHTML=`<div class="newsc glass mic" id="micx"><small>새 모드</small><b>${M[0]}</b><p>${M[1]}</p>${M[2]?`<p>${M[2]}</p>`:''}<div class="row"><button data-x="1">확인</button><button data-x="1" data-go="${r}" class="mig">바로 보기</button></div></div>`;
   document.body.appendChild(d);d.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b&&e.target!==d)return;d.classList.add('out');d.style.pointerEvents='none';setTimeout(()=>d.remove(),150);if(b&&b.dataset.go){const to=+b.dataset.go;if(MOB()){MTAB=to;showLevelsM()}else{const ar=rowIdx(to);LROW=to;CARP=null;selLv(LRMEM[to]!=null&&ar.includes(LRMEM[to])?LRMEM[to]:ar[0],true);layoutCar()}}setTimeout(modeIntro,300)});return}}
-const NEWS={v:'2026-12-13t',items:['레벨 카드 아랫단이 등급 색 띠로 바뀌었어요(등급·기록 한눈에)','볼 보관함 카드가 서로 겹치지 않게 했어요','플레이를 맞혀 넘어갈 때 덜 끊기게 했어요','볼 보관함에서 볼을 맞히면 카드가 순간이동하던 것을 고쳤어요','키보드로 고를 때 지금 고른 버튼이 보여요','설정 창 글자가 뒤 배경에 묻히지 않게 했어요','결과 화면의 % 위치와 숫자 폭을 맞췄어요']};
+const NEWS={v:'2026-12-14a',items:['레벨 번호가 동그라미 정가운데에 오게 맞췄어요','레벨 카드 아랫단이 등급 색 띠로 바뀌었어요(등급·기록 한눈에)','볼 보관함 카드가 서로 겹치지 않게 했어요','플레이를 맞혀 넘어갈 때 덜 끊기게 했어요','볼 보관함에서 볼을 맞히면 카드가 순간이동하던 것을 고쳤어요','키보드로 고를 때 지금 고른 버튼이 보여요','설정 창 글자가 뒤 배경에 묻히지 않게 했어요']};
 function showNews(){if(LS('pluck-news')===NEWS.v)return;if(!LS('pluck-tut')){LS('pluck-news',NEWS.v);return}const st=document.getElementById('stage');if(!st||st.querySelector('.news,#newsDot')||state!=='menu')return;
   // 애플 원칙 '방해하지 않기'(사용자 2026-12-11): 가운데를 막지 않고 작은 버튼만. 누르면 열림
   const dot=document.createElement('button');dot.id='newsDot';dot.className='gbtn';dot.innerHTML='<i></i>바뀐 점';st.appendChild(dot);
