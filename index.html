@@ -100,7 +100,7 @@ button.alt3{background:#7cc8ff;color:#06223a}
 button.big{font:800 28px "Noto Sans KR",sans-serif;min-height:64px;padding:0 56px}
 .lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0 18px}
 .lv button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:8px;min-height:0;padding:16px 16px 14px;border-radius:14px;background:rgba(255,255,255,.06);color:#fff;border:1.5px solid rgba(255,255,255,.14);border-top:5px solid var(--c)}
-.lv button:hover{background:rgba(255,255,255,.12);border-color:var(--c)}
+@media (hover:hover) and (pointer:fine){.lv button:hover{background:rgba(255,255,255,.12);border-color:var(--c)}}
 .lv b{font:800 26px/1.1 "Noto Sans KR",sans-serif;color:var(--c)}
 .lv em{font:800 17px "Noto Sans KR",sans-serif;font-style:normal;color:#fff}
 .lv span{font-weight:400;font-size:14px;color:#c7d0e0;line-height:1.5}
@@ -110,7 +110,7 @@ button.link{background:none;color:#a5b1c6;min-height:36px;font-weight:400;text-d
 .lvh{font:800 clamp(30px,4vw,42px)/1.1 "Noto Sans KR",sans-serif;margin:0 0 18px}
 .lvrow{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
 .lc{flex:0 0 130px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px;border-radius:18px;background:#18233a;border:2px solid rgba(255,255,255,.1);cursor:pointer;filter:brightness(.6) saturate(.75);transform:scale(.94);transition:flex-basis .28s ease,filter .2s,transform .2s,border-color .2s,box-shadow .2s}
-.lc:hover{filter:brightness(.85)}
+@media (hover:hover) and (pointer:fine){.lc:hover{filter:brightness(.85)}}
 .lc .art svg{display:block;width:100%;height:auto;border-radius:10px}
 .lc .art{width:100%;transition:width .28s}
 .lc b{font:800 20px/1.1 "Noto Sans KR",sans-serif;color:var(--c)}
@@ -166,7 +166,7 @@ button.link{background:none;color:#a5b1c6;min-height:36px;font-weight:400;text-d
 .stage canvas.pv{display:block;position:relative;inset:auto;width:min(100%,460px);margin-left:auto!important;margin-right:auto!important;height:min(340px,78vw);margin:0 0 20px;border-radius:14px;border:1px solid rgba(255,255,255,.12);cursor:grab;touch-action:none}.pv:active{cursor:grabbing}
 :root[data-theme=light] .stage canvas.pv{border-color:#dccfba}
 button.skc{display:flex;flex-direction:column;align-items:center;gap:7px;min-height:0;padding:18px 8px 12px;border-radius:16px;background:#18233a;border:2px solid rgba(255,255,255,.1);color:#fff;font-weight:400}
-button.skc:hover{border-color:rgba(255,255,255,.35)}
+@media (hover:hover) and (pointer:fine){button.skc:hover{border-color:rgba(255,255,255,.35)}}
 button.skc.on{border-color:#ffd36b;background:#1f2d49;box-shadow:0 0 0 4px rgba(255,211,107,.2)}
 button.skc b{font:800 19px "Noto Sans KR",sans-serif}
 button.skc small{font-size:12px;color:#a5b1c6;line-height:1.35;min-height:2.7em}
@@ -256,7 +256,7 @@ button.skb[data-id=rainbow]{background:conic-gradient(#ff5a4e,#ffd36b,#7fd1b0,#7
 .ivc.lock .orb{filter:grayscale(1) brightness(.4)}.ivc.lock b{color:#8792ad}
 .ivc.cur{box-shadow:0 0 0 2.5px var(--c),0 0 24px color-mix(in srgb,var(--c) 45%,transparent),inset 0 0 22px color-mix(in srgb,var(--c) 20%,transparent)}
 .ivc.cur{z-index:2}.ivc.cur::after{content:'사용 중';position:absolute;top:-9px;right:-6px;font:800 12px "Noto Sans KR",sans-serif;background:var(--c);color:#14111f;padding:1px 8px;border-radius:99px}
-.ivc:hover{filter:brightness(1.15)}
+@media (hover:hover) and (pointer:fine){.ivc:hover{filter:brightness(1.15)}}
 /* 레벨 카드 최고 티어 도장(사용자 요청): 그림 오른쪽 아래에 크게, 원 테두리 + 살짝 기울임 + 잉크 번진 그림자 */
 .lstamp{position:absolute;right:-14px;top:-12px;width:56px;height:56px;display:grid;place-items:center;border-radius:50%;border:3.5px solid var(--tc);color:var(--tc);font:800 40px/1 "Noto Sans KR",sans-serif;padding-top:3px;
   background:radial-gradient(circle,rgba(14,20,34,.78) 55%,rgba(14,20,34,.55));box-shadow:0 0 0 2px rgba(14,20,34,.6),0 0 14px color-mix(in srgb,var(--tc) 45%,transparent),inset 0 0 0 2px color-mix(in srgb,var(--tc) 35%,transparent);
@@ -306,7 +306,7 @@ button.sm.on{background:linear-gradient(90deg,#f4faff,#8fd0ff)!important;border-
 :root[data-theme=light] .panel button.ghost,:root[data-theme=light] .panel button.sm{color:#1b2638!important;border-color:#cbbfa9}
 :root[data-theme=light] .logo{color:#1b2638;text-shadow:none}
 :root[data-theme=light] .lc{background:#fffaf2;border-color:#dccfba;filter:brightness(.97) saturate(.6) opacity(.75)}
-:root[data-theme=light] .lc:hover{filter:opacity(.9)}
+@media (hover:hover) and (pointer:fine){:root[data-theme=light] .lc:hover{filter:opacity(.9)}}
 :root[data-theme=light] .lc.on{background:#ffffff;filter:none}
 :root[data-theme=light] .lc em,:root[data-theme=light] .lvh{color:#1b2638}
 :root[data-theme=light] .lc b{filter:brightness(.8)}
@@ -348,7 +348,7 @@ button.skc.on{background:var(--felt2);outline-color:#ffd36b;box-shadow:0 0 0 3px
 button,.lc{scale:1;transition:scale .4s cubic-bezier(.34,1.56,.64,1),background-color .2s,border-color .2s,color .2s,filter .28s,box-shadow .28s}
 .lvrow.ring .lc{transition:transform .28s,filter .28s,box-shadow .28s,scale .4s cubic-bezier(.34,1.56,.64,1)}
 button:not(:disabled):active,.lc:active{scale:.94;transition:scale .08s ease-out}
-button:not(:disabled):hover{filter:brightness(1.08)}
+@media (hover:hover) and (pointer:fine){button:not(:disabled):hover{filter:brightness(1.08)}}
 button:focus-visible,.lc:focus-visible{outline:3px solid #ffd36b!important;outline-offset:3px!important}
 .lc .dots,.lvd>.dots,button.skc small{font-size:13px}
 :is(.lc,.lvd) .more .prac button{min-height:36px}
@@ -490,7 +490,7 @@ button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skb
 /* 유리 버튼: 타이틀로 */
 .gbtn{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px 0 8px;border-radius:12px!important;background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 1px 0 rgba(255,255,255,.18);color:#e4eaf4;font:800 16px "Noto Sans KR",sans-serif;text-decoration:none}
 .gbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.gbtn:hover{background:rgba(255,255,255,.14)}
+@media (hover:hover) and (pointer:fine){.gbtn:hover{background:rgba(255,255,255,.14)}}
 .lvback.gbtn{top:10px;left:10px}.mlv .mback.gbtn{top:8px;left:8px;font-size:14px;min-height:34px;padding:0 10px 0 6px}
 :root[data-theme=light] .gbtn{background:rgba(255,255,255,.5);color:#1b2638;box-shadow:inset 0 0 0 1px rgba(27,38,56,.15)}
 /* 줄 바꾸기 버튼: 유리 + 아래 화살표 */
@@ -500,12 +500,12 @@ button:not(.ghost):not(.link):not(.sm):not(.sm2):not(.skc):not(#pauseB):not(.skb
 .lvrow.car .lc{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(26,36,70,.78)!important}.lvrow.car .lc.on{background:color-mix(in srgb,var(--c) 16%,rgba(26,36,70,.85))!important}
 .lvrow.car .lc.peek{filter:blur(3px) brightness(.5) saturate(.6)!important;cursor:pointer}
 .lvrow.car .lc.peek2{filter:blur(4px) brightness(.4) saturate(.5)!important}
-.lvrow.car .lc.peek:hover{filter:blur(1px) brightness(.8)!important}
+@media (hover:hover) and (pointer:fine){.lvrow.car .lc.peek:hover{filter:blur(1px) brightness(.8)!important}}
 /* 레벨 태그(기호만, 누르거나 올리면 뜻) */
 .tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:2px 0 6px}
 .tg{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 55%,transparent);cursor:help;-webkit-tap-highlight-color:transparent}
 .tg svg{width:26px;height:26px;fill:none;stroke:var(--tc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.tg svg .f{fill:var(--tc);stroke:none}
-.tg:hover,.tg.on{background:color-mix(in srgb,var(--tc) 18%,rgba(255,255,255,.06))}
+.tg.on{background:color-mix(in srgb,var(--tc) 18%,rgba(255,255,255,.06))}
 #tagtip{position:fixed;z-index:60;pointer-events:none;padding:8px 12px;border-radius:12px;max-width:240px;font-size:13px;line-height:1.45;color:#e4eaf4;text-align:left;transform:translate(-50%,calc(-100% - 10px))}
 #tagtip b{font-weight:800;color:var(--tc)}
 .msheet .tags{justify-content:flex-start;margin:0}.msheet .mshh .dots{font-size:12px;letter-spacing:2px;color:var(--c)}
@@ -634,13 +634,13 @@ button,button :is(b,span,small),.mpeekh,#ov #panel.pzx button.pzb,#ov #panel.rs2
 .ctabs.dim{opacity:0!important;pointer-events:none!important}
 #ov #panel .ctabs button.ctab{all:unset!important;cursor:pointer!important;padding:9px 20px!important;border-radius:10px!important;font:800 15px "Noto Sans KR",sans-serif!important;color:#9fb0cc!important;transition:background .18s,color .18s!important}
 #ov #panel .ctabs button.ctab.on{background:linear-gradient(90deg,#f4faff,#8fd0ff)!important;color:#0d1b3a!important}
-#ov #panel .ctabs button.ctab:not(.on):hover{color:#e8f2ff!important;background:rgba(255,255,255,.06)!important}
+@media (hover:hover) and (pointer:fine){#ov #panel .ctabs button.ctab:not(.on):hover{color:#e8f2ff!important;background:rgba(255,255,255,.06)!important}}
 .invb{white-space:nowrap!important;width:auto!important;position:absolute!important;right:max(16px,calc(50% - 560px))!important;top:8px!important;z-index:6!important;display:inline-flex!important;align-items:center!important;gap:8px!important;padding:0 16px 0 10px!important}.invb .orb{width:24px!important;height:24px!important}
 .invb .ivt{font-style:normal}.invb.on{box-shadow:inset 0 0 0 1.5px rgba(150,210,255,.85)!important}
 .lvrowb{display:none!important}.lvarr.off{opacity:0!important}
 .pact{display:flex;gap:8px}
 #ov #panel button.pchip{all:unset!important;box-sizing:border-box!important;flex:1!important;text-align:center!important;cursor:pointer!important;min-height:42px!important;line-height:42px!important;border-radius:12px!important;font:800 15px "Noto Sans KR",sans-serif!important;color:#cfe6ff!important;background:rgba(10,14,32,.55)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)!important;transition:background .18s!important}
-#ov #panel button.pchip:hover{background:rgba(255,255,255,.08)!important}
+@media (hover:hover) and (pointer:fine){#ov #panel button.pchip:hover{background:rgba(255,255,255,.08)!important}}
 #ov #panel button.pchip.on{background:linear-gradient(90deg,#9ff0c8,#6fd3b0)!important;color:#0d2a20!important;box-shadow:none!important}
 .tags{gap:6px!important}.tg{width:auto!important;height:32px!important;padding:0 10px 0 6px;display:inline-flex!important;align-items:center;gap:4px}.tg svg{width:20px!important;height:20px!important}
 .tg small{font:700 12px "Noto Sans KR",sans-serif;color:var(--tc);white-space:nowrap}
@@ -704,6 +704,24 @@ input[type=range]{accent-color:#8fd0ff}
 .lvarr{transition:scale .2s cubic-bezier(.22,1,.36,1),background .2s,box-shadow .2s}.lvarr svg{transition:translate .2s cubic-bezier(.22,1,.36,1)}
 @media (hover:hover){.lvarr:not(.off):hover{scale:1.1;background:rgba(143,208,255,.2)!important;box-shadow:0 0 0 1.5px rgba(185,225,255,.8),0 0 24px rgba(143,208,255,.35)!important}.lvarr.r:hover svg{translate:4px 0}.lvarr.l:hover svg{translate:-4px 0}}
 .lvarr:active{scale:.94}
+@media (hover:hover) and (pointer:fine){.tg:hover{background:color-mix(in srgb,var(--tc) 18%,rgba(255,255,255,.06))}}
+/* Emil Kowalski 움직임 규칙(2026-12-13): 나타날 땐 ease-out, 짧게, 사라질 땐 더 빨리, 작게서 커지지 않기, 말풍선은 옆으로 옮길 땐 바로 */
+:root{--eo:cubic-bezier(.23,1,.32,1);--eio:cubic-bezier(.77,0,.175,1)}
+@keyframes rise{from{opacity:0;transform:translateY(8px);animation-timing-function:cubic-bezier(.23,1,.32,1)}to{opacity:1;transform:none}}
+.lc.on .more,.lvd .more{animation:rise .22s var(--eo)}
+.news{animation:fadein .2s var(--eo)}.news .newsc{transform-origin:50% 50%;animation:popin .24s var(--eo)}
+@keyframes popin{from{opacity:0;transform:scale(.96)}}
+.news.out{opacity:0;transition:opacity .15s var(--eo)}.news.out .newsc{transform:scale(.98);transition:transform .15s var(--eo)}
+#tagtip{transform-origin:50% 100%;transition:opacity .15s var(--eo),scale .15s var(--eo)}
+@starting-style{#tagtip{opacity:0;scale:.96}}
+#tagtip.inst{transition:none}
+.lvrow.ring.car .lc{transition:left .32s var(--eo),top .32s var(--eo),transform .32s var(--eo),opacity .22s,filter .22s,box-shadow .22s,scale .16s var(--eo)}
+.inv .ivc{transform:translate(-50%,-50%) scale(.9);transition:opacity .22s var(--eo) var(--dl),transform .28s var(--eo) var(--dl),filter .2s,scale .2s var(--eo)}
+.lvrow:not(.invon) .inv .ivc{transition:opacity .12s,transform .12s;transition-delay:0s}
+.pzx .pzt{animation-duration:.3s}
+.lvplay{transition:opacity .2s var(--eo),translate .2s var(--eo)}
+#newsDot{animation:fadein .3s var(--eo)}
+@media (prefers-reduced-motion:reduce){.news .newsc,#tagtip{animation:none;transition:opacity .15s}@starting-style{#tagtip{scale:1}}}
 </style>
 </head>
 <body>
@@ -1758,8 +1776,8 @@ const TAGS={e1:['ud','slow'],s1:['ud','mid'],e2:['lr','mid'],s2:['all','mid'],tr
 const tagsHtml=id=>TAGS[id]?`<div class="tags">${TAGS[id].map(k=>`<span class="tg" data-tg="${k}" style="--tc:${TAGD[k][0]}" role="img" aria-label="${TAGD[k][1]}"><svg viewBox="0 0 40 40">${TAGD[k][3]}</svg><small>${TAGD[k][1].replace(' 모드','')}</small></span>`).join('')}</div>`:'';
 const descHtml=l=>TAGS[l.id]?tagsHtml(l.id):`<p>${l.d}</p>`;
 {let tip=null,tt=0;const show=el=>{const d=TAGD[el.dataset.tg||el.dataset.tip];if(!d)return;if(!tip){tip=document.createElement('div');tip.id='tagtip';tip.className='glass';document.body.appendChild(tip)}
-  tip.style.setProperty('--tc',d[0]);tip.innerHTML=`<b>${d[1]}:</b> ${d[2]}`;const r=el.getBoundingClientRect();tip.style.left=Math.max(130,Math.min(innerWidth-130,r.left+r.width/2))+'px';tip.style.top=r.top+'px';tip.hidden=false;
-  document.querySelectorAll('.tg.on').forEach(x=>x.classList.remove('on'));if(el.classList.contains('tg'))el.classList.add('on')},hide=()=>{if(tip)tip.hidden=true;document.querySelectorAll('.tg.on').forEach(x=>x.classList.remove('on'))};
+  tip.classList.toggle('inst',!tip.hidden||performance.now()-(tip._h||0)<400);tip.style.setProperty('--tc',d[0]);tip.innerHTML=`<b>${d[1]}:</b> ${d[2]}`;const r=el.getBoundingClientRect();tip.style.left=Math.max(130,Math.min(innerWidth-130,r.left+r.width/2))+'px';tip.style.top=r.top+'px';tip.hidden=false;
+  document.querySelectorAll('.tg.on').forEach(x=>x.classList.remove('on'));if(el.classList.contains('tg'))el.classList.add('on')},hide=()=>{if(tip&&!tip.hidden){tip.hidden=true;tip._h=performance.now()}document.querySelectorAll('.tg.on').forEach(x=>x.classList.remove('on'))};
  document.addEventListener('pointerover',e=>{const el=e.target.closest&&e.target.closest('.tg,[data-tip]');if(el&&e.pointerType==='mouse')show(el)});
  document.addEventListener('pointerout',e=>{const el=e.target.closest&&e.target.closest('.tg,[data-tip]');if(el&&e.pointerType==='mouse')hide()});
  document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.tg');if(el){show(el);clearTimeout(tt);tt=setTimeout(hide,2200)}else hide()},true)}
@@ -1957,7 +1975,7 @@ const ROWB='<button class="lvrowb" id="lvrowb" data-act="row"><svg viewBox="0 0 
 function skinCards(){const cur=curSkin();return SKINS.map((k,j)=>{const o=skinOpen(k),on=cur.id===k.id;return `<div class="lc skc2${o?'':' lock'}${on?' cur':''}" style="--c:${k.g?k.g[1]:'#ffd36b'}" data-act="selsk" data-j="${j}"><div class="art skart">${orbHtml(k)}</div><b>${(k.id==='swirl'||k.id==='sun')&&!o&&!bossSeen()?'???':k.n}</b><span class="rc">${on?'사용 중':o?'':skinMsg(k)}</span></div>`}).join('')}
 const ARRS=[-1,1].map(d=>`<button class="lvarr ${d<0?'l':'r'}" id="lvarr${d<0?'L':'R'}" data-act="arr" data-d="${d}" aria-label="${d<0?'왼쪽':'오른쪽'}"><svg viewBox="0 0 40 40"><path d="${d<0?'M25 8 L12 20 L25 32':'M15 8 L28 20 L15 32'}"/></svg><small></small></button>`).join('');
 // 볼 고르는 곳(인벤토리): 레벨 맨 왼쪽에서 한 칸 더 왼쪽으로 가면 들어옴. 볼을 튕겨 원하는 칸을 맞히면 그 볼로 바뀜
-function invHtml(){const cur=curSkin();return `<div class="inv${skinOpen(SKINS[8])?' hasfire':''}" id="inv">${SKINS.map((k,j)=>{const o=skinOpen(k),q=(k.id==='swirl'||k.id==='sun')&&!o&&!bossSeen();if(k.id==='fire'&&!o)return '';const PP={earth:[121.4,240],mars:[58.6,240],sun:[30,300]}[k.id],an=(PP?PP[0]:k.id==='fire'?180:k.id==='prism'?90:200+140*j/7)*Math.PI/180,RR=PP?PP[1]:k.id==='fire'?200:k.id==='prism'?205:320;return `<div class="ivc${o?'':' lock'}${cur.id===k.id?' cur':''}" data-act="ivc" data-j="${j}" style="--c:${k.g?k.g[1]:'#ffd36b'};left:${(Math.cos(an)*RR).toFixed(1)}px;top:${(Math.sin(an)*RR).toFixed(1)}px;--dl:${j*35}ms">${orbHtml(k)}${o?'':'<span class="ivlk"></span>'}<b>${q?'???':k.n}</b></div>`}).join('')}</div>`}
+function invHtml(){const cur=curSkin();return `<div class="inv${skinOpen(SKINS[8])?' hasfire':''}" id="inv">${SKINS.map((k,j)=>{const o=skinOpen(k),q=(k.id==='swirl'||k.id==='sun')&&!o&&!bossSeen();if(k.id==='fire'&&!o)return '';const PP={earth:[121.4,240],mars:[58.6,240],sun:[30,300]}[k.id],an=(PP?PP[0]:k.id==='fire'?180:k.id==='prism'?90:200+140*j/7)*Math.PI/180,RR=PP?PP[1]:k.id==='fire'?200:k.id==='prism'?205:320;return `<div class="ivc${o?'':' lock'}${cur.id===k.id?' cur':''}" data-act="ivc" data-j="${j}" style="--c:${k.g?k.g[1]:'#ffd36b'};left:${(Math.cos(an)*RR).toFixed(1)}px;top:${(Math.sin(an)*RR).toFixed(1)}px;--dl:${j*32+(j*7%3)*9}ms">${orbHtml(k)}${o?'':'<span class="ivlk"></span>'}<b>${q?'???':k.n}</b></div>`}).join('')}</div>`}
 function invInfo(j){const D=panel.querySelector('#lvd');if(!D)return;const k=SKINS[j],o=skinOpen(k),on=curSkin().id===k.id,n=SKINS.filter(skinOpen).length,q=(k.id==='swirl'||k.id==='sun')&&!o&&!bossSeen();
   D.style.setProperty('--c',k.g?k.g[1]:'#ffd36b');D.className='lvd'+(o?'':' lock');
   D.innerHTML=`<b>${q?'???':k.n}</b><span class="dots tx">볼 ${n} / ${VSK().length}</span><div class="more"><p class="song">${on?'지금 쓰고 있는 볼':o?'맞히면 이 볼로 바뀌어요':''}</p>${o?'':`<p class="lockmsg">${q?'???':skinMsg(k)}</p>`}</div>`}
@@ -2537,14 +2555,14 @@ try{document.fonts&&['200 20px "Noto Sans KR"','800 20px "Noto Sans KR"'].forEac
 const MODEI={1:['tri-pluck','실이 세 갈래로 뻗어 있고, 장애물도 세 방향에서 와요.',''],2:['Vol-pluck','화면 전체가 회전하는 최고 난이도 모드예요.','']};
 function modeIntro(){if(state!=='card'||document.querySelector('.news,.modei'))return;for(const r of [1,2]){if(LS('pluck-mi-'+r)==='1'||!rowIdx(r).length)continue;
   LS('pluck-mi-'+r,'1');const M=MODEI[r],d=document.createElement('div');d.className='news modei';d.id='modei';d.innerHTML=`<div class="newsc glass mic" id="micx"><small>새 모드</small><b>${M[0]}</b><p>${M[1]}</p>${M[2]?`<p>${M[2]}</p>`:''}<div class="row"><button data-x="1">확인</button><button data-x="1" data-go="${r}" class="mig">바로 보기</button></div></div>`;
-  document.body.appendChild(d);d.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b&&e.target!==d)return;d.remove();if(b&&b.dataset.go){const to=+b.dataset.go;if(MOB()){MTAB=to;showLevelsM()}else{const ar=rowIdx(to);LROW=to;CARP=null;selLv(LRMEM[to]!=null&&ar.includes(LRMEM[to])?LRMEM[to]:ar[0],true);layoutCar()}}setTimeout(modeIntro,300)});return}}
-const NEWS={v:'2026-12-12m',items:['연습 모드·튜토리얼에 마우스를 올리면 설명이 나와요','로고: 실 위에 볼이 놓인 모양으로 바꿨어요','정보 카드 테두리·창 제목·카드 반응을 다듬었어요','켠 직후 타이틀에서 실 소리가 안 나던 문제를 고쳤어요','로고를 새로 디자인했어요','소행성, 지구·화성·태양 볼을 새 그림으로 바꿨어요']};
+  document.body.appendChild(d);d.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b&&e.target!==d)return;d.classList.add('out');d.style.pointerEvents='none';setTimeout(()=>d.remove(),150);if(b&&b.dataset.go){const to=+b.dataset.go;if(MOB()){MTAB=to;showLevelsM()}else{const ar=rowIdx(to);LROW=to;CARP=null;selLv(LRMEM[to]!=null&&ar.includes(LRMEM[to])?LRMEM[to]:ar[0],true);layoutCar()}}setTimeout(modeIntro,300)});return}}
+const NEWS={v:'2026-12-13e',items:['창·말풍선·레벨 넘기기 움직임을 더 빠르고 부드럽게 다듬었어요','휴대폰에서 누른 버튼이 밝은 채로 남던 것을 고쳤어요','연습 모드·튜토리얼에 마우스를 올리면 설명이 나와요','로고: 실 위에 볼이 놓인 모양으로 바꿨어요','정보 카드 테두리·창 제목·카드 반응을 다듬었어요','켠 직후 타이틀에서 실 소리가 안 나던 문제를 고쳤어요','로고를 새로 디자인했어요']};
 function showNews(){if(LS('pluck-news')===NEWS.v)return;if(!LS('pluck-tut')){LS('pluck-news',NEWS.v);return}const st=document.getElementById('stage');if(!st||st.querySelector('.news,#newsDot')||state!=='menu')return;
   // 애플 원칙 '방해하지 않기'(사용자 2026-12-11): 가운데를 막지 않고 작은 버튼만. 누르면 열림
   const dot=document.createElement('button');dot.id='newsDot';dot.className='gbtn';dot.innerHTML='<i></i>바뀐 점';st.appendChild(dot);
   dot.addEventListener('pointerdown',e=>e.stopPropagation());dot.onclick=()=>{dot.remove();
   const d=document.createElement('div');d.className='news';d.innerHTML=`<div class="newsc glass"><b>바뀐 점</b><ul>${NEWS.items.map(t=>`<li>${t}</li>`).join('')}</ul><div class="row"><button data-x="1">닫기</button></div></div>`;
-  d.addEventListener('pointerdown',e=>e.stopPropagation());d.querySelector('button').onclick=()=>{LS('pluck-news',NEWS.v);d.classList.add('out');setTimeout(()=>d.remove(),250);blip(660,.08,.06,'triangle')};st.appendChild(d)}}
+  d.addEventListener('pointerdown',e=>e.stopPropagation());d.querySelector('button').onclick=()=>{LS('pluck-news',NEWS.v);d.classList.add('out');setTimeout(()=>d.remove(),150);blip(660,.08,.06,'triangle')};st.appendChild(d)}}
 // 휴대폰을 고른 사람에게 처음 한 번만: 아이폰 홈 화면에 웹앱 설치하는 법(사용자 2026-12-11)
 function showIosGuide(){stopAll();state='card';ov.className='';panel.className='panel cfg iosg';const onSite=/github\.io$/.test(location.hostname),SH='<svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/></svg>',PL='<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
   panel.innerHTML=`<h2>아이폰에 설치하기</h2><ol class="iosl">${onSite?'':`<li><span class="n">1</span><div><b>Safari에서 열기</b><button class="gbtn iosu" data-act="iosurl">jotdao.github.io/Pluck-</button></div></li>`}
