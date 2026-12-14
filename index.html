@@ -817,13 +817,13 @@ button.sm.on{box-shadow:none!important}
 /* 아이폰식 부드러운 모서리(사용자 2026-12-14): corner-shape squircle(크롬 139+, 사파리 27.3+). 안 되는 기기는 원래 둥근 모서리. 스쿼클은 같은 반지름이면 작아 보여서 반지름을 1.5배쯤 키움 */
 @supports (corner-shape:squircle){
 #ov .panel.mlv :is(.mrow,.mscroll,.msheet,.mskc,.mth,.mth svg,button,.tg),#ov .panel.mlv .mrow::after,#ov .panel.mlv .msheet::before{corner-shape:squircle}
-#ov .panel.mlv .mlist .mrow,#ov .panel.mlv .mskc{border-radius:24px!important}
+#ov .panel.mlv .mlist .mrow,#ov .panel.mlv .mskc{border-radius:34px!important}
 #ov .panel.mlv .mlv .mscroll,#ov .panel.mlv .mscroll{border-radius:26px!important}
-#ov .panel.mlv .msheet{border-radius:30px 30px 0 0!important}
-#ov .panel.mlv .mth,#ov .panel.mlv .mth svg{border-radius:15px!important}
-#ov .panel.mlv #msheet button.pgo{border-radius:24px!important}
-#ov .panel.mlv #msheet button.pchip,#ov .panel.mlv button.mskb,#ov .panel.mlv button.mback{border-radius:20px!important}
-#ov .panel.mlv #msheet .tg{border-radius:16px!important}
+#ov .panel.mlv .msheet{border-radius:42px 42px 0 0!important}
+#ov .panel.mlv .mth,#ov .panel.mlv .mth svg{border-radius:22px!important}
+#ov .panel.mlv #msheet button.pgo{border-radius:30px!important}
+#ov .panel.mlv #msheet button.pchip,#ov .panel.mlv button.mskb,#ov .panel.mlv button.mback{border-radius:26px!important}
+#ov .panel.mlv #msheet .tg{border-radius:22px!important}
 #ov .panel.mlv .mrow.lnk::before{corner-shape:round}
 }
 /* 레벨 줄 가로 길이(사용자 2026-12-14 "쓸데없이 가로로 김"): 안 고른 줄은 오른쪽을 비워 짧게, 고른 줄만 끝까지 */
@@ -842,6 +842,13 @@ button.sm.on{box-shadow:none!important}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow .mth{transition:width .32s cubic-bezier(.22,1,.36,1)}
 /* 목록 감싼 판 없앰(사용자 2026-12-14 "상자에 끼워넣는 디자인 어색") */
 :root:not([data-theme=light]) #ov .panel.mlv .mlv .mscroll,:root:not([data-theme=light]) #ov .panel.mlv .mscroll:has(>.mlist){background:none!important;box-shadow:none!important;margin:0!important;padding:6px 14px 14px!important;border-radius:0!important}
+/* 고를 때 커지는 움직임(사용자 2026-12-14, Emil 규칙): 자주 쓰는 목록이라 260ms로 짧게, 처음부터 바로 반응하는 drawer 곡선.
+   속성은 이름으로만(transition:all 금지), 누를 때 .97로 살짝 눌림(160ms ease-out), 움직임 줄이기 설정이면 크기 변화 즉시 */
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow{transition:margin 260ms cubic-bezier(.32,.72,0,1),padding 260ms cubic-bezier(.32,.72,0,1),background-color 200ms ease,box-shadow 200ms ease,scale 160ms cubic-bezier(.23,1,.32,1)!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow .mth{transition:width 260ms cubic-bezier(.32,.72,0,1),opacity 200ms ease,filter 200ms ease!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow :is(.mtx b,.mbest strong,.mbest em){transition:font-size 260ms cubic-bezier(.32,.72,0,1),color 200ms ease!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist button.mrow:active{scale:.97}
+@media (prefers-reduced-motion:reduce){:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow,:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow *{transition:none!important}}
 /* 시인성(사용자 2026-12-14 "집중해야 할 것만 강조, 나머지는 덜 눈에 띄게"): 안 고른 줄은 그림·글자·숫자·등급을 낮추고, 고른 줄만 원래 밝기 */
 :root:not([data-theme=light]) .mlv .mlist .mrow:not(.on){background:rgba(10,14,32,.7)!important;box-shadow:none!important}
 :root:not([data-theme=light]) .mlv .mlist .mrow:not(.on) .mth{opacity:.45;filter:saturate(.6)}
