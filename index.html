@@ -766,7 +766,7 @@ button.sm.on{box-shadow:none!important}
 /* 휴대폰 레벨 선택 다듬기(사용자 2026-12-14, 다른 리듬게임 곡 선택 화면 참고: 분위기·기법만)
    사용자: 무늬는 레벨 목록 뒤에만. 화면 전체·아래 시트·볼 화면에는 넣지 않음.
    목록 판 안에만 대각선 점선 + 비스듬한 빛 / 판 뒤에 한 장 겹친 판 / 고른 줄은 파란빛으로 꽉 채우고 왼쪽 흰 막대 + 한 번 스치는 빛 */
-:root:not([data-theme=light]) .mlv .mscroll:has(>.mlist){margin:2px 20px 12px 12px;padding:12px 10px 14px;border-radius:18px;background:linear-gradient(180deg,rgba(26,38,82,.6),rgba(12,18,46,.55));background-blend-mode:normal;box-shadow:inset 0 0 0 1px rgba(150,210,255,.14),inset 0 1px 0 rgba(255,255,255,.08),8px -8px 0 -1px rgba(10,16,38,.96),8px -8px 0 0 rgba(150,210,255,.2),0 14px 30px rgba(0,0,0,.35);scrollbar-width:none}
+:root:not([data-theme=light]) .mlv .mscroll:has(>.mlist){margin:2px 12px 12px;padding:10px 8px 12px;border-radius:16px;background:linear-gradient(180deg,rgba(26,38,82,.6),rgba(12,18,46,.55));background-blend-mode:normal;box-shadow:inset 0 0 0 1px rgba(150,210,255,.14),inset 0 1px 0 rgba(255,255,255,.08),0 14px 30px rgba(0,0,0,.35);scrollbar-width:none}
 :root:not([data-theme=light]) .mlv .mscroll:has(>.mlist)::-webkit-scrollbar{display:none}
 :root:not([data-theme=light]) .mlv .mlist.lvrow .mrow{background:linear-gradient(90deg,rgba(9,13,32,.95),rgba(15,21,48,.9))!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)!important;padding:7px 14px 7px 7px!important}
 :root:not([data-theme=light]) .mlv .mlist.lvrow .mth::after{content:'';position:absolute;right:-7px;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--c);opacity:.85}
@@ -807,6 +807,13 @@ button.sm.on{box-shadow:none!important}
 :root:not([data-theme=light]) #ov .panel.mlv #msheet button.pchip{font-size:15px!important;min-height:42px!important}
 :root:not([data-theme=light]) #ov .panel.mlv #msheet button.pgo{font-size:19px!important;min-height:50px!important}
 :root:not([data-theme=light]) #ov .panel.mlv .mback{font-size:13px!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist.lvrow{gap:8px}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist.lvrow .mrow{padding:5px 12px 5px 5px!important;gap:10px}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist.lvrow .mth{width:50px}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist.lvrow .mth .stepn{min-width:18px;height:18px;font-size:11px;top:-4px;left:-4px}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist.lvrow .mrow.lnk::before{left:29px;top:-9px;height:10px}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist.lvrow .mtx{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:2px}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist.lvrow .mtx b{flex-basis:100%}
 /* 시인성(사용자 2026-12-14 "집중해야 할 것만 강조, 나머지는 덜 눈에 띄게"): 안 고른 줄은 그림·글자·숫자·등급을 낮추고, 고른 줄만 원래 밝기 */
 :root:not([data-theme=light]) .mlv .mlist.lvrow .mrow:not(.on){background:rgba(10,14,32,.7)!important;box-shadow:none!important}
 :root:not([data-theme=light]) .mlv .mlist.lvrow .mrow:not(.on) .mth{opacity:.45;filter:saturate(.6)}
