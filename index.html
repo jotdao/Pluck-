@@ -827,17 +827,17 @@ button.sm.on{box-shadow:none!important}
 #ov .panel.mlv .mrow.lnk::before{corner-shape:round}
 }
 /* 레벨 줄 가로 길이(사용자 2026-12-14 "쓸데없이 가로로 김"): 안 고른 줄은 오른쪽을 비워 짧게, 고른 줄만 끝까지 */
-:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow{width:auto;align-self:stretch;margin-left:0;margin-right:56px;transition:margin .32s cubic-bezier(.22,1,.36,1),background .2s}
-:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on{margin-right:0}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow{width:auto;align-self:stretch;margin-left:28px;margin-right:28px;transition:margin .32s cubic-bezier(.22,1,.36,1),background .2s}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on{margin-left:0;margin-right:0}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mbest{gap:8px}
 /* 고른 레벨만 크게(사용자 2026-12-14): 안 고른 줄은 작게, 고른 줄은 그림·글자·점수 모두 키움 */
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mth{width:42px}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on){padding:4px 12px 4px 4px!important}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mtx b{font-size:14px!important}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mbest strong{font-size:18px}:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mbest em{font-size:15px}
-:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on{padding:10px 16px 10px 10px!important;transform:none}
-:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mth{width:76px}
-:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mtx b{font-size:21px!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on{padding:16px 18px 16px 12px!important;transform:none}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mth{width:96px}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mtx b{font-size:22px!important}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mbest strong{font-size:32px}:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mbest em{font-size:27px}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow .mth{transition:width .32s cubic-bezier(.22,1,.36,1)}
 /* 목록 감싼 판 없앰(사용자 2026-12-14 "상자에 끼워넣는 디자인 어색") */
@@ -873,6 +873,7 @@ button.sm.on{box-shadow:none!important}
 :root[data-dev=m] #ov #panel.rs2 .r2r .r2x span{font-size:11px!important}:root[data-dev=m] #ov #panel.rs2 .r2r .r2x b{font-size:15px!important}
 :root[data-dev=m] #ov #panel.rs2 .r2r h3+h3,:root[data-dev=m] #ov #panel.rs2 .r2r .r2x+h3{margin-top:8px!important}
 :root[data-dev=m] #ov #panel.rs2 .r2new{display:flex!important;flex-wrap:wrap;gap:6px!important}:root[data-dev=m] #ov #panel.rs2 .r2new p{margin:0!important;padding:4px 8px!important;font-size:12px!important}:root[data-dev=m] #ov #panel.rs2 .r2new small{font-size:10px!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on.lnk::before{left:52px}
 /* 시인성(사용자 2026-12-14 "집중해야 할 것만 강조, 나머지는 덜 눈에 띄게"): 안 고른 줄은 그림·글자·숫자·등급을 낮추고, 고른 줄만 원래 밝기 */
 :root:not([data-theme=light]) .mlv .mlist .mrow:not(.on){background:rgba(10,14,32,.7)!important;box-shadow:none!important}
 :root:not([data-theme=light]) .mlv .mlist .mrow:not(.on) .mth{opacity:.45;filter:saturate(.6)}
