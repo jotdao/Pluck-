@@ -1076,6 +1076,10 @@ button.sm.on{box-shadow:none!important}
 /* 바뀐 점 버튼 */
 :root:not([data-theme=light]) #newsDot{background:var(--ghost)!important;box-shadow:var(--ghost-sh)!important}
 
+/* 볼·실과 같은 세계(2026-12-14 친구 피드백, 첫 화면부터): 바뀐 점 버튼도 남색 단색 판 + 놋쇠 테두리 + 아래 두께 */
+:root:not([data-theme=light]) #newsDot{background:#1b2542!important;box-shadow:inset 0 0 0 1px #b8925a,0 3px 0 #0c1122,0 4px 6px rgba(0,0,0,.45)!important;border-radius:12px!important;color:#ece2cf!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:transform .12s cubic-bezier(.23,1,.32,1),box-shadow .12s!important}
+:root:not([data-theme=light]) #newsDot:active{transform:translateY(3px)!important;box-shadow:inset 0 0 0 1px #b8925a,0 0 0 #0c1122,0 1px 2px rgba(0,0,0,.45)!important}
+#newsDot i{background:#b8925a!important;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -1780,16 +1784,15 @@ function draw(){pumpAudio();
   if(state==='menu'&&TITLE){
     const pill=(id,x,y,w,h,txt,fs,col)=>{(TITLE.rc||(TITLE.rc={}))[id]=[x-w/2,y-h/2,w,h];const kk=TITLE.kick[id];let ox2=0,oy2=0,rot=0,sq=1;if(kk){const a=(performance.now()-kk.t0)/1000,e=Math.exp(-a*5)*Math.cos(a*22);ox2=kk.dx*30*e;oy2=kk.dy*30*e;rot=(kk.dx||kk.dy)*.12*e;sq=1+.25*Math.exp(-a*7)}
       g.save();g.translate(x+ox2,y+oy2);g.rotate(rot);kk&&kk.dy?g.scale(sq,1/sq):g.scale(1/sq,sq);
-      /* 버튼(사용자 2026-12-11): 플레이·맞은 버튼은 금→코랄 채움, 나머지는 어두운 유리 + 금→코랄 테두리. 글꼴 Noto Sans KR 800 */const hot=id==='play'||TITLE.hit===id,rr=Math.min(14,h/2);
-      /* 그라데이션·그림자 다듬기(2026-12-14): 위가 밝은 세로 면 + 위 빛줄 + 아래 그늘 + 아래로 떨어지는 어두운 그림자 */
-      g.beginPath();g.roundRect(-w/2,-h/2,w,h,rr);const bd=g.createLinearGradient(0,-h/2,0,h/2);bd.addColorStop(0,'rgba(230,245,255,.9)');bd.addColorStop(1,'rgba(143,208,255,.35)');
-      if(hot){const fl=g.createLinearGradient(0,-h/2,0,h/2);fl.addColorStop(0,'#ffffff');fl.addColorStop(.44,'#e2f2ff');fl.addColorStop(1,'#a3d8ff');
-        g.shadowColor=LIGHT?'rgba(40,60,100,.4)':'rgba(3,8,24,.75)';g.shadowBlur=22;g.shadowOffsetY=10;g.fillStyle=fl;g.fill();
-        g.shadowColor='rgba(120,190,255,.35)';g.shadowBlur=28;g.shadowOffsetY=6;g.fill();g.shadowBlur=0;g.shadowOffsetY=0;
-        g.save();g.clip();g.fillStyle='rgba(255,255,255,.95)';g.fillRect(-w/2,-h/2,w,1.5);g.fillStyle='rgba(70,140,215,.22)';g.fillRect(-w/2,h/2-2,w,2);g.restore()}
-      else{const fg=g.createLinearGradient(0,-h/2,0,h/2);fg.addColorStop(0,LIGHT?'rgba(255,253,248,.96)':'rgba(46,60,104,.9)');fg.addColorStop(1,LIGHT?'rgba(240,232,218,.96)':'rgba(15,22,48,.92)');g.shadowColor=LIGHT?'rgba(80,60,30,.25)':'rgba(0,0,0,.6)';g.shadowBlur=16;g.shadowOffsetY=7;g.fillStyle=fg;g.fill();g.shadowBlur=0;g.shadowOffsetY=0;
-        g.lineWidth=1.2;g.strokeStyle=bd;g.globalAlpha=.7;g.stroke();g.globalAlpha=1;g.save();g.clip();g.fillStyle='rgba(255,255,255,.16)';g.fillRect(-w/2,-h/2,w,1.2);g.restore()}
-      g.fillStyle=hot?'#0d1b3a':LIGHT?'#1d4f8a':'#cfe6ff';g.font='800 '+Math.round(h*(hot?.46:.42))+'px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';if(hot){g.fillStyle='rgba(255,255,255,.6)';g.fillText(txt,0,2);g.fillStyle='#0d1b3a'}g.fillText(txt,0,1);g.shadowBlur=0;g.textBaseline='alphabetic';g.restore()};
+      /* 버튼(사용자 2026-12-11): 플레이·맞은 버튼은 금→코랄 채움, 나머지는 어두운 유리 + 금→코랄 테두리. 글꼴 Noto Sans KR 800 */const hot=id==='play'||TITLE.hit===id;let rr=Math.min(14,h/2);
+      /* 볼·실과 같은 세계의 버튼(2026-12-14 친구 피드백, game-ui-polish): 그라데이션·번짐 없이 단색 판 + 아래 두께(판 옆면) + 놋쇠 테두리.
+         채움 = 실 색 판(#ece2cf), 나머지 = 남색 판 + 놋쇠 테두리. 모서리 12 하나. 맞으면 판이 두께만큼 눌렸다 올라옴 */
+      const LIP=4,pr=kk?Math.max(0,1-((performance.now()-kk.t0)/1000)/.16):0,dn=LIP*Math.min(1,pr*1.6);rr=12;
+      const face=hot?(LIGHT?'#f3ead8':'#ece2cf'):(LIGHT?'#fffaf0':'#1b2542'),side=hot?'#b3a07c':(LIGHT?'#d9ccb4':'#0c1122'),edge=hot?'rgba(30,22,16,.55)':'#b8925a';
+      g.beginPath();g.roundRect(-w/2,-h/2+LIP,w,h,rr);g.shadowColor=LIGHT?'rgba(80,60,30,.28)':'rgba(0,0,0,.55)';g.shadowBlur=6;g.shadowOffsetY=3;g.fillStyle=side;g.fill();g.shadowBlur=0;g.shadowOffsetY=0;
+      g.translate(0,dn);g.beginPath();g.roundRect(-w/2,-h/2,w,h,rr);g.fillStyle=face;g.fill();
+      g.lineWidth=hot?1:1.5;g.strokeStyle=edge;g.stroke();
+      g.fillStyle=hot?'#16213d':LIGHT?'#3b2f1e':'#ece2cf';g.font='800 '+Math.round(h*(hot?.46:.42))+'px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,1);g.shadowBlur=0;g.textBaseline='alphabetic';g.restore()};
     const PH=62,PY=by+RR-PH/2+6,SW=Math.min(118,W*.25),SHh=52,SX=Math.min(RX,W/2-SW+6)+SW/2-12;
     pill('play',cx,PY+PH/2,190,PH,'플레이',30,'#ff5a4e');pill('sync',cx-SX,by,SW,SHh,'싱크',24,'#7cc8ff');pill('set',cx+SX,by,SW,SHh,'설정',24,'#7fd1b0');
     // 버튼을 마우스로 누르려 하면 그때 알려 주기
