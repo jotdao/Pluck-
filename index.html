@@ -816,7 +816,7 @@ button.sm.on{box-shadow:none!important}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mtx b{flex-basis:100%}
 /* 아이폰식 부드러운 모서리(사용자 2026-12-14): corner-shape squircle(크롬 139+, 사파리 27.3+). 안 되는 기기는 원래 둥근 모서리. 스쿼클은 같은 반지름이면 작아 보여서 반지름을 1.5배쯤 키움 */
 @supports (corner-shape:squircle){
-#ov .panel.mlv :is(.mrow,.mrow::after,.mrow::before,.mscroll,.msheet,.msheet::before,.mskc,.mth,.mth svg,button,.tg){corner-shape:squircle}
+#ov .panel.mlv :is(.mrow,.mscroll,.msheet,.mskc,.mth,.mth svg,button,.tg),#ov .panel.mlv .mrow::after,#ov .panel.mlv .msheet::before{corner-shape:squircle}
 #ov .panel.mlv .mlist .mrow,#ov .panel.mlv .mskc{border-radius:24px!important}
 #ov .panel.mlv .mlv .mscroll,#ov .panel.mlv .mscroll{border-radius:26px!important}
 #ov .panel.mlv .msheet{border-radius:30px 30px 0 0!important}
@@ -840,6 +840,8 @@ button.sm.on{box-shadow:none!important}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mtx b{font-size:21px!important}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mbest strong{font-size:32px}:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mbest em{font-size:27px}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow .mth{transition:width .32s cubic-bezier(.22,1,.36,1)}
+/* 목록 감싼 판 없앰(사용자 2026-12-14 "상자에 끼워넣는 디자인 어색") */
+:root:not([data-theme=light]) #ov .panel.mlv .mlv .mscroll,:root:not([data-theme=light]) #ov .panel.mlv .mscroll:has(>.mlist){background:none!important;box-shadow:none!important;margin:0!important;padding:6px 14px 14px!important;border-radius:0!important}
 /* 시인성(사용자 2026-12-14 "집중해야 할 것만 강조, 나머지는 덜 눈에 띄게"): 안 고른 줄은 그림·글자·숫자·등급을 낮추고, 고른 줄만 원래 밝기 */
 :root:not([data-theme=light]) .mlv .mlist .mrow:not(.on){background:rgba(10,14,32,.7)!important;box-shadow:none!important}
 :root:not([data-theme=light]) .mlv .mlist .mrow:not(.on) .mth{opacity:.45;filter:saturate(.6)}
