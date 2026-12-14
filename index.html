@@ -849,6 +849,30 @@ button.sm.on{box-shadow:none!important}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow :is(.mtx b,.mbest strong,.mbest em){transition:font-size 260ms cubic-bezier(.32,.72,0,1),color 200ms ease!important}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist button.mrow:active{scale:.97}
 @media (prefers-reduced-motion:reduce){:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow,:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow *{transition:none!important}}
+/* 휴대폰 결과 한 화면(사용자 2026-12-14 "스크롤 말고 한 화면", "판정·연속·체력·타이밍은 작게"): 고리 작게, 판정은 세 칸 한 줄, 나머지 기록은 작은 한 줄 */
+:root[data-dev=m] #ov #panel.rs2{padding:10px 14px calc(76px + env(safe-area-inset-bottom))!important}
+:root[data-dev=m] #ov #panel.rs2 .r2top{margin:0 0 4px!important}
+:root[data-dev=m] #ov #panel.rs2 .rs-lv{font-size:14px!important;margin:0!important}
+:root[data-dev=m] #ov #panel.rs2 .rs-h{font-size:24px!important;margin:2px 0 0!important;line-height:1.2!important}
+:root[data-dev=m] #ov #panel.rs2 .r2grid{gap:10px!important;margin:0!important}
+:root[data-dev=m] #ov #panel.rs2 .rs-ring{width:min(52vw,210px)!important;height:min(52vw,210px)!important;margin:4px auto 0!important}
+:root[data-dev=m] #ov #panel.rs2 .rs-ring>svg{width:100%!important;height:100%!important}
+:root[data-dev=m] #ov #panel.rs2 .rs-num b{font-size:50px!important}:root[data-dev=m] #ov #panel.rs2 .rs-num small{font-size:11px!important}:root[data-dev=m] #ov #panel.rs2 .rs-num span{font-size:15px!important}
+:root[data-dev=m] #ov #panel.rs2 .rs-tier{font-size:58px!important;right:-18px!important;top:-6px!important}
+:root[data-dev=m] #ov #panel.rs2 .rs-rec{font-size:13px!important;min-height:18px!important;margin:4px 0 0!important}
+:root[data-dev=m] #ov #panel.rs2 .r2card{padding:10px 14px 12px!important;max-width:none!important;width:100%!important;box-sizing:border-box}
+:root[data-dev=m] #ov #panel.rs2 .r2card h3{font-size:11px!important;margin:0 0 6px!important;padding:0 0 6px!important}
+:root[data-dev=m] #ov #panel.rs2 .r2l{display:grid!important;grid-template-columns:repeat(3,1fr);column-gap:8px;row-gap:2px}
+:root[data-dev=m] #ov #panel.rs2 .r2l h3{grid-column:1/-1}
+:root[data-dev=m] #ov #panel.rs2 .r2l hr{grid-column:1/-1;margin:6px 0!important}
+:root[data-dev=m] #ov #panel.rs2 .r2l .r2j{display:flex!important;flex-direction:column;align-items:center;gap:0;margin:0!important}
+:root[data-dev=m] #ov #panel.rs2 .r2l .r2j span{font-size:11px!important}:root[data-dev=m] #ov #panel.rs2 .r2l .r2j b{font-size:22px!important;line-height:1.15}
+:root[data-dev=m] #ov #panel.rs2 .r2l .r2x{display:flex!important;flex-direction:column;align-items:center;gap:0;margin:0!important}
+:root[data-dev=m] #ov #panel.rs2 .r2l .r2x span{font-size:10.5px!important;color:#8f9bb3!important}:root[data-dev=m] #ov #panel.rs2 .r2l .r2x b{font-size:13px!important}
+:root[data-dev=m] #ov #panel.rs2 .r2r .r2x{display:inline-flex!important;gap:6px;align-items:baseline;margin:0 14px 0 0!important}
+:root[data-dev=m] #ov #panel.rs2 .r2r .r2x span{font-size:11px!important}:root[data-dev=m] #ov #panel.rs2 .r2r .r2x b{font-size:15px!important}
+:root[data-dev=m] #ov #panel.rs2 .r2r h3+h3,:root[data-dev=m] #ov #panel.rs2 .r2r .r2x+h3{margin-top:8px!important}
+:root[data-dev=m] #ov #panel.rs2 .r2new{display:flex!important;flex-wrap:wrap;gap:6px!important}:root[data-dev=m] #ov #panel.rs2 .r2new p{margin:0!important;padding:4px 8px!important;font-size:12px!important}:root[data-dev=m] #ov #panel.rs2 .r2new small{font-size:10px!important}
 /* 시인성(사용자 2026-12-14 "집중해야 할 것만 강조, 나머지는 덜 눈에 띄게"): 안 고른 줄은 그림·글자·숫자·등급을 낮추고, 고른 줄만 원래 밝기 */
 :root:not([data-theme=light]) .mlv .mlist .mrow:not(.on){background:rgba(10,14,32,.7)!important;box-shadow:none!important}
 :root:not([data-theme=light]) .mlv .mlist .mrow:not(.on) .mth{opacity:.45;filter:saturate(.6)}
