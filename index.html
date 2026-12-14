@@ -827,17 +827,17 @@ button.sm.on{box-shadow:none!important}
 #ov .panel.mlv .mrow.lnk::before{corner-shape:round}
 }
 /* 레벨 줄 가로 길이(사용자 2026-12-14 "쓸데없이 가로로 김"): 안 고른 줄은 오른쪽을 비워 짧게, 고른 줄만 끝까지 */
-:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow{width:auto;align-self:stretch;margin-left:0;margin-right:56px;transition:margin .32s cubic-bezier(.22,1,.36,1),background .2s}
-:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on{margin-right:0}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow{width:auto;align-self:stretch;margin-left:28px;margin-right:28px;transition:margin .32s cubic-bezier(.22,1,.36,1),background .2s}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on{margin-left:0;margin-right:0}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mbest{gap:8px}
 /* 고른 레벨만 크게(사용자 2026-12-14): 안 고른 줄은 작게, 고른 줄은 그림·글자·점수 모두 키움 */
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mth{width:42px}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on){padding:4px 12px 4px 4px!important}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mtx b{font-size:14px!important}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mbest strong{font-size:18px}:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mbest em{font-size:15px}
-:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on{padding:10px 16px 10px 10px!important;transform:none}
-:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mth{width:76px}
-:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mtx b{font-size:21px!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on{padding:16px 18px 16px 12px!important;transform:none}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mth{width:96px}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mtx b{font-size:22px!important}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mbest strong{font-size:32px}:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mbest em{font-size:27px}
 :root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow .mth{transition:width .32s cubic-bezier(.22,1,.36,1)}
 /* 목록 감싼 판 없앰(사용자 2026-12-14 "상자에 끼워넣는 디자인 어색") */
@@ -873,6 +873,7 @@ button.sm.on{box-shadow:none!important}
 :root[data-dev=m] #ov #panel.rs2 .r2r .r2x span{font-size:11px!important}:root[data-dev=m] #ov #panel.rs2 .r2r .r2x b{font-size:15px!important}
 :root[data-dev=m] #ov #panel.rs2 .r2r h3+h3,:root[data-dev=m] #ov #panel.rs2 .r2r .r2x+h3{margin-top:8px!important}
 :root[data-dev=m] #ov #panel.rs2 .r2new{display:flex!important;flex-wrap:wrap;gap:6px!important}:root[data-dev=m] #ov #panel.rs2 .r2new p{margin:0!important;padding:4px 8px!important;font-size:12px!important}:root[data-dev=m] #ov #panel.rs2 .r2new small{font-size:10px!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on.lnk::before{left:52px}
 /* 시인성(사용자 2026-12-14 "집중해야 할 것만 강조, 나머지는 덜 눈에 띄게"): 안 고른 줄은 그림·글자·숫자·등급을 낮추고, 고른 줄만 원래 밝기 */
 :root:not([data-theme=light]) .mlv .mlist .mrow:not(.on){background:rgba(10,14,32,.7)!important;box-shadow:none!important}
 :root:not([data-theme=light]) .mlv .mlist .mrow:not(.on) .mth{opacity:.45;filter:saturate(.6)}
@@ -887,6 +888,92 @@ button.sm.on{box-shadow:none!important}
 :root:not([data-theme=light]) .mlv .mlist .mrow.on{transform:scale(1.015)}
 :root:not([data-theme=light]) .mlv .mlist .mrow.on .mtx b{font-size:20px!important}
 @media (prefers-reduced-motion:reduce){:root:not([data-theme=light]) .mlv .mlist .mrow.on{animation:none}}
+/* 고른 줄 정리(사용자 2026-12-14): 왼쪽 두꺼운 흰 막대 뺌(테두리 1px만), 모서리 더 둥글게, 고른 줄 % ·등급 크게,
+   번호는 그림 귀퉁이 대신 이름 위 "N단계" 글자로, 안 고른 줄 글자는 가늘고 흐리게 */
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on,:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on:is(.gs,.pf){box-shadow:inset 0 0 0 1px rgba(200,232,255,.55),0 10px 28px rgba(100,170,255,.25)!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mth .stepn{display:none}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mstp{display:none}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mstp{display:block;flex-basis:100%;font:600 12px/1.2 "Noto Sans KR",sans-serif;font-style:normal;letter-spacing:1px;color:rgba(234,246,255,.75);margin-bottom:2px}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mbest strong{font-size:44px!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mbest strong i{font-size:.45em}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mbest em{font-size:40px!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow.on .mbest{gap:12px}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mtx b{font-weight:400!important;color:#7d889e!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mbest strong{font-weight:200!important;color:#6f7a92!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mbest em{font-weight:400!important;opacity:.4!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mdots{opacity:.3!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mtx small{font-weight:400!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .stepn{opacity:.55}
+@supports (corner-shape:squircle){
+#ov .panel.mlv .mlist .mrow,#ov .panel.mlv .mskc{border-radius:48px!important}
+#ov .panel.mlv .mlist .mrow:not(.on){border-radius:40px!important}
+#ov .panel.mlv .mlist .mrow.on .mth,#ov .panel.mlv .mlist .mrow.on .mth svg{border-radius:32px!important}
+}
+/* 시트 위 모서리 = 아이폰 17(일반형) 화면 모서리(사용자 2026-12-14 "윗쪽만"). 화면 모서리는 반지름 62pt짜리 애플 연속 곡선이라
+   곡선이 모서리에서 약 1.5배(95pt) 거리부터 시작함. CSS squircle로 같은 모양이 되게 반지름 100px, 안 되는 기기는 둥근 62px */
+#ov .panel.mlv .msheet{border-radius:62px 62px 0 0!important}
+@supports (corner-shape:squircle){#ov .panel.mlv .msheet,#ov .panel.mlv .msheet::before{border-radius:100px 100px 0 0!important}}
+/* 시트 모서리·배치 정리(사용자 2026-12-14 "모서리 다 깨짐, 글자 배치 어색, 플레이 버튼 곡률 작음").
+   원인: 사용자 기기는 squircle을 아직 못 그려서 기본 둥근 모서리로 나오는데, 위쪽만 있는 테두리(border-top)+안쪽 빛줄이 곡선에서 가늘어지며 끊겨 보임.
+   → 테두리는 한 줄 실선(위·좌·우)으로, 겹치는 그라데이션 테두리·빛줄 뺌. squircle 없는 기기 반지름도 따로 크게.
+   안쪽 요소는 바깥 곡선과 나란하게(안쪽 반지름 = 바깥 − 여백), 글자는 곡선에 닿지 않게 위·옆 여백을 넉넉히 */
+:root:not([data-theme=light]) #ov .panel.mlv .msheet{border:1px solid rgba(160,210,255,.16)!important;border-bottom:0!important;box-shadow:0 -12px 32px rgba(0,0,0,.45)!important;padding:26px 22px calc(16px + env(safe-area-inset-bottom))!important;gap:12px!important}
+:root:not([data-theme=light]) #ov .panel.mlv .msheet::before{display:none}
+#ov .panel.mlv .msheet .ms2h{padding:0 4px 12px!important}
+#ov .panel.mlv #msheet button.pgo{border-radius:25px!important;min-height:52px!important}
+#ov .panel.mlv #msheet button.pchip{border-radius:23px!important}
+#ov .panel.mlv #msheet .tg{border-radius:16px!important}
+#ov .panel.mlv .mlist .mrow{border-radius:22px!important}
+#ov .panel.mlv .mlist .mrow.on{border-radius:30px!important}
+#ov .panel.mlv .mlist .mrow.on .mth,#ov .panel.mlv .mlist .mrow.on .mth svg{border-radius:20px!important}
+@supports (corner-shape:squircle){
+#ov .panel.mlv #msheet button.pgo{border-radius:40px!important}
+#ov .panel.mlv #msheet button.pchip{border-radius:36px!important}
+#ov .panel.mlv #msheet .tg{border-radius:24px!important}
+#ov .panel.mlv .mlist .mrow:not(.on){border-radius:40px!important}
+#ov .panel.mlv .mlist .mrow.on{border-radius:48px!important}
+#ov .panel.mlv .mlist .mrow.on .mth,#ov .panel.mlv .mlist .mrow.on .mth svg{border-radius:32px!important}
+}
+/* 줄 모서리는 고른 줄·안 고른 줄 같은 반지름(사용자 2026-12-14 "크기만 바뀌고 곡률은 그대로") */
+#ov .panel.mlv .mlist .mrow,#ov .panel.mlv .mlist .mrow.on,#ov .panel.mlv .mlist .mrow:not(.on){border-radius:22px!important}
+#ov .panel.mlv .mlist .mrow .mth,#ov .panel.mlv .mlist .mrow .mth svg,#ov .panel.mlv .mlist .mrow.on .mth,#ov .panel.mlv .mlist .mrow.on .mth svg{border-radius:14px!important}
+@supports (corner-shape:squircle){
+#ov .panel.mlv .mlist .mrow,#ov .panel.mlv .mlist .mrow.on,#ov .panel.mlv .mlist .mrow:not(.on){border-radius:33px!important}
+#ov .panel.mlv .mlist .mrow .mth,#ov .panel.mlv .mlist .mrow .mth svg,#ov .panel.mlv .mlist .mrow.on .mth,#ov .panel.mlv .mlist .mrow.on .mth svg{border-radius:21px!important}
+}
+/* 번호 딱지 완전히 뺌(사용자 2026-12-14 "여전히 숫자 딱지, 깨져 있음"): 모든 줄에서 그림 귀퉁이 딱지 없애고, 안 고른 줄은 점 앞에 작은 "N단계" 글자.
+   P/S 도는 테두리는 줄 모서리와 같은 곡선(바깥 2px 만큼 더 큰 반지름). 시트 버튼은 플레이·연습·튜토리얼 모두 같은 반지름 */
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mth .stepn{display:none!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mstp{display:inline;order:1;font:500 11px/1 "Noto Sans KR",sans-serif;font-style:normal;color:#6f7a92;letter-spacing:.5px}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mtx b{order:0}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mdots{order:2}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mtx small{order:3}
+#ov .panel.mlv .mlist .mrow.pf::after,#ov .panel.mlv .mlist .mrow.gs::after{border-radius:24px!important}
+#ov .panel.mlv #msheet button.pgo,#ov .panel.mlv #msheet button.pchip{border-radius:20px!important}
+@supports (corner-shape:squircle){
+#ov .panel.mlv .mlist .mrow.pf::after,#ov .panel.mlv .mlist .mrow.gs::after{border-radius:35px!important;corner-shape:squircle}
+#ov .panel.mlv #msheet button.pgo,#ov .panel.mlv #msheet button.pchip{border-radius:30px!important}
+}
+/* 전체 점검(사용자 2026-12-14 "배운 스킬에 어긋난 거 꼼꼼히"): 금·코랄 강조 남은 곳 → 흰·하늘, 한글 제목 자간 1px, 휴대폰 창은 가운데+배경 어둡게,
+   게임 오버는 배경을 충분히 어둡게(파편이 글자를 가렸음), 휴대폰 버튼·카드 모서리를 레벨 화면과 같은 곡률로 */
+#ov button.devb.on{color:#f4faff!important;box-shadow:inset 0 0 0 2px #8fd0ff,0 0 0 4px rgba(143,208,255,.14)!important}
+.cal-ball{background:radial-gradient(circle at 35% 30%,#ffffff,#cfe9ff 40%,#5d8fc4 100%)!important;box-shadow:0 0 30px rgba(143,208,255,.35)!important}
+#tmsg b{color:#cfeaff!important}
+.go-sub b{color:#8fd0ff!important}
+.msheet .lockmsg,:is(.lc,.lvd) .more p.lockmsg{color:#9fd4ff!important}
+.pzx .pzt{letter-spacing:1px!important}
+:root:not([data-theme=light]) #ov.dim{background:rgba(4,7,20,.74)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+:root[data-dev=m] #ov:has(>#panel:is(.cfg,.result:not(.rs2),[class="panel"])){align-items:center}
+.mlist .mstp{display:none;font-style:normal}
+:root[data-dev=m] #ov #panel.pzx button.pzb,:root[data-dev=m] #ov #panel.rs2 button.pzb{border-radius:20px!important}
+:root[data-dev=m] #ov #panel.rs2 .r2card,:root[data-dev=m] #ov .panel.cfg,:root[data-dev=m] #ov .panel.glass,:root[data-dev=m] #ov .panel.result:not(.rs2),:root[data-dev=m] #ov .panel[class="panel"],:root[data-dev=m] .newsc{border-radius:28px!important}
+:root[data-dev=m] #ov #panel.pzx .pzst{border-radius:20px!important}
+@supports (corner-shape:squircle){
+:root[data-dev=m] #ov #panel.pzx button.pzb,:root[data-dev=m] #ov #panel.rs2 button.pzb,:root[data-dev=m] #ov #panel.pzx .pzst{border-radius:30px!important;corner-shape:squircle}
+:root[data-dev=m] #ov #panel.rs2 .r2card,:root[data-dev=m] #ov .panel.cfg,:root[data-dev=m] #ov .panel.glass,:root[data-dev=m] #ov .panel.result:not(.rs2),:root[data-dev=m] #ov .panel[class="panel"],:root[data-dev=m] .newsc{border-radius:42px!important;corner-shape:squircle}
+:root[data-dev=m] #ov #panel.rs2 .r2card::before,:root[data-dev=m] #ov .panel.glass::before,:root[data-dev=m] .newsc::before{corner-shape:squircle}
+}
+:root[data-dev=m]:not([data-theme=light]) #ov .panel[class="panel"]{background:rgba(16,22,48,.9)!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
 </style>
 </head>
 <body>
@@ -911,8 +998,8 @@ const pauseBtn=document.getElementById('pauseB'),skipBtn=document.getElementById
 let BPM=88,SPB=60/BPM;let STAY=.22,BACK=.3;const LEAD=4,GAP=.25,OUT=.5,WEAK=.5,HOLDMAX=.16;
 // 세게 당기기 감도(설정): 높게=예전 값, 보통/낮게는 더 많이 당겨야 '강'
 const SENS={hi:.65,mid:.8,lo:.92};let SENSK='mid';try{SENSK=localStorage.getItem('pluck-sens')||'mid'}catch(_){}if(!SENS[SENSK])SENSK='mid';let STRONG=SENS[SENSK];
-// 그래픽(사용자 요청): 저(기본) = 막대는 몸통+가운데 색 줄, 오브는 가벼운 빛, 볼 기본. 고 = 막대 빛 계산(바닥·볼 조명·그림자), 화려한 오브, 금속 반사 볼
-let GFX='lo';try{GFX=localStorage.getItem('pluck-gfx')==='hi'?'hi':'lo'}catch(_){}const HIQ=()=>GFX==='hi';
+// 그래픽(사용자 요청): 저 = 막대는 몸통+가운데 색 줄, 오브는 가벼운 빛, 볼 기본. 고(기본) = 막대 빛 계산(바닥·볼 조명·그림자), 화려한 오브, 금속 반사 볼
+/* 기본값 고(사용자 2026-12-14 "휴대폰에서도 기본은 고"). 예전에 저를 골라 저장한 사람은 그대로 */let GFX='hi';try{GFX=localStorage.getItem('pluck-gfx')==='lo'?'lo':'hi'}catch(_){}const HIQ=()=>GFX==='hi';
 // 노래마다 멜로디를 만들고, 벽이 그 멜로디를 따라옴: 음이 올라가면 위(왼쪽) 구멍, 내려가면 아래(오른쪽), 크게 뛰면 강, 같은 음이면 흰 벽
 const OWIN=.14,SUPER=1.35;
 const TEMPO={tri:92,t2:100,t3:116,e1:80,e2:88,s1:88,s2:88,s3:88,s4:112,s5:112,s6:112,cu:100};
@@ -1021,7 +1108,7 @@ function rePull(){if(!held||!ARENA||!CUR_RT&&!SMX&&!SMY)return;const c=Math.cos(
 let DEV=null;try{DEV=localStorage.getItem('pluck-dev')}catch(_){}
 const MOB=()=>DEV==='m';
 function applyDev(){document.documentElement.dataset.dev=MOB()?'m':'pc';if(typeof size==='function')size()}
-const TX=t=>MOB()&&t?t.replace(/마우스 클릭\(또는 스페이스 같은 아무 키\)을/g,'손가락으로 화면').replace(/마우스로 누르고 있어요\. 아무 키를 눌러도 돼요/g,'손가락으로 누르고 있어요').replace(/마우스를/g,'손가락을').replace(/마우스로/g,'손가락으로').replace(/클릭\(또는 키\)/g,'탭').replace(/클릭하거나 키를 눌러요/g,'화면을 톡 쳐요').replace(/클릭/g,'탭'):t;
+const TX=t=>MOB()&&t?t.replace(/마우스 클릭\(또는 스페이스 같은 아무 키\)을/g,'손가락으로 화면').replace(/마우스로 누르고 있어요\. 아무 키를 눌러도 돼요/g,'손가락으로 누르고 있어요').replace(/마우스를/g,'손가락을').replace(/마우스로/g,'손가락으로').replace(/클릭\(또는 키\)/g,'탭').replace(/클릭하거나 키를 눌러요/g,'화면을 톡 쳐요').replace(/클릭/g,'탭').replace(/아무 키도 돼요/g,''):t;
 let SZ=1,OPOPS=[],BLIGHT=[];
 // ---- 막대 조명: 실제 빛 계산(사용자: "레이트레이싱처럼 실제 빛을 계산해서") ----
 // 막대 = 바닥에서 높이 TH만큼 떠 있는 가는 형광등(선 광원). 바닥 한 점이 받는 빛 = 선 위 모든 점에서 오는 빛(거리 제곱에 반비례 × 비스듬히 닿는 각도)을 적분한 값.
@@ -1094,7 +1181,7 @@ const ro=new ResizeObserver(size);ro.observe(stage);size();
 let noiseBuf=null;
 // 노래 전체를 한 번에 예약하면 소리 노드가 수천 개 생겨 폰이 버벅이고 소리가 끊김 -> 1.2초 앞까지만 조금씩 예약
 let DEFER=false,SCHQ=[],SCHI=0;const defer=(t,fn,a)=>{SCHQ.push([t,fn,a])};
-function pumpAudio(){if(!actx||!master||SCHI>=SCHQ.length)return;const lim=actx.currentTime+1.2;while(SCHI<SCHQ.length&&SCHQ[SCHI][0]<lim){const [,fn,a]=SCHQ[SCHI++];try{fn.apply(null,a)}catch(_){}}}
+function pumpAudio(){if(!actx||!master||HOLD||SCHI>=SCHQ.length)return;const lim=actx.currentTime+1.2;while(SCHI<SCHQ.length&&SCHQ[SCHI][0]<lim){const [,fn,a]=SCHQ[SCHI++];try{fn.apply(null,a)}catch(_){}}}
 setInterval(pumpAudio,200);
 function tone(t,f,dur,vol,type){if(DEFER)return defer(t,tone,arguments);const o=actx.createOscillator(),v=actx.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+.004);v.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(v).connect(master);o.start(t);o.stop(t+dur+.02)}
 function kick(t){if(DEFER)return defer(t,kick,arguments);const o=actx.createOscillator(),v=actx.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);v.gain.setValueAtTime(.5,t);v.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(v).connect(master);o.start(t);o.stop(t+.25)}
@@ -1118,7 +1205,7 @@ function twang(strong,vert){/* 버그(사용자 2026-12-12): 타이틀에선 sto
   o.connect(lp).connect(v).connect(master);o.start(t);o.stop(t+.8)}
 const mtof=m=>440*2**((m-69)/12),bass=[45,41,48,43],chords=[[69,72,76],[65,69,72],[67,72,76],[67,71,74]];
 function freshMaster(){if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();noiseBuf=actx.createBuffer(1,actx.sampleRate*.1|0,actx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-  actx.resume();if(master)master.disconnect();master=actx.createGain();master.gain.value=.7*VOL;master.connect(actx.destination)}
+  aRes();if(master)master.disconnect();master=actx.createGain();master.gain.value=.7*VOL;master.connect(actx.destination)}
 // 단계별 노래: 조성·코드 진행·리듬·악기를 다르게
 function ohat(t,vol){if(DEFER)return defer(t,ohat,arguments);const s=actx.createBufferSource(),f=actx.createBiquadFilter(),v=actx.createGain();s.buffer=noiseBuf;s.loop=true;f.type='highpass';f.frequency.value=5200;v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.0001,t+.2);s.connect(f).connect(v).connect(master);s.start(t);s.stop(t+.21)}
 function snare(t,vol=.25){if(DEFER)return defer(t,snare,arguments);const s=actx.createBufferSource(),f=actx.createBiquadFilter(),v=actx.createGain();s.buffer=noiseBuf;f.type='bandpass';f.frequency.value=1800;f.Q.value=.7;v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.0001,t+.14);s.connect(f).connect(v).connect(master);s.start(t);s.stop(t+.15);tone(t,190,.08,vol*.5,'triangle')}
@@ -1181,12 +1268,12 @@ function lead(t,f,d,type){if(DEFER)return defer(t,lead,arguments);const o=actx.c
   o.type=type;o.frequency.value=f;lp.type='lowpass';lp.frequency.value=type==='sawtooth'?2000:5200;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+.008);v.gain.setTargetAtTime(vol*.55,t+.02,.09);v.gain.setTargetAtTime(0,t+Math.max(.06,d*.8),.05);
   o.connect(lp).connect(v).connect(master);o.start(t);o.stop(t+d+.4);if(type==='sine')tone(t,f*2,.35,.018,'sine')}
 function crash(t){const s=actx.createBufferSource(),f=actx.createBiquadFilter(),v=actx.createGain();s.buffer=noiseBuf;s.loop=true;f.type='highpass';f.frequency.value=3500;v.gain.setValueAtTime(.16,t);v.gain.exponentialRampToValueAtTime(.0001,t+1.3);s.connect(f).connect(v).connect(master);s.start(t);s.stop(t+1.35)}
-function schedule(){DEFER=true;SCHQ=[];SCHI=0;try{schedule0()}finally{DEFER=false}SCHQ.sort((a,b)=>a[0]-b[0]);pumpAudio()}
+function schedule(){HOLD=null;DEFER=true;SCHQ=[];SCHI=0;try{schedule0()}finally{DEFER=false}SCHQ.sort((a,b)=>a[0]-b[0]);pumpAudio()}
 function schedule0(){
   freshMaster();t0=actx.currentTime+.25;
   for(let k=0;k<LEAD;k++)tone(t0+k*SPB,k?1050:1500,.08,.3,'square');
   for(const w of walls)if(w.brk){const tr=t0+w.t-OUT*SPB;tone(tr-2*SPB,1200,.06,.18,'square');tone(tr-SPB,1200,.06,.18,'square');tone(tr,1760,.3,.22,'triangle');tone(tr,2637,.2,.08,'sine')}
-  if(SONG===SONGS.cu){if(CU&&CU.buf){const s=actx.createBufferSource();s.buffer=CU.buf;s.connect(master);s.start(t0+LEAD*SPB)}return}
+  if(SONG===SONGS.cu){if(CU&&CU.buf){const s=actx.createBufferSource();s.buffer=CU.buf;s.connect(master);s.start(t0+LEAD*SPB);CUSRC=s}return}
   const brk=walls.filter(w=>w.brk).map(w=>w.b),cen=walls.filter(w=>w.c).map(w=>w.b);
   // 놓는 박(사용자: 놓을 타이밍이 노래에서 들리게): 다음 박에 튕겨야 하는 벽이 오면 그 앞 뒷박을 노래마다 강조
   REL=new Set(walls.filter(w=>!w.brk&&(w.x!==0||w.c)).map(w=>w.b-1));
@@ -1202,7 +1289,9 @@ function schedule0(){
 function chime(i){if(!actx)return;const c=SONG.ch[Math.floor((walls[i].b-LEAD)/4)%4];tone(actx.currentTime,mtof(c[i%3]+12),.4,.12,'sine')}
 
 /* ---------- 볼 움직임: 놓으면 반 박자 만에 목표 도착, 잠깐 머문 뒤 복귀 (축마다 따로) ---------- */
-const now=()=>state==='over'&&OVER?overClock():state==='play'&&actx?(FRZ?FRZ.t:actx.currentTime-t0-(actx.outputLatency||0)-offset()):performance.now()/1000;
+let HOLD=null,CUSRC=null;
+const aRes=()=>{try{const q=actx&&actx.resume();if(q&&q.catch)q.catch(()=>{});return q}catch(_){}};
+const now=()=>state==='over'&&OVER?overClock():state==='play'&&actx?(FRZ?FRZ.t:(HOLD?HOLD.at:actx.currentTime)-t0-(actx.outputLatency||0)-offset()):performance.now()/1000;
 const eo=k=>1-(1-k)**3,eio=k=>k<.5?4*k*k*k:1-(-2*k+2)**3/2;
 function fpos(fl,t){if(!fl)return null;const u=(t-fl.t)/SPB;
   if(u<0)return fl.from;if(u<OUT)return fl.from+(fl.to-fl.from)*eo(u/OUT);if(u<OUT+STAY)return fl.to;
@@ -1213,7 +1302,7 @@ let OPERF=.1;
 function begin(ws,os,used,two,end){OPERF=!TUT&&(HARD(mode)||BOSSY(mode))?.06:.1;
   walls=ws;orbs=os;walls.sort((a,b)=>a.t-b.t);orbs.sort((a,b)=>a.t-b.t);
   lastT=Math.max(walls.length?walls[walls.length-1].t:0,orbs.length?orbs[orbs.length-1].t:0);USED=used;TWO=two;onEnd=end;
-  frzKill();size();resetRun();schedule();state='play';ov.hidden=true}
+  frzKill();size();resetRun();schedule();state='play';ov.hidden=true;document.querySelectorAll('.modei').forEach(e=>e.remove())}
 SONGS.s6=SONGS.s5;SONGS.e1={...SONGS.s1,name:'첫 걸음'};SONGS.e2={...SONGS.s2,name:'옆걸음'};
 function start(m){{const nd=document.getElementById('newsDot');if(nd)nd.remove()}
   if(m)mode=m;if(mode==='cu'){startCu();return}
@@ -1350,7 +1439,7 @@ function mkPat(kind){const c=document.createElement('canvas');c.width=c.height=1
 const WALLBODY='#626b80';// 약/강 벽 몸통: 차분한 짙은 회청색(흰 벽과 헷갈리지 않게), 색은 가운데 줄로만
 const PAT={s:mkPat('s'),w:mkPat('w'),n:mkPat('n'),c:mkPat('c'),k:mkPat('k')};
 function felt(x,y,w,h,col,edge){if(w<1||h<1)return;g.fillStyle=col;g.fillRect(x,y,w,h);g.strokeStyle=edge;g.setLineDash([6,5]);g.lineWidth=1.5;g.strokeRect(x+4,y+4,w-8,h-8);g.setLineDash([])}
-function tag(x,y,w,a){return;if(w.c){g.globalAlpha=a;g.font='800 15px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#2a2418';g.beginPath();g.arc(x,y,18,0,7);g.fill();g.fillStyle='#ffcf4a';g.fillText('튕겨!',x,y+1);g.textBaseline='alphabetic';return}if(w.x===0){g.globalAlpha=a;g.font='800 15px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffffff';g.beginPath();g.arc(x,y,17,0,7);g.fill();g.fillStyle='#1d2c45';g.fillText('그대로',x,y+1);g.textBaseline='alphabetic';return}g.globalAlpha=a;g.font='800 20px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';
+function tag(x,y,w,a){return;if(w.c){g.globalAlpha=a;g.font='800 15px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#2a2418';g.beginPath();g.arc(x,y,18,0,7);g.fill();g.fillStyle='#cfeaff';g.fillText('튕겨',x,y+1);g.textBaseline='alphabetic';return}if(w.x===0){g.globalAlpha=a;g.font='800 15px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffffff';g.beginPath();g.arc(x,y,17,0,7);g.fill();g.fillStyle='#1d2c45';g.fillText('그대로',x,y+1);g.textBaseline='alphabetic';return}g.globalAlpha=a;g.font='800 20px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';
   const st=Math.abs(w.x)===1;g.fillStyle=st?'#ff8a80':'#8ff0b8';g.beginPath();g.arc(x,y,15,0,7);g.fill();g.fillStyle=st?'#4a0d09':'#0b3a22';g.fillText(st?'강':'약',x,y+1);g.textBaseline='alphabetic'}
 /* ---------- 볼 그리기 (게임 화면과 볼 보관함 미리보기가 같이 씀) ---------- */
 const skinCols=SK=>SK.id==='fire'?['#fff3c0','#ff7a1a','#8a1d05']:SK.id==='rainbow'?['#ffffff','#c9a2ff','#4b1585']:SK.g;
@@ -1713,7 +1802,7 @@ function draw(){pumpAudio();
   if(TUT&&(state==='play'||state==='free')){
     tutFreeze(t);
     tutGuide(t,two);
-    g.textAlign='left';g.font='14px "Noto Sans KR", sans-serif';g.fillStyle='rgba(255,211,107,.9)';g.fillText('튜토리얼'+(TUT.les?' · '+TUT.lvn:'')+' '+(TUT.i+1)+' / '+TSTEPS.length,state==='play'?66:16,26);g.textAlign='center';
+    g.textAlign='left';g.font='14px "Noto Sans KR", sans-serif';g.fillStyle='rgba(170,214,255,.9)';g.fillText('튜토리얼'+(TUT.les?' · '+TUT.lvn:'')+' '+(TUT.i+1)+' / '+TSTEPS.length,state==='play'?66:16,26);g.textAlign='center';
     // 멈춘 순간: 지금 놓기 / 지금 클릭
     if(FRZ&&FRZ.kind!=='intro'){const pu=.5+.5*Math.sin(performance.now()/160),tx=FRZ.kind==='clk'?TX('지금 클릭'):FRZ.kind==='pull'?(FRZ.o&&FRZ.o.brk?'지금 흔들기':'지금 당기기'):'지금 놓기';g.save();g.font=`800 ${Math.round(Math.min(48,W/9))}px "Noto Sans KR", sans-serif`;g.textAlign='center';g.lineWidth=7;g.strokeStyle='rgba(10,18,32,.85)';
       const yy=lbY-(MOB()?160:180);g.strokeText(tx,Cx,yy);g.fillStyle=`rgba(255,${211+44*pu|0},${107+148*pu|0},1)`;g.fillText(tx,Cx,yy);
@@ -1728,7 +1817,7 @@ function draw(){pumpAudio();
     // 당기는 세기 글자 (튜토리얼에서만)
     if(held&&!charged){const lv=level(Math.abs(py)>=Math.abs(px)||!TWO?py:px);if(lv){g.font='800 26px "Noto Sans KR", sans-serif';g.fillStyle=lv===2?'#ff8a80':'#8ff0b8';g.fillText(lv===2?'세게':'약하게',lbX-90,lbY+9)}}}
   audioWatch();
-  if(PAUSED&&PAUSED.cd){const a=(performance.now()-PAUSED.cd)/1000,n=3-Math.floor(a/.5);if(n<=0){PAUSED=null;if(!FRZ)actx.resume()}else{const k=(a/.5)%1;g.globalAlpha=1-k*.6;g.font=`800 ${Math.round(110*(1.3-k*.3))}px "Noto Sans KR", sans-serif`;g.textAlign='center';g.lineWidth=8;g.strokeStyle='rgba(10,18,32,.8)';g.strokeText(n,cx,by-R*1.2);g.fillStyle='#ffd36b';g.fillText(n,cx,by-R*1.2);g.globalAlpha=1}}
+  if(PAUSED&&PAUSED.cd){const a=(performance.now()-PAUSED.cd)/1000,n=3-Math.floor(a/.5);if(n<=0){PAUSED=null;if(!FRZ)holdOff()}else{const k=(a/.5)%1;g.globalAlpha=1-k*.6;g.font=`800 ${Math.round(110*(1.3-k*.3))}px "Noto Sans KR", sans-serif`;g.textAlign='center';g.lineWidth=8;g.strokeStyle='rgba(10,18,32,.8)';g.strokeText(n,cx,by-R*1.2);g.fillStyle='#e6f4ff';g.fillText(n,cx,by-R*1.2);g.globalAlpha=1}}
   if(state==='play'&&!SPINMSG&&!PAUSED&&t/SPB+SHIFT>=(SPIN2?3.5:100.6)){SPINMSG=true;if(actx&&master){const n=actx.currentTime;[0,4,7,12].forEach((m,i)=>tone(n+i*.07,mtof(62+m),.22,.08,'sawtooth'))}}
   if(state==='play'&&!REVSEEN&&!PAUSED){const rw=walls.find(w=>w.om<0&&w.res===null&&(w.t-t)/SPB<3.4);if(rw){REVSEEN=true;if(actx&&master){const n=actx.currentTime;[12,7,4,0].forEach((m,i)=>tone(n+i*.07,mtof(72+m),.22,.08,'triangle'))}}}
   // 아래 가운데: 빠름/느림 타이밍 막대 (가운데 노란 칸 = 완벽)
@@ -1822,7 +1911,7 @@ const unlockAll=()=>LS('pluck-unlockall')==='1';
 const bossSeen=()=>isOpen('s5')&&LS('pluck-boss')==='1';
 // 예전 순서에서 이미 기록이 있는 단계는 새 순서 때문에 잠기지 않게 함
 const isOpen=id=>id==='s6'?isOpen('s5'):unlockAll()||(id==='s5'&&LS('pluck-bosskey')==='1')||id==='tut'||(id==='e1'||id==='cu'?true:bestOf(id)>0||(id==='s1'&&bestOf('s2')>0)||bestOf(NEED[id][0])>=NEED[id][1]);
-const lockMsg=id=>NEED[id]?`${TRM(NEED[id][0])?'':(ORDER.indexOf(NEED[id][0])+1)+'번 '}'${LEVELS.find(l=>l.id===NEED[id][0]).n}'에서 ${NEED[id][2]} 이상 받으면 열려요`:'튜토리얼을 끝내거나 건너뛰면 열려요';
+const lockMsg=id=>NEED[id]?`${TRM(NEED[id][0])?'':(ORDER.indexOf(NEED[id][0])+1)+'단계 '}'${LEVELS.find(l=>l.id===NEED[id][0]).n}'에서 ${NEED[id][2]} 이상 받으면 열려요`:'튜토리얼을 끝내거나 건너뛰면 열려요';
 // 볼 스킨: 티어로 얻음
 const SKINS=[{id:'gold',n:'유리',g:['#ffffff','#d9efff','#7fa6c9']},{id:'ruby',n:'루비',g:['#ffd6dc','#ff4d64','#8a0f24'],need:['s1','A']},{id:'emerald',n:'에메랄드',g:['#d8ffe9','#2fd383','#0b6b3c'],need:['s2','A']},
   {id:'sapphire',n:'사파이어',g:['#d6ecff','#3d8bff','#0f2f8a'],need:['s3','A']},{id:'amethyst',n:'자수정',g:['#f1dcff','#b05cff','#4b1585'],need:['s4','A']},{id:'swirl',n:'소용돌이',g:['#ffe3f4','#ff5fc4','#6a1b7a'],need:['s5','A']},{id:'rainbow',n:'무지개',need:['any','S']},{id:'star',n:'별빛',g:['#ffffff','#fff6c8','#b49cff'],need:['any','P']},{id:'fire',n:'불꽃',g:['#fff3c0','#ff7a1a','#8a1d05'],need:['egg']},{id:'prism',n:'프리즘',g:['#ffffff','#bfe8ff','#2c4a7a'],need:['t3','A']},
@@ -1839,7 +1928,7 @@ const pracHtml=id=>{const on=pracOn(),opt=(a,v,t,cur)=>`<button class="pk${cur?'
   (on?`<div class="pbox"><div class="pcell"><span>속도</span><div class="pks">${[1,.75,.5].map(v=>opt('sp',v,v===1?'보통':v+'배',PR.sp===v)).join('')}</div></div><div class="pcell"><span>시작</span><div class="pks">${opt('from',0,'처음',!PR.mid)+opt('from',1,'중간',!!PR.mid)}</div></div></div>`:'')+
   `<button class="pgo" data-act="launch">${on?'연습 시작':'플레이'}</button></div>`};
 function pracSync(){panel.querySelectorAll('.pwrap').forEach(e=>{e.outerHTML=pracHtml(e.dataset.id)});blip(700,.06,.06,'triangle')}
-function stopAll(){{const nd=document.getElementById('newsDot');if(nd)nd.remove()}frzKill();ROTL=null;SCHQ=[];SCHI=0;ARENA=false;SPIN2=false;CUR_RT=0;MELNOW=[];SHIFT=0;PRAC=false;REVSEEN=true;SPINMSG=true;if(REC){REC.run=0;try{REC.src.stop()}catch(_){}REC=null}if(PAUSED){PAUSED=null;if(actx)actx.resume()}TITLE=null;calKill();if(CAL)CAL.run=0;CAL=null;if(master)master.disconnect();master=null;walls=[];orbs=[];TUT=null;tutMsg=null;resetRun();TWO=false;USED=[]}
+function stopAll(){document.querySelectorAll('.modei').forEach(e=>e.remove());{const nd=document.getElementById('newsDot');if(nd)nd.remove()}frzKill();ROTL=null;SCHQ=[];SCHI=0;ARENA=false;SPIN2=false;CUR_RT=0;MELNOW=[];SHIFT=0;PRAC=false;REVSEEN=true;SPINMSG=true;if(REC){REC.run=0;try{REC.src.stop()}catch(_){}REC=null}if(PAUSED){PAUSED=null;if(actx)try{const q=actx.resume();if(q&&q.catch)q.catch(()=>{})}catch(_){}}HOLD=null;try{if(CUSRC)CUSRC.stop()}catch(_){}CUSRC=null;TITLE=null;calKill();if(CAL)CAL.run=0;CAL=null;if(master)master.disconnect();master=null;walls=[];orbs=[];TUT=null;tutMsg=null;resetRun();TWO=false;USED=[]}
 // 로고를 때리는 손맛: 볼이 튕겨 돌아오고, 맞은 자리 근처 글자일수록 세게 날아갔다 돌아옴
 function logoHit(lg,hx,ly,t){
   const cur=fpos(flY,t);flY={t,from:cur!==null?cur:-1,to:0};REBASE=true;
@@ -1957,7 +2046,7 @@ const descHtml=l=>TAGS[l.id]?tagsHtml(l.id):`<p>${l.d}</p>`;
  document.addEventListener('pointerout',e=>{const el=e.target.closest&&e.target.closest('.tg,[data-tip]');if(el&&e.pointerType==='mouse')hide()});
  document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.tg');if(el){show(el);clearTimeout(tt);tt=setTimeout(hide,2200)}else hide()},true)}
 let lvI=0,sfx=null;
-function sfxOut(){/* 버그 수정: 예전엔 효과음마다 freshMaster()로 노래 출력(master)을 갈아 끼워서 노래가 1초쯤 끊겼음 */if(!actx||!master)freshMaster();else if(actx.state==='suspended'&&!PAUSED&&!FRZ)actx.resume();if(!sfx){sfx=actx.createGain();sfx.connect(actx.destination)}sfx.gain.value=.8*VOL;return sfx}
+function sfxOut(){/* 버그 수정: 예전엔 효과음마다 freshMaster()로 노래 출력(master)을 갈아 끼워서 노래가 1초쯤 끊겼음 */if(!actx||!master)freshMaster();else if(actx.state==='suspended'&&!PAUSED&&!FRZ)aRes();if(!sfx){sfx=actx.createGain();sfx.connect(actx.destination)}sfx.gain.value=.8*VOL;return sfx}
 function blip(f,d,v,type,when=0,slide){const o=sfxOut(),n=actx.currentTime+when,os=actx.createOscillator(),gn=actx.createGain();os.type=type;os.frequency.setValueAtTime(f,n);if(slide)os.frequency.exponentialRampToValueAtTime(slide,n+d*.8);gn.gain.setValueAtTime(0,n);gn.gain.linearRampToValueAtTime(v,n+.005);gn.gain.exponentialRampToValueAtTime(.0001,n+d);os.connect(gn).connect(o);os.start(n);os.stop(n+d+.02)}
 // 휴대폰 레벨 선택(사용자: 복잡하고 인터페이스 별로, 볼 보관함 구형 체제, 비율 안 맞음, tri-pluck 분리 안 됨):
 // 위 탭 [일반 모드 | tri-pluck | 볼] + 가운데 세로 목록(해금 순서대로 줄로 이어짐) + 아래 고정 시트(설명·도전/연습·플레이). 볼은 탭 안에서 바로 고름
@@ -1973,7 +2062,7 @@ function showLevelsM(){stopAll();state='card';ov.className='';panel.className='p
     const mrowH=(k,j,pk)=>{const l=LEVELS[k],op=isOpen(l.id),cu=l.id==='cu',b=bestOf(l.id),TT=l.id!=='tut'&&b?tierOf(b):null;
       const sub=l.id==='tut'?(LS('pluck-tut')?'완료했어요':'아직 안 했어요'):cu?(CU&&CU.taps?'내가 만든 채보':'아직 없음'):!op?'잠김':b?`최고 ${b}%`:'기록 없음';
       return `<${pk?'div':'button'} class="mrow${op?'':' lock'}${op&&bestOf(l.id)>=100?' pf':op&&bestOf(l.id)>=95?' gs':''}${!pk&&k===lvI?' on':''}${j&&!cu?' lnk'+(op?' lit':''):''}" style="--c:${l.c}"${pk?'':` data-act="msel" data-i="${k}"`}>
-        <span class="mth">${stepBadge(l.id)}${art(l.id)}</span><span class="mtx"><b>${l.n}</b><span class="mdots">${cu?'직접 만들기':l.lv?'●'.repeat(Math.min(4,l.lv))+'○'.repeat(Math.max(0,4-l.lv))+(l.lv>4?'★':''):'연습'}</span>${b&&!cu?'':`<small>${sub}</small>`}</span>
+        <span class="mth">${stepBadge(l.id)}${art(l.id)}</span><span class="mtx">${stepTxt(l.id)}<b>${l.n}</b><span class="mdots">${cu?'직접 만들기':l.lv?'●'.repeat(Math.min(4,l.lv))+'○'.repeat(Math.max(0,4-l.lv))+(l.lv>4?'★':''):'연습'}</span>${b&&!cu?'':`<small>${sub}</small>`}</span>
         ${b&&!cu?`<span class="mbest"><strong>${b}<i>%</i></strong>${TT?`<em class="${TT[1]==='P'?'p':''}" style="--tc:${TT[2]}">${TT[1]}</em>`:''}</span>`:op?'':'<span class="mlk"></span>'}</${pk?'div':'button'}>`};
     // 다른 줄 엿보기(사용자 2026-12-11): 목록 아래에 다음 카테고리 줄을 흐리고 어둡게 보여 줌. 누르면 그 탭으로
     const pks=[1,2].map(d=>(MTAB+d)%3).filter(r=>rowIdx(r).length);
@@ -2012,6 +2101,7 @@ function layRing(){const W=Math.min(innerWidth*.94,1240),H=Math.max(560,innerHei
   const out=[];for(let k=0;k<9;k++){const g=acc[N]*k/8;let i=0;while(i<N&&acc[i+1]<g)i++;const f=(g-acc[i])/((acc[i+1]-acc[i])||1),d=A0+(A1-A0)*(i+f)/N;out.push(d>=360?d-360:d)}
   out.push(127);RINGA=out}
 // 해금 순서 표시: 카드 왼쪽 위 번호(튜토리얼=시작, 돌림판=보스와 같은 번호) + 링을 따라 이어진 길(열린 구간은 밝은 실선, 잠긴 구간은 흐린 점선)
+const stepTxt=id=>{if(TRM(id))return `<i class="mstp">tri-pluck ${id==='t2'?2:id==='t3'?3:1}</i>`;const i=ORDER.indexOf(id==='s6'?'s5':id);return i<0?'':`<i class="mstp">${i+1}단계</i>`};
 const stepBadge=id=>{if(TRM(id))return `<span class="stepn${isOpen(id)?'':' lk'}">△${id==='t2'?2:id==='t3'?3:''}</span>`;const i=ORDER.indexOf(id==='s6'?'s5':id);return i<0?'':`<span class="stepn${isOpen(id)?'':' lk'}">${i+1}</span>`};
 function ringPath(){const pt=a=>[50+42*Math.cos(a*Math.PI/180),50+38*Math.sin(a*Math.PI/180)],ang=id=>{const k=LEVELS.findIndex(l=>l.id===id);return RINGA[k]<RINGA[0]?RINGA[k]+360:RINGA[k]};
   const seq=ORDER.filter(id=>!BOSSY(id)||bossSeen());if(bossSeen())seq.push('s6');let out='';
@@ -2202,7 +2292,7 @@ function invHit(j,el){const k=SKINS[j];LB.hov=null;invInfo(j);
   panel.querySelectorAll('.ivc').forEach(c=>c.classList.toggle('cur',+c.dataset.j===j));invInfo(j)}
 function lbSecret(dir){const n=performance.now();if(n-LBSQT>2500)LBSQ='';LBSQT=n;LBSQ=(LBSQ+dir).slice(-8);if(LBSQ!=='URDLURDL')return;LBSQ='';
   const on=LS('pluck-allskins')!=='1';LS('pluck-allskins',on?'1':'0');SKC=null;if(on)[523,659,784,1047,1319].forEach((f,i)=>blip(f,.35,.09,'triangle',i*.07));else blip(330,.3,.1,'square');
-  CARP=-1;showLevels();if(LB){LB.msg={t:n,txt:on?'비밀 해제! 모든 볼이 열렸어요':'비밀 잠금! 원래대로 돌아왔어요'};const [hx,hy]=lbHome();if(on)for(let i=0;i<80;i++){const a=Math.random()*7,v=2+Math.random()*5;LB.P.push({x:hx,y:hy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:1+Math.random()*.7,col:`hsl(${Math.random()*360|0},95%,65%)`,s:2+Math.random()*2.5})}}}
+  CARP=-1;showLevels();if(LB){LB.msg={t:n,txt:on?'비밀 해제. 모든 볼이 열렸어요':'비밀 잠금. 원래대로 돌아왔어요'};const [hx,hy]=lbHome();if(on)for(let i=0;i<80;i++){const a=Math.random()*7,v=2+Math.random()*5;LB.P.push({x:hx,y:hy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:1+Math.random()*.7,col:`hsl(${Math.random()*360|0},95%,65%)`,s:2+Math.random()*2.5})}}}
 const lbIn=(B,el,m=12)=>{if(!el||el.classList.contains('off')||el.classList.contains('gone'))return null;const r=el.getBoundingClientRect();return B.x>r.left-m&&B.x<r.right+m&&B.y>r.top-m&&B.y<r.bottom+m?r:null};
 function lbCarTest(B){const spark=()=>{for(let k=0;k<18;k++){const a=Math.random()*7,v=1.5+Math.random()*4;LB.P.push({x:B.x,y:B.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.9,col:k%2?'#ffd36b':'#fff',s:2+Math.random()*2.5})}},
     bump=(el,dx,dy)=>el.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(.95)`,offset:.22,easing:'cubic-bezier(.23,1,.32,1)'},{transform:`translate(${-dx*.12}px,${-dy*.12}px)`,offset:.62,easing:'cubic-bezier(.45,0,.55,1)'},{transform:'none'}],{duration:620,easing:'cubic-bezier(.23,1,.32,1)',composite:'add'}),INV=CARP!==null&&CARP<0;
@@ -2488,14 +2578,26 @@ document.getElementById('again').addEventListener('click',()=>{if(state==='play'
 // 시계가 안 가서 화면이 멈춤. 1) 화면을 만지면 그 자리에서 소리 다시 켜기 2) 0.6초 넘게 멈추면 다시 켜 보고 3) 2초 넘게 계속 멈추면 일시정지 창을 띄워 '계속하기'로 살림
 let AW={c:-1,p:0,k:0};
 // 튜토리얼 멈춤(사용자 요청): 장애물이 처음 올 때 멈춰서 글을 읽게 하고(intro), 놓을 순간·클릭할 순간에 멈춰서 할 때까지 기다림(rel/clk). 소리 시계를 멈춰 노래도 같이 멈춤
+/* 먹통 버그 근본 수정(사용자 2026-12-14 "아직 한 번씩 먹통"): 예전엔 일시정지·튜토리얼 멈춤 때 소리 장치(=게임 시계)를 꺼 두었다가
+   3·2·1이 끝나는 순간이나 화면이 돌아가는 중에 다시 켰음. 아이폰은 손길 밖에서 소리를 다시 켜는 걸 거절할 때가 있어서 시계가 멈춘 채로 남고,
+   2초 뒤 또 일시정지 → 계속하기 → 또 멈춤이 반복됐음(헤드리스에서 아이폰처럼 흉내 내 재현함).
+   이제 소리 장치는 끄지 않고 게임 시계만 붙잡아 둠(HOLD). 노래는 출력선을 바꿔 조용히 하고, 풀 때 남은 노래 예약을 멈춘 시간만큼 뒤로 밀어 다시 예약 */
+function holdOn(){if(HOLD||!actx)return;HOLD={at:actx.currentTime};if(master){const old=master;try{const n=actx.currentTime;old.gain.cancelScheduledValues(n);old.gain.setValueAtTime(old.gain.value,n);old.gain.linearRampToValueAtTime(0,n+.025)}catch(_){}setTimeout(()=>{try{old.disconnect()}catch(_){}},40);master=actx.createGain();master.gain.value=.7*VOL;master.connect(actx.destination)}}
+function holdShift(d,from){for(let i=from;i<SCHQ.length;i++){SCHQ[i][0]+=d;const a=SCHQ[i][2];if(a&&a.length)a[0]+=d}}
+function holdOff(){if(!HOLD)return;const h=HOLD;HOLD=null;if(!actx)return;const dt=actx.currentTime-h.at;t0+=dt;
+  let k=SCHI;while(k>0&&SCHQ[k-1][0]>=h.at-.03)k--;holdShift(dt,k);SCHI=k;
+  if(SONG===SONGS.cu&&CU&&CU.buf&&master){try{if(CUSRC)CUSRC.stop()}catch(_){}const g=h.at-(t0-dt),st=t0+LEAD*SPB,off=g-LEAD*SPB,src=actx.createBufferSource();src.buffer=CU.buf;src.connect(master);if(off<0)src.start(st);else if(off<CU.buf.duration)src.start(actx.currentTime,off);CUSRC=src}
+  pumpAudio()}
+/* 소리 장치가 아예 안 깨어나는 경우(아이폰 전화·다른 앱 소리 등): 손길 안에서 장치를 새로 만들고 게임 시계·노래 예약을 그대로 옮김 */
+function audioRebuild(){if(!HOLD)return;const oldAt=HOLD.at;try{if(actx)actx.close()}catch(_){}actx=null;master=null;sfx=null;try{freshMaster()}catch(_){return}const d=actx.currentTime-oldAt;HOLD.at=actx.currentTime;t0+=d;holdShift(d,0)}
 let FRZ=null;
-function frz(kind,t,o){if(FRZ||!actx)return;FRZ={kind,t,o};if(master){const n=actx.currentTime,gn=master.gain;gn.cancelScheduledValues(n);gn.setValueAtTime(gn.value,n);gn.linearRampToValueAtTime(0,n+.025)}setTimeout(()=>{if(FRZ&&actx)try{actx.suspend()}catch(_){}},35);
+function frz(kind,t,o){if(FRZ||!actx)return;FRZ={kind,t,o};holdOn();
   if(kind==='intro'){const st=TSTEPS[TUT.i],bx=document.getElementById('tbox');bx.innerHTML=`<b>${TX(st.intro[0])}</b><p>${TX(st.intro[1])}</p><small>${TX(MOB()?'화면을 누르면 계속':'클릭하면 계속')}</small>`;bx.hidden=false}}
-function unfrz(){if(!FRZ)return;FRZ=null;document.getElementById('tbox').hidden=true;if(!actx)return;try{actx.resume()}catch(_){}if(master){const n=actx.currentTime,gn=master.gain;gn.cancelScheduledValues(n);gn.setValueAtTime(0,n);gn.linearRampToValueAtTime(.7*VOL,n+.04)}}
-const frzKill=()=>{const was=FRZ;FRZ=null;const b=document.getElementById('tbox');if(b)b.hidden=true;if(was&&actx){try{actx.resume()}catch(_){}if(master){master.gain.cancelScheduledValues(0);master.gain.value=.7*VOL}}};
+function unfrz(){if(!FRZ)return;FRZ=null;document.getElementById('tbox').hidden=true;if(!actx)return;if(!PAUSED)holdOff()}
+const frzKill=()=>{FRZ=null;HOLD=null;const b=document.getElementById('tbox');if(b)b.hidden=true;if(master){try{master.gain.cancelScheduledValues(0);master.gain.value=.7*VOL}catch(_){}}};
 addEventListener('pointerdown',()=>{if(FRZ&&FRZ.kind==='intro')unfrz()},true);addEventListener('keydown',e=>{if(FRZ&&FRZ.kind==='intro'&&e.key!=='Escape')unfrz()},true);
 function audioWatch(){if(state!=='play'||PAUSED||FRZ||!actx){AW.c=-1;return}const c=actx.currentTime,p=performance.now();if(c!==AW.c){AW.c=c;AW.p=p;AW.k=0;return}
-  const st=p-AW.p;if(st>600&&AW.k===0){AW.k=1;try{actx.resume()}catch(_){}}else if(st>2000&&AW.k===1){AW.k=2;pauseGame()}}
+  const st=p-AW.p;if(st>600&&AW.k===0){AW.k=1;try{const q=actx.resume();if(q&&q.catch)q.catch(()=>{})}catch(_){}}else if(st>2000&&AW.k===1){AW.k=2;pauseGame();if(PAUSED)PAUSED.stall=1}}
 // 근본 원인(2026-12-11): 소리(=게임 시계)는 사용자 손길 안에서만 다시 켜짐(특히 아이폰). 예전엔 플레이·카드 화면에서만 깨워서
 // 타이틀에서 만든 소리가 계속 잠들어 있었고(켠 직후 소리 안 남), 레벨 시작은 0.65초 뒤 타이머 안에서 깨우려다 거절돼 시계가 멈췄음.
 // 이제 어느 화면이든 손길마다 깨우고, 첫 손길에 무음 한 번 재생해 아이폰 소리를 풀어 둠
@@ -2507,11 +2609,11 @@ const audioPoke=e=>{if(FRZ||PAUSED)return;
   if(e&&AACT[e.type]&&actx&&actx.state!=='running'&&state!=='play'){const n=performance.now();
     if(ARES&&n-ARES>400){try{actx.close()}catch(_){}actx=null;master=null;sfx=null;ARES=0}else if(!ARES)ARES=n}
   if(actx&&actx.state==='running')ARES=0;/* 아이폰(17+): 무음 스위치가 켜져 있어도 게임 소리가 나게 */try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(_){}if(!actx||!master){try{freshMaster()}catch(_){return}}
-  if(actx.state!=='running')try{const p=actx.resume();if(p&&p.catch)p.catch(()=>{})}catch(_){}
+  if(actx.state!=='running')try{const p=aRes();if(p&&p.catch)p.catch(()=>{})}catch(_){}
   // 무음 재생은 소리가 실제로 켜질 때까지 손길마다(휴대폰은 손 뗄 때만 허락하는 경우가 있음)
   if(!AUNL||actx.state!=='running'){try{const b=actx.createBuffer(1,1,22050),src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);src.start(0)}catch(_){}AUNL=actx.state==='running'}};
 ['pointerdown','pointerup','touchstart','touchend','mousedown','click','keydown'].forEach(ev=>addEventListener(ev,audioPoke,true));
-function pauseGame(){if(state!=='play'||PAUSED||!actx)return;PAUSED={};actx.suspend();if(held){held=false;keyHeld=null;stage.classList.remove('hold');px=py=0;charge=0;charged=false}
+function pauseGame(){if(state!=='play'||PAUSED||!actx)return;PAUSED={};holdOn();if(held){held=false;keyHeld=null;stage.classList.remove('hold');px=py=0;charge=0;charged=false}
   // 일시정지 v2(사용자 2026-12-12, 참고 화면에서 배운 원리): 큰 얇은 제목 하나, 고른 버튼만 꽉 찬 색, 숫자는 크게·이름표는 작게, 정보는 칸 하나로
   const n=cnt.p+cnt.g+cnt.m,acc=n?((cnt.p+cnt.g*.9)/n*100).toFixed(1):'-',L=LEVELS.find(l=>l.id===mode),prog=lastT?Math.max(0,Math.min(100,Math.round(now()/lastT*100))):0;
   panel.className='panel pzx';panel.innerHTML=`<h1 class="pzt">일시정지</h1><p class="pzs">${TUT?'튜토리얼'+(TUT.lvn?' · '+TUT.lvn:''):(L?L.n:'')}${PRAC?' · 연습':''}</p>
@@ -2525,21 +2627,21 @@ addEventListener('keydown',e=>{if(ov.hidden||!panel.classList.contains('rs2'))re
 addEventListener('keydown',e=>{if(!PAUSED||ov.hidden||!panel.classList.contains('pzx'))return;const B=[...panel.querySelectorAll('.pzb')],i=B.findIndex(b=>b.classList.contains('on'));
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();const j=(i+(e.key==='ArrowDown'?1:-1)+B.length)%B.length;B.forEach((b,k)=>b.classList.toggle('on',k===j));blip(620+j*60,.05,.05,'triangle')}
   else if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();B[Math.max(0,i)].click()}},true);
-function resumeGame(){if(!PAUSED)return;ov.hidden=true;PAUSED.cd=performance.now();/* 누른 순간(사용자 손길)에 소리를 한 번 깨워 둬야 휴대폰이 나중 재개를 허락함. 3·2·1 동안은 다시 멈춰 둠 */try{actx.resume().then(()=>{if(PAUSED)actx.suspend()}).catch(()=>{})}catch(_){}}
+function resumeGame(){if(!PAUSED)return;ov.hidden=true;PAUSED.cd=performance.now();/* 누른 순간(손길 안)에 소리 장치를 깨움. 3·2·1 동안은 시계만 붙잡혀 있음(HOLD). 한 번 멈춰서 일시정지됐던 거면 장치를 새로 만듦 */if(PAUSED.stall||!actx||actx.state==='closed')audioRebuild();else if(actx.state!=='running')try{const q=actx.resume();if(q&&q.catch)q.catch(()=>{})}catch(_){}}
 pauseBtn.addEventListener('click',e=>{e.stopPropagation();pauseGame()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
 // 앱(apk)이 뒤로 가거나 꺼질 때 네이티브 쪽에서 부름: 게임은 일시정지, 모든 소리 멈춤. 돌아오면 메뉴 소리만 다시(게임은 일시정지 창에서 계속하기)
 window.__appHide=()=>{try{pauseGame();if(actx&&actx.state==='running')actx.suspend()}catch(_){}};
-window.__appShow=()=>{try{if(actx&&!PAUSED&&state!=='play')actx.resume()}catch(_){}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&!PAUSED&&state!=='play'&&actx.state!=='running')try{actx.resume()}catch(_){}});
+window.__appShow=()=>{try{if(actx&&!PAUSED&&state!=='play')aRes()}catch(_){}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&!PAUSED&&state!=='play'&&actx.state!=='running')try{aRes()}catch(_){}});
 panel.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!PAUSED)return;const a=b.dataset.act;e.stopPropagation();
   if(a==='resume')resumeGame();
-  else if(a==='restart'){PAUSED=null;actx.resume();if(TUT){TUT.carded=true;tutStep()}else start(mode)}
-  else if(a==='pmenu'){const pr=lastT?now()/lastT:0;if(!TUT&&!PRAC&&pr>.3&&!b.dataset.sure){b.dataset.sure='1';b.textContent='한 번 더 누르면 나가요';blip(300,.1,.08,'triangle');return}PAUSED=null;actx.resume();showLevels()}},true);
+  else if(a==='restart'){PAUSED=null;HOLD=null;try{const q=actx.resume();if(q&&q.catch)q.catch(()=>{})}catch(_){}if(TUT){TUT.carded=true;tutStep()}else start(mode)}
+  else if(a==='pmenu'){const pr=lastT?now()/lastT:0;if(!TUT&&!PRAC&&pr>.3&&!b.dataset.sure){b.dataset.sure='1';b.textContent='한 번 더 누르면 나가요';blip(300,.1,.08,'triangle');return}PAUSED=null;HOLD=null;try{const q=actx.resume();if(q&&q.catch)q.catch(()=>{})}catch(_){}showLevels()}},true);
 /* ---------- 싱크 맞추기: 똑 소리에 맞춰 누르면 평균 차이로 싱크 자동 설정 ---------- */
 const fmtMs=v=>(v>0?'+':'')+v+'ms';
 function showSync(first){stopAll();state='card';ov.className='';panel.className='panel cfg';LS('pluck-synced','1');showSync.first=!!first;
-  panel.innerHTML=`<h2>싱크 맞추기</h2><p>소리에 맞춰 클릭(또는 아무 키). 처음 4번은 듣기, 다음 12번 따라 누르기.</p>
+  panel.innerHTML=`<h2>싱크 맞추기</h2><p>${MOB()?'소리에 맞춰 화면을 톡 쳐요':'소리에 맞춰 클릭(또는 아무 키)'}. 처음 4번은 듣기, 다음 12번 따라 누르기.</p>
   <div class="cal"><div class="cal-ball" id="calB"></div><div class="cal-dots" id="calD">${'<i></i>'.repeat(12)}</div><p class="cal-msg" id="calM">지금 싱크 ${fmtMs(syncMs)}</p></div>
   <div class="row"><button data-act="calgo">시작</button>${first?'':'<button class="ghost" style="color:#fff" data-act="cal0">0으로 되돌리기</button>'}<button class="ghost" style="color:#fff" data-act="title">${first?'건너뛰기':'돌아가기'}</button></div>`;
   ov.hidden=false;document.getElementById('keys').textContent=''}
@@ -2586,7 +2688,7 @@ async function startCu(){if(!CU||!CU.taps||!CU.taps.length){showCuMaker();return
   begin(cuChart(CU.taps),[],['L','Rt','T','B'],true,finish)}
 function showCuMaker(msg){stopAll();state='card';ov.className='';panel.className='panel cfg';const has=CU&&CU.data;
   panel.innerHTML=`<h2>내 노래로 만들기</h2>
-  <p>${has?`<b style="color:#ffb36b">♪ ${esc(CU.name)}</b><br>`:''}노래를 들으면서 벽이 올 순간에 클릭. 방향과 세기는 자동.</p>
+  <p>${has?`<b style="color:#8fd0ff">♪ ${esc(CU.name)}</b><br>`:''}${TX('노래를 들으면서 벽이 올 순간에 클릭. 방향과 세기는 자동.')}</p>
   <div class="cal"><div class="cal-ball" id="recB"></div><div class="rec-bar"><i id="recP"></i></div><p class="cal-msg" id="recM">${msg||(has?(CU.taps?'지금 채보: 벽 '+cuChart(CU.taps).length+'개':'준비됐어요. 녹음을 시작해 볼까요?'):'먼저 음악 파일을 골라 주세요')}</p></div>
   <div class="row" id="recRow">${has?`<button data-act="recgo">${CU.taps?'다시 녹음':'녹음 시작'}</button>`:''}${has&&CU.taps?'<button class="alt" data-act="cuplay">플레이</button>':''}<button ${has?'class="ghost" style="color:#fff"':''} data-act="cufile">${has?'다른 파일':'음악 파일 고르기'}</button><button class="ghost" style="color:#fff" data-act="levels">돌아가기</button></div>`;
   ov.hidden=false;document.getElementById('keys').textContent=''}
@@ -2603,7 +2705,7 @@ function recTap(){if(!REC||!REC.run)return;const s=actx.currentTime-(actx.output
   const m=panel.querySelector('#recM');if(m)m.textContent='벽 '+REC.taps.length+'개';const b=panel.querySelector('#recB');if(b)b.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:180})}
 function recEnd(){if(!REC)return;const R0=REC;REC=null;R0.run=0;try{R0.src.stop()}catch(_){}
   if(R0.taps.length<4){showCuMaker('너무 적게 눌렀어요. 4번 이상 눌러 주세요');return}
-  CU.taps=R0.taps;LS('pluck-best-cu','0');cuSave();showCuMaker('완성! 벽 '+cuChart(CU.taps).length+'개짜리 채보가 생겼어요');blip(784,.3,.1,'triangle');blip(1175,.4,.08,'triangle',.06)}
+  CU.taps=R0.taps;LS('pluck-best-cu','0');cuSave();showCuMaker('완성했어요. 벽 '+cuChart(CU.taps).length+'개짜리 채보가 생겼어요');blip(784,.3,.1,'triangle');blip(1175,.4,.08,'triangle',.06)}
 
 /* ---------- 볼 보관함: 티어로 모은 볼 고르기 ---------- */
 const orbHtml=(k,mini)=>`<span class="orb o-${k.id}${SPRD[k.id]?' pl':''}${mini?' mini':''}" style="${SPRD[k.id]?`--tex:url(${SPRD[k.id]});--tx:${(SPRX[k.id]||1)*100}%;`:''}--a:${k.g?k.g[0]:'#fff'};--b:${k.g?k.g[1]:'#f0f'};--c2:${k.g?k.g[2]:'#00f'}"></span>`;
@@ -2647,7 +2749,7 @@ function pvStart(){const cv=document.getElementById('pvc');if(!cv)return;
 // 비밀: 미리보기 볼을 위 -> 오른쪽 -> 아래 -> 왼쪽으로 튕기기를 두 바퀴(시계 방향으로 빙글빙글) 하면 모든 볼이 열림. 한 번 더 하면 원래대로
 function pvSecret(dir){const n=performance.now();if(n-(PV.sqT||0)>2500)PV.sq='';PV.sqT=n;PV.sq=((PV.sq||'')+dir).slice(-8);
   if(PV.sq!=='URDLURDL')return;PV.sq='';const on=LS('pluck-allskins')!=='1';LS('pluck-allskins',on?'1':'0');SKC=null;
-  const msg={t:n,txt:on?'비밀 해제! 모든 볼이 열렸어요':'비밀 잠금! 원래대로 돌아왔어요'};
+  const msg={t:n,txt:on?'비밀 해제. 모든 볼이 열렸어요':'비밀 잠금. 원래대로 돌아왔어요'};
   if(on){const w=PV.cv.clientWidth,h=PV.cv.clientHeight;for(let i=0;i<80;i++){const a=Math.random()*7,v=2+Math.random()*5;PV.P.push({x:w/2+PV.x,y:h/2+PV.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:1+Math.random()*.7,col:`hsl(${Math.random()*360|0},95%,65%)`,s:2+Math.random()*2.5})}
     [523,659,784,1047,1319].forEach((f,i)=>blip(f,.35,.09,'triangle',i*.07))}else blip(330,.3,.1,'square');
   showSkins();PV.msg=msg}
@@ -2724,9 +2826,9 @@ nextBtn.addEventListener('pointerdown',e=>e.stopPropagation());
 // 처음 켤 때 그래픽 저/고 물어보기(사용자 요청). 'pluck-gfx' 저장 전이면 한 번 물어봄
 function showGfxPick(){stopAll();state='card';ov.className='';panel.className='panel cfg devp';
   const lo='<svg viewBox="0 0 48 48" width="56" height="56"><circle cx="24" cy="24" r="11" fill="currentColor" opacity=".85"/></svg>',
-        hi='<svg viewBox="0 0 48 48" width="56" height="56"><defs><radialGradient id="gq"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffd36b"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient></defs><circle cx="24" cy="24" r="22" fill="url(#gq)"/><circle cx="24" cy="24" r="8" fill="#fff"/></svg>';
+        hi='<svg viewBox="0 0 48 48" width="56" height="56"><defs><radialGradient id="gq"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#8fd0ff"/><stop offset="1" stop-color="#8fd0ff" stop-opacity="0"/></radialGradient></defs><circle cx="24" cy="24" r="22" fill="url(#gq)"/><circle cx="24" cy="24" r="8" fill="#fff"/></svg>';
   panel.innerHTML=`<h2>그래픽은 어떻게 할까요?</h2><p>설정에서 바꿀 수 있어요.</p>
-  <div class="devpick"><button class="devb on" data-act="gfxpick" data-v="lo">${lo}<b>저</b><small>가볍고 부드럽게</small></button><button class="devb" data-act="gfxpick" data-v="hi">${hi}<b>고</b><small>실제 빛·반사로 화려하게</small></button></div>`;ov.hidden=false}
+  <div class="devpick"><button class="devb" data-act="gfxpick" data-v="lo">${lo}<b>저</b><small>가볍고 부드럽게</small></button><button class="devb on" data-act="gfxpick" data-v="hi">${hi}<b>고</b><small>실제 빛·반사로 화려하게</small></button></div>`;ov.hidden=false}
 function firstFlow(){if(LS('pluck-gfx')===null){showGfxPick();return}if(LS('pluck-synced')||LS('pluck-off')!==null){showTitle();showNews()}else showSync(true)}
 // 업데이트 소식(사용자 요청): 게임을 켰을 때 바뀐 점을 짧게 보여 주고, 닫으면 다음 업데이트(NEWS.v가 바뀔 때)까지 안 뜸.
 // 고칠 때마다 v와 목록을 새로 씀. 처음 하는 사람(튜토리얼 전)에게는 띄우지 않고 본 걸로 침. 이스터에그는 적지 않음
@@ -2734,10 +2836,10 @@ try{document.fonts&&['200 20px "Noto Sans KR"','800 20px "Noto Sans KR"'].forEac
 
 // 모드 안내(사용자 2026-12-11): tri-pluck·Vol-pluck이 처음 열렸을 때 한 번 짧은 설명
 const MODEI={1:['tri-pluck','실이 세 갈래로 뻗어 있고, 장애물도 세 방향에서 와요.',''],2:['Vol-pluck','화면 전체가 회전하는 최고 난이도 모드예요.','']};
-function modeIntro(){if(state!=='card'||document.querySelector('.news,.modei'))return;for(const r of [1,2]){if(LS('pluck-mi-'+r)==='1'||!rowIdx(r).length)continue;
+function modeIntro(){if(state!=='card'||document.querySelector('.news,.modei')||!panel.querySelector('.lvrow,.mlist'))return;for(const r of [1,2]){if(LS('pluck-mi-'+r)==='1'||!rowIdx(r).length)continue;
   LS('pluck-mi-'+r,'1');const M=MODEI[r],d=document.createElement('div');d.className='news modei';d.id='modei';d.innerHTML=`<div class="newsc glass mic" id="micx"><small>새 모드</small><b>${M[0]}</b><p>${M[1]}</p>${M[2]?`<p>${M[2]}</p>`:''}<div class="row"><button data-x="1">확인</button><button data-x="1" data-go="${r}" class="mig">바로 보기</button></div></div>`;
   document.body.appendChild(d);d.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b&&e.target!==d)return;d.classList.add('out');d.style.pointerEvents='none';setTimeout(()=>d.remove(),150);if(b&&b.dataset.go){const to=+b.dataset.go;if(MOB()){MTAB=to;showLevelsM()}else{const ar=rowIdx(to);LROW=to;CARP=null;selLv(LRMEM[to]!=null&&ar.includes(LRMEM[to])?LRMEM[to]:ar[0],true);layoutCar()}}setTimeout(modeIntro,300)});return}}
-const NEWS={v:'2026-12-14j',items:['휴대폰 레벨 선택 화면을 차분하게 정리했어요. 고른 레벨만 크게 보여요','레벨 그림을 새로 그렸어요. 그림만 봐도 레벨 특징을 알 수 있어요','불꽃·무지개·별빛·프리즘 볼도 새 그림으로 바뀌었어요','사파이어·자수정 볼이 실제 보석 그림으로 바뀌었어요','장애물 벽(흰 벽 포함)이 금속 막대 그림으로 바뀌었어요','실이 꼰 무명실, 핀이 놋쇠 핀으로 바뀌었어요','볼 보관함에서 유리 볼을 맞히기 쉽게 자리를 옮겼어요','화성·태양 볼이 유리 볼 그림으로 바뀌었어요','볼 보관함에서 내 볼이 더 크게 보여요']};
+const NEWS={v:'2026-12-14l',items:['일시정지 뒤 계속하기를 누르면 가끔 멈춘 채로 있던 문제를 고쳤어요','그래픽 기본값이 고(화려하게)로 바뀌었어요. 설정에서 바꿀 수 있어요','휴대폰 레벨 선택 화면을 차분하게 정리했어요. 고른 레벨만 크게 보여요','레벨 그림을 새로 그렸어요. 그림만 봐도 레벨 특징을 알 수 있어요']};
 function showNews(){if(LS('pluck-news')===NEWS.v)return;if(!LS('pluck-tut')){LS('pluck-news',NEWS.v);return}const st=document.getElementById('stage');if(!st||st.querySelector('.news,#newsDot')||state!=='menu')return;
   // 애플 원칙 '방해하지 않기'(사용자 2026-12-11): 가운데를 막지 않고 작은 버튼만. 누르면 열림
   const dot=document.createElement('button');dot.id='newsDot';dot.className='gbtn';dot.innerHTML='<i></i>바뀐 점';st.appendChild(dot);
