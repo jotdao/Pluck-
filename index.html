@@ -974,6 +974,15 @@ button.sm.on{box-shadow:none!important}
 :root[data-dev=m] #ov #panel.rs2 .r2card::before,:root[data-dev=m] #ov .panel.glass::before,:root[data-dev=m] .newsc::before{corner-shape:squircle}
 }
 :root[data-dev=m]:not([data-theme=light]) #ov .panel[class="panel"]{background:rgba(16,22,48,.9)!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
+/* 시트 네 모서리 모두 같은 곡률(사용자 2026-12-14 "아래에도, 네 모서리가 비슷하게"). 아래 곡선에 플레이 버튼이 닿지 않게 아래 여백 조금 늘림 */
+#ov .panel.mlv .msheet{border-radius:62px!important}
+:root:not([data-theme=light]) #ov .panel.mlv .msheet{border-bottom:1px solid rgba(160,210,255,.16)!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+@supports (corner-shape:squircle){#ov .panel.mlv .msheet,#ov .panel.mlv .msheet::before{border-radius:100px!important}}
+/* 플레이 버튼 배치(사용자 2026-12-14 "아래 곡률에 맞춰 다시"): 시트 곡선과 나란하게(안쪽 반지름 = 바깥 − 여백) 버튼 끝을 완전히 둥글게,
+   옆 여백 = 아래 여백(22px)이라 버튼과 곡선 사이 틈이 고르게. 연습·튜토리얼도 같은 모양 */
+#ov .panel.mlv #msheet button.pgo,#ov .panel.mlv #msheet button.pchip{border-radius:999px!important;corner-shape:round!important}
+#ov .panel.mlv #msheet button.pgo{min-height:56px!important}
+:root:not([data-theme=light]) #ov .panel.mlv .msheet{padding:26px 22px calc(22px + env(safe-area-inset-bottom))!important}
 </style>
 </head>
 <body>
