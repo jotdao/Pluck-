@@ -909,6 +909,10 @@ button.sm.on{box-shadow:none!important}
 #ov .panel.mlv .mlist .mrow:not(.on){border-radius:40px!important}
 #ov .panel.mlv .mlist .mrow.on .mth,#ov .panel.mlv .mlist .mrow.on .mth svg{border-radius:32px!important}
 }
+/* 시트 위 모서리 = 아이폰 17(일반형) 화면 모서리(사용자 2026-12-14 "윗쪽만"). 화면 모서리는 반지름 62pt짜리 애플 연속 곡선이라
+   곡선이 모서리에서 약 1.5배(95pt) 거리부터 시작함. CSS squircle로 같은 모양이 되게 반지름 100px, 안 되는 기기는 둥근 62px */
+#ov .panel.mlv .msheet{border-radius:62px 62px 0 0!important}
+@supports (corner-shape:squircle){#ov .panel.mlv .msheet,#ov .panel.mlv .msheet::before{border-radius:100px 100px 0 0!important}}
 </style>
 </head>
 <body>
