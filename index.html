@@ -1782,8 +1782,8 @@ function draw(){pumpAudio();
   g.globalAlpha=1;
   // 타이틀: 볼로 맞히는 과녁 (아래 = 플레이, 왼쪽 = 싱크, 오른쪽 = 설정)
   if(state==='menu'&&TITLE){
-    const pill=(id,x,y,w,h,txt,fs,col)=>{(TITLE.rc||(TITLE.rc={}))[id]=[x-w/2,y-h/2,w,h];const kk=TITLE.kick[id];let ox2=0,oy2=0,rot=0,sq=1;if(kk){const a=(performance.now()-kk.t0)/1000,e=Math.exp(-a*5)*Math.cos(a*22);ox2=kk.dx*30*e;oy2=kk.dy*30*e;rot=(kk.dx||kk.dy)*.12*e;sq=1+.25*Math.exp(-a*7)}
-      g.save();g.translate(x+ox2,y+oy2);g.rotate(rot);kk&&kk.dy?g.scale(sq,1/sq):g.scale(1/sq,sq);
+    const pill=(id,x,y,w,h,txt,fs,col)=>{(TITLE.rc||(TITLE.rc={}))[id]=[x-w/2,y-h/2,w,h];const kk=TITLE.kick[id];let ox2=0,oy2=0,rot=0,sq=1;if(kk){const a=(performance.now()-kk.t0)/1000,e=Math.exp(-a*5)*Math.cos(a*22);ox2=kk.dx*6*e;oy2=kk.dy*6*e;rot=(kk.dx||kk.dy)*.2*e;sq=1}
+      /* 못에 박힌 판(사용자 2026-12-14): 맞으면 못을 축으로 흔들림 */const NI=id==='play'?10:14,pv=id==='play'?[0,-h/2+NI]:id==='sync'?[w/2-NI,0]:[-w/2+NI,0];g.save();g.translate(x+ox2,y+oy2);g.translate(pv[0],pv[1]);g.rotate(rot);g.translate(-pv[0],-pv[1]);
       /* 버튼(사용자 2026-12-11): 플레이·맞은 버튼은 금→코랄 채움, 나머지는 어두운 유리 + 금→코랄 테두리. 글꼴 Noto Sans KR 800 */const hot=id==='play'||TITLE.hit===id;let rr=Math.min(14,h/2);
       /* 볼·실과 같은 세계의 버튼(2026-12-14 친구 피드백, game-ui-polish): 그라데이션·번짐 없이 단색 판 + 아래 두께(판 옆면) + 놋쇠 테두리.
          채움 = 실 색 판(#ece2cf), 나머지 = 남색 판 + 놋쇠 테두리. 모서리 12 하나. 맞으면 판이 두께만큼 눌렸다 올라옴 */
@@ -1792,8 +1792,8 @@ function draw(){pumpAudio();
       g.beginPath();g.roundRect(-w/2,-h/2+LIP,w,h,rr);g.shadowColor=LIGHT?'rgba(80,60,30,.28)':'rgba(0,0,0,.55)';g.shadowBlur=6;g.shadowOffsetY=3;g.fillStyle=side;g.fill();g.shadowBlur=0;g.shadowOffsetY=0;
       g.translate(0,dn);g.beginPath();g.roundRect(-w/2,-h/2,w,h,rr);g.fillStyle=face;g.fill();
       g.lineWidth=hot?1:1.5;g.strokeStyle=edge;g.stroke();
-      g.fillStyle=hot?'#16213d':LIGHT?'#3b2f1e':'#ece2cf';g.font='800 '+Math.round(h*(hot?.46:.42))+'px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,1);g.shadowBlur=0;g.textBaseline='alphabetic';g.restore()};
-    const PH=62,PY=by+RR-PH/2+6,SW=Math.min(118,W*.25),SHh=52,SX=Math.min(RX,W/2-SW+6)+SW/2-12;
+      g.fillStyle=hot?'#16213d':LIGHT?'#3b2f1e':'#ece2cf';g.font='800 '+Math.round(h*(hot?.46:.42))+'px "Noto Sans KR", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,id==='play'?0:id==='sync'?-9:9,id==='play'?8:1);g.shadowBlur=0;g.textBaseline='alphabetic';g.restore()};
+    const PH=68,PY=by+RR-PH/2+6,SW=Math.min(128,W*.27),SHh=52,SX=Math.min(RX,W/2-SW+6)+SW/2-12;
     pill('play',cx,PY+PH/2,190,PH,'플레이',30,'#ff5a4e');pill('sync',cx-SX,by,SW,SHh,'싱크',24,'#7cc8ff');pill('set',cx+SX,by,SW,SHh,'설정',24,'#7fd1b0');
     // 버튼을 마우스로 누르려 하면 그때 알려 주기
     const tp=TITLE.tip;if(tp&&!TITLE.hit){const a=(performance.now()-tp.t0)/1000;if(a>3)TITLE.tip=null;else{
@@ -1805,7 +1805,7 @@ function draw(){pumpAudio();
       const L=60+20*Math.sin(a*8),ex=bX+D[0]*L,ey=bY+D[1]*L;g.strokeStyle='#ffd36b';g.lineWidth=4;g.setLineDash([7,5]);g.beginPath();g.moveTo(bX+D[0]*24,bY+D[1]*24);g.lineTo(ex,ey);g.stroke();g.setLineDash([]);
       g.beginPath();g.moveTo(ex+D[0]*16,ey+D[1]*16);g.lineTo(ex-D[1]*12,ey+D[0]*12);g.lineTo(ex+D[1]*12,ey-D[0]*12);g.closePath();g.fillStyle='#ffd36b';g.fill();g.globalAlpha=1}}
     const lg=document.getElementById('logo');if(lg){const mb=Math.round(2*RR+90)+'px';if(lg.style.marginBottom!==mb)lg.style.marginBottom=mb}
-    const lr0=lg&&lg.getBoundingClientRect(),sr0=stage.getBoundingClientRect();TITLE.geo={sx:SX-SW/2,py:PY,lb:lr0?Math.min(by-30,lr0.bottom-sr0.top-14):by-RR};
+    const lr0=lg&&lg.getBoundingClientRect(),sr0=stage.getBoundingClientRect();TITLE.geo={sx:SX-SW/2+14,py:PY+10,lb:lr0?Math.min(by-30,lr0.bottom-sr0.top-14):by-RR};
     /* 로고 맞힘(사용자 2026-12-12 "때리는 느낌이 반 박자 늦음"): 예전엔 판정용 볼 위치(눈에 보이는 볼보다 느림)와 로고 상자 아래끝으로 봐서 늦었음.
        이제 눈에 보이는 볼(vbX/vbY)이 로고 밑 실(글자 바닥선)에 닿는 순간 */
     if(lg&&flY&&!TITLE.lh){const lr=lr0,sr=sr0,fs=TITLE.lfs||(TITLE.lfs=parseFloat(getComputedStyle(lg).fontSize)||120),lb=lr.top-sr.top+fs*.975;
@@ -1826,7 +1826,7 @@ function draw(){pumpAudio();
   vib=Math.max(0,vib-.03);const tt=performance.now()/1000;
   for(const [x,y] of pins){const q=[[x,y]],kb=BROKEN?.38:1,dx=(vbX-x)*kb,dy=(vbY-y)*kb+(BROKEN?28:0),len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
     for(let k=1;k<=20;k++){const u=k/20,o=Math.sin(Math.PI*u)*Math.sin(tt*55)*vib*9;q.push([x+dx*u+nx*o,y+dy*u+ny*o])}ropeStroke(g,q,3.4)}
-  for(const [x,y] of pins)pinDraw(g,x,y,9+pulse*3);
+  for(const [x,y] of pins){if(state==='menu'&&TITLE){g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=3;g.shadowOffsetY=2;pinDraw(g,x,y,10);g.restore()}else pinDraw(g,x,y,9+pulse*3)}
   const SK=curSkin(),SG=skinCols(SK);if(SK.id==='star'&&Math.random()<.35)starSpark(parts,vbX,vbY);
   pop=Math.max(0,pop-.07);
   // 지나간 자리에 자국(스키드 마크): 특수 볼은 화려하게, 일반 볼은 가늘게
