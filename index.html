@@ -941,6 +941,19 @@ button.sm.on{box-shadow:none!important}
 #ov .panel.mlv .mlist .mrow,#ov .panel.mlv .mlist .mrow.on,#ov .panel.mlv .mlist .mrow:not(.on){border-radius:33px!important}
 #ov .panel.mlv .mlist .mrow .mth,#ov .panel.mlv .mlist .mrow .mth svg,#ov .panel.mlv .mlist .mrow.on .mth,#ov .panel.mlv .mlist .mrow.on .mth svg{border-radius:21px!important}
 }
+/* 번호 딱지 완전히 뺌(사용자 2026-12-14 "여전히 숫자 딱지, 깨져 있음"): 모든 줄에서 그림 귀퉁이 딱지 없애고, 안 고른 줄은 점 앞에 작은 "N단계" 글자.
+   P/S 도는 테두리는 줄 모서리와 같은 곡선(바깥 2px 만큼 더 큰 반지름). 시트 버튼은 플레이·연습·튜토리얼 모두 같은 반지름 */
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mth .stepn{display:none!important}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mstp{display:inline;order:1;font:500 11px/1 "Noto Sans KR",sans-serif;font-style:normal;color:#6f7a92;letter-spacing:.5px}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mtx b{order:0}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mdots{order:2}
+:root:not([data-theme=light]) #ov .panel.mlv .mlist .mrow:not(.on) .mtx small{order:3}
+#ov .panel.mlv .mlist .mrow.pf::after,#ov .panel.mlv .mlist .mrow.gs::after{border-radius:24px!important}
+#ov .panel.mlv #msheet button.pgo,#ov .panel.mlv #msheet button.pchip{border-radius:20px!important}
+@supports (corner-shape:squircle){
+#ov .panel.mlv .mlist .mrow.pf::after,#ov .panel.mlv .mlist .mrow.gs::after{border-radius:35px!important;corner-shape:squircle}
+#ov .panel.mlv #msheet button.pgo,#ov .panel.mlv #msheet button.pchip{border-radius:30px!important}
+}
 </style>
 </head>
 <body>
