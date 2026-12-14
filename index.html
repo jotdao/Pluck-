@@ -913,6 +913,34 @@ button.sm.on{box-shadow:none!important}
    곡선이 모서리에서 약 1.5배(95pt) 거리부터 시작함. CSS squircle로 같은 모양이 되게 반지름 100px, 안 되는 기기는 둥근 62px */
 #ov .panel.mlv .msheet{border-radius:62px 62px 0 0!important}
 @supports (corner-shape:squircle){#ov .panel.mlv .msheet,#ov .panel.mlv .msheet::before{border-radius:100px 100px 0 0!important}}
+/* 시트 모서리·배치 정리(사용자 2026-12-14 "모서리 다 깨짐, 글자 배치 어색, 플레이 버튼 곡률 작음").
+   원인: 사용자 기기는 squircle을 아직 못 그려서 기본 둥근 모서리로 나오는데, 위쪽만 있는 테두리(border-top)+안쪽 빛줄이 곡선에서 가늘어지며 끊겨 보임.
+   → 테두리는 한 줄 실선(위·좌·우)으로, 겹치는 그라데이션 테두리·빛줄 뺌. squircle 없는 기기 반지름도 따로 크게.
+   안쪽 요소는 바깥 곡선과 나란하게(안쪽 반지름 = 바깥 − 여백), 글자는 곡선에 닿지 않게 위·옆 여백을 넉넉히 */
+:root:not([data-theme=light]) #ov .panel.mlv .msheet{border:1px solid rgba(160,210,255,.16)!important;border-bottom:0!important;box-shadow:0 -12px 32px rgba(0,0,0,.45)!important;padding:26px 22px calc(16px + env(safe-area-inset-bottom))!important;gap:12px!important}
+:root:not([data-theme=light]) #ov .panel.mlv .msheet::before{display:none}
+#ov .panel.mlv .msheet .ms2h{padding:0 4px 12px!important}
+#ov .panel.mlv #msheet button.pgo{border-radius:25px!important;min-height:52px!important}
+#ov .panel.mlv #msheet button.pchip{border-radius:23px!important}
+#ov .panel.mlv #msheet .tg{border-radius:16px!important}
+#ov .panel.mlv .mlist .mrow{border-radius:22px!important}
+#ov .panel.mlv .mlist .mrow.on{border-radius:30px!important}
+#ov .panel.mlv .mlist .mrow.on .mth,#ov .panel.mlv .mlist .mrow.on .mth svg{border-radius:20px!important}
+@supports (corner-shape:squircle){
+#ov .panel.mlv #msheet button.pgo{border-radius:40px!important}
+#ov .panel.mlv #msheet button.pchip{border-radius:36px!important}
+#ov .panel.mlv #msheet .tg{border-radius:24px!important}
+#ov .panel.mlv .mlist .mrow:not(.on){border-radius:40px!important}
+#ov .panel.mlv .mlist .mrow.on{border-radius:48px!important}
+#ov .panel.mlv .mlist .mrow.on .mth,#ov .panel.mlv .mlist .mrow.on .mth svg{border-radius:32px!important}
+}
+/* 줄 모서리는 고른 줄·안 고른 줄 같은 반지름(사용자 2026-12-14 "크기만 바뀌고 곡률은 그대로") */
+#ov .panel.mlv .mlist .mrow,#ov .panel.mlv .mlist .mrow.on,#ov .panel.mlv .mlist .mrow:not(.on){border-radius:22px!important}
+#ov .panel.mlv .mlist .mrow .mth,#ov .panel.mlv .mlist .mrow .mth svg,#ov .panel.mlv .mlist .mrow.on .mth,#ov .panel.mlv .mlist .mrow.on .mth svg{border-radius:14px!important}
+@supports (corner-shape:squircle){
+#ov .panel.mlv .mlist .mrow,#ov .panel.mlv .mlist .mrow.on,#ov .panel.mlv .mlist .mrow:not(.on){border-radius:33px!important}
+#ov .panel.mlv .mlist .mrow .mth,#ov .panel.mlv .mlist .mrow .mth svg,#ov .panel.mlv .mlist .mrow.on .mth,#ov .panel.mlv .mlist .mrow.on .mth svg{border-radius:21px!important}
+}
 </style>
 </head>
 <body>
