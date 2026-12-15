@@ -137,7 +137,7 @@ const UI = {
     paperAll($('.info'));
   },
   begin(L, opt = {}) {
-    show(null); preload([L.stage.bg, L.stage.anchor, ...Object.values(L.stage.leaf), 'D7_stand', 'D7_swing', 'D7_curl', 'D3_baby1', 'D3_baby3', ...LIGHT, ...HEAVY]).then(() => startLevel(L, opt));
+    show(null); preload([pxName(L.stage.bg) || L.stage.bg, L.stage.anchor, ...Object.values(L.stage.leaf), 'D7_stand', 'D7_swing', 'D7_curl', 'D3_baby1', 'D3_baby3', ...LIGHT, ...HEAVY]).then(() => startLevel(L, opt));
   },
 
   // ---------- 게임 중 ----------

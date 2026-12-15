@@ -158,7 +158,12 @@ function drawImg(n, x, y, w, rot = 0, a = 1, flip = false) {
   g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= a; g.translate(x, y); if (rot) g.rotate(rot); if (flip) g.scale(-1, 1);
   g.drawImage(src, -w / 2, -h / 2, w, h); g.restore();
 }
+// 직접 그린 픽셀 배경(휴대폰 세로 / 컴퓨터 가로)
+const PXBG = new Set(['C1_home', 'A1_orchard', 'A3_shops', 'A5_rain_alley', 'A4_bridge']);
+function pxName(n) { return PXBG.has(n) ? `px_${n}_${innerWidth > innerHeight ? 'pc' : 'm'}` : null; }
 function cover(n) {
+  const pn = pxName(n), pi = pn && img(pn);
+  if (pi && pi.naturalWidth) { const s = Math.max(W / pi.naturalWidth, H / pi.naturalHeight), w = pi.naturalWidth * s, h = pi.naturalHeight * s; g.save(); g.imageSmoothingEnabled = false; g.drawImage(pi, (W - w) / 2, (H - h) / 2, w, h); g.restore(); return; }
   const pb = pixCover(n, W, H);
   if (pb) { g.save(); g.imageSmoothingEnabled = false; g.drawImage(pb.cv, pb.x, pb.y, pb.w, pb.h); g.restore(); return; }
   const i = img(n); if (!i.naturalWidth) { g.fillStyle = '#e8dcc4'; g.fillRect(0, 0, W, H); return; }
