@@ -32,7 +32,7 @@ function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
 const UI = {
   sel: null, stage: 1,
   // ---------- 타이틀 ----------
-  title() { show('title'); setAcc('#d98a3d'); G.on = false; SONG.stop(); preload(['B_title']).then(() => { $('#title').style.backgroundImage = pixURL('B_title'); }); },
+  title() { show('title'); setAcc('#d98a3d'); G.on = false; SONG.stop(); $('#title').style.backgroundImage = 'url(art/px_title.png)'; },
 
   // ---------- 도입부 9컷 ----------
   CUTS: [
