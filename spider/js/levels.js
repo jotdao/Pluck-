@@ -34,19 +34,19 @@ const LEVELS = [
   { id: '1-4', st: 1, name: '처음 울린 내 줄', what: '1장 마지막. 쉬지 않고 이어져요.', bpm: 80, sec: 55, sp: [2, 2, 2, 2], pick: () => ({ kind: 'band', dir: 1, str: 'one' }) },
   { id: '2-1', st: 2, name: '반대쪽도', what: '잎이 아래에서도 솟아올라요.', bpm: 76, sec: 45, sp: [4, 4, 2, 4], pick: (i, r) => ({ kind: 'band', dir: i < 2 ? -1 : RD(r), str: 'one' }),
     tips: [{ at: n => n.dir < 0, t: '[4강] 마음은 <b>아래서 솟아오를</b> 때도 있죠. 그땐 줄을 <b>위로</b> 당겼다가 놓아서 <b>아래로</b> 콩~', me: '…반대로도, 콩.' }] },
-  { id: '2-2', st: 2, name: '살살, 힘껏', what: '잎 높이가 달라져요. 가까우면 살짝, 멀면 끝까지.', bpm: 76, sec: 50, sp: [4, 4, 4, 4], pick: (i) => ({ kind: 'band', dir: 1, str: i % 4 < 2 ? 'w' : 's' }),
-    tips: [{ at: n => n.str === 'w', t: '[5강] 가까이 오는 건 <b>살짝만</b> 당겨서 가볍게 콩. 옆 막대에 세기가 보여요~', me: '…살짝.' },
-      { at: n => n.str === 's', t: '높이 떠 있는 건 <b>끝까지 힘껏</b> 당겨야 닿아요. 머뭇거리면 못 닿아요♥', me: '…끝까지.' }] },
+  { id: '2-2', st: 2, name: '살살, 힘껏', what: '가벼운 잎은 살짝, 무거운 물건은 끝까지.', bpm: 76, sec: 50, sp: [4, 4, 4, 4], pick: (i) => ({ kind: 'band', dir: 1, str: i % 4 < 2 ? 'w' : 's' }),
+    tips: [{ at: n => n.str === 'w', t: '[5강] 팔랑팔랑 <b>가벼운 잎</b>은 <b>살짝만</b> 당겨서 톡 콩. 세게 치면 너무 튀어 올라 빗나가요. 옆 막대에 세기가 보여요~', me: '…살짝.' },
+      { at: n => n.str === 's', t: '열쇠, 병뚜껑처럼 뚝 떨어지는 <b>무거운 물건</b>은 <b>끝까지 힘껏</b>! 살짝으론 꿈쩍도 안 해요♥', me: '…끝까지.' }] },
   { id: '2-3', st: 2, name: '번갈아', what: '살살과 힘껏이 번갈아 와요.', bpm: 80, sec: 50, sp: [4, 2, 2, 4], pick: (i, r) => ({ kind: 'band', dir: i < 6 ? 1 : RD(r), str: i % 2 ? 's' : 'w' }),
-    tips: [{ at: (n, p) => p && n.dir !== p.dir, t: '[6강] 이제 <b>위에서도 아래서도</b> 와요. 어디서 오는지 먼저 보고, 높이 보고, 콩!', me: '…위, 아래, 가까이, 멀리.' }] },
+    tips: [{ at: (n, p) => p && n.dir !== p.dir, t: '[6강] 이제 <b>위에서도 아래서도</b> 와요. 어디서 오는지 보고, 가벼운지 무거운지 보고, 콩!', me: '…위, 아래, 가까이, 멀리.' }] },
   { id: '2-4', st: 2, name: '서리 마당', what: '방향도 세기도 섞여요.', bpm: 84, sec: 60, sp: [2, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }) },
   { id: '3-1', st: 3, name: '가만히', what: '하얀 솜털은 박치기하지 말고 그냥 보내기.', bpm: 80, sec: 45, sp: [4, 4, 4, 4], pick: (i, r) => i % 2 ? { kind: 'stay' } : { kind: 'band', dir: RD(r), str: RS(r) },
     tips: [{ at: n => n.kind === 'stay', t: '[7강] <b>하얀 솜털</b>은 건드리면 흩어져요. 그냥 스쳐 가게 두는 것도 매력이에요. <b>아무것도 안 하면</b> 완벽~', me: '…가만히는 자신 있다. 2년 했으니까.' }] },
-  { id: '3-2', st: 3, name: '아무렇게나', what: '큰 잎은 살살이든 힘껏이든 박치기만 하면 OK.', bpm: 84, sec: 45, sp: [4, 4, 4, 4], pick: (i, r) => i % 2 ? { kind: 'any' } : { kind: 'band', dir: RD(r), str: RS(r) },
-    tips: [{ at: n => n.kind === 'any', t: '[8강] <b>커다란 잎</b>은 넉넉해서 살살이든 힘껏이든 <b>위로 콩</b>만 하면 OK. 힘 빼고~', me: '…아무렇게나가 제일 어렵다.' }] },
+  { id: '3-2', st: 3, name: '아무렇게나', what: '커다란 잎은 살짝이든 끝까지든 둘 다 맞아요.', bpm: 84, sec: 45, sp: [4, 4, 4, 4], pick: (i, r) => i % 2 ? { kind: 'any' } : { kind: 'band', dir: RD(r), str: RS(r) },
+    tips: [{ at: n => n.kind === 'any', t: '[8강] 이 <b>커다란 잎</b>은 넓적해서 <b>살짝 당겨도, 끝까지 당겨도</b> 둘 다 맞아요. 세기는 신경 쓰지 말고 아래로 당겼다 놓기만 하면 OK~', me: '…아무렇게나가 제일 어렵다.' }] },
   { id: '3-3', st: 3, name: '옛 상가 처마', what: '지금까지 배운 것 전부.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], pick: (i, r) => { const x = r(); return x < .15 ? { kind: 'stay' } : x < .27 ? { kind: 'any' } : { kind: 'band', dir: RD(r), str: RS(r) }; } },
-  { id: '4-1', st: 4, name: '첫 빗방울', what: '물방울이 떨어지면 흔들어 털기.', bpm: 80, sec: 45, sp: [4, 4, 4, 4], drops: [0.28, 0.52, 0.76], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
-    tips: [{ at: n => n.kind === 'drop', early: 3.4, t: '[9강] 비 오는 날엔 줄에 <b>물방울</b>이 맺혀요. 젖은 줄은 안 울려요! 잡은 채로 <b>위아래 흔들흔들</b> 털다가 <b>파란 동그라미가 닫힐 때</b> 놓기~', me: '…흔들흔들, 톡.' }] },
+  { id: '4-1', st: 4, coach: true, name: '첫 빗방울', what: '물방울이 떨어지면 흔들어 털기.', bpm: 80, sec: 45, sp: [4, 4, 4, 4], drops: [0.28, 0.52, 0.76], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
+    tips: [{ at: n => n.kind === 'drop', early: 3.4, t: '[9강] 비가 오면 줄에 <b>물방울</b>이 맺혀서 가운데로 모여요. 젖은 줄은 무거워서 안 울려요. 화면이 <b>젖어 보이면</b> 털 차례! ① 줄을 <b>꾹 잡고</b> ② 잡은 채로 <b>위아래로 흔들흔들</b> ③ <b>파란 고리가 닫힐 때</b> 놓으면 촤악~ 처음 한 번은 같이 해 봐요', me: '…흔들흔들, 톡.' }] },
   { id: '4-2', st: 4, name: '비 오는 골목', what: '물방울과 잎이 섞여요.', bpm: 84, sec: 55, sp: [2, 2, 2, 2], drops: [0.18, 0.34, 0.5, 0.66, 0.82], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: r() < .7 ? 'w' : 's' }) },
   { id: '4-3', st: 4, name: '낙숫물', what: '톡톡 떨어지는 낙숫물은 박자마다 살짝.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], drops: [0.3, 0.62], drip: [[0.4, 0.5], [0.72, 0.86]], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
     tips: [{ at: n => n.kind === 'drip', early: 2.2, t: '[10강] 처마 <b>낙숫물</b>은 가벼워서 흔들 필요 없어요. 박자마다 <b>살짝 톡</b>!', me: '…톡, 톡.' }] },
@@ -89,6 +89,7 @@ function buildChart(L) {
   notes.forEach(n => {
     n.state = 0; // 0 대기, 1 성공, 2 실패
     if (n.kind === 'rescue') { const a = n.str === 's' ? HEAVY : LIGHT; n.item = a[Math.floor(r() * a.length)]; }
+    if (n.kind === 'band' && n.str === 's') n.item = HEAVY[Math.floor(r() * HEAVY.length)]; // 힘껏 = 무거운 물건, 살살 = 가벼운 잎
   });
   return { notes, total };
 }
