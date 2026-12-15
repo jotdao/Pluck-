@@ -26,7 +26,7 @@ const LIGHT = ['D9_paperclip', 'D9_button', 'D9_eraser', 'D9_earbud', 'D9_yarn',
 const HEAVY = ['D9_key', 'D9_bottlecap', 'D9_herbarium', 'D4_battery', 'D5_spoon'];
 const LEVELS = [
   { id: '1-1', st: 1, name: '연습 1일째', what: '떨어지는 잎을 거미 박치기로 뻥.', bpm: 70, sec: 40, sp: [4, 4, 4, 4], pick: () => ({ kind: 'band', dir: 1, str: 'one' }),
-    tips: [{ at: n => true, t: '[1강] 고백은 박치기예요♥ 마음에 걸리는 게 <b>위에서 떨어지면</b>, 줄을 <b>아래로 쭉</b> 당겨 두고 <b>점선 동그라미가 딱 맞게 줄어들 때</b> 놓기. 튀어 올라 <b>콩</b> 들이받으면 상대가 날 돌아봐요~', me: '…아래로 당겨서, 콩.' }] },
+    tips: [{ at: n => true, t: '[1강] 고백은 박치기예요♥ 마음에 걸리는 게 <b>위에서 떨어지면</b>, 줄을 <b>아래로 쭉</b> 당겨 두고 줄어드는 <b>점선 고리가 노란 동그라미에 딱 겹칠 때</b> 놓기. 튀어 올라 <b>콩</b> 들이받으면 상대가 날 돌아봐요~', me: '…아래로 당겨서, 콩.' }] },
   { id: '1-2', st: 1, name: '조금 더 자주', what: '중간부터 잎이 두 배로 자주 와요.', bpm: 70, sec: 45, sp: [4, 2, 2, 4], pick: () => ({ kind: 'band', dir: 1, str: 'one' }),
     tips: [{ at: (n, p) => p && n.b - p.b === 2, t: '[2강] 밀당은 템포! 이제 <b>2박마다</b> 떨어져요. 콩 하고 내려오자마자 <b>바로 다시 당겨 두기</b>~', me: '…쉴 틈이 없다.' }] },
   { id: '1-3', st: 1, name: '박자 타기', what: '조금 빨라져요. 노래에 몸을 맡기기.', bpm: 76, sec: 50, sp: [2, 2, 2, 2], pick: () => ({ kind: 'band', dir: 1, str: 'one' }),
@@ -51,9 +51,9 @@ const LEVELS = [
   { id: '4-3', st: 4, name: '낙숫물', what: '톡톡 떨어지는 낙숫물은 박자마다 살짝.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], drops: [0.3, 0.62], drip: [[0.4, 0.5], [0.72, 0.86]], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
     tips: [{ at: n => n.kind === 'drip', early: 2.2, t: '[10강] 처마 <b>낙숫물</b>은 가벼워서 흔들 필요 없어요. 박자마다 <b>살짝 톡</b>!', me: '…톡, 톡.' }] },
   { id: '5-1', st: 5, name: '첫 관객', what: '하늘에서 떨어지는 물건을 박치기로 쳐내요.', bpm: 84, sec: 50, sp: [2, 2, 2, 2], pick: (i, r) => i % 5 === 4 ? { kind: 'band', dir: RD(r), str: 'w' } : { kind: 'rescue', dir: 1, str: 'w' },
-    tips: [{ at: n => n.kind === 'rescue', early: 3.2, t: '[11강] 줄 위에 <b>꼬마들</b>이 놀러 왔어요! 머리 위로 <b>옛날 물건</b>이 떨어지면 콩 쳐내 주기. 가벼운 건 <b>살짝</b>이면 충분해요♥', me: '…지켜 줄게.' }] },
+    tips: [{ at: n => n.kind === 'rescue', early: 3.6, t: '[11강] 줄 위에 <b>꼬마들</b>이 놀러 왔어요! 머리 위로 <b>옛날 물건</b>이 떨어지면 콩 쳐내 주기. 가벼운 건 <b>살짝</b>이면 충분해요♥', me: '…지켜 줄게.' }] },
   { id: '5-2', st: 5, name: '등원 도우미', what: '무거운 물건도 떨어져요.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], pick: (i, r) => r() < .6 ? { kind: 'rescue', dir: 1, str: i < 2 ? 's' : RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
-    tips: [{ at: n => n.kind === 'rescue' && n.str === 's', early: 3.2, t: '열쇠, 병뚜껑 같은 <b>무거운 물건</b>은 살짝으론 안 날아가요. <b>끝까지 힘껏</b> 콩!', me: '…무거운 건, 힘껏.' }] },
+    tips: [{ at: n => n.kind === 'rescue' && n.str === 's', early: 3.6, t: '열쇠, 병뚜껑 같은 <b>무거운 물건</b>은 살짝으론 안 날아가요. <b>끝까지 힘껏</b> 콩!', me: '…무거운 건, 힘껏.' }] },
   { id: '5-3', st: 5, name: '가장 넓은 무대', what: '지금까지 전부. 마지막엔 1박 구간도.', bpm: 92, sec: 75, sp: [2, 2, 1, 2], boss: true, drops: [0.22, 0.5], pick: (i, r) => { const x = r(); return x < .1 ? { kind: 'stay' } : x < .2 ? { kind: 'any' } : x < .5 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) }; },
     tips: [{ at: (n, p) => p && n.b - p.b === 1, t: '[마지막 강] 여기부터 <b>1박</b>씩 몰아쳐요. 지금까지 배운 거 다 꺼내기. 당신 줄, 이제 충분히 울려요♥', me: '…할 수 있다.' }] },
 ];

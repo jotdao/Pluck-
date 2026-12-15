@@ -223,7 +223,7 @@ document.addEventListener('click', e => {
     settings: () => UI.settings(),
     skip: () => { store.flag('intro', 1); UI.after ? UI.after() : UI.diary(); },
     tipok: () => UI.resume(),
-    tipreset: () => { Object.keys(localStorage).filter(k => k.startsWith('sp-tip-')).forEach(k => localStorage.removeItem(k)); t.firstElementChild.textContent = '다시 보이게 했어요'; },
+    tipreset: () => { Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); t.firstElementChild.textContent = '다시 보이게 했어요'; },
     home: () => UI.title(),
     start: () => UI.begin(L),
     practice: () => { const lv = $('#result').classList.contains('on') ? G.L : L; UI.quit(); UI.begin(lv, { practice: true, noLesson: true }); },
@@ -233,7 +233,7 @@ document.addEventListener('click', e => {
     diary: () => { UI.quit(); UI.diary(G.L ? G.L.st : undefined); },
     next: () => { const n = LEVELS[G.L.idx + 1]; UI.sel = n; UI.begin(n); },
     sback: () => UI.title(),
-    wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.firstElementChild.textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip-')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
+    wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.firstElementChild.textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
   }[a] || (() => {}))();
 });
 $('#intro').addEventListener('click', e => { if (!e.target.closest('[data-act]')) UI.cutTap(); });
