@@ -40,7 +40,7 @@ const UI = {
     { bg: 'A3_shops', a: '사람들이 떠나고, 도시는 조용해졌다.', b: '그 고요 속에서 우리는, 떨림으로 말하는 법을 배웠다.' },
     { bg: 'C2_eaves', a: '안부도, 다툼도, 차마 입으로 못 할 마음도.', b: '이 도시에서는 모두 줄을 타고 건너간다.' },
     { bg: 'C2b_slack', a: '그해 가을, 나는 한 사람의 줄에 내 마음을 실어 보냈다.', b: '조금 서두른, 어설픈 박자로.' },
-    { bg: 'C2b_slack', a: '대답은 오지 않았다.', b: '그 줄은 그저, 다른 박자에 맞춰 흔들리고 있었다.', dark: true },
+    { bg: 'C2b_slack_dark', a: '대답은 오지 않았다.', b: '그 줄은 그저, 다른 박자에 맞춰 흔들리고 있었다.', dark: true },
     { bg: 'C3_room', a: '그날 이후로 나는 문을 닫았다. 바깥의 어떤 떨림도 들어오지 않도록.', b: '계절이 두 번, 돌아왔다 갔다.' },
     { bg: 'C4b_doorcrack', a: '문틈 너머로 오늘도 줄들이 둘씩 짝을 지어 운다. 옆집도, 그 옆집도, 작년에 알을 깬 꼬맹이들까지.', b: '…이대로 가다간, 내 줄은 한 번도 함께 울어 보지 못하고 끝나겠지.' },
     { bg: 'C5_broadcast', a: '(거미스타그램 @떨림요정) "줄 하나로 마음 훔치는 박자! 오늘부터 매일 하나씩 알려 줄게요~ 어깨 힘 빼시고요♥"', b: '…볼 생각은 없었는데. 손이 먼저 따라 하고 있었다.' },
@@ -63,8 +63,8 @@ const UI = {
     }
     cut.classList.add('fade');
     setTimeout(() => {
-      cut.style.backgroundImage = pixURL(c.bg);
-      cut.style.filter = c.dark ? 'saturate(.55) brightness(.8)' : '';
+      cut.style.backgroundImage = pxURL(c.bg);
+      cut.style.filter = '';
       cut.classList.remove('fade');
     }, this.ci ? 350 : 0);
     const [l1, l2] = $$('p', cap);
@@ -101,7 +101,7 @@ const UI = {
   },
   // ---------- 연습 일기장 ----------
   diary(stage) {
-    show('diary'); G.on = false; SONG.stop(); preload(['C3_room']).then(() => $('#diary').style.setProperty('--dbg', pixURL('C3_room')));
+    show('diary'); G.on = false; SONG.stop(); $('#diary').style.setProperty('--dbg', pxURL('C3_room'));
     const b = store.best;
     if (!stage) { // 가장 최근에 열린 단계
       const open = LEVELS.filter(isOpen); stage = (this.sel ? this.sel.st : (open[open.length - 1] || LEVELS[0]).st);

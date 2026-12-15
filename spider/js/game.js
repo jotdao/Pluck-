@@ -159,7 +159,8 @@ function drawImg(n, x, y, w, rot = 0, a = 1, flip = false) {
   g.drawImage(src, -w / 2, -h / 2, w, h); g.restore();
 }
 // 직접 그린 픽셀 배경(휴대폰 세로 / 컴퓨터 가로)
-const PXBG = new Set(['C1_home', 'A1_orchard', 'A3_shops', 'A5_rain_alley', 'A4_bridge']);
+const PXBG = new Set(['C1_home', 'A1_orchard', 'A3_shops', 'A5_rain_alley', 'A4_bridge', 'C2_eaves', 'C2b_slack', 'C2b_slack_dark', 'C3_room', 'C4b_doorcrack', 'C5_broadcast', 'C4_thread']);
+function pxURL(n) { const p = pxName(n); return p ? `url(art/${p}.webp)` : pixURL(n); }
 function pxName(n) { return PXBG.has(n) ? `px_${n}_${innerWidth > innerHeight ? 'pc' : 'm'}` : null; }
 function cover(n) {
   const pn = pxName(n), pi = pn && img(pn);
