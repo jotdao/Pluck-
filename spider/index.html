@@ -34,13 +34,14 @@
   <button class="pb small skip" data-act="skip">건너뛰기</button>
 </section>
 
-<!-- 떨림 방송(강의) -->
-<section id="lesson" class="scr">
-  <div class="tv paper">
-    <div class="tvhead"><span class="live">떨림 방송</span><span class="lno"></span></div>
-    <div class="screen"><div class="host"><div class="hhead"></div><div class="hbody"></div><div class="hq">?</div></div><div class="say"></div></div>
-    <div class="me"><img src="art/D7_stand.webp" alt=""><span></span></div>
-    <div class="lbtns"><button class="pb small" data-act="lskip">건너뛰기</button><button class="pb main" data-act="lnext">다음</button></div>
+<!-- 거미스타그램: 레벨 중 새로 나오는 것이 있을 때 잠깐 멈추고 게시물로 알려 줌 -->
+<section id="tip" class="scr dim">
+  <div class="post paper">
+    <div class="phead"><div class="av"><i></i><i></i><b></b></div><div class="who"><b>@떨림요정</b><small>거미스타그램 · 방금</small></div><span class="newtag">새 게시물</span></div>
+    <div class="ptxt"></div>
+    <div class="pfoot"><span class="likes">♥ 좋아요 <b></b></span><span class="tags">#오늘의떨림 #줄스타그램</span></div>
+    <div class="cmt"><img src="art/D7_stand.webp" alt=""><b>나</b><span></span></div>
+    <button class="pb main" data-act="tipok">알겠어요</button>
   </div>
 </section>
 
@@ -83,6 +84,7 @@
     <p class="note">튕긴 게 늘 '늦게' 판정되면 오른쪽, '빠르게'면 왼쪽으로.</p>
     <label class="row chk"><input type="checkbox" id="s-meter"> 세기 막대 늘 보기</label>
     <label class="row chk"><input type="checkbox" id="s-all"> 모든 레벨 열기 (테스트용)</label>
+    <button class="pb small" data-act="tipreset">설명 게시물 다시 보기</button>
     <button class="pb small" data-act="wipe">기록 지우기</button>
     <button class="pb main" data-act="sback">닫기</button>
   </div>
@@ -91,6 +93,7 @@
 
 <script src="js/audio.js"></script>
 <script src="js/levels.js"></script>
+<script src="js/pixbg.js"></script>
 <script src="js/game.js"></script>
 <script src="js/ui.js"></script>
 </body>

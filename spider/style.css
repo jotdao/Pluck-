@@ -64,22 +64,21 @@ button { font: inherit; color: inherit; }
 .diarycut .pg { width: min(80vw, 420px); aspect-ratio: 3/4; background: var(--noise), var(--cream); background-image: var(--noise), repeating-linear-gradient(transparent 0 31px, rgba(160, 120, 80, .28) 31px 32px); padding: 40px 30px; font-size: 34px; font-weight: 700; transform: rotate(-1.5deg); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
 .diarycut .pg small { display: block; font-size: 20px; font-weight: 400; margin-top: 14px; opacity: .7; }
 
-/* ---------- 강의(떨림 방송) ---------- */
-#lesson { background: url(art/C5_broadcast.webp) center / cover; }
-#lesson::before { content: ''; position: absolute; inset: 0; background: rgba(30, 22, 16, .35); }
-.tv { position: absolute; left: 50%; top: 50%; width: min(92vw, 720px); transform: translate(-50%, -52%) rotate(.5deg); padding: 18px 18px 16px; }
-.tvhead { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; margin-bottom: 10px; }
-.live { background: #c9543c; color: #fff4e2; padding: 2px 10px 0; transform: rotate(-2deg); }
-.screen { position: relative; background: #2f3640; min-height: 230px; padding: 18px 18px 18px 120px; color: #f4ecd9; display: flex; align-items: center; }
-.host { position: absolute; left: 18px; bottom: 0; width: 86px; height: 140px; }
-.host .hhead { position: absolute; left: 22px; top: 18px; width: 44px; height: 44px; border-radius: 50%; background: #11151b; }
-.host .hbody { position: absolute; left: 6px; bottom: 0; width: 76px; height: 76px; border-radius: 40px 40px 0 0; background: #11151b; }
-.host .hq { position: absolute; left: 0; right: 0; top: 24px; text-align: center; font-size: 26px; color: #5d6773; font-weight: 700; }
-.say { font-size: clamp(20px, 5vw, 30px); line-height: 1.4; font-weight: 700; word-break: keep-all; min-height: 3em; }
-.say b { color: #ffd479; }
-.me { display: flex; align-items: center; gap: 8px; margin: 12px 4px 0; font-size: 19px; min-height: 30px; color: #5b4636; }
-.me img { width: 28px; image-rendering: pixelated; }
-.lbtns { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+/* ---------- 거미스타그램 게시물 ---------- */
+#tip.on { align-items: flex-end; padding-bottom: calc(10vh + var(--sab)); }
+.post { width: min(92vw, 520px); padding: 16px 18px 16px; display: flex; flex-direction: column; gap: 10px; transform: rotate(-.8deg); animation: postin .35s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes postin { from { transform: translateY(60px) rotate(-3deg); opacity: 0; } }
+.phead { display: flex; align-items: center; gap: 10px; }
+.av { position: relative; width: 46px; height: 46px; border-radius: 50%; background: #1a1612; box-shadow: 0 0 0 3px #f0a6b8; flex: none; }
+.av i { position: absolute; top: 18px; width: 8px; height: 8px; background: #fff; border-radius: 50%; } .av i:first-child { left: 13px; } .av i:nth-child(2) { left: 25px; }
+.av b { position: absolute; right: -6px; top: -6px; width: 20px; height: 14px; background: #f0a6b8; clip-path: polygon(0 0, 50% 40%, 100% 0, 100% 100%, 50% 60%, 0 100%); }
+.who b { display: block; font-size: 22px; } .who small { font-size: 16px; opacity: .6; }
+.newtag { margin-left: auto; background: #f0a6b8; padding: 2px 10px 0; font-size: 17px; font-weight: 700; transform: rotate(3deg); }
+.ptxt { font-size: clamp(22px, 5.6vw, 28px); line-height: 1.38; font-weight: 700; word-break: keep-all; padding: 14px 14px 12px; background: var(--noise), #fff8ec; border: 2.5px solid var(--ink); border-radius: 4px 10px 5px 12px / 12px 4px 10px 5px; }
+.ptxt b { background: linear-gradient(transparent 55%, rgba(240, 166, 184, .65) 55%); }
+.pfoot { display: flex; justify-content: space-between; font-size: 18px; flex-wrap: wrap; gap: 4px 12px; } .likes { color: #c24a63; font-weight: 700; } .tags { opacity: .55; }
+.cmt { display: flex; align-items: center; gap: 8px; font-size: 19px; color: #5b4636; min-height: 28px; } .cmt img { width: 26px; image-rendering: pixelated; }
+.post .pb { align-self: flex-end; }
 
 /* ---------- 연습 일기장 ---------- */
 #diary { background: var(--noise), #6e5a44; }

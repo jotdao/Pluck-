@@ -19,27 +19,45 @@ const STAGES = [
 ];
 
 // kind: band(잎 띠, 빈틈 dir/str) | stay(솜털, 가만히) | any(큰 잎 한 장) | drop(물방울, 흔들고 놓기) | drip(낙숫물, 살살) | rescue(날아오는 물건 쳐내기)
+// 세기: 'one' = 세기 조절 배우기 전(한 가지 세기), 'w' 살살, 's' 힘껏
+// tip: 그 레벨에서 새로 어려워지는 것을, 처음 나오는 순간 거미스타그램 게시물로 알려 줌
+const RD = r => r() < .5 ? 1 : -1, RS = r => r() < .5 ? 's' : 'w';
+const LIGHT = ['D9_paperclip', 'D9_button', 'D9_eraser', 'D9_earbud', 'D9_yarn', 'D9_orange'];
+const HEAVY = ['D9_key', 'D9_bottlecap', 'D9_herbarium', 'D4_battery', 'D5_spoon'];
 const LEVELS = [
-  { id: '1-1', st: 1, name: '연습 1일째', what: '위쪽 빈틈만. 세기는 아무렇게나 괜찮아요.', bpm: 70, sec: 40, sp: [4, 4, 4, 4], pick: () => ({ kind: 'band', dir: 1, str: 'any' }) },
-  { id: '1-2', st: 1, name: '반대쪽도', what: '이번엔 아래쪽 빈틈만.', bpm: 70, sec: 40, sp: [4, 4, 4, 4], pick: () => ({ kind: 'band', dir: -1, str: 'any' }) },
-  { id: '1-3', st: 1, name: '위, 아래, 위', what: '위아래 번갈아. 뒤로 갈수록 2박마다.', bpm: 76, sec: 50, sp: [4, 2, 2, 4], pick: (i) => ({ kind: 'band', dir: i % 2 ? -1 : 1, str: 'any' }) },
-  { id: '1-4', st: 1, name: '처음 울린 내 줄', what: '위아래가 섞여서 와요.', bpm: 80, sec: 55, sp: [2, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: r() < .5 ? 1 : -1, str: 'any' }) },
-  { id: '2-1', st: 2, name: '살살', what: '작고 밝은 것만. 살살 당겨요.', bpm: 76, sec: 45, sp: [4, 4, 4, 4], lesson: 2, pick: (i, r) => ({ kind: 'band', dir: r() < .5 ? 1 : -1, str: 'w' }) },
-  { id: '2-2', st: 2, name: '힘껏', what: '크고 빨간 것만. 끝까지 당겨요.', bpm: 76, sec: 45, sp: [4, 4, 4, 4], pick: (i, r) => ({ kind: 'band', dir: r() < .5 ? 1 : -1, str: 's' }) },
-  { id: '2-3', st: 2, name: '살살, 힘껏', what: '위쪽만, 세기만 번갈아요.', bpm: 80, sec: 50, sp: [4, 2, 2, 4], pick: (i) => ({ kind: 'band', dir: 1, str: i % 2 ? 's' : 'w' }) },
-  { id: '2-4', st: 2, name: '서리 마당', what: '방향도 세기도 섞여요.', bpm: 84, sec: 60, sp: [2, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: r() < .5 ? 1 : -1, str: r() < .5 ? 's' : 'w' }) },
-  { id: '3-1', st: 3, name: '가만히', what: '하얀 솜털이 오면 아무것도 하지 않기.', bpm: 80, sec: 45, sp: [4, 4, 4, 4], lesson: 3, pick: (i, r) => i % 2 ? { kind: 'stay' } : { kind: 'band', dir: r() < .5 ? 1 : -1, str: r() < .5 ? 's' : 'w' } },
-  { id: '3-2', st: 3, name: '아무렇게나', what: '큰 잎 한 장은 아무 쪽으로나 튕겨요.', bpm: 84, sec: 45, sp: [4, 4, 4, 4], pick: (i, r) => i % 2 ? { kind: 'any' } : { kind: 'band', dir: r() < .5 ? 1 : -1, str: r() < .5 ? 's' : 'w' } },
-  { id: '3-3', st: 3, name: '옛 상가 처마', what: '지금까지 배운 것 전부.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], pick: (i, r) => { const x = r(); return x < .15 ? { kind: 'stay' } : x < .27 ? { kind: 'any' } : { kind: 'band', dir: r() < .5 ? 1 : -1, str: r() < .5 ? 's' : 'w' }; } },
-  { id: '4-1', st: 4, name: '첫 빗방울', what: '물방울이 떨어지면 잡고 흔들흔들, 동그라미가 닫힐 때 놓기.', bpm: 80, sec: 45, sp: [4, 4, 4, 4], lesson: 4, drops: [0.28, 0.52, 0.76], pick: (i, r) => ({ kind: 'band', dir: r() < .5 ? 1 : -1, str: r() < .5 ? 's' : 'w' }) },
-  { id: '4-2', st: 4, name: '비 오는 골목', what: '물방울과 낙엽이 섞여요.', bpm: 84, sec: 55, sp: [2, 2, 2, 2], drops: [0.18, 0.34, 0.5, 0.66, 0.82], pick: (i, r) => ({ kind: 'band', dir: r() < .5 ? 1 : -1, str: r() < .7 ? 'w' : 's' }) },
-  { id: '4-3', st: 4, name: '낙숫물', what: '톡톡 떨어지는 낙숫물은 박자마다 살살.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], lesson: 4.5, drops: [0.3, 0.62], drip: [[0.4, 0.5], [0.72, 0.86]], pick: (i, r) => ({ kind: 'band', dir: r() < .5 ? 1 : -1, str: r() < .5 ? 's' : 'w' }) },
-  { id: '5-1', st: 5, name: '첫 관객', what: '아기 쪽으로 날아오는 물건을 살살 쳐내요.', bpm: 84, sec: 50, sp: [2, 2, 2, 2], lesson: 5, pick: (i, r) => i % 5 === 4 ? { kind: 'band', dir: r() < .5 ? 1 : -1, str: 'w' } : { kind: 'rescue', dir: r() < .5 ? 1 : -1, str: 'w' } },
-  { id: '5-2', st: 5, name: '등원 도우미', what: '살살, 힘껏 섞인 물건 + 낙엽.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], pick: (i, r) => { const s = r() < .5 ? 's' : 'w', d = r() < .5 ? 1 : -1; return r() < .55 ? { kind: 'rescue', dir: d, str: s } : { kind: 'band', dir: d, str: s }; } },
-  { id: '5-3', st: 5, name: '가장 넓은 무대', what: '지금까지 전부. 마지막엔 1박 구간도.', bpm: 92, sec: 75, sp: [2, 2, 1, 2], boss: true, drops: [0.22, 0.5], pick: (i, r) => { const x = r(), s = r() < .5 ? 's' : 'w', d = r() < .5 ? 1 : -1; return x < .1 ? { kind: 'stay' } : x < .2 ? { kind: 'any' } : x < .55 ? { kind: 'rescue', dir: d, str: s } : { kind: 'band', dir: d, str: s }; } },
+  { id: '1-1', st: 1, name: '연습 1일째', what: '줄을 당겼다 놓아서 잎 사이 빈틈으로 쏙.', bpm: 70, sec: 40, sp: [4, 4, 4, 4], pick: () => ({ kind: 'band', dir: 1, str: 'one' }),
+    tips: [{ at: n => true, t: '줄을 잡고 <b>아래로 쭉</b> 당겨요. 잎이 <b>점선에 닿을 때</b> 놓으면 위로 튕겨서 빈틈으로 쏙~', me: '…아래로 당겨서, 놓기.' }] },
+  { id: '1-2', st: 1, name: '조금 더 자주', what: '중간부터 잎이 두 배로 자주 와요.', bpm: 70, sec: 45, sp: [4, 2, 2, 4], pick: () => ({ kind: 'band', dir: 1, str: 'one' }),
+    tips: [{ at: (n, p) => p && n.b - p.b === 2, t: '이제 <b>2박마다</b> 와요! 놓자마자 바로 다시 잡기~', me: '…바쁘다.' }] },
+  { id: '1-3', st: 1, name: '박자 타기', what: '조금 빨라져요. 노래에 몸을 맡기기.', bpm: 76, sec: 50, sp: [2, 2, 2, 2], pick: () => ({ kind: 'band', dir: 1, str: 'one' }),
+    tips: [{ at: n => true, t: '오늘은 노래가 <b>조금 빨라요</b>. 눈보다 <b>귀</b>로 박자를 들어 봐요~', me: '…쿵, 짝.' }] },
+  { id: '1-4', st: 1, name: '처음 울린 내 줄', what: '1장 마지막. 쉬지 않고 이어져요.', bpm: 80, sec: 55, sp: [2, 2, 2, 2], pick: () => ({ kind: 'band', dir: 1, str: 'one' }) },
+  { id: '2-1', st: 2, name: '반대쪽도', what: '빈틈이 아래에도 생겨요.', bpm: 76, sec: 45, sp: [4, 4, 2, 4], pick: (i, r) => ({ kind: 'band', dir: i < 2 ? -1 : RD(r), str: 'one' }),
+    tips: [{ at: n => n.dir < 0, t: '빈틈이 <b>아래</b>에 있으면? 이번엔 <b>위로 당겨서</b> 아래로 튕기기!', me: '…반대로.' }] },
+  { id: '2-2', st: 2, name: '살살, 힘껏', what: '빈틈 높이가 달라져요. 가까우면 살짝, 멀면 끝까지.', bpm: 76, sec: 50, sp: [4, 4, 4, 4], pick: (i) => ({ kind: 'band', dir: 1, str: i % 4 < 2 ? 'w' : 's' }),
+    tips: [{ at: n => n.str === 'w', t: '빈틈 <b>높이</b>를 봐요. 줄에서 <b>가까우면 살짝</b>만 당기기! 옆 막대로 세기가 보여요.', me: '…살짝.' },
+      { at: n => n.str === 's', t: '빈틈이 <b>멀리</b> 있으면 <b>끝까지 힘껏</b> 당기기!', me: '…끝까지.' }] },
+  { id: '2-3', st: 2, name: '번갈아', what: '살살과 힘껏이 번갈아 와요.', bpm: 80, sec: 50, sp: [4, 2, 2, 4], pick: (i, r) => ({ kind: 'band', dir: i < 6 ? 1 : RD(r), str: i % 2 ? 's' : 'w' }),
+    tips: [{ at: (n, p) => p && n.dir !== p.dir, t: '이제 <b>방향</b>도 바뀌어요. 빈틈이 어디 있는지만 보면 돼요!', me: '…위, 아래, 가까이, 멀리.' }] },
+  { id: '2-4', st: 2, name: '서리 마당', what: '방향도 세기도 섞여요.', bpm: 84, sec: 60, sp: [2, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }) },
+  { id: '3-1', st: 3, name: '가만히', what: '하얀 솜털이 오면 아무것도 하지 않기.', bpm: 80, sec: 45, sp: [4, 4, 4, 4], pick: (i, r) => i % 2 ? { kind: 'stay' } : { kind: 'band', dir: RD(r), str: RS(r) },
+    tips: [{ at: n => n.kind === 'stay', t: '<b>하얀 솜털</b>은 그냥 보내 주기. <b>아무것도 안 하면</b> 완벽이에요~', me: '…가만히는 자신 있다. 2년 했으니까.' }] },
+  { id: '3-2', st: 3, name: '아무렇게나', what: '큰 잎 한 장은 아무 쪽으로나.', bpm: 84, sec: 45, sp: [4, 4, 4, 4], pick: (i, r) => i % 2 ? { kind: 'any' } : { kind: 'band', dir: RD(r), str: RS(r) },
+    tips: [{ at: n => n.kind === 'any', t: '<b>커다란 잎 한 장</b>은 위든 아래든, 세게든 살짝이든 <b>아무렇게나</b> 튕기면 OK!', me: '…아무렇게나가 제일 어렵다.' }] },
+  { id: '3-3', st: 3, name: '옛 상가 처마', what: '지금까지 배운 것 전부.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], pick: (i, r) => { const x = r(); return x < .15 ? { kind: 'stay' } : x < .27 ? { kind: 'any' } : { kind: 'band', dir: RD(r), str: RS(r) }; } },
+  { id: '4-1', st: 4, name: '첫 빗방울', what: '물방울이 떨어지면 흔들어 털기.', bpm: 80, sec: 45, sp: [4, 4, 4, 4], drops: [0.28, 0.52, 0.76], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
+    tips: [{ at: n => n.kind === 'drop', early: 3.4, t: '<b>물방울</b>이 떨어지면 줄을 잡은 채 <b>위아래로 흔들흔들</b>! 파란 동그라미가 닫힐 때 놓기~', me: '…흔들흔들.' }] },
+  { id: '4-2', st: 4, name: '비 오는 골목', what: '물방울과 잎이 섞여요.', bpm: 84, sec: 55, sp: [2, 2, 2, 2], drops: [0.18, 0.34, 0.5, 0.66, 0.82], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: r() < .7 ? 'w' : 's' }) },
+  { id: '4-3', st: 4, name: '낙숫물', what: '톡톡 떨어지는 낙숫물은 박자마다 살짝.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], drops: [0.3, 0.62], drip: [[0.4, 0.5], [0.72, 0.86]], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
+    tips: [{ at: n => n.kind === 'drip', early: 2.2, t: '처마 <b>낙숫물</b>은 흔들 필요 없어요. 박자마다 <b>살짝 톡톡</b>!', me: '…톡, 톡.' }] },
+  { id: '5-1', st: 5, name: '첫 관객', what: '하늘에서 떨어지는 물건을 박치기로 쳐내요.', bpm: 84, sec: 50, sp: [2, 2, 2, 2], pick: (i, r) => i % 5 === 4 ? { kind: 'band', dir: RD(r), str: 'w' } : { kind: 'rescue', dir: 1, str: 'w' },
+    tips: [{ at: n => n.kind === 'rescue', early: 3.2, t: '아기들 머리 위로 <b>옛날 물건</b>이 떨어져요! 아래로 당겨서 <b>위로 박치기</b>~ 가벼운 건 <b>살짝</b>이면 돼요.', me: '…지켜 줄게.' }] },
+  { id: '5-2', st: 5, name: '등원 도우미', what: '무거운 물건도 떨어져요.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], pick: (i, r) => r() < .6 ? { kind: 'rescue', dir: 1, str: i < 2 ? 's' : RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
+    tips: [{ at: n => n.kind === 'rescue' && n.str === 's', early: 3.2, t: '열쇠, 병뚜껑 같은 <b>무거운 물건</b>은 살짝으론 안 튕겨요. <b>끝까지 힘껏</b>!', me: '…무거운 건, 힘껏.' }] },
+  { id: '5-3', st: 5, name: '가장 넓은 무대', what: '지금까지 전부. 마지막엔 1박 구간도.', bpm: 92, sec: 75, sp: [2, 2, 1, 2], boss: true, drops: [0.22, 0.5], pick: (i, r) => { const x = r(); return x < .1 ? { kind: 'stay' } : x < .2 ? { kind: 'any' } : x < .5 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) }; },
+    tips: [{ at: (n, p) => p && n.b - p.b === 1, t: '여기부터 <b>1박</b>씩 몰아쳐요! 할 수 있어요~', me: '…할 수 있다.' }] },
 ];
 LEVELS.forEach((L, i) => { L.idx = i; L.stage = STAGES[L.st - 1]; });
-LEVELS[0].lesson = 1;
 
 function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
@@ -60,7 +78,6 @@ function buildChart(L) {
     if (inDrip) { notes.push({ b, kind: 'drip', dir: 0, str: 'w' }); b += 1; continue; }
     if (!busy(b)) {
       const n = L.pick(i, r); n.b = b;
-      if (n.kind === 'rescue' && i === 0) n.str = 'w';
       notes.push(n); i++;
     }
     let s = L.sp[secOf(b)];
@@ -68,11 +85,10 @@ function buildChart(L) {
     if (s === 1 && notes.length && notes[notes.length - 1].kind === 'drop') s = 2;
     b += s;
   }
-  // 5단계: 구출 물건 처음 2개 앞뒤는 낙엽 비우기(기획서)
   notes.sort((a, z) => a.b - z.b);
   notes.forEach(n => {
     n.state = 0; // 0 대기, 1 성공, 2 실패
-    if (n.kind === 'rescue') n.item = ['D9_bottlecap', 'D9_button', 'D9_key', 'D9_eraser', 'D9_paperclip', 'D9_yarn', 'D9_orange', 'D9_earbud', 'D9_herbarium'][Math.floor(r() * 9)];
+    if (n.kind === 'rescue') { const a = n.str === 's' ? HEAVY : LIGHT; n.item = a[Math.floor(r() * a.length)]; }
   });
   return { notes, total };
 }

@@ -42,7 +42,7 @@ const UI = {
     { bg: 'C2b_slack', a: '대답은 오지 않았다.', b: '그 줄은 그저, 다른 박자에 맞춰 흔들리고 있었다.', dark: true },
     { bg: 'C3_room', a: '그날 이후로 나는 문을 닫았다. 바깥의 어떤 떨림도 들어오지 않도록.', b: '계절이 두 번, 돌아왔다 갔다.' },
     { bg: 'C4b_doorcrack', a: '문틈 너머로 오늘도 줄들이 둘씩 짝을 지어 운다. 옆집도, 그 옆집도, 작년에 알을 깬 꼬맹이들까지.', b: '…이대로 가다간, 내 줄은 한 번도 함께 울어 보지 못하고 끝나겠지.' },
-    { bg: 'C5_broadcast', a: '(방송) "줄 하나로 마음 훔치는 박자! 오늘은 1강이에요~ 자, 어깨 힘 빼시고요."', b: '…볼 생각은 없었는데. 손이 먼저 따라 하고 있었다.' },
+    { bg: 'C5_broadcast', a: '(거미스타그램 @떨림요정) "줄 하나로 마음 훔치는 박자! 오늘부터 매일 하나씩 알려 줄게요~ 어깨 힘 빼시고요♥"', b: '…볼 생각은 없었는데. 손이 먼저 따라 하고 있었다.' },
     { bg: 'C4_thread', a: '', b: '', pluck: true },
     { diary: true },
   ],
@@ -57,7 +57,7 @@ const UI = {
     $('.diarycut', sec)?.remove();
     if (c.diary) {
       cap.style.display = 'none';
-      const d = document.createElement('div'); d.className = 'diarycut'; d.innerHTML = '<div class="pg">다시, 1일째.<small>(방송 1강 따라 하기)</small></div>';
+      const d = document.createElement('div'); d.className = 'diarycut'; d.innerHTML = '<div class="pg">다시, 1일째.<small>(@떨림요정 게시물 따라 하기)</small></div>';
       sec.insertBefore(d, $('.skip', sec)); AU.paper(); return;
     }
     cut.classList.add('fade');
@@ -90,48 +90,14 @@ const UI = {
     AU.paper(); this.cutNext();
   },
 
-  // ---------- 떨림 방송 강의 ----------
-  LESSONS: {
-    1: { t: '1강: 당기기', lines: [
-      ['안녕 떨림러들~! <b>줄 하나로 마음 훔치는 박자</b>, 1강 시작할게요!', ''],
-      ['줄을 잡고 <b>반대쪽으로 쭉</b> 당겼다 놓아 보세요. <b>아래로 당기면 위로</b> 튕겨요!', '…반대쪽으로.'],
-      ['잎 사이에 <b>빈틈</b>이 있죠? 거기로 쏙 지나가는 거예요.', ''],
-      ['잎이 <b>점선</b>에 닿을 때 놓으면 딱이에요~ 노래 박자 들리시죠?', '…어깨 힘, 빼고.'] ] },
-    2: { t: '2강: 힘 조절', lines: [
-      ['2강! 오늘은 <b>힘 조절</b>이에요. 무조건 세게 튕기면? 부담스러워요~', '…맞는 말이라 아프다.'],
-      ['<b>작고 밝은 것</b>이 오면 <b>살살</b>, <b>크고 빨간 것</b>이 오면 <b>끝까지 힘껏</b>!', ''],
-      ['당기는 동안 옆에 <b>살살 / 힘껏</b> 막대가 보일 거예요. 처음엔 그거 보면서 해요~', '…살살, 힘껏.'] ] },
-    3: { t: '3강: 때로는 가만히', lines: [
-      ['3강! 진짜 고수는 <b>기다릴 줄</b> 알아요.', ''],
-      ['<b>하얀 솜털</b>이 오면? <b>아무것도 안 하기!</b> 가만히 있으면 알아서 지나가요.', '…가만히는 자신 있다. 2년 했으니까.'],
-      ['아, 그리고 <b>크고 넓적한 잎 한 장</b>은 위든 아래든 <b>아무 쪽</b>으로나 튕기면 OK~', ''] ] },
-    4: { t: '4강: 빗방울 털기', lines: [
-      ['4강! 비 오는 날 줄이 무거워지면 박자가 죽어요.', ''],
-      ['물방울이 줄에 떨어지면 <b>잡은 채로 위아래로 흔들흔들!</b>', '…흔들흔들.'],
-      ['그리고 파란 <b>동그라미가 닫힐 때 놓기</b>. 그럼 물방울이 툭 날아가요~', ''] ] },
-    4.5: { t: '4강 보충: 낙숫물', lines: [
-      ['처마에서 <b>톡톡</b> 떨어지는 낙숫물은 흔들 필요 없어요.', ''],
-      ['박자마다 <b>살살</b>, 톡톡 털어 주기만 하면 돼요. 방향은 아무 쪽이나!', '…톡, 톡.'] ] },
-    5: { t: '5강: 아기들 지키기', lines: [
-      ['마지막 5강! 줄 옆에 <b>아기 거미</b>들이 놀러 왔어요~', '…어, 귀엽다.'],
-      ['근데 옛날 물건들이 아기들 쪽으로 <b>날아와요</b>! 그쪽으로 튕겨서 <b>쳐내 주세요</b>.', ''],
-      ['<b>노란 고리</b>는 살살, <b>빨간 고리</b>는 힘껏. 고리가 작아질 때 놓아요!', '…지켜 줄게.'] ] },
+  // ---------- 거미스타그램 설명 게시물 (게임 멈추고 보여 줌) ----------
+  tip(tp) {
+    G.pb = beatNow(); G.paused = true; AU.ctx && AU.ctx.suspend();
+    $('#tip .ptxt').innerHTML = tp.t; $('#tip .cmt span').textContent = tp.me || '';
+    $('#tip .cmt').style.visibility = tp.me ? 'visible' : 'hidden';
+    $('#tip .likes b').textContent = (1 + Math.random() * 8).toFixed(1) + '만';
+    show('tip'); paperAll($('#tip')); AU.tick();
   },
-  lesson(no, then) {
-    const Ls = this.LESSONS[no]; if (!Ls) return then();
-    show('lesson'); this.lsn = { no, i: -1, then };
-    $('#lesson .lno').textContent = Ls.t; this.lessonNext();
-  },
-  lessonNext() {
-    const Ls = this.LESSONS[this.lsn.no]; this.lsn.i++;
-    if (this.lsn.i >= Ls.lines.length) { store.flag('lesson-' + this.lsn.no, 1); return this.lsn.then(); }
-    const [a, b] = Ls.lines[this.lsn.i];
-    $('#lesson .say').innerHTML = a; $('#lesson .me span').textContent = b;
-    $('#lesson .me').style.visibility = b ? 'visible' : 'hidden';
-    $('[data-act=lnext] span').textContent = this.lsn.i === Ls.lines.length - 1 ? '따라 해 보기' : '다음';
-    AU.tick();
-  },
-
   // ---------- 연습 일기장 ----------
   diary(stage) {
     show('diary'); G.on = false; SONG.stop();
@@ -164,15 +130,13 @@ const UI = {
       <div class="meta">빠르기 ${L.bpm} · 약 ${L.sec}초${L.st >= 3 ? ' · 체력 있음' : ' · 게임 오버 없음'}</div>
       <div class="best">${bb !== undefined ? `<span class="stamp big">${grade(bb)}</span> 최고 ${bb}%` : '아직 안 해 봤어요'}</div>
       <div class="ibtns">
-        ${L.lesson ? '<button class="pb small" data-act="relesson">강의 다시 보기</button>' : ''}
         <button class="pb small" data-act="practice">연습 0.75배</button>
         <button class="pb main" data-act="start">시작</button>
       </div>` : `<div class="lid">${L.id}</div><h3>아직 잠겨 있어요</h3><div class="what">${prev ? `${prev.id} ‘${prev.name}’을 ${prev.st <= 2 ? '끝까지 하면' : 'C 이상 받으면'} 열려요.` : ''}</div>`;
     paperAll($('.info'));
   },
   begin(L, opt = {}) {
-    const go = () => { show(null); preload([L.stage.bg, L.stage.anchor, ...Object.values(L.stage.leaf), 'D7_stand', 'D7_swing', 'D7_curl', 'D3_baby1', 'D3_baby3']).then(() => startLevel(L, opt)); };
-    if (L.lesson && !store.flag('lesson-' + L.lesson) && !opt.noLesson) this.lesson(L.lesson, go); else go();
+    show(null); preload([L.stage.bg, L.stage.anchor, ...Object.values(L.stage.leaf), 'D7_stand', 'D7_swing', 'D7_curl', 'D3_baby1', 'D3_baby3', ...LIGHT, ...HEAVY]).then(() => startLevel(L, opt));
   },
 
   // ---------- 게임 중 ----------
@@ -240,23 +204,22 @@ document.addEventListener('click', e => {
   if (t.dataset.lv) { const L = LEVELS.find(l => l.id === t.dataset.lv); UI.pick(L); AU.paper(); return; }
   const a = t.dataset.act, L = UI.sel;
   ({
-    play: () => store.flag('intro') ? UI.diary() : UI.intro(() => UI.lesson(1, () => { UI.sel = LEVELS[0]; UI.begin(LEVELS[0], { noLesson: true }); })),
+    play: () => store.flag('intro') ? UI.diary() : UI.intro(() => { UI.sel = LEVELS[0]; UI.begin(LEVELS[0]); }),
     story: () => UI.intro(() => UI.title()),
     settings: () => UI.settings(),
     skip: () => { store.flag('intro', 1); UI.after ? UI.after() : UI.diary(); },
-    lnext: () => UI.lessonNext(),
-    lskip: () => { store.flag('lesson-' + UI.lsn.no, 1); UI.lsn.then(); },
+    tipok: () => UI.resume(),
+    tipreset: () => { Object.keys(localStorage).filter(k => k.startsWith('sp-tip-')).forEach(k => localStorage.removeItem(k)); t.firstElementChild.textContent = '다시 보이게 했어요'; },
     home: () => UI.title(),
     start: () => UI.begin(L),
     practice: () => { const lv = $('#result').classList.contains('on') ? G.L : L; UI.quit(); UI.begin(lv, { practice: true, noLesson: true }); },
-    relesson: () => UI.lesson(L.lesson, () => UI.diary(L.st)),
     pause: () => UI.pause(),
     resume: () => UI.resume(),
     retry: () => { const lv = G.L; UI.quit(); UI.begin(lv, { practice: G.practice, noLesson: true }); },
     diary: () => { UI.quit(); UI.diary(G.L ? G.L.st : undefined); },
     next: () => { const n = LEVELS[G.L.idx + 1]; UI.sel = n; UI.begin(n); },
     sback: () => UI.title(),
-    wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.firstElementChild.textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-lesson')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
+    wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.firstElementChild.textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip-')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
   }[a] || (() => {}))();
 });
 $('#intro').addEventListener('click', e => { if (!e.target.closest('[data-act]')) UI.cutTap(); });
@@ -266,7 +229,7 @@ $('#s-meter').addEventListener('change', e => localStorage.setItem('sp-meter', e
 $('#s-all').addEventListener('change', e => store.flag('all', e.target.checked));
 addEventListener('keydown', e => {
   if ($('#intro').classList.contains('on') && (e.key === 'Enter' || e.key === ' ')) UI.cutTap();
-  if ($('#lesson').classList.contains('on') && (e.key === 'Enter' || e.key === ' ')) UI.lessonNext();
+  if ($('#tip').classList.contains('on') && (e.key === 'Enter' || e.key === ' ')) UI.resume();
 });
 
 paperAll();
