@@ -53,6 +53,8 @@ button { font: inherit; color: inherit; }
 #intro { background: #1d1712; }
 #intro .cut { position: absolute; inset: 0; background: center / cover no-repeat; image-rendering: pixelated; transition: opacity .7s; }
 #intro .cut.fade { opacity: 0; }
+#intro .hero { position: absolute; image-rendering: pixelated; opacity: 0; transition: opacity .7s; pointer-events: none; }
+#intro .hero.on { opacity: 1; }
 #intro .cap { position: absolute; left: 50%; bottom: calc(6vh + var(--sab)); width: min(92vw, 640px); transform: translateX(-50%) rotate(-.6deg); padding: 22px 24px 14px; font-family: var(--serif); font-size: clamp(16px, 4.3vw, 21px); line-height: 1.75; word-break: keep-all; }
 #intro .cap p { margin: 0 0 .3em; opacity: 0; transition: opacity 1s; }
 #intro .cap p.on { opacity: 1; }
