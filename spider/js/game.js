@@ -102,7 +102,7 @@ function release(dir, str, shook) {
   if (best) {
     const n = best;
     if (n.kind === 'drop') { if (!shook) return judge(n, false, bdt, '흔들어!'); return judge(n, true, bdt); }
-    if (n.kind === 'any') { n.kdir = dir; return judge(n, dir !== 0, bdt); }
+    if (n.kind === 'any') { n.kdir = 1; return judge(n, dir === 1, bdt, '반대!'); }
     if (n.kind === 'drip') return judge(n, str === 'w' && dir !== 0, bdt, str === 's' ? '살살!' : '놓침');
     const okDir = n.dir === dir, okStr = n.str === str || !G.strOn;
     if (n.kind === 'rescue') return judge(n, okDir && okStr, bdt, !okDir ? '반대!' : !okStr ? (n.str === 's' ? '무거워!' : '너무 세게!') : '놓침');
@@ -202,11 +202,10 @@ function loop() {
   if (SHAKE > 0.2) { g.translate((Math.random() - .5) * SHAKE, (Math.random() - .5) * SHAKE); SHAKE *= 0.86; }
   cover(G.st.bg);
   g.fillStyle = 'rgba(40,30,20,.08)'; g.fillRect(-10, -10, W + 20, H + 20);
-  drawGuideLine(b);
-  for (const n of G.notes) if (n.kind === 'band' || n.kind === 'stay' || n.kind === 'any') drawBand(n, b, now);
+  for (const n of G.notes) if (n.kind === 'stay') drawBand(n, b, now);
   drawString();
   drawBabies(b, now);
-  for (const n of G.notes) { if (n.kind === 'drop') drawDrop(n, b, now); else if (n.kind === 'drip') drawDrip(n, b); else if (n.kind === 'rescue') drawRescue(n, b, now); }
+  for (const n of G.notes) { if (n.kind === 'drop') drawDrop(n, b, now); else if (n.kind === 'drip') drawDrip(n, b); else if (n.kind === 'rescue' || n.kind === 'band' || n.kind === 'any') drawFall(n, b, now); }
   drawSpider(now);
   drawMeter();
   drawParticles();
@@ -264,8 +263,6 @@ function drawGuideLine(b) {
 }
 
 function drawBand(n, b, now) {
-  const x = GEO.cx + (n.b - b) * GEO.speed;
-  if (x < -120 || x > W + 120) return;
   const lf = G.st.leaf, R = GEO.R, cy = GEO.cy, sz = GEO.leaf;
   const burst = n.burst ? (now - n.burst) / 700 : 0;
   if (burst > 1) return;
@@ -278,12 +275,13 @@ function drawBand(n, b, now) {
     drawImg(lf.any, x, cy, R * 0.62, Math.sin(t * 2 + n.b) * 0.12, a);
     return;
   }
-  if (n.kind === 'stay') { // 솜털 띠: 거미 높이로 지나감. 건드리면(튕기면) 흩어짐
-    const step = sz * 0.78;
-    for (let k = -2; k <= 2; k++) {
+  if (n.kind === 'stay') { // 솜털: 위에서 천천히 내려와 거미 곁을 스쳐 지나감. 쳐내면(튕기면) 흩어짐
+    if (b < n.b - 3.2 || b > n.b + 2.6) return;
+    const fy = cy + (b - n.b) * R * 0.95, fx = GEO.cx + Math.sin(b * 1.3 + n.b) * R * 0.18;
+    for (let k = -1; k <= 1; k++) {
       const h1 = hash(n.b * 7.3 + k), h2 = hash(n.b * 3.1 + k * 5.7);
       const ox = burst ? (h1 - .5) * 160 * burst : 0, oy = burst ? (h2 - .3) * 140 * burst + 60 * burst * burst : 0;
-      drawImg(lf.stay, x + (h1 - .5) * sz * .5 + ox, cy + k * step * 1.1 + Math.sin(t * 1.6 + k) * 3 + oy, sz * (0.85 + h2 * .3), (h1 - .5) + burst * 4 * (h2 - .5), (1 - Math.abs(k) * .18) * fade);
+      drawImg(lf.stay, fx + k * sz * 0.7 + ox, fy + (h1 - .5) * sz * .6 + Math.sin(t * 1.6 + k) * 3 + oy, sz * (0.85 + h2 * .3), (h1 - .5) + burst * 4 * (h2 - .5), (1 - Math.abs(k) * .18) * fade);
     }
     return;
   }
@@ -431,38 +429,48 @@ function drawDrip(n, b) {
   const f = Math.min(1, (b - (tr - 1.6)) / 1.6), y = -20 + (stringY(x) - 8 + 20) * f * f;
   drawWater(x, y, R * 0.07);
 }
-function drawRescue(n, b, now) {
-  // 하늘에서 떨어지는 물건: 거미가 위로 박치기해서 쳐냄. 무거운 물건은 힘껏(더 높은 곳에서 만남)
-  const { cx, cy, R } = GEO, ty = cy - ampOf(n.str) - R * 0.12, tr = n.b - 0.5, heavy = n.str === 's';
-  const w = R * (heavy ? 0.34 : 0.28);
+function drawRescue(n, b, now) { return drawFall(n, b, now); }
+// 떨어지는(아래 방향이면 솟아오르는) 장애물: 거미가 튀어 올라 들이받으면 포물선을 그리며 튕겨 나가 떨어짐
+function drawFall(n, b, now) {
+  const { cx, cy, R } = GEO, lf = G.st.leaf, tr = n.b - 0.5;
+  const any = n.kind === 'any', res = n.kind === 'rescue';
+  const dir = any ? 1 : (n.dir || 1), heavy = n.str === 's';
+  const item = n.item || (n.item = any ? lf.any : hash(n.b * 1.7) < .5 ? lf.s : lf.w);
+  const ty = any ? cy - GEO.Aw - R * 0.1 : cy - dir * (ampOf(n.str) + R * 0.12);
+  const w = res ? R * (heavy ? 0.34 : 0.28) : any ? R * 0.5 : R * (heavy ? 0.34 : 0.28);
+  const side = hash(n.b) < .5 ? -1 : 1;
   if (n.state === 1) {
-    const f = (b - (n.hitB ?? (n.hitB = b)));
-    if (f > 1.6) return;
-    const side = hash(n.b) < .5 ? -1 : 1;
-    // 거미가 밀쳐 낸 쪽으로 크게 포물선(위로 솟았다가 화면 밖으로)
-    const x = cx + side * f * W * 0.42, y = ty - f * R * 1.9 + f * f * R * 1.25;
-    drawImg(n.item, x, y, w * (1 + Math.min(.15, f * .3)), side * f * 9, f > 1.2 ? (1.6 - f) / .4 : 1);
-    if (!n.counted) { n.counted = 1; G.rescued.push(n.item); SHAKE = heavy ? 7 : 4;
-      for (let k = 0; k < 12; k++) PT.push({ x: cx, y: ty + w * .3, vx: (Math.random() - .5) * 7 - side * 2, vy: -Math.random() * 3, life: .8, kind: 'dust' }); }
+    const kd = any ? (n.kdir || 1) : dir;
+    const f = (b - (n.hitB ?? (n.hitB = Math.max(b, n.b - 0.05))));
+    if (f < 0) { drawImg(item, cx, ty, w); return; }
+    if (f > 2.4) return;
+    // 밀쳐 낸 쪽으로 솟았다가(아래로 쳤으면 바로) 포물선으로 화면 밖까지 떨어짐
+    const x = cx + side * f * W * 0.16, y = ty - kd * f * R * 2.2 + f * f * R * 1.8;
+    drawImg(item, x, y, w * (1 + Math.min(.15, f * .3)), side * f * 7, f > 2 ? (2.4 - f) / .4 : 1);
+    if (!n.counted) { n.counted = 1; SHAKE = heavy ? 7 : 4; AU.noise2(AU.now(), 0.16, 0.08, 1600);
+      if (res) G.rescued.push(item);
+      for (let k = 0; k < 12; k++) PT.push({ x: cx, y: ty + kd * w * .3, vx: (Math.random() - .5) * 7 - side * 2, vy: -Math.random() * 3, life: .8, kind: 'dust' }); }
     return;
   }
+  const fall = 3.2, sy = dir > 0 ? -R * 0.5 : H + R * 0.5;
   if (n.state === 2) {
+    // 못 쳐냈으면 줄을 지나쳐 그대로 떨어짐(아래에서 온 건 도로 떨어짐)
     const f = (b - (n.missB ?? (n.missB = b)));
-    if (f > 1.4) return;
-    const y = ty + f * f * R * 2.2;
-    drawImg(n.item, cx + f * R * 0.3, y, w, f * 3, 1 - f / 1.4);
-    if (f < 0.8) G.babies.forEach(bb => bb.hurt = now);
+    if (f > 1.6) return;
+    const y0 = sy + (ty - sy) * Math.min(1.15, (n.missB - (n.b - fall)) / fall);
+    const y = dir > 0 ? y0 + f * R * 1.2 + f * f * R * 2 : y0 + f * f * R * 2.4;
+    drawImg(item, cx + f * R * 0.3, y, w, f * 3, 1 - f / 1.6);
+    if (res && f < 0.8) G.babies.forEach(bb => bb.hurt = now);
     return;
   }
-  const fall = 3.2;
   if (b < n.b - fall) return;
-  const f = Math.min(1.15, (b - (n.b - fall)) / fall), sy = -R * 0.5;
+  const f = Math.min(1.15, (b - (n.b - fall)) / fall);
   const y = sy + (ty - sy) * f;
-  // 떨어질 곳 그림자(점선)와 닫히는 고리: 고리가 작아질 때 놓기
+  // 만날 자리에 닫히는 점선 고리: 고리가 잎 크기로 작아질 때 놓기
   const left = tr - b, r = w * 0.55 + Math.max(0, left) * R * 0.16;
-  g.save(); g.strokeStyle = 'rgba(255,250,236,.9)'; g.lineWidth = 3; g.setLineDash([8, 6]);
-  g.beginPath(); g.arc(cx, ty, r, 0, Math.PI * 2); g.stroke(); g.restore();
-  drawImg(n.item, cx, y, w, Math.sin(now / 260 + n.b) * (heavy ? 0.08 : 0.35));
+  if (b > n.b - fall + 0.6) { g.save(); g.strokeStyle = 'rgba(255,250,236,.9)'; g.lineWidth = 3; g.setLineDash([8, 6]);
+    g.beginPath(); g.arc(cx, ty, r, 0, Math.PI * 2); g.stroke(); g.restore(); }
+  drawImg(item, cx + Math.sin(now / 400 + n.b) * (res ? 0 : R * 0.04), y, w, Math.sin(now / 260 + n.b) * (heavy ? 0.08 : 0.35));
 }
 function drawBabies(b, now) {
   if (!G.babies.length) return;
@@ -521,10 +529,10 @@ function drawHint(b) {
   if (n.kind === 'band') {
     const way = n.dir > 0 ? '아래로 당겨서 (위로 튕겨요)' : '위로 당겨서 (아래로 튕겨요)';
     const pw = n.str === 's' ? '끝까지 ' : n.str === 'w' ? '살짝 ' : '';
-    if (G.upOnly) { t = left > 0.5 ? '아래로 당겨서 기다리기' : '지금 놓기!'; bubble(x, Math.min(H - 110, y), t); return; }
-    t = left > 0.5 ? pw + way : '지금 놓기!';
+    if (G.upOnly) { t = left > 0.5 ? '아래로 당겨서 기다리기' : '지금 박치기!'; bubble(x, Math.min(H - 110, y), t); return; }
+    t = left > 0.5 ? pw + way : '지금 박치기!';
   } else if (n.kind === 'stay') t = '가만히… 아무것도 안 하기';
-  else if (n.kind === 'any') t = left > 0.5 ? '아무 쪽으로나 당겨서' : '지금 놓기!';
+  else if (n.kind === 'any') t = left > 0.5 ? '아래로 당겨서 (세기는 아무렇게나)' : '지금 박치기!';
   else if (n.kind === 'rescue') t = left > 0.5 ? (n.str === 's' ? '무거워! 끝까지 당겨서' : '가벼워. 살짝 당겨서') : '지금 박치기!';
   else if (n.kind === 'drip') t = left > 0.4 ? '살짝 당겨서' : '톡!';
   else return;
