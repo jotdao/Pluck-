@@ -47,7 +47,7 @@ function startLevel(L, opt = {}) {
   Object.assign(S, { d: 0, mode: 'rest', pose: 'stand', held: false, shakes: 0 });
   PT.length = 0; POPS.length = 0; IMP.length = 0;
   if (L.st === 5) G.babies = [{ x: 0.42, img: 'D3_baby1', hurt: 0 }, { x: -0.42, img: 'D3_baby3', hurt: 0 }];
-  AU.ensure();
+  AU.ensure(); AU.music.gain.value = 0.75; SONG.hold = false;
   G.t0 = AU.now() + 0.5 + 4 * G.spb; // 4박 카운트인
   SONG.start({ bpm: G.bpm, beats: G.total, key: L.stage.key, minor: L.stage.minor, prog: L.stage.prog, stage: L.st }, G.t0);
   UI.hud(true); UI.hudUpdate();

@@ -27,6 +27,19 @@ function paperBtn(b) {
 }
 function paperAll(root = document) { $$('.pb', root).forEach(paperBtn); $$('.paper', root).forEach(p => { p.style.borderRadius = '0'; }); }
 
+// 멈춤: 소리 장치는 끄지 않고(아이폰은 다시 켜기를 거절할 수 있음) 게임 시계만 붙잡음.
+// 풀 때 멈춰 있던 시간만큼 게임·노래 시작 시각을 뒤로 밀어서, 멈춘 동안 장애물이 지나가 버리지 않게 함
+function holdOn() {
+  G.pb = beatNow(); G.paused = true; G.hold = AU.now(); SONG.hold = true;
+  if (AU.music) AU.music.gain.setValueAtTime(0, AU.now());
+}
+function holdOff() {
+  const dt = AU.now() - (G.hold ?? AU.now());
+  G.t0 += dt; SONG.t0 += dt; SONG.hold = false;
+  if (S.fly) S.fly.b0 = G.pb - 9; // 멈추기 전 튀던 동작은 끝난 걸로
+  if (AU.music) AU.music.gain.setValueAtTime(0.75, AU.now());
+  G.paused = false;
+}
 function show(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id)); }
 function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
 
@@ -106,7 +119,7 @@ const UI = {
 
   // ---------- 거미스타그램 설명 게시물 (게임 멈추고 보여 줌) ----------
   tip(tp) {
-    G.pb = beatNow(); G.paused = true; AU.ctx && AU.ctx.suspend();
+    holdOn();
     $('#tip .ptxt').innerHTML = tp.t; $('#tip .cmt span').textContent = tp.me || '';
     $('#tip .cmt').style.visibility = tp.me ? 'visible' : 'hidden';
     $('#tip .likes b').textContent = (1 + Math.random() * 8).toFixed(1) + '만'; $('#tip .cnt b').textContent = 200 + Math.floor(Math.random() * 3000);
@@ -164,13 +177,14 @@ const UI = {
   progress(f) { $('#hud .prog i').style.width = f * 100 + '%'; $('#hud .prog b').style.left = f * 100 + '%'; },
   pause() {
     if (!G.on || G.ended || G.paused) return;
-    G.pb = beatNow(); G.paused = true; AU.ctx && AU.ctx.suspend(); show('pause'); paperAll($('#pause'));
+    holdOn(); show('pause'); paperAll($('#pause'));
   },
   resume() {
+    if (AU.ctx && AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); // 누른 손길 안에서
     show(null); let n = 3; const c = $('#count'); c.classList.add('on'); c.textContent = n;
-    const t = setInterval(() => { n--; if (n > 0) { c.textContent = n; return; } clearInterval(t); c.classList.remove('on'); AU.ctx.resume().then(() => { G.paused = false; }); }, 450);
+    const t = setInterval(() => { n--; if (n > 0) { c.textContent = n; return; } clearInterval(t); c.classList.remove('on'); holdOff(); }, 450);
   },
-  quit() { G.on = false; G.ended = true; SONG.stop(); AU.ctx && AU.ctx.state === 'suspended' && AU.ctx.resume(); this.hud(false); },
+  quit() { G.on = false; G.ended = true; SONG.stop(); SONG.hold = false; if (AU.music) AU.music.gain.value = 0.75; AU.ctx && AU.ctx.state === 'suspended' && AU.ctx.resume(); this.hud(false); },
 
   // ---------- 결과 ----------
   result(r) {

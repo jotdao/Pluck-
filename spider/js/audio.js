@@ -77,13 +77,13 @@ const SONG = {
     return [0, 2, 4].map(i => this.key + scale[(deg + i) % 7] + 12 * Math.floor((deg + i) / 7));
   },
   start(cfg, t0) {
-    Object.assign(this, cfg); this.t0 = t0; this.next = -4; this.on = true;
+    Object.assign(this, cfg); this.t0 = t0; this.hold = false; this.next = -4; this.on = true;
     clearInterval(this.timer); this.timer = setInterval(() => this.pump(), 25); this.pump();
   },
   stop() { this.on = false; clearInterval(this.timer); },
   spb() { return 60 / this.bpm; },
   pump() {
-    if (!this.on || !AU.ctx) return;
+    if (!this.on || !AU.ctx || this.hold) return;
     const ahead = AU.now() + 0.18, spb = this.spb();
     while (this.t0 + this.next * spb < ahead) {
       const b = this.next, t = this.t0 + b * spb;
