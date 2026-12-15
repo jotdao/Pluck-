@@ -5,7 +5,7 @@ const PIX = { c: new Map() };
 // 낙서 거미 한 칸 ≈ 화면에서 R/74 px
 function pixBlock() { return Math.max(2, GEO.R / 64); }
 
-function pixSmall(i, sw, sh) {
+function pixSmall(i, sw, sh, gr) {
   // 한 번에 확 줄이면 거칠어서 반씩 여러 번 줄임(음영이 곱게 남음)
   let src = i, w = i.naturalWidth || i.width, h = i.naturalHeight || i.height;
   while (w / 2 > sw * 1.2) {
@@ -15,11 +15,12 @@ function pixSmall(i, sw, sh) {
   }
   const c = document.createElement('canvas'); c.width = Math.max(1, sw); c.height = Math.max(1, sh);
   const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height);
+  if (gr) pixGrade(x, c.width, c.height, gr);
   pixArt(x, c.width, c.height);
   return c;
 }
 // 픽셀 그림 느낌: 색 수를 줄이고(팔레트), 음영 경계엔 바둑판 디더링, 반투명은 없앰, 외톨이 점은 정리
-PIX.k = 12; PIX.d = 0.15; PIX.sat = 1.25; PIX.hue = 0.3;
+PIX.k = 16; PIX.d = 0.15; PIX.sat = 1.25; PIX.hue = 0.3;
 function pixArt(x, w, h) {
   const im = x.getImageData(0, 0, w, h), d = im.data, n = w * h;
   // 채도를 살짝 올려 픽셀 그림처럼 또렷하게
@@ -65,7 +66,7 @@ function pixCover(name, Wd, Hd) {
   const blk = pixBlock(), key = 'cv:' + name + ':' + Wd + 'x' + Hd + ':' + blk.toFixed(2);
   if (!PIX.c.has(key)) {
     const s = Math.max(Wd / i.naturalWidth, Hd / i.naturalHeight), dw = i.naturalWidth * s, dh = i.naturalHeight * s;
-    PIX.c.set(key, { cv: pixSmall(i, Math.round(dw / blk), Math.round(dh / blk)), x: (Wd - dw) / 2, y: (Hd - dh) / 2, w: dw, h: dh });
+    PIX.c.set(key, { cv: pixSmall(i, Math.round(dw / blk), Math.round(dh / blk), PIXG[name] || PIXG._), x: (Wd - dw) / 2, y: (Hd - dh) / 2, w: dw, h: dh });
   }
   return PIX.c.get(key);
 }
@@ -82,4 +83,40 @@ function pixURL(name) {
   const key = 'url:' + name + ':' + p.cv.width;
   if (!PIX.c.has(key)) PIX.c.set(key, `url(${p.cv.toDataURL('image/png')})`);
   return PIX.c.get(key);
+}
+
+// 배경 색 입히기: 밝기에 따라 [그림자, 어두운 중간, 밝은 중간, 빛] 네 색을 섞음(그라데이션 맵) + 위쪽 하늘엔 노을빛
+// a = 섞는 정도, sky = 위에서 아래로 번지는 하늘색
+const PIXG = {
+  _:            { st: ['#2a2148', '#7a5a78', '#e0a27c', '#fff0cf'], a: .5, sky: '#f4b08c' },
+  B_title:      { st: ['#2b2350', '#8c5a7a', '#f0a77e', '#fff2d2'], a: .55, sky: '#f7a99a' },
+  C1_home:      { st: ['#2b2148', '#86566a', '#e8a070', '#fff0c8'], a: .5, sky: '#f6b48a' },
+  A1_orchard:   { st: ['#1f2447', '#5b6a92', '#c9b3c8', '#f4f1ff'], a: .55, sky: '#c9b7e6' },
+  A3_shops:     { st: ['#1e2a45', '#3f7a86', '#e7a99a', '#fff1dc'], a: .5, sky: '#9fd6d0' },
+  A5_rain_alley:{ st: ['#141c36', '#324e72', '#7fa6c0', '#dcecf4'], a: .6, sky: '#7d9cc4' },
+  A4_bridge:    { st: ['#241a45', '#8a3f6a', '#ef8a5c', '#ffe0a0'], a: .55, sky: '#ff9a6a' },
+  C3_room:      { st: ['#21183a', '#6a4a62', '#c98d6a', '#f6dcb4'], a: .5 },
+  C2b_slack:    { st: ['#1c1a3c', '#4c4a7a', '#b08aa8', '#f0dcea'], a: .55 },
+  C4b_doorcrack:{ st: ['#140f26', '#463458', '#c48a62', '#ffd9a0'], a: .55 },
+};
+function hx(h) { return [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)); }
+function pixGrade(x, w, h, gr) {
+  const im = x.getImageData(0, 0, w, h), d = im.data, S = gr.st.map(hx), sky = gr.sky && hx(gr.sky);
+  // 밝기 범위를 넓혀 대비를 키움
+  let lo = 255, hi = 0; for (let o = 0; o < d.length; o += 16) { const l = d[o] * .3 + d[o + 1] * .59 + d[o + 2] * .11; if (l < lo) lo = l; if (l > hi) hi = l; }
+  const span = Math.max(40, hi - lo);
+  for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
+    const o = (y * w + xx) * 4; let l = ((d[o] * .3 + d[o + 1] * .59 + d[o + 2] * .11) - lo) / span; l = Math.max(0, Math.min(1, l));
+    l = l * l * (3 - 2 * l) * .6 + l * .4; // 살짝 S자 곡선
+    const t = l * 3, k = Math.min(2, Math.floor(t)), f = t - k, A = S[k], B = S[k + 1];
+    // 감·단풍처럼 원래 색이 진한 곳은 덜 덮어서 살림
+    const mx = Math.max(d[o], d[o + 1], d[o + 2]), mn = Math.min(d[o], d[o + 1], d[o + 2]), sat = mx ? (mx - mn) / mx : 0;
+    const a = gr.a * Math.max(.15, 1 - sat * 1.6);
+    for (let c = 0; c < 3; c++) {
+      let v = d[o + c] + ((A[c] + (B[c] - A[c]) * f) - d[o + c]) * a;
+      if (sky && l > .55) { const sk = Math.max(0, 1 - y / (h * .55)) * (l - .55) * 1.1; v += (sky[c] - v) * sk; }
+      d[o + c] = v;
+    }
+  }
+  x.putImageData(im, 0, 0);
 }
