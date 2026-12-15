@@ -297,22 +297,76 @@ function drawBand(n, b, now) {
   }
 }
 
+// ---- 픽셀 펜(2px 칸에 맞춰 찍음): 줄·기둥·거미줄을 배경과 같은 결로 ----
+function pxU() { return Math.max(2, Math.round(GEO.R / 80)); }
+function pxDot(x, y, w, col) { const u = pxU(); g.fillStyle = col; g.fillRect(Math.round(x / u) * u - (w * u) / 2 | 0, Math.round(y / u) * u - (w * u) / 2 | 0, w * u, w * u); }
+function pxLine(x0, y0, x1, y1, w, col) {
+  const u = pxU(), n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / u));
+  for (let i = 0; i <= n; i++) pxDot(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, w, col);
+}
+function pxSag(x0, y0, x1, y1, sag, w, col) { // 늘어진 실(가운데가 처짐)
+  const u = pxU(), n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / u));
+  for (let i = 0; i <= n; i++) { const t = i / n; pxDot(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * sag, w, col); }
+}
+// 모서리 거미줄: (x,y)에서 a0~a1 방향으로 부채꼴
+function pxWeb(x, y, r, a0, a1, col) {
+  const k = 5;
+  for (let i = 0; i <= k; i++) { const a = a0 + (a1 - a0) * i / k; pxLine(x, y, x + Math.cos(a) * r, y + Math.sin(a) * r, 1, col); }
+  for (const f of [0.35, 0.62, 0.88]) for (let i = 0; i < k; i++) {
+    const p = a0 + (a1 - a0) * i / k, q = a0 + (a1 - a0) * (i + 1) / k;
+    pxSag(x + Math.cos(p) * r * f, y + Math.sin(p) * r * f, x + Math.cos(q) * r * f, y + Math.sin(q) * r * f, -r * 0.06 * f, 1, col);
+  }
+}
 function drawString() {
-  const { cx, cy, xL, xR, R } = GEO, d = S.d;
-  web(xL + 4, cy, R * 0.32, false); web(xR - 4, cy, R * 0.32, true);
-  crayonLine([[xL, cy], [cx, cy + d], [xR, cy]], 2.6, '#f6eedb', 'rgba(60,45,35,.55)');
-  drawImg(G.st.anchor, xL, cy, R * 0.34, -0.2); drawImg(G.st.anchor, xR, cy, R * 0.34, 0.2, 1, true);
+  const { cx, cy, xL, xR, R, H: _ } = GEO, d = S.d, u = pxU();
+  const ink = '#2b2030', inkL = '#5a4658', silk = '#f6eedb', silkD = 'rgba(246,238,219,.55)';
+  const top = cy - R * 1.75, bot = cy + R * 1.75, pw = 4;
+  // 기둥 두 개(위아래로 길게)
+  for (const [x, s] of [[xL, -1], [xR, 1]]) {
+    const px = x + s * u * 2;
+    pxLine(px, top, px, bot, pw + 2, 'rgba(246,238,219,.7)'); // 어떤 배경에서도 보이게 밝은 테
+    pxLine(px, top, px, bot, pw, ink);
+    pxLine(px - s * u, top, px - s * u, bot, 1, inkL);
+    pxDot(px, top, pw + 2, 'rgba(246,238,219,.7)'); pxDot(px, top, pw, ink);
+  }
+  // 모서리 거미줄: 왼쪽은 줄 아래, 오른쪽은 줄 위
+  pxWeb(xL + u * 2, cy, R * 0.42, 0.05, Math.PI / 2 - 0.05, silkD);
+  pxWeb(xR - u * 2, cy, R * 0.36, Math.PI + 0.05, Math.PI * 1.5 - 0.05, silkD);
+  // 줄 밑에 늘어진 거미줄 자락(줄과 같이 움직임)
+  for (const [t0, t1, sg] of [[0.18, 0.34, 0.07], [0.52, 0.62, 0.05], [0.72, 0.9, 0.08]]) {
+    for (const side of [-1, 1]) {
+      const xa = side < 0 ? xL + (cx - xL) * t0 : cx + (xR - cx) * (1 - t1), xb = side < 0 ? xL + (cx - xL) * t1 : cx + (xR - cx) * (1 - t0);
+      pxSag(xa, stringY(xa), xb, stringY(xb), R * sg, 1, silkD);
+    }
+  }
+  // 굵은 줄: 거미 자리에서 V자로 꺾임
+  pxLine(xL, cy, cx, cy + d, 3, ink); pxLine(cx, cy + d, xR, cy, 3, ink);
+  pxLine(xL, cy - u * 0.5, cx, cy + d - u * 0.5, 1, silk); pxLine(cx, cy + d - u * 0.5, xR, cy - u * 0.5, 1, silk);
+  // 매듭
+  pxDot(xL, cy, 5, ink); pxDot(xR, cy, 5, ink); pxDot(xL, cy, 2, silk); pxDot(xR, cy, 2, silk);
 }
 
+// 거미: 꿀렁(튈 때) 4프레임 + 가만히 매달림 2프레임. 프레임은 뚝뚝 끊어서 손그림 애니처럼
+function spiderSquash(now) {
+  if (S.mode === 'fly' && S.fly) {
+    const f = (beatNow() - S.fly.b0) * G.spb * 1000; // 놓은 뒤 ms
+    const fr = Math.min(3, Math.floor(f / 70));
+    if (f < 280) return [[1.28, 0.74], [0.8, 1.3], [0.9, 1.14], [1.06, 0.95]][fr];
+    return [1, 1];
+  }
+  if (S.held) { const k = Math.min(1, Math.abs(S.d) / GEO.PM); return [1 + k * 0.22, 1 - k * 0.18]; } // 당기는 동안 눌림
+  if (S.wob && now - S.wob < 300) { const fr = Math.floor((now - S.wob) / 75); return [[1.3, 0.72], [0.88, 1.16], [1.08, 0.94], [1, 1]][Math.min(3, fr)]; }
+  return Math.floor(now / 520) % 2 ? [1.05, 0.95] : [1, 1]; // 매달려 숨쉬기
+}
 function drawSpider(now) {
   const { cx, cy, R } = GEO;
   const pose = S.pose === 'curl' ? 'D7_curl' : S.pose === 'swing' ? 'D7_swing' : S.pose === 'wave' ? 'D7_wave' : 'D7_stand';
   const w = R * (pose === 'D7_swing' ? 0.42 : 0.5);
-  const bob = S.mode === 'rest' ? Math.sin(now / 420) * 1.2 : 0;
-  const i = img(pose); if (!i.naturalWidth) return;
+    const i = img(pose); if (!i.naturalWidth) return;
   const h = w * i.naturalHeight / i.naturalWidth;
-  g.save(); g.imageSmoothingEnabled = false;
-  g.drawImage(i, cx - w / 2, cy + S.d - h * 0.62 + bob, w, h);
+  const [sx, sy] = spiderSquash(now), ay = cy + S.d + h * 0.1; // 줄 잡은 곳(배 아래)을 축으로
+  g.save(); g.imageSmoothingEnabled = false; g.translate(cx, ay); g.scale(sx, sy);
+  g.drawImage(i, -w / 2, -h * 0.72, w, h);
   g.restore();
 }
 
@@ -371,8 +425,11 @@ function drawRescue(n, b, now) {
     const f = (b - (n.hitB ?? (n.hitB = b)));
     if (f > 1.6) return;
     const side = hash(n.b) < .5 ? -1 : 1;
-    drawImg(n.item, cx + side * f * W * 0.4, ty - f * R * 1.1 + f * f * R * 0.5, w, side * f * 8, 1 - f / 1.6);
-    if (!n.counted) { n.counted = 1; G.rescued.push(n.item); SHAKE = heavy ? 6 : 3; }
+    // 거미가 밀쳐 낸 쪽으로 크게 포물선(위로 솟았다가 화면 밖으로)
+    const x = cx + side * f * W * 0.42, y = ty - f * R * 1.9 + f * f * R * 1.25;
+    drawImg(n.item, x, y, w * (1 + Math.min(.15, f * .3)), side * f * 9, f > 1.2 ? (1.6 - f) / .4 : 1);
+    if (!n.counted) { n.counted = 1; G.rescued.push(n.item); SHAKE = heavy ? 7 : 4;
+      for (let k = 0; k < 12; k++) PT.push({ x: cx, y: ty + w * .3, vx: (Math.random() - .5) * 7 - side * 2, vy: -Math.random() * 3, life: .8, kind: 'dust' }); }
     return;
   }
   if (n.state === 2) {
@@ -408,7 +465,8 @@ function drawParticles() {
   for (let i = PT.length - 1; i >= 0; i--) {
     const p = PT[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life -= 0.025;
     if (p.life <= 0) { PT.splice(i, 1); continue; }
-    g.fillStyle = `rgba(159,208,236,${p.life})`; g.beginPath(); g.arc(p.x, p.y, 3.2, 0, Math.PI * 2); g.fill();
+    if (p.kind === 'dust') { p.vy -= 0.3; p.vx *= 0.93; g.globalAlpha = Math.max(0, p.life); pxDot(p.x, p.y, 2, '#f3ead7'); g.globalAlpha = 1; }
+    else pxDot(p.x, p.y, 3, `rgba(159,208,236,${p.life})`);
   }
 }
 function drawPops() {
