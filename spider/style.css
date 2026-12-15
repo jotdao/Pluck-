@@ -32,7 +32,7 @@ button { font: inherit; color: inherit; }
 .pb:focus-visible { outline: 3px dashed var(--ink); outline-offset: 4px; }
 
 /* ---------- 타이틀 ---------- */
-#title { background: url(art/B_title.webp) center / cover; }
+#title { background: #e8d7bb center / cover no-repeat; image-rendering: pixelated; }
 #title::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(255, 245, 225, .0) 40%, rgba(43, 30, 20, .18)); }
 .logo { position: absolute; left: 0; right: 0; top: calc(13vh + var(--sat)); text-align: center; font-weight: 700; font-size: min(26vw, 150px); line-height: 1; color: var(--ink); letter-spacing: -.02em;
   text-shadow: 3px 3px 0 var(--cream), -3px 3px 0 var(--cream), 3px -3px 0 var(--cream), -3px -3px 0 var(--cream), 0 6px 0 rgba(43, 37, 32, .18); }
@@ -47,7 +47,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- 도입부 ---------- */
 #intro { background: #1d1712; }
-#intro .cut { position: absolute; inset: 0; background: center / cover no-repeat; transition: opacity .7s; }
+#intro .cut { position: absolute; inset: 0; background: center / cover no-repeat; image-rendering: pixelated; transition: opacity .7s; }
 #intro .cut.fade { opacity: 0; }
 #intro .cap { position: absolute; left: 50%; bottom: calc(6vh + var(--sab)); width: min(92vw, 640px); transform: translateX(-50%) rotate(-.6deg); padding: 22px 24px 14px; font-family: var(--serif); font-size: clamp(16px, 4.3vw, 21px); line-height: 1.75; word-break: keep-all; }
 #intro .cap p { margin: 0 0 .3em; opacity: 0; transition: opacity 1s; }
@@ -72,7 +72,7 @@ button { font: inherit; color: inherit; }
 .av { position: relative; width: 46px; height: 46px; border-radius: 50%; background: #1a1612; box-shadow: 0 0 0 3px #f0a6b8; flex: none; }
 .av i { position: absolute; top: 18px; width: 8px; height: 8px; background: #fff; border-radius: 50%; } .av i:first-child { left: 13px; } .av i:nth-child(2) { left: 25px; }
 .av b { position: absolute; right: -6px; top: -6px; width: 20px; height: 14px; background: #f0a6b8; clip-path: polygon(0 0, 50% 40%, 100% 0, 100% 100%, 50% 60%, 0 100%); }
-.who b { display: block; font-size: 22px; } .who small { font-size: 16px; opacity: .6; }
+.who b { display: block; font-size: 22px; } .who small { font-size: 16px; opacity: .6; } .who em { font-style: normal; font-weight: 700; opacity: 1; color: #c24a63; }
 .newtag { margin-left: auto; background: #f0a6b8; padding: 2px 10px 0; font-size: 17px; font-weight: 700; transform: rotate(3deg); }
 .ptxt { font-size: clamp(22px, 5.6vw, 28px); line-height: 1.38; font-weight: 700; word-break: keep-all; padding: 14px 14px 12px; background: var(--noise), #fff8ec; border: 2.5px solid var(--ink); border-radius: 4px 10px 5px 12px / 12px 4px 10px 5px; }
 .ptxt b { background: linear-gradient(transparent 55%, rgba(240, 166, 184, .65) 55%); }
@@ -82,7 +82,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- 연습 일기장 ---------- */
 #diary { background: var(--noise), #6e5a44; }
-#diary::before { content: ''; position: absolute; inset: 0; background: url(art/C3_room.webp) center / cover; opacity: .35; }
+#diary::before { content: ''; position: absolute; inset: 0; background: var(--dbg, none) center / cover; image-rendering: pixelated; opacity: .35; }
 .book { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(96vw, 1060px); height: min(86vh, 660px); display: grid; grid-template-columns: 1fr 1fr; }
 .page { position: relative; background: var(--noise), var(--cream); background-image: var(--noise), repeating-linear-gradient(transparent 0 33px, rgba(170, 130, 90, .22) 33px 34px); padding: 30px 34px; overflow: hidden; }
 .page.left { box-shadow: inset -18px 0 22px -16px rgba(80, 55, 30, .35); border-radius: 6px 0 0 6px; }

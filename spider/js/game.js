@@ -154,12 +154,13 @@ addEventListener('keydown', e => {
 function drawImg(n, x, y, w, rot = 0, a = 1, flip = false) {
   const i = img(n); if (!i.naturalWidth) return;
   const h = w * i.naturalHeight / i.naturalWidth;
-  g.save(); g.globalAlpha *= a; g.translate(x, y); if (rot) g.rotate(rot); if (flip) g.scale(-1, 1);
-  g.drawImage(i, -w / 2, -h / 2, w, h); g.restore();
+  const src = /^D[37]_/.test(n) ? i : (pixSprite(n, w) || i); // 낙서 거미는 원래 도트, 나머지는 같은 칸 크기로 낮춤
+  g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= a; g.translate(x, y); if (rot) g.rotate(rot); if (flip) g.scale(-1, 1);
+  g.drawImage(src, -w / 2, -h / 2, w, h); g.restore();
 }
 function cover(n) {
-  const pb = pixBG(G.st.n, W, H);
-  if (pb) { g.save(); g.imageSmoothingEnabled = false; g.drawImage(pb.cv, 0, 0, pb.cv.width * pb.px, pb.cv.height * pb.px); g.restore(); return; }
+  const pb = pixCover(n, W, H);
+  if (pb) { g.save(); g.imageSmoothingEnabled = false; g.drawImage(pb.cv, pb.x, pb.y, pb.w, pb.h); g.restore(); return; }
   const i = img(n); if (!i.naturalWidth) { g.fillStyle = '#e8dcc4'; g.fillRect(0, 0, W, H); return; }
   const s = Math.max(W / i.naturalWidth, H / i.naturalHeight), w = i.naturalWidth * s, h = i.naturalHeight * s;
   g.drawImage(i, (W - w) / 2, (H - h) / 2, w, h);

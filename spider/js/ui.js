@@ -32,7 +32,7 @@ function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
 const UI = {
   sel: null, stage: 1,
   // ---------- 타이틀 ----------
-  title() { show('title'); setAcc('#d98a3d'); G.on = false; SONG.stop(); },
+  title() { show('title'); setAcc('#d98a3d'); G.on = false; SONG.stop(); preload(['B_title']).then(() => { $('#title').style.backgroundImage = pixURL('B_title'); }); },
 
   // ---------- 도입부 9컷 ----------
   CUTS: [
@@ -62,7 +62,7 @@ const UI = {
     }
     cut.classList.add('fade');
     setTimeout(() => {
-      cut.style.backgroundImage = `url(art/${c.bg}.webp)`;
+      cut.style.backgroundImage = pixURL(c.bg);
       cut.style.filter = c.dark ? 'saturate(.55) brightness(.8)' : '';
       cut.classList.remove('fade');
     }, this.ci ? 350 : 0);
@@ -95,12 +95,12 @@ const UI = {
     G.pb = beatNow(); G.paused = true; AU.ctx && AU.ctx.suspend();
     $('#tip .ptxt').innerHTML = tp.t; $('#tip .cmt span').textContent = tp.me || '';
     $('#tip .cmt').style.visibility = tp.me ? 'visible' : 'hidden';
-    $('#tip .likes b').textContent = (1 + Math.random() * 8).toFixed(1) + '만';
+    $('#tip .likes b').textContent = (1 + Math.random() * 8).toFixed(1) + '만'; $('#tip .cnt b').textContent = 200 + Math.floor(Math.random() * 3000);
     show('tip'); paperAll($('#tip')); AU.tick();
   },
   // ---------- 연습 일기장 ----------
   diary(stage) {
-    show('diary'); G.on = false; SONG.stop();
+    show('diary'); G.on = false; SONG.stop(); preload(['C3_room']).then(() => $('#diary').style.setProperty('--dbg', pixURL('C3_room')));
     const b = store.best;
     if (!stage) { // 가장 최근에 열린 단계
       const open = LEVELS.filter(isOpen); stage = (this.sel ? this.sel.st : (open[open.length - 1] || LEVELS[0]).st);
