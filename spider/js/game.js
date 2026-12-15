@@ -1,4 +1,4 @@
-// 게임 화면: 가로줄 하나, 가운데 작은 거미. 잎 띠는 오른쪽→왼쪽, 물방울은 위에서, 물건은 위·아래에서
+// 게임 화면: 가로줄 하나, 가운데 작은 거미. 잎은 오른쪽→왼쪽으로 날아오고 거미가 튀어 올라 들이받아 쳐냄, 물방울은 위에서, 물건은 위·아래에서
 'use strict';
 const IMG = {};
 function img(n) { if (!IMG[n]) { const i = new Image(); i.src = 'art/' + n + '.webp'; IMG[n] = i; } return IMG[n]; }
@@ -81,7 +81,7 @@ function pop(t, c) { POPS.push({ t, c, a: 0 }); if (POPS.length > 3) POPS.shift(
 function bump(n) {
   S.pose = 'curl'; S.poseT = performance.now() + 450; SHAKE = 7; AU.bump();
   if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
-  if (n) n.burst = performance.now();
+  if (n && n.kind === 'stay') n.burst = performance.now();
 }
 
 function actionable(n) { return n.kind !== 'stay'; }
@@ -102,7 +102,7 @@ function release(dir, str, shook) {
   if (best) {
     const n = best;
     if (n.kind === 'drop') { if (!shook) return judge(n, false, bdt, '흔들어!'); return judge(n, true, bdt); }
-    if (n.kind === 'any') return judge(n, dir !== 0, bdt);
+    if (n.kind === 'any') { n.kdir = dir; return judge(n, dir !== 0, bdt); }
     if (n.kind === 'drip') return judge(n, str === 'w' && dir !== 0, bdt, str === 's' ? '살살!' : '놓침');
     const okDir = n.dir === dir, okStr = n.str === str || !G.strOn;
     if (n.kind === 'rescue') return judge(n, okDir && okStr, bdt, !okDir ? '반대!' : !okStr ? (n.str === 's' ? '무거워!' : '너무 세게!') : '놓침');
@@ -272,28 +272,42 @@ function drawBand(n, b, now) {
   const fade = 1 - burst;
   const t = now / 1000;
   if (n.kind === 'any') {
-    const a = n.state === 1 ? Math.max(0, 1 - (b - n.b) * 0.8) : 1;
-    drawImg(lf.any, x + burst * 60, cy + burst * 90, R * 0.62, Math.sin(t * 2 + n.b) * 0.12 + burst * 2, a * fade);
+    if (n.state === 1 && b >= n.b) { const f = b - n.b; if (f > 1.4) return; const d = n.kdir || 1;
+      drawImg(lf.any, GEO.cx + f * W * 0.5, cy - d * f * R * 1.4 + f * f * R * 1.1, R * 0.62, f * 9, f > 1 ? (1.4 - f) / .4 : 1); return; }
+    const a = n.state === 2 && x < GEO.cx ? Math.max(0, 1 - (GEO.cx - x) / (R * 1.2)) : 1;
+    drawImg(lf.any, x, cy, R * 0.62, Math.sin(t * 2 + n.b) * 0.12, a);
     return;
   }
-  let gc, gh;
-  if (n.kind === 'stay') { gc = 0; gh = GEO.half * 0.9; }
-  else { gc = -n.dir * ampOf(n.str); gh = GEO.half; }
-  const name = n.kind === 'stay' ? lf.stay : hash(n.b * 1.7) < .5 ? lf.s : lf.w; // 잎 종류는 꾸밈일 뿐, 세기는 빈틈 높이로
-  const step = sz * 0.78, top = cy - R * 1.62, bot = cy + R * 1.62;
-  for (let y = top, k = 0; y <= bot; y += step, k++) {
-    if (Math.abs(y - (cy + gc)) < gh) continue;
-    const h1 = hash(n.b * 7.3 + k), h2 = hash(n.b * 3.1 + k * 5.7);
-    const edge = Math.min(1, (Math.min(y - top, bot - y) + step) / (step * 2.2));
-    const bx = (h1 - .5) * sz * 0.35 + Math.sin(t * 1.6 + k + n.b) * 2;
-    const ox = burst ? (h1 - .5) * 160 * burst : 0, oy = burst ? (h2 - .3) * 140 * burst + 60 * burst * burst : 0;
-    const s = sz * (n.kind === 'stay' ? 0.95 : 0.95) * (0.88 + h2 * 0.24);
-    drawImg(name, x + bx + ox, y + oy, s, (h1 - .5) * 1.6 + Math.sin(t * 1.3 + k) * 0.08 + burst * 4 * (h2 - .5), edge * fade);
+  if (n.kind === 'stay') { // 솜털 띠: 거미 높이로 지나감. 건드리면(튕기면) 흩어짐
+    const step = sz * 0.78;
+    for (let k = -2; k <= 2; k++) {
+      const h1 = hash(n.b * 7.3 + k), h2 = hash(n.b * 3.1 + k * 5.7);
+      const ox = burst ? (h1 - .5) * 160 * burst : 0, oy = burst ? (h2 - .3) * 140 * burst + 60 * burst * burst : 0;
+      drawImg(lf.stay, x + (h1 - .5) * sz * .5 + ox, cy + k * step * 1.1 + Math.sin(t * 1.6 + k) * 3 + oy, sz * (0.85 + h2 * .3), (h1 - .5) + burst * 4 * (h2 - .5), (1 - Math.abs(k) * .18) * fade);
+    }
+    return;
   }
-  // 빈틈 표시(1·2단계만 진하게): 빈틈 가장자리에 작은 크레용 괄호
-  if (!n.state && G.st.n <= 2 && n.kind === 'band') {
+  // 잎 한 장이 거미가 튀어 오를 높이로 날아옴 → 박자에 맞춰 튕기면 거미가 들이받아 쳐냄
+  const gy = cy - n.dir * ampOf(n.str), name = hash(n.b * 1.7) < .5 ? lf.s : lf.w, s = sz * 1.5;
+  if (n.state === 1) {
+    const hb = Math.max(n.b, n.hitB ?? (n.hitB = n.b));
+    if (b >= hb) {
+      const f = b - hb; if (f > 1.4) return;
+      if (!n.knocked) { n.knocked = 1; SHAKE = n.str === 's' ? 6 : 3; AU.noise2(AU.now(), 0.16, 0.08, 1600);
+        for (let k = 0; k < 10; k++) PT.push({ x: GEO.cx, y: gy, vx: (Math.random() - .5) * 7, vy: -Math.random() * 3, life: .7, kind: 'dust' }); }
+      const side = hash(n.b * 2.3) < .3 ? -1 : 1;
+      const kx = GEO.cx + side * f * W * 0.5, ky = gy - n.dir * f * R * 1.4 + f * f * R * 1.1;
+      drawImg(name, kx, ky, s * (1 + f * .2), side * f * 10, f > 1 ? (1.4 - f) / .4 : 1);
+      return;
+    }
+  }
+  const pass = n.state === 2 && x < GEO.cx ? Math.max(0, 1 - (GEO.cx - x) / (R * 1.2)) : 1;
+  if (pass <= 0) return;
+  drawImg(name, x, gy + Math.sin(t * 2.2 + n.b) * 3, s, Math.sin(t * 1.4 + n.b) * 0.18 + (n.state === 2 ? (GEO.cx - x) / 80 : 0), pass);
+  // 맞힐 자리 표시(1·2단계만): 거미가 닿을 높이에 점선 동그라미
+  if (!n.state && G.st.n <= 2 && n.b - b < 3) {
     g.save(); g.strokeStyle = 'rgba(255,250,236,.7)'; g.lineWidth = 2; g.setLineDash([3, 5]);
-    g.beginPath(); g.arc(x, cy + gc, Math.min(gh, R * 0.3) * 0.9, 0, Math.PI * 2); g.stroke(); g.restore();
+    g.beginPath(); g.arc(GEO.cx, gy, s * 0.55, 0, Math.PI * 2); g.stroke(); g.restore();
   }
 }
 
