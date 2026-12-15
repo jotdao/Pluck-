@@ -321,7 +321,7 @@ function drawMeter() {
   g.fillStyle = 'rgba(232,196,64,.85)'; g.fillRect(x - 7, sgn > 0 ? cy : cy - PM * 0.7 * 0.58, 14, PM * 0.7 * 0.58);
   g.fillStyle = 'rgba(200,70,50,.85)'; g.fillRect(x - 7, sgn > 0 ? cy + PM * 0.7 * 0.58 : cy - PM * 0.7, 14, PM * 0.7 * 0.42);
   g.fillStyle = '#2b2520'; g.fillRect(x - 13, cy + pull * 0.7 - 2, 26, 4);
-  g.font = '700 15px Gaegu, sans-serif'; g.textAlign = 'left';
+  g.font = '700 12px Galmuri11, sans-serif'; g.textAlign = 'left';
   g.fillText(Math.abs(pull) >= PM * 0.58 ? '힘껏' : '살살', x + 16, cy + pull * 0.7 + 5);
   g.restore();
 }
@@ -411,12 +411,12 @@ function drawPops() {
     p.a += 1; const life = p.a / 50; if (life > 1) return;
     const s = 1 + Math.max(0, 0.25 - p.a * 0.03);
     g.save(); g.translate(GEO.cx, Math.max(70, y) - (k === POPS.length - 1 ? 0 : 30) - life * 10); g.scale(s, s);
-    g.globalAlpha = 1 - life * life; g.font = `700 ${Math.round(Math.min(44, GEO.R * 0.24))}px Gaegu, sans-serif`; g.textAlign = 'center';
+    g.globalAlpha = 1 - life * life; g.font = `700 ${Math.max(24, Math.round(Math.min(48, GEO.R * 0.24) / 12) * 12)}px Galmuri11, sans-serif`; g.textAlign = 'center';
     g.lineWidth = 6; g.strokeStyle = '#f6eedb'; g.strokeText(p.t, 0, 0); g.fillStyle = p.c; g.fillText(p.t, 0, 0); g.restore();
   });
 }
 function bubble(x, y, t) {
-  g.save(); g.font = `700 ${Math.round(Math.max(17, GEO.R * 0.11))}px Gaegu, sans-serif`; g.textAlign = 'center';
+  g.save(); g.font = `700 ${Math.max(12, Math.round(Math.max(17, GEO.R * 0.11) / 12) * 12)}px Galmuri11, sans-serif`; g.textAlign = 'center';
   const w = g.measureText(t).width + 26, h = Math.max(30, GEO.R * 0.18);
   g.translate(x, y); g.rotate(-0.02);
   g.fillStyle = '#f6eedb'; g.strokeStyle = '#2b2520'; g.lineWidth = 2;
@@ -427,7 +427,7 @@ function drawCount(b) {
   if (b >= 0 || G.paused) return;
   const n = Math.ceil(-b);
   if (n > 4) return;
-  g.save(); g.font = `700 ${Math.round(GEO.R * 0.5)}px Gaegu, sans-serif`; g.textAlign = 'center';
+  g.save(); g.font = `700 ${Math.round(GEO.R * 0.5 / 12) * 12}px Galmuri11, sans-serif`; g.textAlign = 'center';
   g.globalAlpha = 0.85; g.lineWidth = 8; g.strokeStyle = '#f6eedb'; g.strokeText(n, GEO.cx, GEO.cy - GEO.R * 1.1); g.fillStyle = '#2b2520'; g.fillText(n, GEO.cx, GEO.cy - GEO.R * 1.1); g.restore();
 }
 // 처음 배우는 레벨: 앞 몇 개는 말풍선으로 알려 줌

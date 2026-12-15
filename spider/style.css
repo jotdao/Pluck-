@@ -1,8 +1,12 @@
+/* 픽셀 글꼴: 갈무리(OFL, fonts/OFL-Galmuri.md) */
+@font-face { font-family: 'Galmuri11'; src: url(fonts/Galmuri11.woff2) format('woff2'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'Galmuri11'; src: url(fonts/Galmuri11-Bold.woff2) format('woff2'); font-weight: 700; font-display: block; }
+@font-face { font-family: 'Galmuri14'; src: url(fonts/Galmuri14.woff2) format('woff2'); font-weight: 400; font-display: block; }
 /* 거미줄 세계: 종이 오리기 판 + 크레용 글씨. 버튼·창은 모두 찢은 종이를 테이프로 붙인 모양 */
 :root {
   --ink: #2b2520; --cream: #f4ecd9; --cream2: #eadfc6; --kraft: #d8b98a; --acc: #d98a3d;
   --tape: rgba(236, 226, 196, .72);
-  --hand: 'Gaegu', 'Apple SD Gothic Neo', sans-serif; --serif: 'Nanum Myeongjo', serif;
+  --hand: 'Galmuri11', 'Apple SD Gothic Neo', sans-serif; --serif: 'Galmuri14', 'Galmuri11', sans-serif;
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
 }
@@ -37,7 +41,7 @@ button { font: inherit; color: inherit; }
 .logo { position: absolute; left: 0; right: 0; top: calc(13vh + var(--sat)); text-align: center; font-weight: 700; font-size: min(26vw, 150px); line-height: 1; color: var(--ink); letter-spacing: -.02em;
   text-shadow: 3px 3px 0 var(--cream), -3px 3px 0 var(--cream), 3px -3px 0 var(--cream), -3px -3px 0 var(--cream), 0 6px 0 rgba(43, 37, 32, .18); }
 .logo .bang { position: relative; display: inline-block; }
-.logospider { position: absolute; left: 50%; top: 82%; width: .34em; margin-left: -.17em; image-rendering: pixelated; transform-origin: 50% 0; animation: dangle 2.6s ease-in-out infinite; }
+.logospider { position: absolute; left: 50%; top: 82%; width: var(--sph, .34em); margin-left: calc(var(--sph, .34em) / -2); image-rendering: pixelated; transform-origin: 50% 0; animation: dangle 2.6s ease-in-out infinite; }
 @keyframes dangle { 50% { transform: rotate(7deg) translateY(3px); } }
 .logo .sub { font-size: min(7vw, 34px); margin-top: .15em; letter-spacing: .08em; }
 .tbtns { position: absolute; left: 0; right: 0; bottom: calc(9vh + var(--sab)); display: flex; flex-direction: column; align-items: center; gap: 16px; }
@@ -168,3 +172,20 @@ button { font: inherit; color: inherit; }
   #hud .combo { top: calc(62px + var(--sat)); font-size: 28px; }
   #hud .acc { font-size: 24px; top: calc(18px + var(--sat)); }
 }
+
+/* ===== 픽셀 세계로 통일(2026-12-16): 글자·버튼·창 모두 약 2px 칸 ===== */
+html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed; }
+.pb { font-size: 24px; filter: drop-shadow(0 4px 0 rgba(43, 37, 32, .4)); transition: transform .12s steps(2); }
+.pb.small { font-size: 18px; }
+.pb > span { padding: 14px 34px 12px; }
+.pb:hover { transform: translateY(-2px); }
+.pb:active, .pb.hit { transform: translateY(4px); filter: drop-shadow(0 0 0 rgba(43, 37, 32, .4)); }
+.paper { border-radius: 0 !important; filter: drop-shadow(0 4px 0 rgba(43, 37, 32, .3)); }
+.paper::after { transform: none; }
+.logo { font-size: 72px; letter-spacing: 0; text-shadow: 4px 0 0 var(--cream), -4px 0 0 var(--cream), 0 4px 0 var(--cream), 0 -4px 0 var(--cream), 4px 4px 0 var(--cream), -4px 4px 0 var(--cream), 4px -4px 0 var(--cream), -4px -4px 0 var(--cream), 0 8px 0 rgba(43, 37, 32, .25); }
+.logo .sub { font-size: 24px; letter-spacing: 0; margin-top: .4em; }
+@media (min-width: 700px) { .logo { font-size: 108px; } .logo .sub { font-size: 24px; } }
+#intro .cap { font-size: 15px; line-height: 2; transform: translateX(-50%); }
+@media (min-width: 700px) { #intro .cap { font-size: 22px; } }
+.post, .card, .newtag, .cell.sel, #hud .hp, .diarycut .pg { transform: none; }
+.stamp { border-radius: 0; }

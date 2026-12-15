@@ -12,19 +12,20 @@ function isOpen(L) { return store.flag('all') || L.idx === 0 || cleared(LEVELS[L
 
 // 찢은 종이 가장자리 만들기
 function tear(el, seed = Math.random() * 1000) {
-  const r = rng(Math.floor(seed * 9973)), j = () => (r() * 3.4).toFixed(1) + 'px', pts = [], n = 7;
-  for (let i = 0; i <= n; i++) pts.push(`calc(${(i / n * 100).toFixed(1)}% + 0px) ${j()}`);
-  for (let i = 1; i <= 3; i++) pts.push(`calc(100% - ${j()}) ${(i / 4 * 100).toFixed(1)}%`);
-  for (let i = n; i >= 0; i--) pts.push(`${(i / n * 100).toFixed(1)}% calc(100% - ${j()})`);
-  for (let i = 3; i >= 1; i--) pts.push(`${j()} ${(i / 4 * 100).toFixed(1)}%`);
+  // 계단처럼 꺾인 픽셀 가장자리(가로·세로 선만, 2px 단위)
+  const r = rng(Math.floor(seed * 9973)), j = () => (Math.floor(r() * 3) * 2) + 'px', pts = [], n = 18, m = 4;
+  let a = j(); for (let i = 0; i < n; i++) { const x0 = (i / n * 100).toFixed(2) + '%', x1 = ((i + 1) / n * 100).toFixed(2) + '%'; pts.push(`${x0} ${a}`, `${x1} ${a}`); a = j(); }
+  for (let i = 0; i < m; i++) { const y0 = (i / m * 100).toFixed(1) + '%', y1 = ((i + 1) / m * 100).toFixed(1) + '%', b = j(); pts.push(`calc(100% - ${b}) ${y0}`, `calc(100% - ${b}) ${y1}`); }
+  for (let i = n; i > 0; i--) { const x0 = (i / n * 100).toFixed(2) + '%', x1 = ((i - 1) / n * 100).toFixed(2) + '%', b = j(); pts.push(`${x0} calc(100% - ${b})`, `${x1} calc(100% - ${b})`); }
+  for (let i = m; i > 0; i--) { const y0 = (i / m * 100).toFixed(1) + '%', y1 = ((i - 1) / m * 100).toFixed(1) + '%', b = j(); pts.push(`${b} ${y0}`, `${b} ${y1}`); }
   el.style.clipPath = `polygon(${pts.join(',')})`;
 }
 function paperBtn(b) {
   if (!b.firstElementChild || b.firstElementChild.tagName !== 'SPAN') { const s = document.createElement('span'); s.innerHTML = b.innerHTML; b.textContent = ''; b.appendChild(s); }
   tear(b.firstElementChild);
-  b.style.rotate = ((Math.random() - .5) * 2.4).toFixed(2) + 'deg';
+  b.style.rotate = '0deg';
 }
-function paperAll(root = document) { $$('.pb', root).forEach(paperBtn); $$('.paper', root).forEach(p => { p.style.borderRadius = '3px 10px 4px 11px / 11px 4px 9px 3px'; }); }
+function paperAll(root = document) { $$('.pb', root).forEach(paperBtn); $$('.paper', root).forEach(p => { p.style.borderRadius = '0'; }); }
 
 function show(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id)); }
 function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
@@ -32,7 +33,7 @@ function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
 const UI = {
   sel: null, stage: 1,
   // ---------- 타이틀 ----------
-  title() { show('title'); setAcc('#d98a3d'); G.on = false; SONG.stop(); $('#title').style.backgroundImage = 'url(art/px_title.png)'; },
+  title() { show('title'); setAcc('#d98a3d'); G.on = false; SONG.stop(); $('#title').style.backgroundImage = innerWidth > innerHeight ? 'url(art/px_title_pc.png)' : 'url(art/px_title_m.png)'; document.documentElement.style.setProperty('--sph', (161 * GEO.R * .5 / 240).toFixed(1) + 'px'); },
 
   // ---------- 도입부 9컷 ----------
   CUTS: [
