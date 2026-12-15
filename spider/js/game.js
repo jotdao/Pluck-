@@ -1,0 +1,435 @@
+// 게임 화면: 가로줄 하나, 가운데 작은 거미. 잎 띠는 오른쪽→왼쪽, 물방울은 위에서, 물건은 위·아래에서
+'use strict';
+const IMG = {};
+function img(n) { if (!IMG[n]) { const i = new Image(); i.src = 'art/' + n + '.webp'; IMG[n] = i; } return IMG[n]; }
+function preload(names) { return Promise.all(names.map(n => new Promise(res => { const i = img(n); if (i.complete && i.naturalWidth) res(); else { i.onload = res; i.onerror = res; } }))); }
+
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+const GEO = {};
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const port = H > W;
+  GEO.cx = W / 2; GEO.cy = H * (port ? 0.53 : 0.54);
+  GEO.R = Math.min(H * 0.2, W * 0.45, 190);
+  GEO.Aw = GEO.R * 0.45; GEO.As = GEO.R;
+  GEO.half = GEO.R * 0.24;
+  const span = Math.min(W * 0.47, 560);
+  GEO.xL = GEO.cx - span; GEO.xR = GEO.cx + span;
+  GEO.speed = (W - GEO.cx + 70) / 3.6;
+  GEO.PM = Math.min(150, GEO.R * 0.85);
+  GEO.leaf = Math.max(34, GEO.R * 0.3);
+}
+addEventListener('resize', resize); resize();
+
+const PERF = 0.07, GOOD = 0.15; // 초
+const G = { on: false };
+const S = { d: 0, mode: 'rest', pose: 'stand', poseT: 0 };
+const PT = [], POPS = [];
+let SHAKE = 0;
+
+function beatNow() { return (AU.now() - G.t0 - G.lat) / G.spb; }
+function ampOf(str) { return str === 's' ? GEO.As : GEO.Aw; }
+
+function startLevel(L, opt = {}) {
+  const ch = buildChart(L);
+  const rate = opt.practice ? 0.75 : 1;
+  Object.assign(G, {
+    on: true, L, st: L.stage, notes: ch.notes, total: ch.total, practice: !!opt.practice,
+    bpm: L.bpm * rate, perf: 0, good: 0, miss: 0, combo: 0, maxCombo: 0, hp: 100, ended: false, paused: false,
+    rescued: [], hintIdx: 0, guide: !!L.lesson || ['1-2', '2-2', '3-2', '4-2'].includes(L.id), lastJ: null, babies: [],
+  });
+  G.spb = 60 / G.bpm;
+  G.lat = (AU.ctx && (AU.ctx.outputLatency || AU.ctx.baseLatency) || 0.02) + (+(localStorage.getItem('sp-sync') || 0)) / 1000;
+  Object.assign(S, { d: 0, mode: 'rest', pose: 'stand', held: false, shakes: 0 });
+  PT.length = 0; POPS.length = 0;
+  if (L.st === 5) G.babies = [{ x: 0.5, img: 'D3_baby1', hurt: 0 }, { x: -0.5, img: 'D3_baby3', hurt: 0 }];
+  AU.ensure();
+  G.t0 = AU.now() + 0.5 + 4 * G.spb; // 4박 카운트인
+  SONG.start({ bpm: G.bpm, beats: G.total, key: L.stage.key, minor: L.stage.minor, prog: L.stage.prog, stage: L.st }, G.t0);
+  UI.hud(true); UI.hudUpdate();
+  requestAnimationFrame(loop);
+}
+
+function endLevel(fail) {
+  if (G.ended) return; G.ended = true;
+  SONG.stop();
+  const N = G.notes.length;
+  const acc = Math.round(((G.perf + G.good * 0.7) / N) * 1000) / 10;
+  setTimeout(() => { G.on = false; UI.hud(false); UI.result({ L: G.L, acc, fail, perf: G.perf, good: G.good, miss: G.miss, maxCombo: G.maxCombo, rescued: G.rescued, practice: G.practice, hp: G.hp }); }, fail ? 1400 : 900);
+}
+
+// ---------- 판정 ----------
+function judge(n, ok, dt, why) {
+  if (ok) {
+    const p = Math.abs(dt) <= PERF; n.state = 1; n.res = p ? 'p' : 'g';
+    p ? G.perf++ : G.good++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
+    if (G.st.n >= 3) G.hp = Math.min(100, G.hp + (p ? 3 : 2));
+    pop(p ? '완벽' : '좋아', p ? '#d9572b' : '#3f7f4f');
+  } else {
+    n.state = 2; G.miss++; G.combo = 0; bump(n);
+    if (G.st.n >= 3 && !G.practice) G.hp -= n.kind === 'drop' ? 18 : 12;
+    pop(why || '놓침', '#5a514a');
+    if (G.hp <= 0) { G.hp = 0; endLevel(true); }
+  }
+  UI.hudUpdate();
+}
+function pop(t, c) { POPS.push({ t, c, a: 0 }); if (POPS.length > 3) POPS.shift(); }
+function bump(n) {
+  S.pose = 'curl'; S.poseT = performance.now() + 450; SHAKE = 7; AU.bump();
+  if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
+  if (n) n.burst = performance.now();
+}
+
+function actionable(n) { return n.kind !== 'stay'; }
+
+function release(dir, str, shook) {
+  const b = beatNow(), t = AU.now();
+  // 소리: 다음 장애물 박자 기준으로 화음 음
+  const nx = G.notes.find(n => n.state === 0 && n.b > b - 1);
+  AU.pluck(SONG.playerNote(nx ? nx.b : b, str === 's'), t, str === 's' ? 0.55 : 0.42, AU.sfx, str === 's' ? 0.75 : 0.45);
+  S.mode = 'fly'; S.fly = { b0: b, dir, amp: dir === 0 ? GEO.Aw * 0.5 : ampOf(str) }; S.pose = 'swing';
+  // 가까운 장애물 찾기
+  let best = null, bdt = 1e9;
+  for (const n of G.notes) {
+    if (n.state || !actionable(n)) continue;
+    const dt = (b - (n.b - 0.5)) * G.spb;
+    if (Math.abs(dt) <= GOOD && Math.abs(dt) < Math.abs(bdt)) { best = n; bdt = dt; }
+  }
+  if (best) {
+    const n = best;
+    if (n.kind === 'drop') { if (!shook) return judge(n, false, bdt, '흔들어!'); return judge(n, true, bdt); }
+    if (n.kind === 'any') return judge(n, dir !== 0, bdt);
+    if (n.kind === 'drip') return judge(n, str === 'w' && dir !== 0, bdt, str === 's' ? '살살!' : '놓침');
+    const okDir = n.dir === dir, okStr = n.str === 'any' || n.str === str;
+    return judge(n, okDir && okStr, bdt, !okDir ? '반대!' : !okStr ? (n.str === 's' ? '힘껏!' : '살살!') : '놓침');
+  }
+  // 가만히 있어야 할 때 튕김
+  for (const n of G.notes) if (!n.state && n.kind === 'stay' && Math.abs((b - (n.b - 0.5)) * G.spb) <= 0.28) return judge(n, false, 0, '가만히!');
+}
+
+// ---------- 입력 ----------
+const P = { id: null, y0: 0, y: 0, last: 0, vdir: 0, ext: 0 };
+cv.addEventListener('pointerdown', e => {
+  AU.unlock();
+  if (!G.on || G.paused || G.ended || P.id !== null) return;
+  P.id = e.pointerId; P.y0 = P.y = P.last = e.clientY; P.vdir = 0; P.ext = e.clientY; S.shakes = 0; S.held = true; S.mode = 'held'; S.pose = 'stand';
+  try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+});
+cv.addEventListener('pointermove', e => {
+  if (e.pointerId !== P.id) return;
+  P.y = e.clientY;
+  const dv = P.y - P.last;
+  if (Math.abs(dv) > 1) {
+    const d = Math.sign(dv);
+    if (d !== P.vdir) { if (P.vdir !== 0 && Math.abs(P.ext - P.y) > 6) S.shakes++; P.vdir = d; P.ext = P.last; }
+    P.last = P.y;
+  }
+});
+function up(e) {
+  if (e.pointerId !== P.id) return;
+  P.id = null; S.held = false;
+  if (!G.on || G.paused || G.ended) { S.mode = 'rest'; return; }
+  const pull = Math.max(-GEO.PM, Math.min(GEO.PM, P.y - P.y0));
+  const shook = S.shakes >= 2;
+  if (Math.abs(pull) < 10 && !shook) { S.mode = 'rest'; return; }
+  const dir = Math.abs(pull) < 10 ? 0 : pull > 0 ? 1 : -1; // 아래로 당기면 위로
+  const str = Math.abs(pull) >= GEO.PM * 0.58 ? 's' : 'w';
+  release(dir === 0 ? 1 : dir, str, shook);
+}
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+// 키보드: ↑/↓ 살살, Shift+↑/↓ 힘껏, 스페이스 흔들고 놓기 대신 Esc 일시정지
+addEventListener('keydown', e => {
+  if (!G.on || G.ended) return;
+  if (e.key === 'Escape' || e.key === 'p') { UI.pause(); return; }
+  if (G.paused || e.repeat) return;
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { AU.unlock(); release(e.key === 'ArrowUp' ? 1 : -1, e.shiftKey ? 's' : 'w', true); e.preventDefault(); }
+});
+
+// ---------- 그리기 ----------
+function drawImg(n, x, y, w, rot = 0, a = 1, flip = false) {
+  const i = img(n); if (!i.naturalWidth) return;
+  const h = w * i.naturalHeight / i.naturalWidth;
+  g.save(); g.globalAlpha *= a; g.translate(x, y); if (rot) g.rotate(rot); if (flip) g.scale(-1, 1);
+  g.drawImage(i, -w / 2, -h / 2, w, h); g.restore();
+}
+function cover(n) {
+  const i = img(n); if (!i.naturalWidth) { g.fillStyle = '#e8dcc4'; g.fillRect(0, 0, W, H); return; }
+  const s = Math.max(W / i.naturalWidth, H / i.naturalHeight), w = i.naturalWidth * s, h = i.naturalHeight * s;
+  g.drawImage(i, (W - w) / 2, (H - h) / 2, w, h);
+}
+function hash(a) { const x = Math.sin(a * 127.1) * 43758.5453; return x - Math.floor(x); }
+
+// 줄 높이(거미가 끌어당긴 모양): x에서의 y
+function stringY(x) {
+  const { cx, cy, xL, xR } = GEO, d = S.d;
+  if (x < cx) return cy + d * (x - xL) / (cx - xL);
+  return cy + d * (xR - x) / (xR - cx);
+}
+function crayonLine(pts, w, col, dark) {
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  if (dark) { g.strokeStyle = dark; g.lineWidth = w + 2.2; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }
+  g.strokeStyle = col; g.lineWidth = w; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
+}
+function web(x, y, s, flip) { // 줄 끝 작은 거미줄 장식
+  g.save(); g.translate(x, y); if (flip) g.scale(-1, 1);
+  g.strokeStyle = 'rgba(250,244,230,.75)'; g.lineWidth = 1.2;
+  const ang = [-1.2, -0.75, -0.3, 0.3, 0.75, 1.2];
+  ang.forEach(a => { g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * s, Math.sin(a) * s); g.stroke(); });
+  [0.4, 0.7, 0.95].forEach(r => { g.beginPath(); ang.forEach((a, i) => { const px = Math.cos(a) * s * r, py = Math.sin(a) * s * r; i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke(); });
+  g.restore();
+}
+
+function loop() {
+  if (!G.on) return;
+  requestAnimationFrame(loop);
+  const b = G.paused ? G.pb : beatNow(), now = performance.now();
+  update(b, now);
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (SHAKE > 0.2) { g.translate((Math.random() - .5) * SHAKE, (Math.random() - .5) * SHAKE); SHAKE *= 0.86; }
+  cover(G.st.bg);
+  g.fillStyle = 'rgba(40,30,20,.08)'; g.fillRect(-10, -10, W + 20, H + 20);
+  drawGuideLine(b);
+  for (const n of G.notes) if (n.kind === 'band' || n.kind === 'stay' || n.kind === 'any') drawBand(n, b, now);
+  drawString();
+  drawBabies(b, now);
+  for (const n of G.notes) { if (n.kind === 'drop') drawDrop(n, b, now); else if (n.kind === 'drip') drawDrip(n, b); else if (n.kind === 'rescue') drawRescue(n, b, now); }
+  drawSpider(now);
+  drawMeter();
+  drawParticles();
+  drawPops();
+  drawCount(b);
+  drawHint(b);
+  if (!G.paused) UI.progress(Math.max(0, Math.min(1, b / G.total)));
+}
+
+function update(b, now) {
+  // 거미 위치
+  if (S.held && P.id !== null) {
+    const pull = Math.max(-GEO.PM, Math.min(GEO.PM, P.y - P.y0));
+    S.d += (pull * 0.62 - S.d) * 0.45;
+  } else if (S.mode === 'fly') {
+    const f = (b - S.fly.b0); // 박자 단위
+    if (f >= 1) { S.mode = 'rest'; S.wob = now; }
+    else S.d = -S.fly.dir * S.fly.amp * Math.sin(Math.PI * Math.min(1, f)) ;
+    if (f > 0.6 && S.pose === 'swing') S.pose = 'stand';
+  } else {
+    const sag = G.notes.some(n => n.kind === 'drop' && !n.state && b > n.b - 3 && b < n.b) ? GEO.R * 0.07 : 0;
+    const w = S.wob ? Math.exp(-(now - S.wob) / 260) * Math.sin((now - S.wob) / 45) * 7 : 0;
+    S.d += (sag + w - S.d) * 0.35;
+  }
+  if (S.pose === 'curl' && now > S.poseT) S.pose = 'stand';
+  if (G.paused || G.ended) return;
+  // 놓침 처리
+  for (const n of G.notes) {
+    if (n.state) continue;
+    if (n.kind === 'stay') { if (b > n.b + 0.25) { n.state = 1; n.res = 'p'; G.perf++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); pop('가만히 완벽', '#d9572b'); UI.hudUpdate(); } continue; }
+    if ((b - (n.b - 0.5)) * G.spb > GOOD) judge(n, false, 0, n.kind === 'drop' ? '흠뻑…' : '놓침');
+  }
+  if (b > G.total + 1.5) endLevel(false);
+}
+
+function drawGuideLine(b) {
+  const nx = G.notes.find(n => !n.state && (n.kind === 'band' || n.kind === 'stay' || n.kind === 'any') && n.b - b < 4.5);
+  const st = G.st.n, x = GEO.cx + 0.5 * GEO.speed;
+  const a = st <= 2 ? 0.55 : 0.2;
+  g.save(); g.strokeStyle = `rgba(250,244,230,${nx ? a : a * 0.4})`; g.lineWidth = 2.5; g.setLineDash([7, 9]);
+  g.beginPath(); g.moveTo(x, GEO.cy - GEO.R * 1.5); g.lineTo(x, GEO.cy + GEO.R * 1.5); g.stroke(); g.restore();
+}
+
+function drawBand(n, b, now) {
+  const x = GEO.cx + (n.b - b) * GEO.speed;
+  if (x < -120 || x > W + 120) return;
+  const lf = G.st.leaf, R = GEO.R, cy = GEO.cy, sz = GEO.leaf;
+  const burst = n.burst ? (now - n.burst) / 700 : 0;
+  if (burst > 1) return;
+  const fade = 1 - burst;
+  const t = now / 1000;
+  if (n.kind === 'any') {
+    const a = n.state === 1 ? Math.max(0, 1 - (b - n.b) * 0.8) : 1;
+    drawImg(lf.any, x + burst * 60, cy + burst * 90, R * 0.62, Math.sin(t * 2 + n.b) * 0.12 + burst * 2, a * fade);
+    return;
+  }
+  let gc, gh;
+  if (n.kind === 'stay') { gc = 0; gh = GEO.half * 0.9; }
+  else if (n.str === 'any') { gc = -n.dir * R * 0.78; gh = R * 0.52; }
+  else { gc = -n.dir * ampOf(n.str); gh = GEO.half; }
+  const name = n.kind === 'stay' ? lf.stay : n.str === 's' ? lf.s : lf.w;
+  const step = sz * 0.78, top = cy - R * 1.62, bot = cy + R * 1.62;
+  for (let y = top, k = 0; y <= bot; y += step, k++) {
+    if (Math.abs(y - (cy + gc)) < gh) continue;
+    const h1 = hash(n.b * 7.3 + k), h2 = hash(n.b * 3.1 + k * 5.7);
+    const edge = Math.min(1, (Math.min(y - top, bot - y) + step) / (step * 2.2));
+    const bx = (h1 - .5) * sz * 0.35 + Math.sin(t * 1.6 + k + n.b) * 2;
+    const ox = burst ? (h1 - .5) * 160 * burst : 0, oy = burst ? (h2 - .3) * 140 * burst + 60 * burst * burst : 0;
+    const s = sz * (n.str === 's' ? 1.12 : n.kind === 'stay' ? 0.95 : 0.85) * (0.88 + h2 * 0.24);
+    drawImg(name, x + bx + ox, y + oy, s, (h1 - .5) * 1.6 + Math.sin(t * 1.3 + k) * 0.08 + burst * 4 * (h2 - .5), edge * fade);
+  }
+  // 빈틈 표시(1·2단계만 진하게): 빈틈 가장자리에 작은 크레용 괄호
+  if (!n.state && G.st.n <= 2 && n.kind === 'band') {
+    g.save(); g.strokeStyle = 'rgba(255,250,236,.7)'; g.lineWidth = 2; g.setLineDash([3, 5]);
+    g.beginPath(); g.arc(x, cy + gc, Math.min(gh, R * 0.3) * 0.9, 0, Math.PI * 2); g.stroke(); g.restore();
+  }
+}
+
+function drawString() {
+  const { cx, cy, xL, xR, R } = GEO, d = S.d;
+  web(xL + 4, cy, R * 0.32, false); web(xR - 4, cy, R * 0.32, true);
+  crayonLine([[xL, cy], [cx, cy + d], [xR, cy]], 2.6, '#f6eedb', 'rgba(60,45,35,.55)');
+  drawImg(G.st.anchor, xL, cy, R * 0.34, -0.2); drawImg(G.st.anchor, xR, cy, R * 0.34, 0.2, 1, true);
+}
+
+function drawSpider(now) {
+  const { cx, cy, R } = GEO;
+  const pose = S.pose === 'curl' ? 'D7_curl' : S.pose === 'swing' ? 'D7_swing' : S.pose === 'wave' ? 'D7_wave' : 'D7_stand';
+  const w = R * (pose === 'D7_swing' ? 0.42 : 0.5);
+  const bob = S.mode === 'rest' ? Math.sin(now / 420) * 1.2 : 0;
+  const i = img(pose); if (!i.naturalWidth) return;
+  const h = w * i.naturalHeight / i.naturalWidth;
+  g.save(); g.imageSmoothingEnabled = false;
+  g.drawImage(i, cx - w / 2, cy + S.d - h * 0.62 + bob, w, h);
+  g.restore();
+}
+
+function drawMeter() {
+  const on = S.held && (G.st.n === 2 || localStorage.getItem('sp-meter') === '1');
+  if (!on) return;
+  const pull = Math.max(-GEO.PM, Math.min(GEO.PM, P.y - P.y0)), x = GEO.cx + GEO.R * 0.62, cy = GEO.cy, PM = GEO.PM;
+  const sgn = pull >= 0 ? 1 : -1;
+  g.save();
+  // 종이 띠
+  g.fillStyle = '#f3ead7'; g.fillRect(x - 9, cy - PM * 0.7 * 0 + (sgn > 0 ? 0 : -PM * 0.7), 18, PM * 0.7);
+  g.fillStyle = 'rgba(232,196,64,.85)'; g.fillRect(x - 7, sgn > 0 ? cy : cy - PM * 0.7 * 0.58, 14, PM * 0.7 * 0.58);
+  g.fillStyle = 'rgba(200,70,50,.85)'; g.fillRect(x - 7, sgn > 0 ? cy + PM * 0.7 * 0.58 : cy - PM * 0.7, 14, PM * 0.7 * 0.42);
+  g.fillStyle = '#2b2520'; g.fillRect(x - 13, cy + pull * 0.7 - 2, 26, 4);
+  g.font = '700 15px Gaegu, sans-serif'; g.textAlign = 'left';
+  g.fillText(Math.abs(pull) >= PM * 0.58 ? '힘껏' : '살살', x + 16, cy + pull * 0.7 + 5);
+  g.restore();
+}
+
+function drawDrop(n, b, now) {
+  const { cx, cy, R } = GEO, land = n.b - 3, x = cx + R * 0.45;
+  if (b < land - 1.2 || (n.state && n.doneB !== undefined && b > n.doneB + 1)) return;
+  if (n.state && n.doneB === undefined) { n.doneB = b; for (let k = 0; k < 10; k++) PT.push({ x, y: stringY(x) - 10, vx: (Math.random() - .5) * 6, vy: -Math.random() * 7 - (n.state === 1 ? 3 : 0), life: 1, kind: 'drop' }); n.state === 1 ? AU.splash() : 0; return; }
+  if (n.state) return;
+  let y;
+  if (b < land) { const f = (b - (land - 1.2)) / 1.2; y = -30 + (stringY(x) - 14 + 30) * f * f; }
+  else y = stringY(x) - 14;
+  drawWater(x, y, R * 0.15);
+  if (b >= land) {
+    // 닫히는 동그라미: 놓는 순간(n.b-0.5)에 닫힘
+    const left = (n.b - 0.5) - b, r = R * 0.14 + Math.max(0, left) * R * 0.18;
+    g.save(); g.strokeStyle = 'rgba(120,190,235,.95)'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke(); g.restore();
+    if (S.shakes < 2) bubble(cx, cy - R * 0.62, '잡고 위아래로 흔들흔들!');
+    else bubble(cx, cy - R * 0.62, '동그라미가 닫힐 때 놓기!');
+  }
+}
+function drawWater(x, y, r) {
+  g.save(); g.translate(x, y);
+  g.fillStyle = '#9fd0ec'; g.strokeStyle = 'rgba(40,70,100,.5)'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(0, -r * 1.5); g.bezierCurveTo(r * 0.9, -r * 0.4, r, r * 0.9, 0, r); g.bezierCurveTo(-r, r * 0.9, -r * 0.9, -r * 0.4, 0, -r * 1.5); g.fill(); g.stroke();
+  g.fillStyle = '#f4fbff'; g.beginPath(); g.ellipse(-r * 0.32, r * 0.05, r * 0.16, r * 0.26, 0.3, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+function drawDrip(n, b) {
+  const { cx, R } = GEO, x = cx + R * 0.42, tr = n.b - 0.5;
+  if (n.state) { if (n.doneB === undefined) { n.doneB = b; for (let k = 0; k < 5; k++) PT.push({ x, y: stringY(x), vx: (Math.random() - .5) * 4, vy: -Math.random() * 4 - (n.state === 1 ? 2 : 0), life: 0.7, kind: 'drop' }); } return; }
+  if (b < tr - 1.6 || b > tr + 0.4) return;
+  const f = Math.min(1, (b - (tr - 1.6)) / 1.6), y = -20 + (stringY(x) - 8 + 20) * f * f;
+  drawWater(x, y, R * 0.07);
+}
+function drawRescue(n, b, now) {
+  const { cx, cy, R } = GEO, ty = cy - n.dir * ampOf(n.str), tr = n.b - 0.5;
+  if (n.state === 1) {
+    const f = (b - (n.hitB ?? (n.hitB = b))) ;
+    if (f > 1.6) return;
+    drawImg(n.item, cx + f * W * 0.35, ty - n.dir * f * R * 0.8 - f * 40, R * 0.3, f * 9, 1 - f / 1.6);
+    if (!n.counted) { n.counted = 1; G.rescued.push(n.item); }
+    return;
+  }
+  if (n.state === 2) {
+    const f = (b - (n.missB ?? (n.missB = b)));
+    if (f > 1.2) return;
+    const bx = cx + R * 0.5, by = stringY(bx) + R * 0.4;
+    drawImg(n.item, cx + (bx - cx) * Math.min(1, f * 2), ty + (by - ty) * Math.min(1, f * 2) + f * f * 120, R * 0.28, f * 4, 1 - f / 1.2);
+    if (f < 0.6 && G.babies[0]) G.babies[0].hurt = now;
+    return;
+  }
+  if (b < n.b - 3.2) return;
+  const f = Math.min(1, (b - (n.b - 3.2)) / 3.2), sy = n.dir > 0 ? -R * 0.6 : H + R * 0.6;
+  const y = sy + (ty - sy) * f, x = cx + (1 - f) * R * 0.5;
+  // 닫히는 고리: 노랑 = 살살, 빨강 = 힘껏
+  const left = tr - b, r = R * 0.17 + Math.max(0, left) * R * 0.16;
+  g.save(); g.strokeStyle = n.str === 's' ? 'rgba(205,70,50,.95)' : 'rgba(236,196,60,.95)'; g.lineWidth = 3.5; g.setLineDash([9, 6]);
+  g.beginPath(); g.arc(cx, ty, r, 0, Math.PI * 2); g.stroke(); g.restore();
+  drawImg(n.item, x, y, R * 0.3, Math.sin(now / 300 + n.b) * 0.3);
+}
+function drawBabies(b, now) {
+  if (!G.babies.length) return;
+  for (const bb of G.babies) {
+    const x = GEO.cx + bb.x * GEO.R * 1.1, y = stringY(x);
+    const i = img(bb.img); if (!i.naturalWidth) continue;
+    const w = GEO.R * 0.2, h = w * i.naturalHeight / i.naturalWidth;
+    const hurt = bb.hurt ? Math.max(0, 1 - (now - bb.hurt) / 600) : 0;
+    g.save(); g.imageSmoothingEnabled = false; g.translate(x, y); g.rotate(Math.sin(now / 500 + bb.x * 3) * 0.08 + Math.sin(now / 40) * 0.3 * hurt);
+    g.drawImage(i, -w / 2, -2, w, h); g.restore();
+  }
+}
+function drawParticles() {
+  for (let i = PT.length - 1; i >= 0; i--) {
+    const p = PT[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life -= 0.025;
+    if (p.life <= 0) { PT.splice(i, 1); continue; }
+    g.fillStyle = `rgba(159,208,236,${p.life})`; g.beginPath(); g.arc(p.x, p.y, 3.2, 0, Math.PI * 2); g.fill();
+  }
+}
+function drawPops() {
+  const y = GEO.cy - GEO.R * 1.75;
+  POPS.forEach((p, k) => {
+    p.a += 1; const life = p.a / 50; if (life > 1) return;
+    const s = 1 + Math.max(0, 0.25 - p.a * 0.03);
+    g.save(); g.translate(GEO.cx, Math.max(70, y) - (k === POPS.length - 1 ? 0 : 30) - life * 10); g.scale(s, s);
+    g.globalAlpha = 1 - life * life; g.font = `700 ${Math.round(Math.min(44, GEO.R * 0.24))}px Gaegu, sans-serif`; g.textAlign = 'center';
+    g.lineWidth = 6; g.strokeStyle = '#f6eedb'; g.strokeText(p.t, 0, 0); g.fillStyle = p.c; g.fillText(p.t, 0, 0); g.restore();
+  });
+}
+function bubble(x, y, t) {
+  g.save(); g.font = `700 ${Math.round(Math.max(17, GEO.R * 0.11))}px Gaegu, sans-serif`; g.textAlign = 'center';
+  const w = g.measureText(t).width + 26, h = Math.max(30, GEO.R * 0.18);
+  g.translate(x, y); g.rotate(-0.02);
+  g.fillStyle = '#f6eedb'; g.strokeStyle = '#2b2520'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(-w / 2, -h / 2); g.lineTo(w / 2, -h / 2 + 2); g.lineTo(w / 2 - 2, h / 2); g.lineTo(8, h / 2); g.lineTo(0, h / 2 + 8); g.lineTo(-6, h / 2); g.lineTo(-w / 2 + 2, h / 2 - 1); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#2b2520'; g.fillText(t, 0, h * 0.18); g.restore();
+}
+function drawCount(b) {
+  if (b >= 0 || G.paused) return;
+  const n = Math.ceil(-b);
+  if (n > 4) return;
+  g.save(); g.font = `700 ${Math.round(GEO.R * 0.5)}px Gaegu, sans-serif`; g.textAlign = 'center';
+  g.globalAlpha = 0.85; g.lineWidth = 8; g.strokeStyle = '#f6eedb'; g.strokeText(n, GEO.cx, GEO.cy - GEO.R * 1.1); g.fillStyle = '#2b2520'; g.fillText(n, GEO.cx, GEO.cy - GEO.R * 1.1); g.restore();
+}
+// 처음 배우는 레벨: 앞 몇 개는 말풍선으로 알려 줌
+function drawHint(b) {
+  if (!G.guide) return;
+  const n = G.notes.find(n => !n.state && n.b - b < 3.2);
+  if (!n) return;
+  const idx = G.notes.indexOf(n);
+  const sameKind = G.notes.slice(0, idx).filter(m => m.kind === n.kind).length;
+  if (sameKind >= 3) return;
+  const y = GEO.cy + GEO.R * 1.85, left = (n.b - 0.5) - b, x = GEO.cx;
+  let t = '';
+  if (n.kind === 'band') {
+    const way = n.dir > 0 ? '아래로 당겨서 (위로 튕겨요)' : '위로 당겨서 (아래로 튕겨요)';
+    const pw = n.str === 's' ? '끝까지 ' : n.str === 'w' ? '살짝 ' : '';
+    t = left > 0.5 ? pw + way : '지금 놓기!';
+  } else if (n.kind === 'stay') t = '가만히… 아무것도 안 하기';
+  else if (n.kind === 'any') t = left > 0.5 ? '아무 쪽으로나 당겨서' : '지금 놓기!';
+  else if (n.kind === 'rescue') t = left > 0.5 ? (n.dir > 0 ? '아래로 당겨서 위로 쳐내기' : '위로 당겨서 아래로 쳐내기') : '지금 놓기!';
+  else if (n.kind === 'drip') t = left > 0.4 ? '살짝 당겨서' : '톡!';
+  else return;
+  bubble(x, Math.min(H - 110, y), t);
+}
+
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.on && !G.ended && !G.paused) UI.pause(); });

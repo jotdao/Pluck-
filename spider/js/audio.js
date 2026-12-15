@@ -1,0 +1,115 @@
+// 소리: 뜯는 현악기(카플러스-스트롱) + 가벼운 북. 노래 시계 = actx.currentTime
+'use strict';
+const AU = {
+  ctx: null, master: null, music: null, sfx: null, ks: new Map(),
+  vol: +(localStorage.getItem('sp-vol') ?? 0.8),
+  ensure() {
+    if (!this.ctx) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new C({ latencyHint: 'interactive' });
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      this.master = this.ctx.createGain(); this.master.gain.value = this.vol; this.master.connect(this.ctx.destination);
+      this.music = this.ctx.createGain(); this.music.gain.value = 0.75; this.music.connect(this.master);
+      this.sfx = this.ctx.createGain(); this.sfx.gain.value = 1; this.sfx.connect(this.master);
+    }
+    if (this.ctx.state !== 'running') this.ctx.resume();
+    return this.ctx;
+  },
+  unlock() { // 아이폰: 손길 안에서 무음 한 번
+    const c = this.ensure();
+    const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0);
+  },
+  setVol(v) { this.vol = v; localStorage.setItem('sp-vol', v); if (this.master) this.master.gain.value = v; },
+  now() { return this.ctx ? this.ctx.currentTime : 0; },
+  // 줄 하나 뜯은 소리를 미리 계산해 둠
+  pluckBuf(midi, bright = 0.5, dur = 1.6) {
+    const key = midi + ':' + bright;
+    if (this.ks.has(key)) return this.ks.get(key);
+    const c = this.ctx, sr = c.sampleRate, f = 440 * Math.pow(2, (midi - 69) / 12);
+    const N = Math.max(2, Math.round(sr / f)), L = Math.floor(sr * dur);
+    const buf = c.createBuffer(1, L, sr), y = buf.getChannelData(0);
+    let prev = 0;
+    for (let i = 0; i < N; i++) { const n = Math.random() * 2 - 1; prev = prev + (n - prev) * (0.25 + bright * 0.7); y[i] = prev; }
+    const damp = 0.996 - (1 - bright) * 0.004;
+    for (let i = N; i < L; i++) y[i] = 0.5 * (y[i - N] + y[i - N + 1 < i ? i - N + 1 : i - N]) * damp;
+    let pk = 0; for (let i = 0; i < N * 4 && i < L; i++) pk = Math.max(pk, Math.abs(y[i]));
+    const g = 0.9 / (pk || 1); for (let i = 0; i < L; i++) y[i] *= g;
+    for (let i = L - 2000; i < L; i++) if (i > 0) y[i] *= (L - i) / 2000;
+    this.ks.set(key, buf); return buf;
+  },
+  pluck(midi, t, vol = 0.5, out, bright = 0.5, pan = 0) {
+    const c = this.ctx; if (!c) return;
+    const s = c.createBufferSource(); s.buffer = this.pluckBuf(midi, bright);
+    const g = c.createGain(); g.gain.value = vol;
+    let node = g;
+    if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); node = p; }
+    s.connect(g); node.connect(out || this.sfx); s.start(Math.max(t, c.currentTime));
+  },
+  kick(t, v = 0.5) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    o.connect(g); g.connect(this.music); o.start(t); o.stop(t + 0.25);
+  },
+  noise(t, v = 0.12, dur = 0.05, hp = 6000) {
+    const c = this.ctx;
+    if (!this._nb) { const b = c.createBuffer(1, c.sampleRate * 0.5, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this._nb = b; }
+    const s = c.createBufferSource(); s.buffer = this._nb;
+    const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp;
+    const g = c.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f); f.connect(g); g.connect(this.music); s.start(t, Math.random() * 0.3); s.stop(t + dur + 0.02);
+  },
+  // 효과음
+  bump() { const c = this.ensure(), t = c.currentTime; const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.15); g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.connect(g); g.connect(this.sfx); o.start(t); o.stop(t + 0.22); this.noise2(t, 0.18, 0.12, 900); },
+  noise2(t, v, dur, hp) { const c = this.ctx; if (!this._nb) this.noise(t, 0.0001); const s = c.createBufferSource(); s.buffer = this._nb; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = hp; const g = c.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(f); f.connect(g); g.connect(this.sfx); s.start(t); s.stop(t + dur + 0.02); },
+  splash() { const c = this.ensure(), t = c.currentTime; this.noise2(t, 0.3, 0.25, 2500); this.pluck(91, t, 0.12, this.sfx, 0.9); },
+  tick() { const c = this.ensure(), t = c.currentTime; this.pluck(84, t, 0.18, this.sfx, 0.8); },
+  paper() { const c = this.ensure(), t = c.currentTime; this.noise2(t, 0.12, 0.06, 3500); },
+};
+
+// 노래: 단계마다 조성·화음, 박자마다 예약(앞 0.15초만)
+const SONG = {
+  on: false, t0: 0, bpm: 80, beats: 64, next: 0, timer: 0, key: 62, prog: [0, 5, 3, 4], stage: 1, rate: 1,
+  // 화음: 음계 도수 → 3화음 (장조/단조)
+  chord(bar) {
+    const deg = this.prog[bar % this.prog.length];
+    const scale = this.minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
+    return [0, 2, 4].map(i => this.key + scale[(deg + i) % 7] + 12 * Math.floor((deg + i) / 7));
+  },
+  start(cfg, t0) {
+    Object.assign(this, cfg); this.t0 = t0; this.next = -4; this.on = true;
+    clearInterval(this.timer); this.timer = setInterval(() => this.pump(), 25); this.pump();
+  },
+  stop() { this.on = false; clearInterval(this.timer); },
+  spb() { return 60 / this.bpm; },
+  pump() {
+    if (!this.on || !AU.ctx) return;
+    const ahead = AU.now() + 0.18, spb = this.spb();
+    while (this.t0 + this.next * spb < ahead) {
+      const b = this.next, t = this.t0 + b * spb;
+      if (t >= AU.now() - 0.02 && b < this.beats + 4) this.beat(b, t, spb);
+      this.next++;
+      if (b > this.beats + 6) { this.stop(); break; }
+    }
+  },
+  beat(b, t, spb) {
+    if (b < 0) { if (b >= -4) this.noise(t, 0.05); return; } // 카운트인 딸깍
+    if (b >= this.beats) return;
+    const bar = Math.floor(b / 4), pos = b % 4, ch = this.chord(bar), m = AU.music;
+    const hi = this.stage >= 3;
+    if (pos === 0 || pos === 2) AU.kick(t, pos === 0 ? 0.42 : 0.3);
+    if (hi) AU.noise(t + spb / 2, 0.045, 0.04);
+    if (pos === 0) AU.pluck(ch[0] - 24, t, 0.42, m, 0.25);          // 베이스
+    if (pos === 2 && this.stage >= 2) AU.pluck(ch[0] - 12, t, 0.22, m, 0.3);
+    // 하프 아르페지오(조용히)
+    const arp = [ch[0], ch[1], ch[2], ch[1] + 12];
+    AU.pluck(arp[pos], t, 0.12, m, 0.55, -0.3);
+    if (this.stage >= 4) AU.pluck(arp[(pos + 2) % 4] + 12, t + spb / 2, 0.06, m, 0.6, 0.3);
+  },
+  noise(t, v) { AU.pluck(96, t, v * 2, AU.music, 0.9); },
+  // 플레이어가 튕긴 소리: 세게 = 높은 음, 살살 = 낮은 화음 음
+  playerNote(beat, strong) {
+    const ch = this.chord(Math.floor(Math.max(0, beat) / 4));
+    return strong ? ch[(Math.floor(beat) % 3)] + 12 : ch[Math.floor(beat) % 2] ;
+  },
+};

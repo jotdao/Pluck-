@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#2b2520">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>pluck! 거미줄</title>
+<meta name="claude:search" content="거미줄 세계를 배경으로 한 리듬 게임 시제품. 줄을 잡아 당겼다 놓아 작은 거미를 튕기며 박자에 맞춰 낙엽 사이 빈틈, 물방울, 날아오는 물건을 피하거나 쳐냅니다. 종이 오리기 그림 배경에 크레용 손글씨 메뉴와 연습 일기장 레벨 선택이 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Myeongjo:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></svg>
+<canvas id="cv"></canvas>
+
+<!-- 타이틀 -->
+<section id="title" class="scr">
+  <div class="logo"><span class="lw">pluck</span><span class="bang">!<img class="logospider" src="art/D7_hang.webp" alt=""></span><div class="sub">거미줄 세계</div></div>
+  <div class="tbtns">
+    <button class="pb main" data-act="play">시작하기</button>
+    <button class="pb" data-act="story">이야기 다시 보기</button>
+    <button class="pb" data-act="settings">설정</button>
+    <a class="oldlink" href="https://jotdao.github.io/pluck-/" target="_blank" rel="noopener">예전 pluck! 하러 가기</a>
+  </div>
+</section>
+
+<!-- 도입부 컷 -->
+<section id="intro" class="scr">
+  <div class="cut"></div>
+  <div class="dust"></div>
+  <div class="cap paper"><p class="l1"></p><p class="l2"></p><div class="tapnext">눌러서 넘기기</div></div>
+  <button class="pb small skip" data-act="skip">건너뛰기</button>
+</section>
+
+<!-- 떨림 방송(강의) -->
+<section id="lesson" class="scr">
+  <div class="tv paper">
+    <div class="tvhead"><span class="live">떨림 방송</span><span class="lno"></span></div>
+    <div class="screen"><div class="host"><div class="hhead"></div><div class="hbody"></div><div class="hq">?</div></div><div class="say"></div></div>
+    <div class="me"><img src="art/D7_stand.webp" alt=""><span></span></div>
+    <div class="lbtns"><button class="pb small" data-act="lskip">건너뛰기</button><button class="pb main" data-act="lnext">다음</button></div>
+  </div>
+</section>
+
+<!-- 연습 일기장(레벨 선택) -->
+<section id="diary" class="scr">
+  <div class="book">
+    <div class="page left">
+      <div class="tabs"></div>
+      <h2 class="sttl"></h2><div class="splace"></div>
+      <div class="cells"></div>
+      <p class="sdiary"></p>
+    </div>
+    <div class="page right">
+      <div class="info"></div>
+    </div>
+    <div class="ribbon"></div>
+  </div>
+  <button class="pb small home" data-act="home">처음으로</button>
+</section>
+
+<!-- 게임 중 표시 -->
+<div id="hud">
+  <button class="pb small pz" data-act="pause">멈춤</button>
+  <div class="hp"><i></i></div>
+  <div class="combo"></div>
+  <div class="acc"></div>
+  <div class="prog"><i></i><b></b></div>
+</div>
+
+<!-- 일시정지 / 결과 / 설정 -->
+<section id="pause" class="scr dim">
+  <div class="card paper"><h2>잠깐 쉬기</h2>
+    <button class="pb main" data-act="resume">계속</button><button class="pb" data-act="retry">처음부터</button><button class="pb" data-act="diary">일기장</button></div>
+</section>
+<section id="result" class="scr dim"><div class="card paper wide"></div></section>
+<section id="settings" class="scr dim">
+  <div class="card paper"><h2>설정</h2>
+    <label class="row">소리 크기 <input type="range" id="s-vol" min="0" max="1" step=".05"></label>
+    <label class="row">박자 맞추기 <input type="range" id="s-sync" min="-120" max="200" step="10"><span id="s-syncv"></span></label>
+    <p class="note">튕긴 게 늘 '늦게' 판정되면 오른쪽, '빠르게'면 왼쪽으로.</p>
+    <label class="row chk"><input type="checkbox" id="s-meter"> 세기 막대 늘 보기</label>
+    <label class="row chk"><input type="checkbox" id="s-all"> 모든 레벨 열기 (테스트용)</label>
+    <button class="pb small" data-act="wipe">기록 지우기</button>
+    <button class="pb main" data-act="sback">닫기</button>
+  </div>
+</section>
+<div id="count"></div>
+
+<script src="js/audio.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
