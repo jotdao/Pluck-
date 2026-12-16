@@ -46,7 +46,7 @@ function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
 const UI = {
   sel: null, stage: 1,
   // ---------- 타이틀 ----------
-  title() { show('title'); setAcc('#d98a3d'); G.on = false; SONG.stop(); $('#title').style.backgroundImage = innerWidth > innerHeight ? 'url(art/px_title_pc.webp)' : 'url(art/px_title_m.webp)'; document.documentElement.style.setProperty('--sph', (161 * GEO.R * .5 / 240).toFixed(1) + 'px'); },
+  title() { ROT = false; resize(); show('title'); setAcc('#d98a3d'); G.on = false; SONG.stop(); $('#title').style.backgroundImage = innerWidth > innerHeight ? 'url(art/px_title_pc.webp)' : 'url(art/px_title_m.webp)'; document.documentElement.style.setProperty('--sph', (161 * GEO.R * .5 / 240).toFixed(1) + 'px'); },
 
   // ---------- 도입부 9컷 ----------
   CUTS: [
@@ -143,15 +143,15 @@ const UI = {
   },
   // ---------- 연습 일기장 ----------
   diary(stage) {
-    show('diary'); G.on = false; SONG.stop(); $('#diary').style.setProperty('--dbg', pxURL('C3_room'));
+    ROT = false; resize(); show('diary'); G.on = false; SONG.stop(); $('#diary').style.setProperty('--dbg', pxURL('C3_room'));
     const b = store.best;
     if (!stage) { // 가장 최근에 열린 단계
       const open = LEVELS.filter(isOpen); stage = (this.sel ? this.sel.st : (open[open.length - 1] || LEVELS[0]).st);
     }
     this.stage = stage;
     const S = STAGES[stage - 1]; setAcc(S.color);
-    $('.tabs').innerHTML = STAGES.map(s => { const open = isOpen(LEVELS.find(l => l.st === s.n)); return `<button class="tab ${s.n === stage ? 'on' : ''} ${open ? '' : 'lock'}" style="--c:${s.color}" data-st="${s.n}">${s.n}장</button>`; }).join('');
-    $('.sttl').textContent = `${S.n}장 · ${S.name}`; $('.splace').textContent = `${S.season}, ${S.place}`;
+    $('.tabs').innerHTML = STAGES.map(s => { const open = isOpen(LEVELS.find(l => l.st === s.n)); return `${s.n === 6 ? '<span class="s2mark">시즌 2</span>' : ''}<button class="tab ${s.n === stage ? 'on' : ''} ${open ? '' : 'lock'}" style="--c:${s.color}" data-st="${s.n}">${s.n}장</button>`; }).join('');
+    $('.sttl').textContent = `${S.s2 ? '시즌 2 · ' : ''}${S.n}장 · ${S.name}`; $('.splace').textContent = `${S.season}, ${S.place}`;
     const Ls = LEVELS.filter(l => l.st === stage);
     $('.cells').innerHTML = Ls.map(L => {
       const open = isOpen(L), bb = b[L.id];
@@ -214,6 +214,7 @@ const UI = {
     }
     const next = LEVELS[L.idx + 1], canNext = next && isOpen(next) && !r.fail;
     const items = [...new Set(r.rescued)];
+    const fresh = r.practice ? [] : dex.add(r.got || []);
     $('#result .card').innerHTML = `
       <div class="res-name">${L.id} · ${L.name}${r.practice ? ' · 연습' : ''}</div>
       ${r.fail ? '<h2>오늘은 여기까지…</h2>' : ''}
@@ -221,6 +222,7 @@ const UI = {
       ${newBest && !r.fail ? '<div class="res-new">새 기록!</div>' : ''}
       <div class="res-row"><span>완벽 <b>${r.perf}</b></span><span>좋아 <b>${r.good}</b></span><span>놓침 <b>${r.miss}</b></span><span>최고 연속 <b>${r.maxCombo}</b></span></div>
       ${items.length ? `<div class="res-name">쳐내서 주운 것</div><div class="res-items">${items.map(i => `<img src="art/${i}.webp" alt="">`).join('')}</div>` : ''}
+      ${fresh.length ? `<div class="res-new">유물 도감에 새로 실렸어요: ${fresh.map(i => RELICS.find(x => x.id === i).nm).join(', ')}</div>` : ''}
       ${stageDone ? `<div class="res-diary">연습 일기: “${L.stage.diary}”</div>` : ''}
       ${!r.fail && L.st >= 3 && r.acc < 65 && !r.practice ? '<div class="res-name">C(65%) 이상이면 다음 날이 열려요.</div>' : ''}
       <div class="res-btns">
@@ -232,6 +234,18 @@ const UI = {
     show('result'); paperAll($('#result')); this.last = r;
   },
 
+  // ---------- 유물 도감 ----------
+  dexOpen() {
+    this.dexFrom = $('#diary').classList.contains('on') ? 'diary' : 'title';
+    const d = dex.get(), got = RELICS.filter(r => d[r.id]).length;
+    $('#dex .dcount').textContent = `${got} / ${RELICS.length}`;
+    $('#dex .dgrid').innerHTML = RELICS.map(r => {
+      const n = d[r.id], st = STAGES.find(s => s.light === r.id || s.heavy === r.id);
+      return n ? `<div class="dcard"><img src="art/${r.id}.webp" alt=""><b>${r.nm}</b><small>옛 이름: ${r.old}</small><p>${r.t}</p><em>${n}번 쳐냄</em></div>`
+        : `<div class="dcard lock"><img src="art/${r.id}.webp" alt=""><b>???</b><small>${st ? `${st.n}장 ${st.place}에서 떨어져요` : ''}</small></div>`;
+    }).join('');
+    show('dex'); paperAll($('#dex'));
+  },
   // ---------- 설정 ----------
   settings() {
     show('settings'); paperAll($('#settings'));
@@ -252,6 +266,8 @@ document.addEventListener('click', e => {
     play: () => store.flag('intro') ? UI.diary() : UI.intro(() => { UI.sel = LEVELS[0]; UI.begin(LEVELS[0]); }),
     story: () => UI.intro(() => UI.title()),
     settings: () => UI.settings(),
+    dex: () => UI.dexOpen(),
+    dexback: () => UI.dexFrom === 'diary' ? UI.diary(UI.stage) : UI.title(),
     skip: () => { store.flag('intro', 1); UI.after ? UI.after() : UI.diary(); },
     tipok: () => UI.resume(),
     tipreset: () => { Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); t.firstElementChild.textContent = '다시 보이게 했어요'; },
@@ -264,7 +280,7 @@ document.addEventListener('click', e => {
     diary: () => { UI.quit(); UI.diary(G.L ? G.L.st : undefined); },
     next: () => { const n = LEVELS[G.L.idx + 1]; UI.sel = n; UI.begin(n); },
     sback: () => UI.title(),
-    wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.firstElementChild.textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
+    wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.firstElementChild.textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
   }[a] || (() => {}))();
 });
 $('#intro').addEventListener('click', e => { if (!e.target.closest('[data-act]')) UI.cutTap(); });

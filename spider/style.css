@@ -194,3 +194,28 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 @media (min-width: 700px) { #intro .cap { font-size: 22px; } }
 .post, .card, .newtag, .cell.sel, #hud .hp, .diarycut .pg { transform: none; }
 .stamp { border-radius: 0; }
+
+/* ---------- 시즌 2 표시 · 유물 도감 ---------- */
+.s2mark { font-family: var(--hand); font-size: 12px; font-weight: 700; color: #f4ecd9; background: #2b2520; padding: 2px 6px; align-self: flex-end; margin-top: 6px; }
+.dexb { position: absolute; right: 14px; top: calc(12px + var(--sat)); z-index: 3; }
+#dex { background: var(--noise), #4f4060; overflow-y: auto; }
+#dex .dbook { width: min(94vw, 980px); margin: calc(64px + var(--sat)) auto 30px; padding: 22px 22px 26px; }
+#dex h2 { font-size: 30px; margin: 0; }
+#dex .dcount { font-size: 18px; opacity: .6; margin-left: 8px; }
+#dex .dsub { margin: 4px 0 16px; opacity: .7; font-size: 15px; }
+#dex .dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+#dex .dcard { background: rgba(255, 255, 255, .45); border: 2px solid #2b2520; padding: 12px 12px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+#dex .dcard img { width: 84px; height: 84px; object-fit: contain; image-rendering: pixelated; }
+#dex .dcard b { font-size: 18px; }
+#dex .dcard small { font-size: 12px; opacity: .65; }
+#dex .dcard p { font-size: 13px; line-height: 1.5; margin: 4px 0 0; text-align: left; }
+#dex .dcard em { font-style: normal; font-size: 12px; color: #8a4a2b; margin-top: auto; padding-top: 6px; }
+#dex .dcard.lock img { filter: brightness(0); opacity: .35; }
+#dex .dcard.lock { background: rgba(0, 0, 0, .06); border-style: dashed; }
+@media (max-width: 600px) { #dex .dgrid { grid-template-columns: 1fr 1fr; gap: 10px; } #dex .dcard img { width: 64px; height: 64px; } }
+@media (max-width: 760px), (orientation: portrait) {
+  .tab { white-space: nowrap; padding: 8px 7px 3px; font-size: 15px; }
+  .s2mark { display: none; }
+  .tab[data-st="6"] { margin-left: 8px; }
+  .sttl { font-size: 26px; }
+}
