@@ -36,6 +36,8 @@ function ampOf(str) { return str === 's' ? GEO.As : str === 'one' ? GEO.R * 0.72
 
 function startLevel(L, opt = {}) {
   const ch = buildChart(L);
+  // 떨어지는 시간 = 앞 물건과의 간격까지만(앞 물건을 쳐낸 뒤에 다음 물건이 나타남 → 화면엔 한 번에 하나만 다가옴)
+  { let pb = -99; for (const n of ch.notes) { if (n.kind === 'stay') continue; n.fall = Math.max(0.95, Math.min(3.2, n.b - pb)); pb = n.b; } }
   const rate = opt.practice ? 0.75 : 1;
   Object.assign(G, {
     on: true, L, st: L.stage, notes: ch.notes, total: ch.total, practice: !!opt.practice,
@@ -642,19 +644,19 @@ function drawFall(n, b, now) {
     // 맞은 직후 아주 잠깐 멈칫(납작) → 밀쳐 낸 쪽으로 확 솟았다가 포물선으로 화면 아래까지 떨어짐
     if (now < n.hs) { drawImg(item, cx, ty - kd * R * 0.04, w * 1.25, 0); return; }
     const f = b - n.hitB - 70 / 1000 / G.spb;
-    if (f > 2.6) return;
-    const x = cx + side * f * W * 0.22, y = ty - kd * f * R * 3.4 + f * f * R * 2.7;
-    drawImg(item, x, y, w * (f < .12 ? 1.25 - f : 1.12), side * f * 13, f > 2.2 ? (2.6 - f) / .4 : 1);
+    if (f > 1.3) return; // 쳐낸 건 빨리 퇴장(다음 물건을 가리지 않게)
+    const x = cx + side * f * W * 0.3, y = ty - kd * f * R * 3.6 + f * f * R * 4.2;
+    drawImg(item, x, y, w * (f < .12 ? 1.25 - f : 1.12 - f * .35), side * f * 18, f > .5 ? Math.max(0, (1.3 - f) / .8) * .8 : 1);
     return;
   }
-  const fall = 3.2, sy = dir > 0 ? -R * 0.5 : H + R * 0.5;
+  const fall = n.fall || 3.2, sy = dir > 0 ? -R * 0.5 : H + R * 0.5;
   if (n.state === 2) {
     // 못 쳐냈으면 줄을 지나쳐 그대로 떨어짐(아래에서 온 건 도로 떨어짐)
     const f = (b - (n.missB ?? (n.missB = b)));
-    if (f > 1.6) return;
+    if (f > 0.9) return;
     const y0 = sy + (ty - sy) * Math.min(1, (n.missB - (tr - fall)) / fall);
-    const y = dir > 0 ? y0 + f * R * 1.2 + f * f * R * 2 : y0 + f * f * R * 2.4;
-    drawImg(item, cx + f * R * 0.3, y, w, f * 3, 1 - f / 1.6);
+    const y = dir > 0 ? y0 + f * R * 1.6 + f * f * R * 3 : y0 + f * f * R * 3.2;
+    drawImg(item, cx + f * R * 0.3, y, w, f * 3, (1 - f / 0.9) * .7);
     if (res && f < 0.8) G.babies.forEach(bb => bb.hurt = now);
     return;
   }
@@ -664,7 +666,7 @@ function drawFall(n, b, now) {
   const y = sy + (ty - sy) * f;
   // 만날 자리에 닫히는 점선 고리: 고리가 잎 크기로 작아질 때 놓기
   const left = tr - b, r = w * 0.55 + Math.max(0, left) * R * 0.16;
-  if (b > n.b - fall + 0.6) { g.save(); g.strokeStyle = 'rgba(255,250,236,.9)'; g.lineWidth = 3; g.setLineDash([8, 6]);
+  if (b > n.b - fall * 0.8) { g.save(); g.strokeStyle = 'rgba(255,250,236,.9)'; g.lineWidth = 3; g.setLineDash([8, 6]);
     g.beginPath(); g.arc(cx, ty, r, 0, Math.PI * 2); g.stroke();
     // 안쪽 과녁(물건 크기): 바깥 고리가 여기 딱 겹칠 때 놓기
     const near = Math.max(0, 1 - Math.abs(left) * 2.5);
