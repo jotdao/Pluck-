@@ -56,7 +56,7 @@ const UI = {
     { bg: 'C2b_slack_dark', a: '대답은 오지 않았다.', b: '그 줄은 그저, 다른 박자에 맞춰 흔들리고 있었다.', dark: true },
     { bg: 'C3_room', a: '그날 이후로 나는 문을 닫았다. 바깥의 어떤 떨림도 들어오지 않도록.', b: '계절이 두 번, 돌아왔다 갔다.' },
     { bg: 'C4b_doorcrack', a: '문틈 너머로 오늘도 줄들이 둘씩 짝을 지어 운다. 옆집도, 그 옆집도, 작년에 알을 깬 꼬맹이들까지.', b: '…이대로 가다간, 내 줄은 한 번도 함께 울어 보지 못하고 끝나겠지.' },
-    { bg: 'C5_broadcast', hero: { set: 'heroph', n: 6, D: [300, 260, 260, 110, 260, 260], iw: [114, 91], m: [205, 645], pc: [835, 545] }, a: '(거미스타그램 @떨림요정) "줄 하나로 마음 훔치는 박자! 오늘부터 매일 하나씩 알려 줄게요~ 어깨 힘 빼시고요♥"', b: '…볼 생각은 없었는데. 손이 먼저 따라 하고 있었다.' },
+    { bg: 'C5_broadcast', hero: { set: 'heroph', big: [440, 470], n: 6, D: [300, 260, 260, 110, 260, 260], m: [190, 660], pc: [800, 575] }, a: '(거미스타그램 @떨림요정) "줄 하나로 마음 훔치는 박자! 오늘부터 매일 하나씩 알려 줄게요~ 어깨 힘 빼시고요♥"', b: '…볼 생각은 없었는데. 손이 먼저 따라 하고 있었다.' },
     { bg: 'C4_thread', a: '', b: '', pluck: true },
     { diary: true },
   ],
@@ -94,11 +94,11 @@ const UI = {
     const el = $('#intro .hero'); clearTimeout(this.heroT);
     if (!h) { el.classList.remove('on'); return; }
     const pc = innerWidth > innerHeight, k = pc ? 'pc' : 'm', BW = pc ? 960 : 360, BH = pc ? 600 : 784;
-    const IW = h.iw ? (pc ? h.iw[1] : h.iw[0]) : (pc ? 92 : 115), IH = pc ? 240 : 300, s = Math.max(innerWidth / BW, innerHeight / BH);
+    const IH = h.big ? h.big[pc ? 1 : 0] : (pc ? 240 : 300), IW = h.big ? IH * 182 / 480 : (pc ? 92 : 115), s = Math.max(innerWidth / BW, innerHeight / BH);
     const ox = (innerWidth - BW * s) / 2, oy = (innerHeight - BH * s) / 2, [cx, fy] = h[k];
     Object.assign(el.style, { width: IW * s + 'px', height: IH * s + 'px', left: ox + (cx - IW / 2) * s + 'px', top: oy + (fy - IH) * s + 'px' });
     const D = h.D || [500, 500, 450, 150, 500], N = h.n || 5, set = h.set || 'hero'; let f = 0;
-    const step = () => { el.src = `art/${set}_${k}_${f + 1}.png`; this.heroT = setTimeout(() => { f = (f + 1) % N; step(); }, D[f]); };
+    const step = () => { el.src = h.big ? `art/${set}_${f + 1}.png` : `art/${set}_${k}_${f + 1}.png`; this.heroT = setTimeout(() => { f = (f + 1) % N; step(); }, D[f]); };
     step(); setTimeout(() => el.classList.add('on'), this.ci ? 350 : 0);
   },
   cutTap() {
