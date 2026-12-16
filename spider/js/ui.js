@@ -222,7 +222,7 @@ const UI = {
       ${newBest && !r.fail ? '<div class="res-new">새 기록!</div>' : ''}
       <div class="res-row"><span>완벽 <b>${r.perf}</b></span><span>좋아 <b>${r.good}</b></span><span>놓침 <b>${r.miss}</b></span><span>최고 연속 <b>${r.maxCombo}</b></span></div>
       ${items.length ? `<div class="res-name">쳐내서 주운 것</div><div class="res-items">${items.map(i => `<img src="art/${i}.webp" alt="">`).join('')}</div>` : ''}
-      ${fresh.length ? `<div class="res-new">유물 도감에 새로 실렸어요: ${fresh.map(i => RELICS.find(x => x.id === i).nm).join(', ')}</div>` : ''}
+      ${fresh.length ? `<div class="res-relic">${fresh.map(i => `<span><img src="art/${i}.webp" alt=""><i>NEW</i><b>${RELICS.find(x => x.id === i).nm}</b></span>`).join('')}</div>` : ''}
       ${stageDone ? `<div class="res-diary">연습 일기: “${L.stage.diary}”</div>` : ''}
       ${!r.fail && L.st >= 3 && r.acc < 65 && !r.practice ? '<div class="res-name">C(65%) 이상이면 다음 날이 열려요.</div>' : ''}
       <div class="res-btns">

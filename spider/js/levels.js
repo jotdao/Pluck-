@@ -7,9 +7,9 @@ const STAGES = [
   { n: 2, light: 'D8w_snowflake', heavy: 'D9_key', name: '힘 조절', season: '초겨울', place: '서리 내린 과수원', bg: 'A1_orchard', anchor: 'D2_bolt', color: '#7f97ad',
     leaf: { w: 'D8w_snowflake', s: 'D8w_berries', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 57, minor: true, prog: [0, 5, 2, 6],
     diary: '살살과 힘껏. 그 사이 어딘가에 내 박자가 있다.' },
-  { n: 3, light: 'D8sp_petal_pink', heavy: 'D9_bottlecap', name: '때로는 가만히', season: '봄', place: '옛 상가 처마', bg: 'A3_shops', anchor: 'D2_clothespin', color: '#6fb3a0',
+  { n: 3, light: 'D8sp_petal_pink', heavy: 'D9_bottlecap', name: '연달아', season: '봄', place: '옛 상가 처마', bg: 'A3_shops', anchor: 'D2_clothespin', color: '#6fb3a0',
     leaf: { w: 'D8sp_petal_pink', s: 'D8sp_camellia', stay: 'D8sp_dandelion', any: 'D8sp_petal_white' }, key: 65, minor: false, prog: [0, 3, 4, 0],
-    diary: '가만히 있는 것도 박자였다. 처음 알았다.' },
+    diary: '쉬지 않고 울려도, 줄은 끊어지지 않았다.' },
   { n: 4, light: 'D8su_leaf', heavy: 'D4_battery', name: '빗방울 털기', season: '여름 장마', place: '비 오는 골목', bg: 'A5_rain_alley', anchor: 'D2_wire', color: '#6d8296',
     leaf: { w: 'D8su_leaf', s: 'D8su_flower', stay: 'D8su_fluff', any: 'D8su_lotus' }, key: 64, minor: true, prog: [0, 3, 5, 4],
     diary: '젖은 줄은 무겁다. 그래도 털어 내면, 다시 가볍게 운다.' },
@@ -23,6 +23,9 @@ const STAGES = [
   { n: 7, s2: true, rain: true, light: 'D9_eraser', heavy: 'D9_herbarium', name: '제각각', season: '첫눈', place: '눈 덮인 과수원', bg: 'A1_orchard', anchor: 'D2_wire', color: '#b35a6f',
     leaf: { w: 'D8w_snowflake', s: 'D8w_berries', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 63, minor: false, prog: [0, 3, 4, 5],
     diary: '눈이 와도 줄은 운다. 이제는 내가 먼저 울린다.' },
+  { n: 8, s2: true, tri: true, light: 'D5_plane', heavy: 'D9_yarn', name: '세 갈래 줄', season: '다시, 봄', place: '옛 상가 골목', bg: 'A3_shops', anchor: 'D2_ring', color: '#4f8f86',
+    leaf: { w: 'D5_plane', s: 'D9_yarn', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 62, minor: false, prog: [0, 3, 5, 4],
+    diary: '줄이 세 갈래로 갈라져도, 가운데의 나는 하나다.' },
 ];
 
 // kind: band(잎 한 장이 위(dir 1)에서 떨어지거나 아래(-1)에서 솟음, 거미가 박치기로 쳐냄, str = 만나는 높이) | stay(솜털 띠, 가만히) | any(큰 잎 한 장) | drop(물방울, 흔들고 놓기) | drip(낙숫물, 살살) | rescue(날아오는 물건 쳐내기)
@@ -47,11 +50,11 @@ const LEVELS = [
   { id: '2-3', st: 2, name: '번갈아', what: '살살과 힘껏이 번갈아 와요.', bpm: 80, sec: 50, sp: [4, 2, 2, 4], pick: (i, r) => ({ kind: 'band', dir: i < 6 ? 1 : RD(r), str: i % 2 ? 's' : 'w' }),
     tips: [{ at: (n, p) => p && n.dir !== p.dir, t: '[6강] 이제 <b>위에서도 아래서도</b> 와요. 어디서 오는지 보고, 가벼운지 무거운지 보고, 콩!', me: '…위, 아래, 가까이, 멀리.' }] },
   { id: '2-4', st: 2, name: '서리 마당', what: '방향도 세기도 섞여요.', bpm: 84, sec: 60, sp: [2, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }) },
-  { id: '3-1', st: 3, name: '가만히', what: '하얀 솜털은 박치기하지 말고 그냥 보내기.', bpm: 80, sec: 45, sp: [4, 4, 4, 4], pick: (i, r) => i % 2 ? { kind: 'stay' } : { kind: 'band', dir: RD(r), str: RS(r) },
-    tips: [{ at: n => n.kind === 'stay', t: '[7강] <b>하얀 솜털</b>은 건드리면 흩어져요. 그냥 스쳐 가게 두는 것도 매력이에요. <b>아무것도 안 하면</b> 완벽~', me: '…가만히는 자신 있다. 2년 했으니까.' }] },
-  { id: '3-2', st: 3, name: '아무렇게나', what: '커다란 잎은 살짝이든 끝까지든 둘 다 맞아요.', bpm: 84, sec: 45, sp: [4, 4, 4, 4], pick: (i, r) => i % 2 ? { kind: 'any' } : { kind: 'band', dir: RD(r), str: RS(r) },
-    tips: [{ at: n => n.kind === 'any', t: '[8강] 이 <b>커다란 잎</b>은 넓적해서 <b>살짝 당겨도, 끝까지 당겨도</b> 둘 다 맞아요. 세기는 신경 쓰지 말고 아래로 당겼다 놓기만 하면 OK~', me: '…아무렇게나가 제일 어렵다.' }] },
-  { id: '3-3', st: 3, name: '옛 상가 처마', what: '지금까지 배운 것 전부.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], pick: (i, r) => { const x = r(); return x < .15 ? { kind: 'stay' } : x < .27 ? { kind: 'any' } : { kind: 'band', dir: RD(r), str: RS(r) }; } },
+  { id: '3-1', st: 3, name: '같은 쪽 연타', what: '같은 쪽에서 연달아 와요. 놓자마자 다시 당겨 두기.', bpm: 80, sec: 45, sp: [4, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: Math.floor(i / 3) % 2 ? -1 : 1, str: RS(r) }),
+    tips: [{ at: (n, p) => p && n.dir === p.dir && n.b - p.b === 2, t: '[7강] 같은 쪽에서 <b>연달아</b> 올 땐 콩 하고 줄이 돌아오자마자 <b>다시 당겨 두기</b>. 한 박자만 쉬어도 늦어요~', me: '…쉴 틈 없이.' }] },
+  { id: '3-2', st: 3, name: '무게 번갈아', what: '가벼운 것과 무거운 것이 번갈아 와요.', bpm: 84, sec: 50, sp: [2, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: i % 2 ? 's' : 'w' }),
+    tips: [{ at: n => true, t: '[8강] <b>가볍고, 무겁고, 가볍고…</b> 번갈아 올 땐 손에 힘을 <b>넣었다 뺐다</b>. 물건만 보면 세기가 보여요♥', me: '…꽃잎은 살짝, 병뚜껑은 힘껏.' }] },
+  { id: '3-3', st: 3, name: '옛 상가 처마', what: '지금까지 배운 것 전부.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }) },
   { id: '4-1', st: 4, coach: true, name: '첫 빗방울', what: '물방울이 떨어지면 흔들어 털기.', bpm: 80, sec: 45, sp: [4, 4, 4, 4], drops: [0.28, 0.52, 0.76], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
     tips: [{ at: n => n.kind === 'drop', early: 3.4, t: '[9강] 비가 오면 줄에 <b>물방울</b>이 맺혀서 가운데로 모여요. 젖은 줄은 무거워서 안 울려요. 화면이 <b>젖어 보이면</b> 털 차례! ① 줄을 <b>꾹 잡고</b> ② 잡은 채로 <b>위아래로 흔들흔들</b> — 거미 둘레 동그라미가 차올라요 ③ 화면에 <b>1 · 2 · 3</b>이 박자에 맞춰 떠요. 줄어드는 고리가 노란 게이지에 겹치는 <b>3</b>에서 손 떼기. 물이 촤악~ 처음 한 번은 같이 해 봐요', me: '…흔들흔들, 톡.' }] },
   { id: '4-2', st: 4, name: '비 오는 골목', what: '물방울과 잎이 섞여요.', bpm: 84, sec: 55, sp: [2, 2, 2, 2], drops: [0.18, 0.34, 0.5, 0.66, 0.82], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: r() < .7 ? 'w' : 's' }) },
@@ -61,21 +64,27 @@ const LEVELS = [
     tips: [{ at: n => n.kind === 'rescue', early: 3.6, t: '[11강] 줄 위에 <b>꼬마들</b>이 놀러 왔어요! 머리 위로 <b>옛날 물건</b>이 떨어지면 콩 쳐내 주기. 가벼운 건 <b>살짝</b>이면 충분해요♥', me: '…지켜 줄게.' }] },
   { id: '5-2', st: 5, name: '등원 도우미', what: '무거운 물건도 떨어져요.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], pick: (i, r) => r() < .6 ? { kind: 'rescue', dir: 1, str: i < 2 ? 's' : RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
     tips: [{ at: n => n.kind === 'rescue' && n.str === 's', early: 3.6, t: '열쇠, 병뚜껑 같은 <b>무거운 물건</b>은 살짝으론 안 날아가요. <b>끝까지 힘껏</b> 콩!', me: '…무거운 건, 힘껏.' }] },
-  { id: '5-3', st: 5, name: '가장 넓은 무대', what: '지금까지 전부. 마지막엔 1박 구간도.', bpm: 92, sec: 75, sp: [2, 2, 1, 2], boss: true, drops: [0.22, 0.5], pick: (i, r) => { const x = r(); return x < .1 ? { kind: 'stay' } : x < .2 ? { kind: 'any' } : x < .5 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) }; },
+  { id: '5-3', st: 5, name: '가장 넓은 무대', what: '지금까지 전부. 마지막엔 1박 구간도.', bpm: 92, sec: 75, sp: [2, 2, 1, 2], boss: true, drops: [0.22, 0.5], pick: (i, r) => r() < .4 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
     tips: [{ at: (n, p) => p && n.b - p.b === 1, t: '[마지막 강] 여기부터 <b>1박</b>씩 몰아쳐요. 지금까지 배운 거 다 꺼내기. 당신 줄, 이제 충분히 울려요♥', me: '…할 수 있다.' }] },
   // ---------- 시즌 2 · 6장: 줄이 옆으로 누움(물건이 왼쪽·오른쪽에서 날아옴) ----------
   { id: '6-1', st: 6, name: '옆으로 누운 줄', what: '줄이 세로로 섰어요. 물건이 옆에서 날아와요.', bpm: 80, sec: 45, sp: [4, 4, 2, 2], pick: (i, r) => ({ kind: 'band', dir: 1, str: RS(r) }),
     tips: [{ at: n => true, early: 3.4, t: '[시즌 2 · 1강] 오늘은 줄을 <b>옆으로 눕혀</b> 봤어요. 마음이 <b>왼쪽에서 날아오면</b> 줄을 <b>오른쪽으로</b> 당겼다 놓아서 콩! 방향만 바뀌었지, 살살·힘껏은 똑같아요♥', me: '…옆으로 당겨서, 콩.' }] },
   { id: '6-2', st: 6, name: '양옆에서', what: '왼쪽에서도 오른쪽에서도 날아와요.', bpm: 84, sec: 50, sp: [4, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: i < 2 ? -1 : RD(r), str: RS(r) }),
     tips: [{ at: n => n.dir < 0, early: 3.4, t: '[시즌 2 · 2강] 이번엔 <b>오른쪽에서</b>도 와요. 그땐 줄을 <b>왼쪽으로</b> 당겼다가 놓기. 오는 쪽의 <b>반대로 당긴다</b>, 이것만 기억해요~', me: '…오는 쪽의 반대로.' }] },
-  { id: '6-3', st: 6, name: '문틀 장터', what: '솜털·큰 잎까지 옆으로.', bpm: 88, sec: 55, sp: [2, 2, 2, 2], pick: (i, r) => { const x = r(); return x < .15 ? { kind: 'stay' } : x < .27 ? { kind: 'any' } : { kind: 'band', dir: RD(r), str: RS(r) }; } },
-  { id: '6-4', st: 6, name: '옆줄 꼬마들', what: '옆줄에도 꼬마들이 놀러 왔어요. 1박 구간 있음.', bpm: 92, sec: 65, sp: [2, 2, 1, 2], boss: true, babies: true, pick: (i, r) => { const x = r(); return x < .1 ? { kind: 'stay' } : x < .45 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) }; } },
+  { id: '6-3', st: 6, name: '문틀 장터', what: '살살·힘껏이 양옆에서 섞여요.', bpm: 88, sec: 55, sp: [2, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }) },
+  { id: '6-4', st: 6, name: '옆줄 꼬마들', what: '옆줄에도 꼬마들이 놀러 왔어요. 1박 구간 있음.', bpm: 92, sec: 65, sp: [2, 2, 1, 2], boss: true, babies: true, pick: (i, r) => r() < .4 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) } },
   // ---------- 시즌 2 · 7장: 빠르고 제각각(줄은 다시 가로) ----------
-  { id: '7-1', st: 7, name: '첫눈 속도', what: '100 빠르기. 배운 것 전부.', bpm: 100, sec: 55, sp: [2, 2, 2, 2], pick: (i, r) => { const x = r(); return x < .12 ? { kind: 'stay' } : x < .24 ? { kind: 'any' } : { kind: 'band', dir: RD(r), str: RS(r) }; },
+  { id: '7-1', st: 7, name: '첫눈 속도', what: '100 빠르기. 배운 것 전부.', bpm: 100, sec: 55, sp: [2, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
     tips: [{ at: n => true, early: 3.4, t: '[시즌 2 · 3강] 여기부턴 <b>고수반</b>이에요. 노래가 빨라져도 하는 건 같아요. <b>눈은 다음 물건 하나만</b>, 뒤에 흐린 건 신경 끄기~', me: '…하나만 본다.' }] },
   { id: '7-2', st: 7, name: '진눈깨비', what: '물방울·낙숫물이 빠르게 섞여요.', bpm: 104, sec: 60, sp: [2, 2, 2, 2], drops: [0.25, 0.55, 0.8], drip: [[0.38, 0.46]], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }) },
-  { id: '7-3', st: 7, name: '제각각', what: '시즌 2 마지막. 전부, 빠르게, 1박까지.', bpm: 108, sec: 75, sp: [2, 1, 2, 1], boss: true, babies: true, drops: [0.2, 0.6], pick: (i, r) => { const x = r(); return x < .08 ? { kind: 'stay' } : x < .18 ? { kind: 'any' } : x < .45 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) }; },
+  { id: '7-3', st: 7, name: '제각각', what: '시즌 2 마지막. 전부, 빠르게, 1박까지.', bpm: 108, sec: 75, sp: [2, 1, 2, 1], boss: true, babies: true, drops: [0.2, 0.6], pick: (i, r) => r() < .35 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
     tips: [{ at: (n, p) => p && n.b - p.b === 1, t: '[시즌 2 · 마지막 강] 108 빠르기에 1박. 여기까지 왔으면 당신 줄은 이미 <b>누군가를 울리고</b> 있어요♥', me: '…그랬으면 좋겠다.' }] },
+  // ---------- 시즌 2 · 8장: 세 갈래(Y자) 줄. 물건이 위·왼쪽 아래·오른쪽 아래 세 방향에서 옴 ----------
+  { id: '8-1', st: 8, name: '세 갈래', what: '줄이 세 갈래로 묶였어요. 위와 왼쪽 아래에서 와요.', bpm: 80, sec: 45, sp: [4, 4, 2, 2], pick: (i, r) => ({ kind: 'band', dir: 1, ax: i < 2 ? 0 : i < 4 ? 1 : (r() < .5 ? 0 : 1), str: RS(r) }),
+    tips: [{ at: n => true, early: 3.4, t: '[시즌 2 · 4강] 줄 세 가닥이 가운데에서 만나요. 물건이 오는 쪽의 <b>반대편 가닥 쪽으로</b> 당겼다 놓으면 그쪽으로 콩! 위에서 오면 아래로, 왼쪽 아래에서 오면 <b>오른쪽 위로</b> 당기기~', me: '…오는 쪽의 반대 가닥으로.' }] },
+  { id: '8-2', st: 8, name: '세 방향', what: '오른쪽 아래까지, 세 방향 전부.', bpm: 84, sec: 50, sp: [4, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: 1, ax: i < 2 ? 2 : Math.floor(r() * 3), str: RS(r) }),
+    tips: [{ at: n => n.ax === 2, early: 3.4, t: '[시즌 2 · 5강] 이제 <b>오른쪽 아래</b>에서도 와요. 그땐 <b>왼쪽 위로</b> 당겼다 놓기. 세 방향이 다 열렸어요♥', me: '…위, 왼쪽, 오른쪽.' }] },
+  { id: '8-3', st: 8, name: '세 갈래 골목', what: '시즌 2 진짜 마지막. 세 방향, 1박까지.', bpm: 92, sec: 65, sp: [2, 2, 1, 2], boss: true, pick: (i, r) => ({ kind: 'band', dir: 1, ax: Math.floor(r() * 3), str: RS(r) }) },
 ];
 LEVELS.forEach((L, i) => { L.idx = i; L.stage = STAGES[L.st - 1]; });
 
@@ -88,6 +97,8 @@ const RELICS = [
   { id: 'D9_button', nm: '구멍 넷 달린 달', old: '단추', t: '작은 달에 구멍이 넷. 실을 꿰어 무언가를 붙잡아 두던 물건. 우리와 하는 일이 같다.' },
   { id: 'D5_spoon', nm: '거꾸로 비추는 거울', old: '숟가락', t: '들여다보면 내가 거꾸로 매달려 있다. 원래 그렇게 사니까, 이상할 건 없다.' },
   { id: 'D9_eraser', nm: '말랑한 돌', old: '지우개', t: '옛사람들은 이걸로 실수를 문질러 없앴다고 한다. 내 고백도 문지르면 없어질까.' },
+  { id: 'D5_plane', nm: '날개 접힌 잎', old: '종이비행기', t: '누군가 잎사귀를 접어 날개를 달아 주었다. 바람만 있으면 어디든 간다는데, 하필 내 줄에 걸렸다.' },
+  { id: 'D9_yarn', nm: '거인의 고치', old: '실뭉치', t: '누가 이렇게 많은 실을 감아 두었을까. 옛사람들도 실을 자았다니, 조금 반갑다. 생각보다 무겁다.' },
   { id: 'D9_herbarium', nm: '납작한 계절', old: '식물 표본', t: '잎 하나를 종이 사이에 가둬 두었다. 옛사람들도 지나간 계절이 아까웠나 보다.' },
 ];
 const dex = {

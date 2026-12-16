@@ -10,6 +10,11 @@ const GEO = {}, GEOH = {};
 // 시즌 2 '옆으로 누운 줄'(ROT): 놀이판만 90도 돌려 그림. 돌린 판 안에서는 W·H가 서로 바뀐 것처럼 계산
 // 돌린 판의 점 (x, y) → 화면 (y, H - x)
 let ROT = false;
+// 시즌 2 '세 갈래 줄'(TRI): 가운데에서 세 가닥이 만나는 Y자 줄. 물건이 오는 방향 TAX[k](위·왼쪽 아래·오른쪽 아래)
+// 거미 자리 = 가운데 - TAX[축] * S.d (S.d 양수 = 물건 반대쪽으로 당김), 당길 땐 손이 간 쪽과 가장 가까운 축을 고름
+let TRI = false;
+const TAX = [{ x: 0, y: -1 }, { x: -Math.cos(Math.PI / 6), y: Math.sin(Math.PI / 6) }, { x: Math.cos(Math.PI / 6), y: Math.sin(Math.PI / 6) }];
+function triPull(dx, dy) { let k = 0, best = -1e9; TAX.forEach((u, i) => { const d = -(dx * u.x + dy * u.y); if (d > best) { best = d; k = i; } }); return [k, Math.max(0, best)]; }
 function resize() {
   DPR = Math.min(2, window.devicePixelRatio || 1);
   W = innerWidth; H = innerHeight;
@@ -50,7 +55,7 @@ function startLevel(L, opt = {}) {
     rescued: [], got: [], guide: L.st === 1 || L.id === '2-1' || L.id === '2-2', babies: [], strOn: L.idx >= LEVELS.findIndex(x => x.id === '2-2'), upOnly: L.st === 1, tipDone: {},
   });
   G.spb = 60 / G.bpm;
-  ROT = !!L.stage.rot; resize();
+  ROT = !!L.stage.rot; TRI = !!L.stage.tri; S.ax = 0; resize();
   G.lat = (AU.ctx && (AU.ctx.outputLatency || AU.ctx.baseLatency) || 0.02) + (+(localStorage.getItem('sp-sync') || 0)) / 1000;
   Object.assign(S, { d: 0, mode: 'rest', pose: 'stand', held: false, charge: 0, charged: false, vw: 0, vwv: 0, tgt: 0, rebase: false, lastT: 0 });
   PT.length = 0; POPS.length = 0; IMP.length = 0; TM.length = 0; WATER.beads.length = 0; WATER.wet = 0; WATER.rain.length = 0; G.coach = null;
@@ -126,7 +131,7 @@ function release(dir, str) {
     if (n.kind === 'drop') { if (!sup) return judge(n, false, bdt, '흔들어!'); waterBurst(n); return judge(n, true, bdt); }
     if (n.kind === 'any') { n.kdir = 1; return judge(n, dir === 1, bdt, '반대!'); }
     if (n.kind === 'drip') return judge(n, str === 'w' && dir !== 0, bdt, str === 's' ? '살살!' : '놓침');
-    const okDir = n.dir === dir, okStr = n.str === str || !G.strOn;
+    const okDir = n.dir === dir && (!TRI || (n.ax || 0) === S.ax), okStr = n.str === str || !G.strOn;
     if (n.kind === 'rescue') return judge(n, okDir && okStr, bdt, !okDir ? '반대!' : !okStr ? (n.str === 's' ? '무거워!' : '너무 세게!') : '놓침');
     return judge(n, okDir && okStr, bdt, !okDir ? '반대!' : !okStr ? (n.str === 's' ? '힘껏!' : '살살!') : '놓침');
   }
@@ -146,14 +151,15 @@ const P = { id: null, y0: 0, y: 0, lm: 0, vY: 0, sg: 0, tr: 0, rev: 0, lastRevT:
 cv.addEventListener('pointerdown', e => {
   AU.unlock();
   if (!G.on || (G.paused && !G.coach) || G.ended || P.id !== null) return;
-  const ay = ROT ? e.clientX : e.clientY;
+  const ay = TRI ? 0 : ROT ? e.clientX : e.clientY; P.sx = e.clientX; P.sy = e.clientY;
   Object.assign(P, { id: e.pointerId, y0: ay, y: ay, lm: ay, vY: 0, sg: 0, tr: 0, rev: 0, lastRevT: performance.now() });
   S.charge = 0; S.charged = false; S.held = true; S.mode = 'held'; S.pose = 'stand'; S.rebase = true;
   try { cv.setPointerCapture(e.pointerId); } catch (er) {}
 });
 cv.addEventListener('pointermove', e => {
   if (e.pointerId !== P.id) return;
-  const ay = ROT ? e.clientX : e.clientY; // 옆줄은 좌우로 당김(오른쪽으로 당기면 왼쪽으로 튕김)
+  let ay = ROT ? e.clientX : e.clientY; // 옆줄은 좌우로 당김(오른쪽으로 당기면 왼쪽으로 튕김)
+  if (TRI) { const [k, d] = triPull(e.clientX - P.sx, e.clientY - P.sy); if (d > 8) S.ax = k; ay = d; } // 세 갈래: 손이 간 쪽 가닥으로
   P.y = ay;
   const my = ay - P.lm; P.lm = ay; P.vY = P.vY * .5 + my * .5;
   const sy = Math.sign(my); P.tr += Math.abs(my);
@@ -192,6 +198,7 @@ addEventListener('keydown', e => {
   if (!G.on || G.ended) return;
   if (e.key === 'Escape' || e.key === 'p') { UI.pause(); return; }
   if (G.paused || e.repeat) return;
+  if (TRI) { const k = { ArrowUp: 0, ArrowLeft: 1, ArrowRight: 2 }[e.key]; if (k !== undefined) { AU.unlock(); S.ax = k; release(1, e.shiftKey ? 's' : 'w', false); e.preventDefault(); } return; }
   const kU = ROT ? 'ArrowLeft' : 'ArrowUp', kD = ROT ? 'ArrowRight' : 'ArrowDown';
   if (e.key === kU || (e.key === kD && !G.upOnly)) { AU.unlock(); release(e.key === kU ? 1 : -1, !G.strOn ? 'one' : e.shiftKey ? 's' : 'w', false); e.preventDefault(); }
 });
@@ -404,7 +411,18 @@ function pxWeb(x, y, r, a0, a1, col) {
     pxSag(x + Math.cos(p) * r * f, y + Math.sin(p) * r * f, x + Math.cos(q) * r * f, y + Math.sin(q) * r * f, -r * 0.06 * f, 1, col);
   }
 }
+function drawTriString() { // 세 갈래: 물건이 오는 세 방향 사이(아래·왼쪽 위·오른쪽 위)에 묶은 세 가닥
+  const { cx, cy, R } = GEO, u = pxU(), a = TAX[S.ax || 0], px = cx - a.x * S.d, py = cy - a.y * S.d;
+  const ink = '#2b2030', silk = '#f6eedb', silkD = 'rgba(246,238,219,.55)', L = Math.min(Math.min(W, H) * 0.46, R * 2.4);
+  for (const t of TAX) {
+    const ax = cx - t.x * L, ay = cy - t.y * L; // 가닥 끝(물건 오는 방향 반대쪽)
+    pxWeb(ax, ay, R * 0.3, Math.atan2(t.y, t.x) - 0.7, Math.atan2(t.y, t.x) + 0.7, silkD);
+    pxLine(ax, ay, px, py, 3, ink); pxLine(ax, ay - u * 0.5, px, py - u * 0.5, 1, silk);
+    pxDot(ax, ay, 6, ink); pxDot(ax, ay, 2, silk);
+  }
+}
 function drawString() {
+  if (TRI) return drawTriString();
   const { cx, cy, xL, xR, R, H: _ } = GEO, d = S.d, u = pxU();
   const ink = '#2b2030', inkL = '#5a4658', silk = '#f6eedb', silkD = 'rgba(246,238,219,.55)';
   const top = cy - R * 1.75, bot = cy + R * 1.75, pw = 4;
@@ -454,8 +472,9 @@ function drawSpider(now) {
   const w = R * (pose === 'D7_swing' ? 0.42 : 0.5);
     const i = img(pose); if (!i.naturalWidth) return;
   const h = w * i.naturalHeight / i.naturalWidth;
-  const [sx, sy] = spiderSquash(now), ay = cy + S.d + h * 0.1; // 줄 잡은 곳(배 아래)을 축으로
-  g.save(); g.imageSmoothingEnabled = false; g.translate(cx, ay); g.scale(sx, sy);
+  const a = TRI ? TAX[S.ax || 0] : { x: 0, y: -1 };
+  const [sx, sy] = spiderSquash(now), ay = cy - a.y * S.d + h * 0.1; // 줄 잡은 곳(배 아래)을 축으로
+  g.save(); g.imageSmoothingEnabled = false; g.translate(cx - a.x * S.d, ay); g.scale(sx, sy);
   g.drawImage(i, -w / 2, -h * 0.72, w, h);
   g.restore();
 }
@@ -639,7 +658,34 @@ function drawDrip(n, b) {
 }
 function drawRescue(n, b, now) { return drawFall(n, b, now); }
 // 떨어지는(아래 방향이면 솟아오르는) 장애물: 거미가 튀어 올라 들이받으면 포물선을 그리며 튕겨 나가 떨어짐
+function drawFallTri(n, b, now) { // 세 갈래: 물건이 자기 방향에서 곧게 다가와 가운데 옆 과녁에서 만남
+  const { cx, cy, R } = GEO, tr = trOf(n), heavy = n.str === 's', u = TAX[n.ax || 0], item = n.item;
+  const w = R * (heavy ? 0.34 : 0.28), D = ampOf(n.str) + R * 0.12, tx = cx + u.x * D, ty = cy + u.y * D;
+  const far = Math.max(W, H) * 0.75, isNext = n === G.nextFall;
+  if (n.state === 1) {
+    if (n.hitB === undefined) n.hitB = b + 0.09;
+    if (b < n.hitB) { drawImg(item, tx, ty, w); return; }
+    if (!n.counted) { n.counted = 1; n.hs = now + (heavy ? 110 : 60); SHAKE = heavy ? 16 : 8; AU.bump(); if (heavy) AU.kick(AU.now(), 0.7); S.wob = 0; G.got.push(item);
+      IMP.push({ x: tx, y: ty, t: now, big: heavy });
+      for (let k = 0; k < 14; k++) { const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 6; PT.push({ x: tx, y: ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: .9, kind: 'dust' }); } }
+    if (now < n.hs) { drawImg(item, tx, ty, w * 1.25); return; }
+    const f = b - n.hitB - 70 / 1000 / G.spb; if (f > 1.3) return;
+    drawImg(item, tx + u.x * f * R * 3.6, ty + u.y * f * R * 3.6 - f * R * 1.2 + f * f * R * 4.2, w * (1.12 - f * .35), f * 14, f > .5 ? Math.max(0, (1.3 - f) / .8) * .8 : 1);
+    return;
+  }
+  const fall = Math.max(2, 1.5 / G.spb);
+  if (n.state === 2) { const f = b - (n.missB ?? (n.missB = b)); if (f > 0.9) return;
+    drawImg(item, tx - u.x * f * R * 2, ty - u.y * f * R * 2 + f * f * R * 3, w, f * 3, (1 - f / 0.9) * .7); return; }
+  if (b < tr - fall) return;
+  const f0 = Math.min(1, (b - (tr - fall)) / fall), k = 1 - f0, x = tx + u.x * far * k, y = ty + u.y * far * k + k * k * R * 2.2; // 던져진 듯 포물선(중력): 아래서 오면 느려지며 올라오고 위에선 빨라지며 떨어짐
+  const left = tr - b, r = w * 0.55 + Math.max(0, left) * R * 0.16;
+  if (isNext && b > n.b - fall * 0.8) { g.save(); g.strokeStyle = 'rgba(255,250,236,.9)'; g.lineWidth = 3; g.setLineDash([8, 6]);
+    g.beginPath(); g.arc(tx, ty, r, 0, Math.PI * 2); g.stroke(); const near = Math.max(0, 1 - Math.abs(left) * 2.5);
+    g.setLineDash([]); g.lineWidth = 2 + near * 3; g.strokeStyle = `rgba(255,214,120,${0.35 + near * 0.65})`; g.beginPath(); g.arc(tx, ty, w * 0.55, 0, Math.PI * 2); g.stroke(); g.restore(); }
+  drawImg(item, x, y, isNext ? w : w * .78, heavy ? 0 : Math.sin(now / 220 + n.b) * 0.45, isNext ? 1 : .45);
+}
 function drawFall(n, b, now) {
+  if (TRI) return drawFallTri(n, b, now);
   const { cx, cy, R } = GEO, lf = G.st.leaf, tr = trOf(n);
   const any = n.kind === 'any', res = n.kind === 'rescue';
   const dir = any ? 1 : (n.dir || 1), heavy = n.str === 's';
@@ -647,23 +693,25 @@ function drawFall(n, b, now) {
   const light = !heavy; // 무게: 가벼운 건(잎·클립) 팔랑팔랑 / 무거운 건(열쇠·병뚜껑) 흔들림 없이 뚝
   const ty = any ? cy - GEO.Aw - R * 0.1 : cy - dir * (ampOf(n.str) + R * 0.12);
   const w = res ? R * (heavy ? 0.34 : 0.28) : any ? R * 0.5 : R * (heavy ? 0.34 : 0.28);
-  const side = hash(n.b) < .5 ? -1 : 1;
+  const side = hash(n.b) < .5 ? -1 : 1, RU = ROT ? Math.PI / 2 : 0; // RU: 옆줄에서도 물건이 화면에 똑바로 서 보이게
+  const GA = R * 1.7; // 옆줄: 위쪽 높이에서 던져져 중력대로 떨어지며 들어옴(돌린 판 x 오프셋)
   if (n.state === 1) {
     const kd = any ? (n.kdir || 1) : dir;
     // 거미가 꼭대기에 닿는 순간(n.hitB)까지는 만날 자리에서 기다림
     if (n.hitB === undefined) n.hitB = b + 0.09; // 놓은 뒤 거미(전작 곡선)가 목표에 닿을 때
-    if (b < n.hitB) { drawImg(item, cx, ty, w); return; }
+    if (b < n.hitB) { drawImg(item, cx, ty, w, RU); return; }
     if (!n.counted) { n.counted = 1; n.hs = now + (heavy ? 110 : 60); SHAKE = heavy ? 16 : 8; AU.bump(); if (heavy) AU.kick(AU.now(), 0.7); S.wob = 0;
       if (res) G.rescued.push(item);
       if (n.kind !== 'any') G.got.push(item);
       IMP.push({ x: cx, y: ty + kd * w * .25, t: now, big: heavy });
       for (let k = 0; k < 14; k++) { const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 6; PT.push({ x: cx, y: ty + kd * w * .25, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: .9, kind: 'dust' }); } }
     // 맞은 직후 아주 잠깐 멈칫(납작) → 밀쳐 낸 쪽으로 확 솟았다가 포물선으로 화면 아래까지 떨어짐
-    if (now < n.hs) { drawImg(item, cx, ty - kd * R * 0.04, w * 1.25, 0); return; }
+    if (now < n.hs) { drawImg(item, cx, ty - kd * R * 0.04, w * 1.25, RU); return; }
     const f = b - n.hitB - 70 / 1000 / G.spb;
     if (f > 1.3) return; // 쳐낸 건 빨리 퇴장(다음 물건을 가리지 않게)
-    const x = cx + side * f * W * 0.3, y = ty - kd * f * R * 3.6 + f * f * R * 4.2;
-    drawImg(item, x, y, w * (f < .12 ? 1.25 - f : 1.12 - f * .35), side * f * 18, f > .5 ? Math.max(0, (1.3 - f) / .8) * .8 : 1);
+    // 옆줄(ROT): 돌린 판의 x = 화면 위아래(+x가 화면 위). 옆으로 날아가며 중력대로 화면 아래로 떨어짐
+    const x = ROT ? cx + f * R * 1.8 - f * f * R * 4.5 : cx + side * f * W * 0.3, y = ROT ? ty - kd * f * R * 3.6 : ty - kd * f * R * 3.6 + f * f * R * 4.2;
+    drawImg(item, x, y, w * (f < .12 ? 1.25 - f : 1.12 - f * .35), side * f * 18 + RU, f > .5 ? Math.max(0, (1.3 - f) / .8) * .8 : 1);
     return;
   }
   const fall = Math.max(2, 1.5 / G.spb), sy = dir > 0 ? -R * 0.5 : H + R * 0.5; // 속도는 늘 같게(약 1.5초)
@@ -672,15 +720,17 @@ function drawFall(n, b, now) {
     const f = (b - (n.missB ?? (n.missB = b)));
     if (f > 0.9) return;
     const y0 = sy + (ty - sy) * Math.min(1, (n.missB - (tr - fall)) / fall);
-    const y = dir > 0 ? y0 + f * R * 1.6 + f * f * R * 3 : y0 + f * f * R * 3.2;
-    drawImg(item, cx + f * R * 0.3, y, w, f * 3, (1 - f / 0.9) * .7);
+    if (ROT) drawImg(item, cx - f * f * R * 5, y0 + dir * f * R * 2, w, f * 3 + RU, (1 - f / 0.9) * .7);
+    else { const y = dir > 0 ? y0 + f * R * 1.6 + f * f * R * 3 : y0 + f * f * R * 3.2;
+    drawImg(item, cx + f * R * 0.3, y, w, f * 3, (1 - f / 0.9) * .7); }
     if (res && f < 0.8) G.babies.forEach(bb => bb.hurt = now);
     return;
   }
   if (b < tr - fall) return;
   const f0 = Math.min(1, (b - (tr - fall)) / fall); // 놓을 때(tr) 딱 과녁에 들어와서 기다림
-  const f = heavy ? Math.pow(f0, 1.6) : f0; // 무거운 건 점점 빨라지며 뚝
+  const f = heavy && !ROT ? Math.pow(f0, 1.6) : f0; // 무거운 건 점점 빨라지며 뚝
   const y = sy + (ty - sy) * f;
+  const gx = ROT ? GA * (heavy ? 1.15 : 1) * (1 - f0 * f0) : 0; // 옆줄: 옆으로 오면서 위에서 아래로 떨어짐(점점 빨리)
   // 만날 자리에 닫히는 점선 고리: 고리가 잎 크기로 작아질 때 놓기
   const left = tr - b, r = w * 0.55 + Math.max(0, left) * R * 0.16;
   const isNext = n === G.nextFall;
@@ -691,9 +741,10 @@ function drawFall(n, b, now) {
     g.setLineDash([]); g.lineWidth = 2 + near * 3; g.strokeStyle = `rgba(255,214,120,${0.35 + near * 0.65})`;
     g.beginPath(); g.arc(cx, ty, w * 0.55, 0, Math.PI * 2); g.stroke(); g.restore(); }
   if (heavy && isNext) { // 무거움 표시: 무게 선
-    for (const k of [-1, 0, 1]) pxLine(cx + k * w * 0.22, y - w * 0.62 - dir * 0, cx + k * w * 0.22, y - w * (0.62 + 0.3 * f0) , 1, 'rgba(246,238,219,.55)');
+    for (const k of [-1, 0, 1]) ROT ? pxLine(cx + gx + w * 0.62, y + k * w * 0.22, cx + gx + w * (0.62 + 0.3 * f0), y + k * w * 0.22, 1, 'rgba(246,238,219,.55)')
+      : pxLine(cx + k * w * 0.22, y - w * 0.62 - dir * 0, cx + k * w * 0.22, y - w * (0.62 + 0.3 * f0) , 1, 'rgba(246,238,219,.55)');
   }
-  drawImg(item, cx + (light ? Math.sin(now / 300 + n.b) * R * 0.09 : 0), y, isNext ? w : w * .78, light ? Math.sin(now / 220 + n.b) * 0.45 : 0, isNext ? 1 : .45);
+  drawImg(item, cx + gx + (light ? Math.sin(now / 300 + n.b) * R * 0.09 : 0), y, isNext ? w : w * .78, (light ? Math.sin(now / 220 + n.b) * 0.45 : 0) + RU, isNext ? 1 : .45);
 }
 function drawBabies(b, now) {
   if (!G.babies.length) return;
