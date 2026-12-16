@@ -29,7 +29,7 @@ const PERF = 0.07, GOOD = 0.15; // 초
 const G = { on: false };
 const S = { d: 0, mode: 'rest', pose: 'stand', poseT: 0 };
 const PT = [], POPS = [], TM = [];
-let SHAKE = 0;
+let SHAKE = 0, ZOOM = 0;
 
 function beatNow() { return (AU.now() - G.t0 - G.lat) / G.spb; }
 function ampOf(str) { return str === 's' ? GEO.As : str === 'one' ? GEO.R * 0.72 : GEO.Aw; }
@@ -234,6 +234,7 @@ function loop() {
   const b = G.paused ? G.pb : beatNow(), now = performance.now();
   update(b, now);
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (ZOOM > 0.002) { g.translate(GEO.cx, GEO.cy); g.scale(1 + ZOOM, 1 + ZOOM); g.translate(-GEO.cx, -GEO.cy); ZOOM *= 0.88; }
   if (SHAKE > 0.2) { g.translate((Math.random() - .5) * SHAKE, (Math.random() - .5) * SHAKE); SHAKE *= 0.86; }
   cover(G.st.bg);
   if (G.st.n === 4) drawRain(b, now);
@@ -458,27 +459,30 @@ function drawMeter() {
 }
 
 function drawDrop(n, b, now) {
-  // 물방울: 큰 빗방울 하나가 위에서 떨어져 거미 머리에 닿는 순간 = 놓는 박자(잎과 같은 과녁).
-  // 그동안 흔들어서 거미 둘레 동그라미를 채워 두고, 닿을 때 놓으면 큰 방울을 들이받아 물이 촤악
+  // 전작 벽돌 깨기 흐름 그대로: 잡고 흔들어 노란 게이지를 채우고, 가운데 큰 숫자 1·2·3을 박자에 맞춰 세다가 '3'에서 놓기.
+  // 거미 둘레로 줄어드는 고리가 게이지 고리와 겹치는 순간 = 3. 큰 빗방울은 그 순간 거미 머리에 떨어짐
   const { cx, cy, R } = GEO;
   if (n.state || G.coach) return;
   const tr = trOf(n), fall = 3.2;
   if (b < tr - fall) return;
-  const ty = cy - R * 0.42, w = R * 0.16, f = Math.min(1, (b - (tr - fall)) / fall), y = -R * 0.5 + (ty + R * 0.5) * f * f;
-  const left = tr - b, r = w * 1.1 + Math.max(0, left) * R * 0.16;
-  if (left < 2.4) { g.save(); g.strokeStyle = 'rgba(190,230,255,.9)'; g.lineWidth = 3; g.setLineDash([8, 6]); g.beginPath(); g.arc(cx, ty, r, 0, Math.PI * 2); g.stroke();
-    const near = Math.max(0, 1 - Math.abs(left) * 2.5); g.setLineDash([]); g.lineWidth = 2 + near * 3; g.strokeStyle = `rgba(255,214,120,${0.35 + near * 0.65})`; g.beginPath(); g.arc(cx, ty, w * 1.1, 0, Math.PI * 2); g.stroke(); g.restore(); }
+  const sy = cy + S.d, ty = sy - R * 0.42, w = R * 0.16, f = Math.min(1, (b - (tr - fall)) / fall), y = -R * 0.5 + (ty + R * 0.5) * f * f;
   drawWater(cx, y, w * (1 + Math.sin(now / 90) * 0.04));
   drawCharge(now);
-  const msg = !S.held ? '줄을 꾹 잡고 흔들흔들!' : !S.charged ? '흔들흔들… 동그라미를 채워요' : '큰 물방울이 닿을 때 손 떼기!';
-  bubble(cx, cy + R * 1.05, msg);
+  const r = tr - b, now0 = Math.abs(r) <= .18, pu = .5 + .5 * Math.sin(now / 110);
+  const msg = now0 ? '3' : r > 1 && r <= 2.2 ? '1' : r > .18 && r <= 1 ? '2' : '';
+  if (msg) { g.save(); g.textAlign = 'center'; g.font = `700 ${Math.round(Math.min(now0 ? 84 : 64, W / (now0 ? 6 : 8)) / 12) * 12}px Galmuri11, sans-serif`;
+    g.lineWidth = 7; g.strokeStyle = 'rgba(20,10,40,.85)'; g.strokeText(msg, cx, H * 0.24);
+    g.fillStyle = now0 ? '#ffffff' : S.charged ? '#ffd23f' : `rgba(255,${200 + 55 * pu | 0},${120 + 100 * pu | 0},1)`; g.fillText(msg, cx, H * 0.24); g.restore(); }
+  if (r > -.1 && r < 2.2) { const rr = R * 0.3 + Math.max(0, r) * R * 0.34; g.save(); g.strokeStyle = now0 ? '#ffffff' : 'rgba(255,210,63,.9)'; g.lineWidth = now0 ? 6 : 3; g.beginPath(); g.arc(cx, sy, rr, 0, Math.PI * 2); g.stroke(); g.restore(); }
+  if (!S.held && r < 2.4) bubble(cx, cy + R * 1.05, '잡고 위아래로 흔들기');
+  else if (S.held && !S.charged && (S.charge || 0) < .2) bubble(cx, cy + R * 1.05, '위아래로 흔들기');
 }
-function drawCharge(now) { // 거미 둘레 게이지(흔든 만큼 참). 가득 차면 금빛으로 두근
-  const { cx, cy, R } = GEO, y = cy + S.d, r = R * 0.3, c = S.charged ? 1 : (S.charge || 0);
-  g.save(); g.lineWidth = 6; g.strokeStyle = 'rgba(20,18,32,.45)'; g.beginPath(); g.arc(cx, y, r, 0, Math.PI * 2); g.stroke();
-  if (c > 0) { const pulse = S.charged ? 1 + Math.sin(now / 70) * 0.08 : 1;
-    g.lineWidth = S.charged ? 8 : 6; g.strokeStyle = S.charged ? '#ffd76a' : '#9fd0ec';
-    g.beginPath(); g.arc(cx, y, r * pulse, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * c); g.stroke(); }
+function drawCharge(now) { // 전작 게이지: 거미 둘레 노란 고리가 흔든 만큼 참, 가득 차면 노란 빛이 두근
+  const { cx, cy, R } = GEO, x = cx, y = cy + S.d, rr = R * 0.3, c = S.charged ? 1 : (S.charge || 0);
+  if (!S.held || c <= 0) return;
+  g.save(); g.lineCap = 'round'; g.strokeStyle = 'rgba(255,210,63,.25)'; g.lineWidth = 7; g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = '#ffd23f'; g.beginPath(); g.arc(x, y, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * c); g.stroke();
+  if (S.charged) { const pu = .5 + .5 * Math.sin(now / 80), gl = g.createRadialGradient(x, y, 10, x, y, rr * 2); gl.addColorStop(0, `rgba(255,210,63,${.35 + .25 * pu})`); gl.addColorStop(1, 'rgba(255,210,63,0)'); g.fillStyle = gl; g.beginPath(); g.arc(x, y, rr * 2, 0, Math.PI * 2); g.fill(); }
   g.restore();
 }
 // ---------- 물: 빗방울이 줄에 맺혀 가운데로 흘러 모이고, 흔들면 떨어져 나감 ----------
@@ -529,7 +533,7 @@ function waterBurst(n) { // 제대로 털었을 때: 줄이 탁 튕기며 모인
   for (let k = 0; k < 70; k++) { const a = Math.random() * Math.PI * 2, v = 8 + Math.random() * 16; PT.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, life: 1.4 + Math.random() * .6, kind: 'splash', s: 2 + Math.floor(Math.random() * 4) }); }
   // 큰 물덩이 몇 개는 포물선으로 멀리
   for (let k = 0; k < 8; k++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = 12 + Math.random() * 8; PT.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 2, kind: 'blob', r: GEO.R * (0.04 + Math.random() * 0.04) }); }
-  W2.beads.length = 0; W2.flash = now; W2.ring = now; SHAKE = 18; W2.wet = 0;
+  W2.beads.length = 0; W2.flash = now; W2.ring = now; SHAKE = 18; W2.wet = 0; ZOOM = 0.07;
   AU.splash(); AU.splash(); AU.bump(); AU.pluck(79, AU.now(), 0.35, AU.sfx, 0.9); AU.pluck(86, AU.now() + 0.03, 0.25, AU.sfx, 0.9);
   if (navigator.vibrate) try { navigator.vibrate([20, 30, 40]); } catch (e) {}
   IMP.push({ x: cx, y: cy, t: now, big: true, word: '탈탈!', col: '#bfe4ff' });
