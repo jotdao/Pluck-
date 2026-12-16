@@ -13,7 +13,9 @@ let ROT = false;
 // 시즌 2 '세 갈래 줄'(TRI): 가운데에서 세 가닥이 만나는 Y자 줄. 물건이 오는 방향 TAX[k](위·왼쪽 아래·오른쪽 아래)
 // 거미 자리 = 가운데 - TAX[축] * S.d (S.d 양수 = 물건 반대쪽으로 당김), 당길 땐 손이 간 쪽과 가장 가까운 축을 고름
 let TRI = false;
-const TAX = [{ x: 0, y: -1 }, { x: -Math.cos(Math.PI / 6), y: Math.sin(Math.PI / 6) }, { x: Math.cos(Math.PI / 6), y: Math.sin(Math.PI / 6) }];
+const TAX3 = [{ x: 0, y: -1 }, { x: -Math.cos(Math.PI / 6), y: Math.sin(Math.PI / 6) }, { x: Math.cos(Math.PI / 6), y: Math.sin(Math.PI / 6) }];
+const TAX2 = [{ x: -Math.SQRT1_2, y: -Math.SQRT1_2 }, { x: Math.SQRT1_2, y: -Math.SQRT1_2 }]; // 두 갈래: 왼쪽 위·오른쪽 위
+let TAX = TAX3;
 function triPull(dx, dy) { let k = 0, best = -1e9; TAX.forEach((u, i) => { const d = -(dx * u.x + dy * u.y); if (d > best) { best = d; k = i; } }); return [k, Math.max(0, best)]; }
 function resize() {
   DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -55,7 +57,7 @@ function startLevel(L, opt = {}) {
     rescued: [], got: [], guide: L.st === 1 || L.id === '2-1' || L.id === '2-2', babies: [], strOn: L.idx >= LEVELS.findIndex(x => x.id === '2-2'), upOnly: L.st === 1, tipDone: {},
   });
   G.spb = 60 / G.bpm;
-  ROT = !!L.stage.rot; TRI = !!L.stage.tri; S.ax = 0; resize();
+  ROT = !!L.stage.rot; TRI = !!L.stage.tri; TAX = L.stage.tri === 2 ? TAX2 : TAX3; S.ax = 0; resize();
   G.lat = (AU.ctx && (AU.ctx.outputLatency || AU.ctx.baseLatency) || 0.02) + (+(localStorage.getItem('sp-sync') || 0)) / 1000;
   Object.assign(S, { d: 0, mode: 'rest', pose: 'stand', held: false, charge: 0, charged: false, vw: 0, vwv: 0, tgt: 0, rebase: false, lastT: 0 });
   PT.length = 0; POPS.length = 0; IMP.length = 0; TM.length = 0; WATER.beads.length = 0; WATER.wet = 0; WATER.rain.length = 0; G.coach = null;
@@ -198,7 +200,7 @@ addEventListener('keydown', e => {
   if (!G.on || G.ended) return;
   if (e.key === 'Escape' || e.key === 'p') { UI.pause(); return; }
   if (G.paused || e.repeat) return;
-  if (TRI) { const k = { ArrowUp: 0, ArrowLeft: 1, ArrowRight: 2 }[e.key]; if (k !== undefined) { AU.unlock(); S.ax = k; release(1, e.shiftKey ? 's' : 'w', false); e.preventDefault(); } return; }
+  if (TRI) { const k = (TAX === TAX2 ? { ArrowLeft: 0, ArrowRight: 1 } : { ArrowUp: 0, ArrowLeft: 1, ArrowRight: 2 })[e.key]; if (k !== undefined) { AU.unlock(); S.ax = k; release(1, e.shiftKey ? 's' : 'w', false); e.preventDefault(); } return; }
   const kU = ROT ? 'ArrowLeft' : 'ArrowUp', kD = ROT ? 'ArrowRight' : 'ArrowDown';
   if (e.key === kU || (e.key === kD && !G.upOnly)) { AU.unlock(); release(e.key === kU ? 1 : -1, !G.strOn ? 'one' : e.shiftKey ? 's' : 'w', false); e.preventDefault(); }
 });

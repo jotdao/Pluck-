@@ -214,9 +214,10 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 #dex .dcard.lock { background: rgba(0, 0, 0, .06); border-style: dashed; }
 @media (max-width: 600px) { #dex .dgrid { grid-template-columns: 1fr 1fr; gap: 10px; } #dex .dcard img { width: 64px; height: 64px; } }
 @media (max-width: 760px), (orientation: portrait) {
-  .tab { white-space: nowrap; padding: 8px 7px 3px; font-size: 15px; }
+  .tabs { gap: 2px; left: 8px; }
+  .tab { white-space: nowrap; padding: 8px 4px 3px; font-size: 13.5px; }
   .s2mark { display: none; }
-  .tab[data-st="6"] { margin-left: 8px; }
+  .tab[data-st="6"] { margin-left: 5px; }
   .sttl { font-size: 26px; }
 }
 

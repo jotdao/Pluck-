@@ -23,7 +23,10 @@ const STAGES = [
   { n: 7, s2: true, rain: true, light: 'D9_eraser', heavy: 'D9_herbarium', name: '제각각', season: '첫눈', place: '눈 덮인 과수원', bg: 'A1_orchard', anchor: 'D2_wire', color: '#b35a6f',
     leaf: { w: 'D8w_snowflake', s: 'D8w_berries', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 63, minor: false, prog: [0, 3, 4, 5],
     diary: '눈이 와도 줄은 운다. 이제는 내가 먼저 울린다.' },
-  { n: 8, s2: true, tri: true, light: 'D5_plane', heavy: 'D9_yarn', name: '세 갈래 줄', season: '다시, 봄', place: '옛 상가 골목', bg: 'A3_shops', anchor: 'D2_ring', color: '#4f8f86',
+  { n: 8, s2: true, tri: 2, light: 'D5_answersheet', heavy: 'D2_rebar', name: '두 갈래 줄', season: '늦겨울', place: '바람 부는 다리', bg: 'A4_bridge', anchor: 'D2_bolt', color: '#5f7fa8',
+    leaf: { w: 'D5_answersheet', s: 'D2_rebar', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 57, minor: true, prog: [0, 4, 3, 5],
+    diary: '두 가닥에 몸을 맡기니, 새총처럼 어느 쪽으로든 날아갈 수 있었다.' },
+  { n: 9, s2: true, tri: 3, light: 'D5_plane', heavy: 'D9_yarn', name: '세 갈래 줄', season: '다시, 봄', place: '옛 상가 골목', bg: 'A3_shops', anchor: 'D2_ring', color: '#4f8f86',
     leaf: { w: 'D5_plane', s: 'D9_yarn', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 62, minor: false, prog: [0, 3, 5, 4],
     diary: '줄이 세 갈래로 갈라져도, 가운데의 나는 하나다.' },
 ];
@@ -79,12 +82,17 @@ const LEVELS = [
   { id: '7-2', st: 7, name: '진눈깨비', what: '물방울·낙숫물이 빠르게 섞여요.', bpm: 104, sec: 60, sp: [2, 2, 2, 2], drops: [0.25, 0.55, 0.8], drip: [[0.38, 0.46]], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }) },
   { id: '7-3', st: 7, name: '제각각', what: '시즌 2 마지막. 전부, 빠르게, 1박까지.', bpm: 108, sec: 75, sp: [2, 1, 2, 1], boss: true, babies: true, drops: [0.2, 0.6], pick: (i, r) => r() < .35 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
     tips: [{ at: (n, p) => p && n.b - p.b === 1, t: '[시즌 2 · 마지막 강] 108 빠르기에 1박. 여기까지 왔으면 당신 줄은 이미 <b>누군가를 울리고</b> 있어요♥', me: '…그랬으면 좋겠다.' }] },
-  // ---------- 시즌 2 · 8장: 세 갈래(Y자) 줄. 물건이 위·왼쪽 아래·오른쪽 아래 세 방향에서 옴 ----------
-  { id: '8-1', st: 8, name: '세 갈래', what: '줄이 세 갈래로 묶였어요. 위와 왼쪽 아래에서 와요.', bpm: 80, sec: 45, sp: [4, 4, 2, 2], pick: (i, r) => ({ kind: 'band', dir: 1, ax: i < 2 ? 0 : i < 4 ? 1 : (r() < .5 ? 0 : 1), str: RS(r) }),
-    tips: [{ at: n => true, early: 3.4, t: '[시즌 2 · 4강] 줄 세 가닥이 가운데에서 만나요. 물건이 오는 쪽의 <b>반대편 가닥 쪽으로</b> 당겼다 놓으면 그쪽으로 콩! 위에서 오면 아래로, 왼쪽 아래에서 오면 <b>오른쪽 위로</b> 당기기~', me: '…오는 쪽의 반대 가닥으로.' }] },
-  { id: '8-2', st: 8, name: '세 방향', what: '오른쪽 아래까지, 세 방향 전부.', bpm: 84, sec: 50, sp: [4, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: 1, ax: i < 2 ? 2 : Math.floor(r() * 3), str: RS(r) }),
-    tips: [{ at: n => n.ax === 2, early: 3.4, t: '[시즌 2 · 5강] 이제 <b>오른쪽 아래</b>에서도 와요. 그땐 <b>왼쪽 위로</b> 당겼다 놓기. 세 방향이 다 열렸어요♥', me: '…위, 왼쪽, 오른쪽.' }] },
-  { id: '8-3', st: 8, name: '세 갈래 골목', what: '시즌 2 진짜 마지막. 세 방향, 1박까지.', bpm: 92, sec: 65, sp: [2, 2, 1, 2], boss: true, pick: (i, r) => ({ kind: 'band', dir: 1, ax: Math.floor(r() * 3), str: RS(r) }) },
+  // ---------- 시즌 2 · 8장: 두 갈래(V자) 줄. 물건이 왼쪽 위·오른쪽 위에서 비스듬히 떨어짐 ----------
+  { id: '8-1', st: 8, name: '두 갈래', what: '줄이 V자 두 가닥이에요. 왼쪽 위와 오른쪽 위에서 떨어져요.', bpm: 76, sec: 45, sp: [4, 4, 2, 2], pick: (i, r) => ({ kind: 'band', dir: 1, ax: Math.floor(i / 2) % 2, str: RS(r) }),
+    tips: [{ at: n => true, early: 3.4, t: '[시즌 2 · 4강] 이번 줄은 <b>새총</b>처럼 두 가닥이에요. 왼쪽 위에서 떨어지면 <b>오른쪽 아래로</b>, 오른쪽 위에서 떨어지면 <b>왼쪽 아래로</b> 당겼다 놓기~', me: '…떨어지는 쪽의 반대로.' }] },
+  { id: '8-2', st: 8, name: '엇갈려', what: '왼쪽, 오른쪽이 섞여서 와요.', bpm: 80, sec: 50, sp: [4, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: 1, ax: r() < .5 ? 0 : 1, str: RS(r) }) },
+  { id: '8-3', st: 8, name: '다리 위 바람', what: '두 갈래 보스. 빠르게 엇갈려요.', bpm: 88, sec: 60, sp: [2, 2, 1, 2], boss: true, pick: (i, r) => ({ kind: 'band', dir: 1, ax: r() < .5 ? 0 : 1, str: RS(r) }) },
+  // ---------- 시즌 2 · 9장: 세 갈래(Y자) 줄. 물건이 위·왼쪽 아래·오른쪽 아래 세 방향에서 옴 ----------
+  { id: '9-1', st: 9, name: '세 갈래', what: '줄이 세 갈래로 묶였어요. 위와 왼쪽 아래에서 와요.', bpm: 80, sec: 45, sp: [4, 4, 2, 2], pick: (i, r) => ({ kind: 'band', dir: 1, ax: i < 2 ? 0 : i < 4 ? 1 : (r() < .5 ? 0 : 1), str: RS(r) }),
+    tips: [{ at: n => true, early: 3.4, t: '[시즌 2 · 5강] 줄 세 가닥이 가운데에서 만나요. 물건이 오는 쪽의 <b>반대편 가닥 쪽으로</b> 당겼다 놓으면 그쪽으로 콩! 위에서 오면 아래로, 왼쪽 아래에서 오면 <b>오른쪽 위로</b> 당기기~', me: '…오는 쪽의 반대 가닥으로.' }] },
+  { id: '9-2', st: 9, name: '세 방향', what: '오른쪽 아래까지, 세 방향 전부.', bpm: 84, sec: 50, sp: [4, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: 1, ax: i < 2 ? 2 : Math.floor(r() * 3), str: RS(r) }),
+    tips: [{ at: n => n.ax === 2, early: 3.4, t: '[시즌 2 · 6강] 이제 <b>오른쪽 아래</b>에서도 와요. 그땐 <b>왼쪽 위로</b> 당겼다 놓기. 세 방향이 다 열렸어요♥', me: '…위, 왼쪽, 오른쪽.' }] },
+  { id: '9-3', st: 9, name: '세 갈래 골목', what: '시즌 2 진짜 마지막. 세 방향, 1박까지.', bpm: 92, sec: 65, sp: [2, 2, 1, 2], boss: true, pick: (i, r) => ({ kind: 'band', dir: 1, ax: Math.floor(r() * 3), str: RS(r) }) },
 ];
 LEVELS.forEach((L, i) => { L.idx = i; L.stage = STAGES[L.st - 1]; });
 
@@ -97,6 +105,8 @@ const RELICS = [
   { id: 'D9_button', nm: '구멍 넷 달린 달', old: '단추', t: '작은 달에 구멍이 넷. 실을 꿰어 무언가를 붙잡아 두던 물건. 우리와 하는 일이 같다.' },
   { id: 'D5_spoon', nm: '거꾸로 비추는 거울', old: '숟가락', t: '들여다보면 내가 거꾸로 매달려 있다. 원래 그렇게 사니까, 이상할 건 없다.' },
   { id: 'D9_eraser', nm: '말랑한 돌', old: '지우개', t: '옛사람들은 이걸로 실수를 문질러 없앴다고 한다. 내 고백도 문지르면 없어질까.' },
+  { id: 'D5_answersheet', nm: '구멍 난 잎', old: '종이 조각', t: '동그란 구멍이 줄 맞춰 뚫린 잎. 옛사람들은 여기에 무언가를 정성껏 칠했다는데, 다 칠하면 무슨 일이 생겼을까.' },
+  { id: 'D2_rebar', nm: '굽은 뼈', old: '철근', t: '다리 속에 숨어 있던 붉은 뼈. 옛 다리들은 이걸로 버텼다. 내 줄은 이보다 가늘지만, 끊어지지 않는다.' },
   { id: 'D5_plane', nm: '날개 접힌 잎', old: '종이비행기', t: '누군가 잎사귀를 접어 날개를 달아 주었다. 바람만 있으면 어디든 간다는데, 하필 내 줄에 걸렸다.' },
   { id: 'D9_yarn', nm: '거인의 고치', old: '실뭉치', t: '누가 이렇게 많은 실을 감아 두었을까. 옛사람들도 실을 자았다니, 조금 반갑다. 생각보다 무겁다.' },
   { id: 'D9_herbarium', nm: '납작한 계절', old: '식물 표본', t: '잎 하나를 종이 사이에 가둬 두었다. 옛사람들도 지나간 계절이 아까웠나 보다.' },
