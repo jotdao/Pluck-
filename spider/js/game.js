@@ -670,8 +670,7 @@ function drawFall(n, b, now) {
     const near = Math.max(0, 1 - Math.abs(left) * 2.5);
     g.setLineDash([]); g.lineWidth = 2 + near * 3; g.strokeStyle = `rgba(255,214,120,${0.35 + near * 0.65})`;
     g.beginPath(); g.arc(cx, ty, w * 0.55, 0, Math.PI * 2); g.stroke(); g.restore(); }
-  if (heavy) { // 무거움 표시: 아래 그림자 + 무게 선
-    g.save(); g.globalAlpha = 0.35 + f0 * 0.4; g.fillStyle = '#1b1420'; g.beginPath(); g.ellipse(cx, ty + w * 0.62, w * 0.42 * (0.5 + f0 * 0.5), w * 0.1, 0, 0, Math.PI * 2); g.fill(); g.restore();
+  if (heavy) { // 무거움 표시: 무게 선
     for (const k of [-1, 0, 1]) pxLine(cx + k * w * 0.22, y - w * 0.62 - dir * 0, cx + k * w * 0.22, y - w * (0.62 + 0.3 * f0) , 1, 'rgba(246,238,219,.55)');
   }
   drawImg(item, cx + (light ? Math.sin(now / 300 + n.b) * R * 0.09 : 0), y, w, light ? Math.sin(now / 220 + n.b) * 0.45 : 0);

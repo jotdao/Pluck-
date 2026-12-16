@@ -56,7 +56,7 @@ const UI = {
     { bg: 'C2b_slack_dark', a: '대답은 오지 않았다.', b: '그 줄은 그저, 다른 박자에 맞춰 흔들리고 있었다.', dark: true },
     { bg: 'C3_room', a: '그날 이후로 나는 문을 닫았다. 바깥의 어떤 떨림도 들어오지 않도록.', b: '계절이 두 번, 돌아왔다 갔다.' },
     { bg: 'C4b_doorcrack', a: '문틈 너머로 오늘도 줄들이 둘씩 짝을 지어 운다. 옆집도, 그 옆집도, 작년에 알을 깬 꼬맹이들까지.', b: '…이대로 가다간, 내 줄은 한 번도 함께 울어 보지 못하고 끝나겠지.' },
-    { bg: 'C5_broadcast', hero: { set: 'heroph', n: 6, D: [600, 500, 500, 160, 500, 500], iw: [114, 91], m: [205, 645], pc: [835, 545] }, a: '(거미스타그램 @떨림요정) "줄 하나로 마음 훔치는 박자! 오늘부터 매일 하나씩 알려 줄게요~ 어깨 힘 빼시고요♥"', b: '…볼 생각은 없었는데. 손이 먼저 따라 하고 있었다.' },
+    { bg: 'C5_broadcast', hero: { set: 'heroph', n: 6, D: [300, 260, 260, 110, 260, 260], iw: [114, 91], m: [205, 645], pc: [835, 545] }, a: '(거미스타그램 @떨림요정) "줄 하나로 마음 훔치는 박자! 오늘부터 매일 하나씩 알려 줄게요~ 어깨 힘 빼시고요♥"', b: '…볼 생각은 없었는데. 손이 먼저 따라 하고 있었다.' },
     { bg: 'C4_thread', a: '', b: '', pluck: true },
     { diary: true },
   ],
@@ -128,13 +128,17 @@ const UI = {
   // 게시물 옆에 폰 보는 주인공(도트 6장). 자리가 있으면 옆에 서고, 없으면 게시물 뒤에서 상체만
   tipHero() {
     const el = $('#tip .phero'), post = $('#tip .post'); clearTimeout(this.phT); el.classList.remove('on');
-    const pc = innerWidth > innerHeight, k = pc ? 'pc' : 'm', IW = pc ? 91 : 114, IH = pc ? 240 : 300;
-    const sc = Math.max(1, Math.round(Math.min(innerHeight * (pc ? .5 : .34), 420) / IH)), w = IW * sc, h = IH * sc;
+    const side = innerWidth > innerHeight; post.style.marginLeft = ''; post.style.maxWidth = '';
+    let h, w;
+    if (side) { // 가로 화면: 게시물 옆에 전신. 자리가 모자라면 게시물을 오른쪽으로 밀어 자리 만듦
+      h = Math.min(innerHeight * .78, 640); w = h * 182 / 480;
+      if (post.offsetLeft < w + 20) { post.style.maxWidth = (innerWidth - w - 40) + 'px'; post.style.marginLeft = (w + 20) + 'px'; }
+    } else { h = Math.min(innerHeight * .5, 480); w = h * 182 / 480; }
     const L = post.offsetLeft, T = post.offsetTop, B = T + post.offsetHeight;
-    const side = L >= w + 24;
-    Object.assign(el.style, { width: w + 'px', height: h + 'px', left: (side ? L - w - 14 : L + 6) + 'px', top: (side ? B - h : T - h * .5) + 'px' });
-    const D = [600, 500, 500, 160, 500, 500]; let f = 0;
-    const step = () => { el.src = `art/heroph_${k}_${f + 1}.png`; this.phT = setTimeout(() => { f = (f + 1) % 6; step(); }, D[f]); };
+    if (side && L - w - 10 < 4) { w = L - 14; h = w * 480 / 182; }
+    Object.assign(el.style, { width: w + 'px', height: h + 'px', left: (side ? L - w - 10 : L + 4) + 'px', top: (side ? B - h : T - h * .5) + 'px' });
+    const D = [300, 260, 260, 110, 260, 260]; let f = 0;
+    const step = () => { el.src = `art/heroph_${f + 1}.png`; this.phT = setTimeout(() => { f = (f + 1) % 6; step(); }, D[f]); };
     step(); el.classList.add('on');
   },
   // ---------- 연습 일기장 ----------
