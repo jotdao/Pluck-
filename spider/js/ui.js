@@ -50,13 +50,13 @@ const UI = {
 
   // ---------- 도입부 9컷 ----------
   CUTS: [
-    { bg: 'A3_shops', a: '사람들이 떠나고, 도시는 조용해졌다.', b: '그 고요 속에서 우리는, 떨림으로 말하는 법을 배웠다.' },
-    { bg: 'C2_eaves', a: '안부도, 다툼도, 차마 입으로 못 할 마음도.', b: '이 도시에서는 모두 줄을 타고 건너간다.' },
-    { bg: 'C2b_slack', a: '그해 가을, 나는 한 사람의 줄에 내 마음을 실어 보냈다.', b: '조금 서두른, 어설픈 박자로.' },
+    { bg: 'A3_shops', a: '3세기 이후, 인류는 멸망했다.', b: '폐허 속에서, 거미들은 살아남아 문명을 이루기 시작했다.' },
+    { bg: 'C2_eaves', a: '안부도, 사랑 고백도', b: '이 거미 문명에서는 모두 줄을 타고 건너간다.' },
+    { bg: 'C2b_slack', a: '그해 가을, 나는 한 사람의 줄에', b: '처음으로 내 마음을 실어 보냈다.' },
     { bg: 'C2b_slack_dark', a: '대답은 오지 않았다.', b: '그 줄은 그저, 다른 박자에 맞춰 흔들리고 있었다.', dark: true },
     { bg: 'C3_room', a: '그날 이후로 나는 문을 닫았다. 바깥의 어떤 떨림도 들어오지 않도록.', b: '계절이 두 번, 돌아왔다 갔다.' },
-    { bg: 'C4b_doorcrack', a: '문틈 너머로 오늘도 줄들이 둘씩 짝을 지어 운다. 옆집도, 그 옆집도, 작년에 알을 깬 꼬맹이들까지.', b: '…이대로 가다간, 내 줄은 한 번도 함께 울어 보지 못하고 끝나겠지.' },
-    { bg: 'C5_broadcast', hero: { set: 'heroph', big: [440, 470], n: 6, D: [300, 260, 260, 110, 260, 260], m: [190, 660], pc: [800, 575] }, a: '(거미스타그램 @떨림요정) "줄 하나로 마음 훔치는 박자! 오늘부터 매일 하나씩 알려 줄게요~ 어깨 힘 빼시고요♥"', b: '…볼 생각은 없었는데. 손이 먼저 따라 하고 있었다.' },
+    { bg: 'C4b_doorcrack', a: '문틈 너머로 오늘도 줄들이 둘씩 짝을 지어 운다. 옆집도, 그 옆집도, 작년에 알을 깬 꼬맹이들까지.', b: '…이대로 가다간, 내 줄은 평생 혼자만 울다 끝나겠지. 으으…' },
+    { bg: 'C5_broadcast', hero: { set: 'heroph', big: [440, 470], n: 6, D: [300, 260, 260, 110, 260, 260], m: [190, 660], pc: [800, 575] }, a: '(거미스타그램 @떨리미) "남자들 다 꼬시는 에겐녀 줄튕기기♥1탄"', b: '…어차피 아무도 안 보니까, 딱 한 번만.' },
     { bg: 'C4_thread', a: '', b: '', pluck: true },
     { diary: true },
   ],
@@ -72,7 +72,7 @@ const UI = {
     this.heroShow(c.hero);
     if (c.diary) {
       cap.style.display = 'none';
-      const d = document.createElement('div'); d.className = 'diarycut'; d.innerHTML = '<div class="pg">다시, 1일째.<small>(@떨림요정 게시물 따라 하기)</small></div>';
+      const d = document.createElement('div'); d.className = 'diarycut'; d.innerHTML = '<div class="pg">다시, 1일째.<small>(@떨리미 게시물 따라 하기)</small></div>';
       sec.insertBefore(d, $('.skip', sec)); AU.paper(); return;
     }
     cut.classList.add('fade');
@@ -108,7 +108,7 @@ const UI = {
       const sec = $('#intro'); sec.classList.remove('shake'); void sec.offsetWidth; sec.classList.add('shake');
       const dust = $('.dust', sec); dust.innerHTML = '';
       for (let i = 0; i < 26; i++) { const d = document.createElement('i'); d.style.left = (35 + Math.random() * 30) + '%'; d.style.top = (40 + Math.random() * 20) + '%'; d.style.setProperty('--dx', (Math.random() - .5) * 220 + 'px'); d.style.setProperty('--dy', -(Math.random() * 160 + 20) + 'px'); dust.appendChild(d); }
-      const [l1, l2] = $$('#intro .cap p'); l1.textContent = '(톡.)'; l2.textContent = '…아직, 울린다.';
+      const [l1, l2] = $$('#intro .cap p'); l1.textContent = '(톡.)'; l2.textContent = '…한 번만 더 해 볼까.';
       $('#intro .tapnext').textContent = '눌러서 넘기기';
       setTimeout(() => l1.classList.add('on'), 300); setTimeout(() => l2.classList.add('on'), 1200);
       this.lock = performance.now() + 1300; return;
