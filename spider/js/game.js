@@ -122,10 +122,10 @@ function release(dir, str) {
     if (n.kind === 'rescue') return judge(n, okDir && okStr, bdt, !okDir ? '반대!' : !okStr ? (n.str === 's' ? '무거워!' : '너무 세게!') : '놓침');
     return judge(n, okDir && okStr, bdt, !okDir ? '반대!' : !okStr ? (n.str === 's' ? '힘껏!' : '살살!') : '놓침');
   }
-  // 맞힐 게 없는데 튕김: 곧 올 물건이 있으면 그걸 '빨라'로 놓친 걸로, 아니면 연속만 끊김(마구 튕기기 막기)
+  // 맞힐 게 없는데 튕김: 곧 올 물건이 있으면 그걸 '빨라'로 놓친 걸로, 아니면 아무 일 없음
   const soon = G.notes.find(n => !n.state && actionable(n) && n.kind !== 'drop' && (trOf(n) - b) * G.spb > GOOD && (trOf(n) - b) * G.spb < 0.42);
   if (soon) return judge(soon, false, 0, '빨라');
-  if (!G.notes.some(n => !n.state && n.kind === 'stay' && Math.abs((b - trOf(n)) * G.spb) <= 0.28)) { if (G.combo) { G.combo = 0; UI.hudUpdate(); } pop('헛손질', '#5a514a'); return; }
+  if (!G.notes.some(n => !n.state && n.kind === 'stay' && Math.abs((b - trOf(n)) * G.spb) <= 0.28)) return; // 헛손질 벌칙 없음(사용자 요청)
   // 가만히 있어야 할 때 튕김
   for (const n of G.notes) if (!n.state && n.kind === 'stay' && Math.abs((b - trOf(n)) * G.spb) <= 0.28) return judge(n, false, 0, '가만히!');
 }
