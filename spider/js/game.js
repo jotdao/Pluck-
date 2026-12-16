@@ -44,7 +44,7 @@ function startLevel(L, opt = {}) {
   });
   G.spb = 60 / G.bpm;
   G.lat = (AU.ctx && (AU.ctx.outputLatency || AU.ctx.baseLatency) || 0.02) + (+(localStorage.getItem('sp-sync') || 0)) / 1000;
-  Object.assign(S, { d: 0, mode: 'rest', pose: 'stand', held: false, shakes: 0 });
+  Object.assign(S, { d: 0, mode: 'rest', pose: 'stand', held: false, charge: 0, charged: false, vw: 0, vwv: 0, tgt: 0, rebase: false, lastT: 0 });
   PT.length = 0; POPS.length = 0; IMP.length = 0; TM.length = 0; WATER.beads.length = 0; WATER.wet = 0; WATER.rain.length = 0; G.coach = null;
   if (L.st === 5) G.babies = [{ x: 0.42, img: 'D3_baby1', hurt: 0 }, { x: -0.42, img: 'D3_baby3', hurt: 0 }];
   AU.ensure(); AU.music.gain.value = 0.75; SONG.hold = false;
@@ -86,6 +86,7 @@ function bump(n) {
   if (n && n.kind === 'stay') n.burst = performance.now();
 }
 
+const EB = (k, s) => 1 + (s + 1) * (k - 1) ** 3 + s * (k - 1) ** 2, EIO = k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; // 전작 곡선
 function actionable(n) { return n.kind !== 'stay'; }
 // 놓고 나서 거미가 꼭대기에 닿기까지(ms). 놓는 때 = 물건이 만날 자리에 닿기 UP ms 전 → 들이받는 순간이 정확히 박자
 const UP = 60;
@@ -93,12 +94,18 @@ function winOf(n) { return n.kind === 'drop' ? 0.26 : GOOD; } // 물 털기는 �
 function trOf(n) { return n.b; } // 손 떼는 순간 = 정박(귀에 들리는 박자). 거미가 닿는 건 그 직후 UP ms
 const IMP = [];
 
-function release(dir, str, shook) {
+function release(dir, str) {
   const b = beatNow(), t = AU.now();
   // 소리: 다음 장애물 박자 기준으로 화음 음
   const nx = G.notes.find(n => n.state === 0 && n.b > b - 1);
+  const sup = str === 'super';
   AU.pluck(SONG.playerNote(nx ? nx.b : b, str !== 'w'), t, str === 'w' ? 0.42 : 0.55, AU.sfx, str === 'w' ? 0.45 : 0.7);
-  S.mode = 'fly'; S.fly = { b0: b, dir, amp: dir === 0 ? GEO.Aw * 0.5 : ampOf(str) }; S.pose = 'swing';
+  if (sup) { AU.pluck(43, t, 0.5, AU.sfx, 0.3); AU.pluck(91, t, 0.12, AU.sfx, 0.9); }
+  // 전작 튕김 곡선: 지금 잡힌 자리에서 출발, 목표를 살짝 지나쳤다(s) 머물고 돌아옴 + 용수철 출렁
+  const amp = sup ? GEO.As * 1.35 : ampOf(str), vsp = Math.min(1, Math.abs(P.vY) / 40);
+  S.mode = 'fly'; S.fly = { b0: b, dir, from: S.d, to: -dir * amp, s: 1.7 + vsp * 0.9 + (sup || str === 's' ? 0.9 : 0) }; S.pose = 'swing'; S.rebase = true;
+  if (sup) SHAKE = Math.max(SHAKE, 8);
+  if (str === 'super') str = 's';
   // 가까운 장애물 찾기
   let best = null, bdt = 1e9;
   for (const n of G.notes) {
@@ -108,7 +115,7 @@ function release(dir, str, shook) {
   }
   if (best) {
     const n = best;
-    if (n.kind === 'drop') { if (!shook) return judge(n, false, bdt, '흔들어!'); waterBurst(n); return judge(n, true, bdt); }
+    if (n.kind === 'drop') { if (!sup) return judge(n, false, bdt, '흔들어!'); waterBurst(n); return judge(n, true, bdt); }
     if (n.kind === 'any') { n.kdir = 1; return judge(n, dir === 1, bdt, '반대!'); }
     if (n.kind === 'drip') return judge(n, str === 'w' && dir !== 0, bdt, str === 's' ? '살살!' : '놓침');
     const okDir = n.dir === dir, okStr = n.str === str || !G.strOn;
@@ -124,34 +131,49 @@ function release(dir, str, shook) {
 }
 
 // ---------- 입력 ----------
-const P = { id: null, y0: 0, y: 0, last: 0, vdir: 0, ext: 0 };
+// ---------- 입력: 전작(pluck!) 잡기·흔들기·놓기 그대로 옮김 ----------
+// 흔들기 = 방향이 바뀔 때마다(14px 넘게 움직인 뒤) 'rev'. 두 번째 rev부터 그 사이 시간(최대 0.3초)을 박자로 나눠 charge에 더함 → 1이 되면 가득(띵)
+// 가득 찬 채로 놓으면 SUPER(1.35배) 튕김. 방향 = 놓을 때 당겨 있던 반대쪽, 거의 안 당겨져 있으면 손이 가던 쪽
+const P = { id: null, y0: 0, y: 0, lm: 0, vY: 0, sg: 0, tr: 0, rev: 0, lastRevT: 0 };
 cv.addEventListener('pointerdown', e => {
   AU.unlock();
   if (!G.on || (G.paused && !G.coach) || G.ended || P.id !== null) return;
-  P.id = e.pointerId; P.y0 = P.y = P.last = e.clientY; P.vdir = 0; P.ext = e.clientY; S.shakes = 0; S.held = true; S.mode = 'held'; S.pose = 'stand';
+  Object.assign(P, { id: e.pointerId, y0: e.clientY, y: e.clientY, lm: e.clientY, vY: 0, sg: 0, tr: 0, rev: 0, lastRevT: performance.now() });
+  S.charge = 0; S.charged = false; S.held = true; S.mode = 'held'; S.pose = 'stand'; S.rebase = true;
   try { cv.setPointerCapture(e.pointerId); } catch (er) {}
 });
 cv.addEventListener('pointermove', e => {
   if (e.pointerId !== P.id) return;
   P.y = e.clientY;
-  const dv = P.y - P.last;
-  if (Math.abs(dv) > 1) {
-    const d = Math.sign(dv);
-    if (d !== P.vdir) { if (P.vdir !== 0 && Math.abs(P.ext - P.y) > 6) S.shakes++; P.vdir = d; P.ext = P.last; }
-    P.last = P.y;
-  }
+  const my = e.clientY - P.lm; P.lm = e.clientY; P.vY = P.vY * .5 + my * .5;
+  const sy = Math.sign(my); P.tr += Math.abs(my);
+  if (sy && sy !== P.sg) { if (P.sg && P.tr > 14) onRev(); P.sg = sy; P.tr = 0; }
 });
+function onRev() {
+  const nt = performance.now();
+  if (P.rev >= 1 && !S.charged) {
+    S.charge += Math.min(300, nt - P.lastRevT) / 1000 / (G.spb || 0.75);
+    if (S.charge >= 1) { S.charge = 1; S.charged = true; AU.pluck(81, AU.now(), 0.16, AU.sfx, 0.9); AU.pluck(88, AU.now() + 0.06, 0.16, AU.sfx, 0.9); if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {} }
+  }
+  P.rev++; P.lastRevT = nt;
+}
 function up(e) {
   if (e.pointerId !== P.id) return;
   P.id = null; S.held = false;
   if (G.coach) return coachRelease();
-  if (!G.on || G.paused || G.ended) { S.mode = 'rest'; return; }
-  const pull = Math.max(G.upOnly ? 0 : -GEO.PM, Math.min(GEO.PM, P.y - P.y0));
-  const shook = S.shakes >= 2;
-  if (Math.abs(pull) < 10 && !shook) { S.mode = 'rest'; return; }
-  const dir = Math.abs(pull) < 10 ? 0 : pull > 0 ? 1 : -1; // 아래로 당기면 위로
-  const str = !G.strOn ? 'one' : Math.abs(pull) >= GEO.PM * 0.58 ? 's' : 'w';
-  release(dir === 0 ? 1 : dir, str, shook);
+  if (!G.on || G.paused || G.ended) { S.mode = 'rest'; S.rebase = true; return; }
+  const pull = Math.max(G.upOnly ? 0 : -GEO.PM, Math.min(GEO.PM, P.y - P.y0)), pn = pull / GEO.PM;
+  const pl = Math.abs(pn) > .04;
+  if (S.charged) { // 가득 차서 놓음: 당긴 반대쪽(거의 안 당겼으면 손이 가던 쪽)으로 크게
+    const pp = pl ? pull : P.vY, dir = Math.sign(pp) || 1;
+    S.charged = false; S.charge = 0;
+    return release(G.upOnly ? 1 : dir, 'super', true);
+  }
+  S.charge = 0;
+  if (Math.abs(pn) < .07) { S.mode = 'rest'; S.rebase = true; return; } // 전작 level 0: 거의 안 당김 = 안 튕김
+  const dir = pull > 0 ? 1 : -1; // 아래로 당기면 위로
+  const str = !G.strOn ? 'one' : Math.abs(pn) >= 0.58 ? 's' : 'w';
+  release(dir, str, false);
 }
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 // 키보드: ↑/↓ 살살, Shift+↑/↓ 힘껏, 스페이스 흔들고 놓기 대신 Esc 일시정지
@@ -159,7 +181,7 @@ addEventListener('keydown', e => {
   if (!G.on || G.ended) return;
   if (e.key === 'Escape' || e.key === 'p') { UI.pause(); return; }
   if (G.paused || e.repeat) return;
-  if (e.key === 'ArrowUp' || (e.key === 'ArrowDown' && !G.upOnly)) { AU.unlock(); release(e.key === 'ArrowUp' ? 1 : -1, !G.strOn ? 'one' : e.shiftKey ? 's' : 'w', true); e.preventDefault(); }
+  if (e.key === 'ArrowUp' || (e.key === 'ArrowDown' && !G.upOnly)) { AU.unlock(); release(e.key === 'ArrowUp' ? 1 : -1, !G.strOn ? 'one' : e.shiftKey ? 's' : 'w', false); e.preventDefault(); }
 });
 
 // ---------- 그리기 ----------
@@ -240,18 +262,27 @@ function update(b, now) {
     const pull = Math.max(G.upOnly ? -6 : -GEO.PM, Math.min(GEO.PM, P.y - P.y0));
     S.d += (pull * 0.62 - S.d) * 0.45;
   } else if (S.mode === 'fly') {
-    // 순식간에 튀어 올라(UP ms) 잠깐 버티고(부딪힘) 줄 탄력으로 돌아옴
-    const m = (b - S.fly.b0) * G.spb * 1000, A = -S.fly.dir * S.fly.amp;
-    if (m >= 520) { S.mode = 'rest'; S.wob = now; }
-    else if (m < UP) { const k = m / UP; S.d = A * (1 - (1 - k) * (1 - k)); }
-    else if (m < UP + 70) S.d = A;
-    else { const k = (m - UP - 70) / 360; S.d = A * (1 - k * k * (3 - 2 * k)); }
-    if (m > 260 && S.pose === 'swing') S.pose = 'stand';
+    const u = b - S.fly.b0, F = S.fly, OUT = .28, STAY = 0, BACK = .34; // 전작 곡선이지만 꼭대기에서 버티지 않고 바로 떨어짐(박치기라서)
+    let tgt;
+    if (u < OUT) tgt = F.from + (F.to - F.from) * EB(u / OUT, F.s);
+    else if (u < OUT + STAY) tgt = F.to;
+    else if (u < OUT + STAY + BACK) tgt = F.to * (1 - EIO((u - OUT - STAY) / BACK));
+    else { tgt = 0; S.mode = 'rest'; }
+    S.tgt = tgt;
+    if (u > 0.4 && S.pose === 'swing') S.pose = 'stand';
   } else {
-    const sag = Math.min(GEO.R * 0.22, WATER.mass * GEO.R * 0.02);
-    const w = S.wob ? Math.exp(-(now - S.wob) / 260) * Math.sin((now - S.wob) / 45) * 7 : 0;
-    S.d += (sag + w - S.d) * 0.35;
+    S.tgt = Math.min(GEO.R * 0.22, WATER.mass * GEO.R * 0.02);
   }
+  // 전작 용수철(VW): 목표가 툭 바뀌면(놓기·잡기) 그 차이만큼 출렁이다 가라앉음
+  if (!S.held) {
+    const dt = Math.min(.033, S.lastT ? (now - S.lastT) / 1000 : 0);
+    if (S.rebase) { S.vw = S.d - S.tgt; S.rebase = false; }
+    if (dt > 0) for (let k = 0; k < 3; k++) { const h = dt / 3; S.vwv += (-640 * S.vw - 10 * S.vwv) * h; S.vw += S.vwv * h; }
+    S.d = S.tgt + S.vw;
+  } else { S.vw = 0; S.vwv = 0; }
+  S.lastT = now;
+  // 흔들기 게이지: 멈추면 천천히 빠짐(전작)
+  if (S.held && !S.charged && performance.now() - P.lastRevT > 300) S.charge = Math.max(0, (S.charge || 0) - 1 / 60 / (G.spb * 2.5));
   if (S.pose === 'curl' && now > S.poseT) S.pose = 'stand';
   if (G.paused || G.ended) return;
   // 이 레벨에서 새로 나오는 것: 처음 다가올 때 멈추고 거미스타그램 게시물로 알려 줌
@@ -426,27 +457,22 @@ function drawMeter() {
 }
 
 function drawDrop(n, b, now) {
-  // 물방울: 박자에 맞춘 안내. 2박 전부터 "꾹 잡고 흔들" → 놓는 박자에 "탁!"
+  // 물방울: 전작처럼 흔들어서 게이지를 채우고(가득 = 띵), '탁' 박자에 놓으면 촤악
   const { cx, cy, R } = GEO;
   if (n.state || b < n.b - 3.2 || G.coach) return;
-  const tr = trOf(n), left = tr - b, y = cy + S.d + R * 0.08;
-  if (left > 2.2) { bubble(cx, cy - R * 0.85, '물이 맺히고 있어요…'); return; }
-  // 박자 칸 3개: 흔들 · 흔들 · 탁!  (지금 박자 칸이 밝아짐)
-  const steps = ['흔들', '흔들', '탁!'], cur = Math.max(0, Math.min(2, Math.floor(b - (n.b - 2) + 0.12)));
-  const bw = Math.min(120, R * 0.68), x0 = cx - bw * 1.5, by = cy - R * 1.3;
-  g.save(); g.fillStyle = 'rgba(20,18,32,.7)'; g.fillRect(x0 - 8, by - 30, bw * 3 + 16, 58);
-  g.font = `700 ${Math.round(Math.max(18, R * 0.13) / 6) * 6}px Galmuri11, sans-serif`; g.textAlign = 'center';
-  steps.forEach((t, i) => {
-    const on = i === cur, done = i < cur, x = x0 + bw * i + bw / 2;
-    const beatIn = b - (n.b - 2) - i, pulse = on && beatIn >= 0 ? Math.max(0, 1 - beatIn * 3) : 0; // 박자 들어올 때 톡 커짐
-    g.fillStyle = on ? (i === 2 ? '#ffe08a' : '#bfe4ff') : done ? 'rgba(191,228,255,.35)' : 'rgba(246,238,219,.25)';
-    const ex = pulse * 7; g.fillRect(x - bw / 2 + 4 - ex, by - 22 - ex, bw - 8 + ex * 2, 42 + ex * 2);
-    g.fillStyle = on ? '#1e2a44' : 'rgba(30,42,68,.7)'; g.fillText(t, x, by + 7);
-  });
-  g.restore();
-  // 지금 할 일 한 줄
-  const msg = !S.held ? '줄을 꾹 잡아요!' : S.shakes < 2 ? `잡은 채로 위아래로 흔들흔들 ${Math.min(2, S.shakes)}/2` : cur < 2 ? '계속 흔들다가 "탁!"에 손 떼기' : '지금 손 떼기!';
+  const left = trOf(n) - b;
+  if (left > 2.4) { bubble(cx, cy - R * 0.85, '물이 맺히고 있어요…'); return; }
+  drawCharge(now);
+  const msg = !S.held ? '줄을 꾹 잡고 흔들흔들!' : !S.charged ? '흔들흔들… 동그라미를 채워요' : left > 0.3 ? '가득! "탁" 소리에 손 떼기' : '지금!';
   bubble(cx, cy + R * 1.05, msg);
+}
+function drawCharge(now) { // 거미 둘레 게이지(흔든 만큼 참). 가득 차면 금빛으로 두근
+  const { cx, cy, R } = GEO, y = cy + S.d, r = R * 0.3, c = S.charged ? 1 : (S.charge || 0);
+  g.save(); g.lineWidth = 6; g.strokeStyle = 'rgba(20,18,32,.45)'; g.beginPath(); g.arc(cx, y, r, 0, Math.PI * 2); g.stroke();
+  if (c > 0) { const pulse = S.charged ? 1 + Math.sin(now / 70) * 0.08 : 1;
+    g.lineWidth = S.charged ? 8 : 6; g.strokeStyle = S.charged ? '#ffd76a' : '#9fd0ec';
+    g.beginPath(); g.arc(cx, y, r * pulse, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * c); g.stroke(); }
+  g.restore();
 }
 // ---------- 물: 빗방울이 줄에 맺혀 가운데로 흘러 모이고, 흔들면 떨어져 나감 ----------
 const WATER = { beads: [], wet: 0, mass: 0, rain: [], lastD: 0, lastV: 0, t: 0, flash: 0 };
@@ -551,8 +577,9 @@ function drawCoach(now) {
   const c = G.coach; if (!c) return;
   const { cx, cy, R } = GEO;
   g.save(); g.fillStyle = 'rgba(20,16,28,.35)'; g.fillRect(0, 0, W, H); g.restore();
-  const step = !S.held ? 0 : S.shakes < 3 ? 1 : 2;
-  const t = ['① 줄을 꾹 잡아요', `② 잡은 채로 흔들흔들 ${Math.min(3, S.shakes)}/3`, '③ 이제 손을 떼요!'][step];
+  const step = !S.held ? 0 : !S.charged ? 1 : 2;
+  const t = ['① 줄을 꾹 잡아요', '② 잡은 채로 위아래로 흔들흔들', '③ 가득! 이제 손을 떼요'][step];
+  if (S.held) drawCharge(now);
   bubble(cx, cy - R * 0.9, t);
   bubble(cx, cy + R * 1.0, '젖은 줄은 무거워서 안 울려요');
   // 손가락 그림 대신 화살표: 잡기 = 동그라미, 흔들기 = 위아래 화살표
@@ -563,8 +590,9 @@ function drawCoach(now) {
 }
 function coachRelease() {
   const c = G.coach;
-  if (S.shakes < 3) { S.mode = 'rest'; pop('더 흔들어요', '#3d7fb8'); return; }
-  G.coach = null; holdOff(); waterBurst(c.n); judge(c.n, true, 0); S.mode = 'fly'; S.fly = { b0: beatNow(), dir: 1, amp: GEO.Aw * 0.5 }; S.pose = 'swing';
+  if (!S.charged) { S.mode = 'rest'; S.charge = 0; pop('동그라미를 채워요', '#3d7fb8'); return; }
+  S.charged = false; S.charge = 0;
+  G.coach = null; holdOff(); waterBurst(c.n); judge(c.n, true, 0); S.mode = 'fly'; S.fly = { b0: beatNow(), dir: 1, from: S.d, to: -GEO.As * 1.35, s: 2.6 }; S.pose = 'swing'; S.rebase = true;
 }
 function drawWater(x, y, r) {
   g.save(); g.translate(x, y);
@@ -594,7 +622,7 @@ function drawFall(n, b, now) {
   if (n.state === 1) {
     const kd = any ? (n.kdir || 1) : dir;
     // 거미가 꼭대기에 닿는 순간(n.hitB)까지는 만날 자리에서 기다림
-    if (n.hitB === undefined) n.hitB = b + UP / 1000 / G.spb; // 놓은 뒤 거미가 꼭대기에 닿을 때
+    if (n.hitB === undefined) n.hitB = b + 0.09; // 놓은 뒤 거미(전작 곡선)가 목표에 닿을 때
     if (b < n.hitB) { drawImg(item, cx, ty, w); return; }
     if (!n.counted) { n.counted = 1; n.hs = now + (heavy ? 110 : 60); SHAKE = heavy ? 16 : 8; AU.bump(); if (heavy) AU.kick(AU.now(), 0.7); S.wob = 0;
       if (res) G.rescued.push(item);
