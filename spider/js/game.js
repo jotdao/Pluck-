@@ -66,7 +66,7 @@ function endLevel(fail) {
 function judge(n, ok, dt, why) {
   if (ok) TM.push({ dt, t: performance.now() }), TM.length > 14 && TM.shift();
   if (ok) {
-    const p = Math.abs(dt) <= PERF; n.state = 1; n.res = p ? 'p' : 'g';
+    const p = Math.abs(dt) <= (n.kind === 'drop' ? 0.12 : PERF); n.state = 1; n.res = p ? 'p' : 'g';
     p ? G.perf++ : G.good++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
     if (G.st.n >= 3) G.hp = Math.min(100, G.hp + (p ? 3 : 2));
     pop(p ? '완벽' : '좋아', p ? '#d9572b' : '#3f7f4f', p ? '' : dt < 0 ? '빠름' : '느림');
@@ -88,7 +88,8 @@ function bump(n) {
 function actionable(n) { return n.kind !== 'stay'; }
 // 놓고 나서 거미가 꼭대기에 닿기까지(ms). 놓는 때 = 물건이 만날 자리에 닿기 UP ms 전 → 들이받는 순간이 정확히 박자
 const UP = 90;
-function trOf(n) { return n.b - UP / 1000 / G.spb; }
+function winOf(n) { return n.kind === 'drop' ? 0.26 : GOOD; } // 물 털기는 흔들다 놓는 거라 넉넉하게
+function trOf(n) { return n.kind === 'drop' ? n.b : n.b - UP / 1000 / G.spb; } // 물 털기는 놓는 순간이 바로 박자
 const IMP = [];
 
 function release(dir, str, shook) {
@@ -102,7 +103,7 @@ function release(dir, str, shook) {
   for (const n of G.notes) {
     if (n.state || !actionable(n)) continue;
     const dt = (b - trOf(n)) * G.spb;
-    if (Math.abs(dt) <= GOOD && Math.abs(dt) < Math.abs(bdt)) { best = n; bdt = dt; }
+    if (Math.abs(dt) <= winOf(n) && Math.abs(dt) < Math.abs(bdt)) { best = n; bdt = dt; }
   }
   if (best) {
     const n = best;
@@ -271,7 +272,7 @@ function update(b, now) {
   for (const n of G.notes) {
     if (n.state) continue;
     if (n.kind === 'stay') { if (b > n.b + 0.25) { n.state = 1; n.res = 'p'; G.perf++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); pop('가만히 완벽', '#d9572b'); UI.hudUpdate(); } continue; }
-    if ((b - trOf(n)) * G.spb > GOOD) judge(n, false, 0, n.kind === 'drop' ? '흠뻑…' : '놓침');
+    if ((b - trOf(n)) * G.spb > winOf(n)) judge(n, false, 0, n.kind === 'drop' ? '흠뻑…' : '놓침');
   }
   if (b > G.total + 1.5) endLevel(false);
 }
@@ -408,7 +409,7 @@ function drawSpider(now) {
 }
 
 function drawMeter() {
-  const on = S.held && G.strOn && (G.st.n === 2 || localStorage.getItem('sp-meter') === '1');
+  const on = S.held && G.strOn && !G.coach && !G.notes.some(n => n.kind === 'drop' && !n.state && beatNow() > n.b - 3.2);
   if (!on) return;
   const pull = Math.max(-GEO.PM, Math.min(GEO.PM, P.y - P.y0)), x = GEO.cx + GEO.R * 0.62, cy = GEO.cy, PM = GEO.PM;
   const sgn = pull >= 0 ? 1 : -1;
@@ -424,16 +425,27 @@ function drawMeter() {
 }
 
 function drawDrop(n, b, now) {
-  // 물방울은 waterStep/drawBeads가 줄 위 구슬로 그림. 여기선 놓을 때 고리와 말풍선만
+  // 물방울: 박자에 맞춘 안내. 2박 전부터 "꾹 잡고 흔들" → 놓는 박자에 "탁!"
   const { cx, cy, R } = GEO;
-  if (n.state || b < n.b - 3 || G.coach) return;
-  const y = cy + S.d + R * 0.08;
-  if (b >= n.b - 1.6) {
-    const left = trOf(n) - b, r = R * 0.16 + Math.max(0, left) * R * 0.2;
-    g.save(); g.strokeStyle = 'rgba(150,205,240,.95)'; g.lineWidth = 3; g.setLineDash([8, 6]); g.beginPath(); g.arc(cx, y, r, 0, Math.PI * 2); g.stroke();
-    g.setLineDash([]); g.strokeStyle = 'rgba(190,230,255,.8)'; g.beginPath(); g.arc(cx, y, R * 0.16, 0, Math.PI * 2); g.stroke(); g.restore();
-    if (G.st.n === 4 && G.L.idx <= LEVELS.findIndex(x => x.id === '4-2')) bubble(cx, cy - R * 0.75, !S.held ? '줄을 꾹 잡고' : S.shakes < 2 ? `흔들흔들 ${Math.min(2, S.shakes)}/2` : '고리 닫힐 때 놓기!');
-  }
+  if (n.state || b < n.b - 3.2 || G.coach) return;
+  const tr = trOf(n), left = tr - b, y = cy + S.d + R * 0.08;
+  if (left > 2.2) { bubble(cx, cy - R * 0.85, '물이 맺히고 있어요…'); return; }
+  // 박자 칸 3개: 흔들 · 흔들 · 탁!  (지금 박자 칸이 밝아짐)
+  const steps = ['흔들', '흔들', '탁!'], cur = Math.max(0, Math.min(2, Math.floor(b - (n.b - 2) + 0.12)));
+  const bw = Math.min(120, R * 0.68), x0 = cx - bw * 1.5, by = cy - R * 1.3;
+  g.save(); g.fillStyle = 'rgba(20,18,32,.7)'; g.fillRect(x0 - 8, by - 30, bw * 3 + 16, 58);
+  g.font = `700 ${Math.round(Math.max(18, R * 0.13) / 6) * 6}px Galmuri11, sans-serif`; g.textAlign = 'center';
+  steps.forEach((t, i) => {
+    const on = i === cur, done = i < cur, x = x0 + bw * i + bw / 2;
+    const beatIn = b - (n.b - 2) - i, pulse = on && beatIn >= 0 ? Math.max(0, 1 - beatIn * 3) : 0; // 박자 들어올 때 톡 커짐
+    g.fillStyle = on ? (i === 2 ? '#ffe08a' : '#bfe4ff') : done ? 'rgba(191,228,255,.35)' : 'rgba(246,238,219,.25)';
+    const ex = pulse * 7; g.fillRect(x - bw / 2 + 4 - ex, by - 22 - ex, bw - 8 + ex * 2, 42 + ex * 2);
+    g.fillStyle = on ? '#1e2a44' : 'rgba(30,42,68,.7)'; g.fillText(t, x, by + 7);
+  });
+  g.restore();
+  // 지금 할 일 한 줄
+  const msg = !S.held ? '줄을 꾹 잡아요!' : S.shakes < 2 ? `잡은 채로 위아래로 흔들흔들 ${Math.min(2, S.shakes)}/2` : cur < 2 ? '계속 흔들다가 "탁!"에 손 떼기' : '지금 손 떼기!';
+  bubble(cx, cy + R * 1.05, msg);
 }
 // ---------- 물: 빗방울이 줄에 맺혀 가운데로 흘러 모이고, 흔들면 떨어져 나감 ----------
 const WATER = { beads: [], wet: 0, mass: 0, rain: [], lastD: 0, lastV: 0, t: 0, flash: 0 };
@@ -443,6 +455,7 @@ function waterStep(b, now) {
   for (const n of G.notes) {
     if (n.kind !== 'drop' || n.state || b < n.b - 3.2) continue;
     n.sp = n.sp || 0;
+    if (!n.cue && b > n.b - 3) { n.cue = 1; const t0 = G.t0; for (const k of [2, 1]) AU.noise2(t0 + (n.b - k) * G.spb, 0.22, 0.09, 5000); }
     while (n.sp < 7 && b > n.b - 3.2 + n.sp * 0.28) { const k = n.sp++; const u = (hash(n.b * 9.1 + k) * 2 - 1) * 0.85;
       W2.beads.push({ u, v: 0, r: R * (0.045 + hash(n.b + k * 3.3) * 0.03), fall: 1, n, wob: 0 }); }
   }
@@ -457,8 +470,8 @@ function waterStep(b, now) {
     d.u = Math.max(-0.95, Math.min(0.95, d.u)); d.wob *= 0.9;
     // 줄이 확 꺾이면(흔들기) 관성 때문에 떨어져 나감: 큰 방울일수록 잘 떨어짐
     const kick = Math.abs(acc) * (1 - Math.abs(d.u) * 0.6);
-    if (S.held && kick > 5 + (0.06 * R - d.r) * 0.3) { W2.beads.splice(i, 1); flingBead(d, vd); continue; }
-    if (S.held && Math.abs(vd) > 3) d.wob = Math.min(1.5, d.wob + 0.25);
+    // 흔드는 동안엔 안 떨어지고 출렁출렁 부풀며 모임(놓는 순간 한꺼번에 터뜨리려고). 작은 물보라만 튐
+    if (S.held && Math.abs(vd) > 3) { d.wob = Math.min(2, d.wob + 0.3); d.v += -d.u * 0.004 * dt; if (kick > 6 && Math.random() < 0.25) flingBead(d, vd, true); }
     mass += d.r / (R * 0.04);
   }
   // 가운데 가까운 방울끼리 합쳐짐(부피 보존)
@@ -469,18 +482,24 @@ function waterStep(b, now) {
   W2.mass = mass; W2.wet += ((W2.beads.length ? Math.min(1, 0.35 + mass * 0.12) : 0) - W2.wet) * 0.05;
 }
 function beadXY(d) { const x = GEO.cx + d.u * (GEO.cx - GEO.xL); return [x, stringY(x)]; }
-function flingBead(d, vd) {
-  const [x, y] = beadXY(d), n = 4 + Math.round(d.r / GEO.R * 60);
+function flingBead(d, vd, spray) {
+  const [x, y] = beadXY(d), n = spray ? 2 : 4 + Math.round(d.r / GEO.R * 60);
   for (let k = 0; k < n; k++) PT.push({ x, y: y + d.r, vx: (Math.random() - .5) * 5 + d.u * 3, vy: vd * 0.9 + (Math.random() - .5) * 4, life: 1, kind: 'drop' });
-  AU.ctx && AU.noise2(AU.now(), 0.08, 0.05, 3000);
+  AU.ctx && AU.noise2(AU.now(), spray ? 0.04 : 0.08, 0.05, 3000);
 }
-function waterBurst(n) { // 제대로 털었을 때: 남은 물 전부 사방으로 촤악
-  const W2 = WATER;
-  for (const d of W2.beads) { const [x, y] = beadXY(d); for (let k = 0; k < 10; k++) { const a = Math.random() * Math.PI * 2, v = 5 + Math.random() * 9; PT.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, life: 1.2, kind: 'drop' }); } }
-  for (let k = 0; k < 40; k++) { const a = Math.random() * Math.PI * 2, v = 6 + Math.random() * 10; PT.push({ x: GEO.cx, y: GEO.cy + S.d, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, life: 1.3, kind: 'drop' }); }
-  W2.beads.length = 0; W2.flash = performance.now(); SHAKE = 14; AU.splash(); AU.splash();
-  IMP.push({ x: GEO.cx, y: GEO.cy, t: performance.now(), big: true, word: '탈탈!', col: '#bfe4ff' });
-  n.splashed = 1;
+function waterBurst(n) { // 제대로 털었을 때: 줄이 탁 튕기며 모인 물이 파바박 사방으로
+  const W2 = WATER, now = performance.now(), cx = GEO.cx, cy = GEO.cy + S.d;
+  let vol = 0;
+  for (const d of W2.beads) { vol += d.r; const [x, y] = beadXY(d), m = 8 + Math.round(d.r / GEO.R * 160);
+    for (let k = 0; k < m; k++) { const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.6, v = 7 + Math.random() * 13; PT.push({ x, y: y + d.r, vx: Math.cos(a) * v + d.u * 6, vy: Math.sin(a) * v, life: 1.3 + Math.random() * .5, kind: 'splash', s: 2 + Math.floor(Math.random() * 3) }); } }
+  for (let k = 0; k < 70; k++) { const a = Math.random() * Math.PI * 2, v = 8 + Math.random() * 16; PT.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, life: 1.4 + Math.random() * .6, kind: 'splash', s: 2 + Math.floor(Math.random() * 4) }); }
+  // 큰 물덩이 몇 개는 포물선으로 멀리
+  for (let k = 0; k < 8; k++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = 12 + Math.random() * 8; PT.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 2, kind: 'blob', r: GEO.R * (0.04 + Math.random() * 0.04) }); }
+  W2.beads.length = 0; W2.flash = now; W2.ring = now; SHAKE = 18; W2.wet = 0;
+  AU.splash(); AU.splash(); AU.bump(); AU.pluck(79, AU.now(), 0.35, AU.sfx, 0.9); AU.pluck(86, AU.now() + 0.03, 0.25, AU.sfx, 0.9);
+  if (navigator.vibrate) try { navigator.vibrate([20, 30, 40]); } catch (e) {}
+  IMP.push({ x: cx, y: cy, t: now, big: true, word: '탈탈!', col: '#bfe4ff' });
+  S.wob = now; n.splashed = 1;
 }
 function drawBeads(now) {
   for (const d of WATER.beads) {
@@ -499,7 +518,9 @@ function drawRain(b, now) { // 진짜로 내리는 비(옅게). 물방울이 다
   for (const r of W2.rain) { r.y += r.v; r.x -= r.v * 0.18; if (r.y > H) { r.y = -20; r.x = Math.random() * (W + 200) - 50; } g.moveTo(r.x, r.y); g.lineTo(r.x + r.l * 0.18, r.y - r.l); }
   g.stroke(); g.restore();
 }
-function drawWet(now) { // 줄에 물이 맺히면 화면 가장자리가 젖어 보임(흔들어야 한다는 신호)
+function drawWet(now) {
+  const fk = WATER.flash ? (now - WATER.flash) / 260 : 1;
+  if (fk < 1) { g.save(); g.fillStyle = `rgba(210,238,255,${0.45 * (1 - fk)})`; g.fillRect(0, 0, W, H); g.restore(); } // 줄에 물이 맺히면 화면 가장자리가 젖어 보임(흔들어야 한다는 신호)
   const w = WATER.wet; if (w < 0.02) return;
   g.save();
   const gr = g.createRadialGradient(GEO.cx, GEO.cy, Math.min(W, H) * 0.3, GEO.cx, GEO.cy, Math.max(W, H) * 0.75);
@@ -648,6 +669,8 @@ function drawParticles() {
     const p = PT[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life -= 0.025;
     if (p.life <= 0) { PT.splice(i, 1); continue; }
     if (p.kind === 'dust') { p.vy -= 0.3; p.vx *= 0.93; g.globalAlpha = Math.max(0, p.life); pxDot(p.x, p.y, 2, '#f3ead7'); g.globalAlpha = 1; }
+    else if (p.kind === 'splash') { p.vx *= 0.985; pxDot(p.x, p.y, p.s, `rgba(${180 + p.s * 10},225,250,${Math.min(1, p.life)})`); }
+    else if (p.kind === 'blob') { p.vy -= 0.05; g.globalAlpha = Math.min(1, p.life); drawWater(p.x, p.y, p.r); g.globalAlpha = 1; if (p.y > H) p.life = 0; }
     else pxDot(p.x, p.y, 3, `rgba(159,208,236,${p.life})`);
   }
 }
