@@ -23,9 +23,9 @@ const STAGES = [
   { n: 7, s2: true, rain: true, light: 'D9_eraser', heavy: 'D9_herbarium', name: '제각각', season: '첫눈', place: '눈 덮인 과수원', bg: 'A1_orchard', anchor: 'D2_wire', color: '#b35a6f',
     leaf: { w: 'D8w_snowflake', s: 'D8w_berries', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 63, minor: false, prog: [0, 3, 4, 5],
     diary: '눈이 와도 줄은 운다. 이제는 내가 먼저 울린다.' },
-  { n: 8, s2: true, tri: 2, light: 'D5_answersheet', heavy: 'D2_rebar', name: '두 갈래 줄', season: '늦겨울', place: '바람 부는 다리', bg: 'A4_bridge', anchor: 'D2_bolt', color: '#5f7fa8',
+  { n: 8, s2: true, tri: 4, light: 'D5_answersheet', heavy: 'D2_rebar', name: '십자 줄', season: '늦겨울', place: '바람 부는 다리', bg: 'A4_bridge', anchor: 'D2_bolt', color: '#5f7fa8',
     leaf: { w: 'D5_answersheet', s: 'D2_rebar', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 57, minor: true, prog: [0, 4, 3, 5],
-    diary: '두 가닥에 몸을 맡기니, 새총처럼 어느 쪽으로든 날아갈 수 있었다.' },
+    diary: '가로줄과 세로줄이 겹친 한가운데. 어느 쪽에서 와도 받아칠 수 있다.' },
   { n: 9, s2: true, tri: 3, light: 'D5_plane', heavy: 'D9_yarn', name: '세 갈래 줄', season: '다시, 봄', place: '옛 상가 골목', bg: 'A3_shops', anchor: 'D2_ring', color: '#4f8f86',
     leaf: { w: 'D5_plane', s: 'D9_yarn', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 62, minor: false, prog: [0, 3, 5, 4],
     diary: '줄이 세 갈래로 갈라져도, 가운데의 나는 하나다.' },
@@ -82,11 +82,11 @@ const LEVELS = [
   { id: '7-2', st: 7, name: '진눈깨비', what: '물방울·낙숫물이 빠르게 섞여요.', bpm: 104, sec: 60, sp: [2, 2, 2, 2], drops: [0.25, 0.55, 0.8], drip: [[0.38, 0.46]], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }) },
   { id: '7-3', st: 7, name: '제각각', what: '시즌 2 마지막. 전부, 빠르게, 1박까지.', bpm: 108, sec: 75, sp: [2, 1, 2, 1], boss: true, babies: true, drops: [0.2, 0.6], pick: (i, r) => r() < .35 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
     tips: [{ at: (n, p) => p && n.b - p.b === 1, t: '[시즌 2 · 마지막 강] 108 빠르기에 1박. 여기까지 왔으면 당신 줄은 이미 <b>누군가를 울리고</b> 있어요♥', me: '…그랬으면 좋겠다.' }] },
-  // ---------- 시즌 2 · 8장: 두 갈래(V자) 줄. 물건이 왼쪽 위·오른쪽 위에서 비스듬히 떨어짐 ----------
-  { id: '8-1', st: 8, name: '두 갈래', what: '줄이 V자 두 가닥이에요. 왼쪽 위와 오른쪽 위에서 떨어져요.', bpm: 76, sec: 45, sp: [4, 4, 2, 2], pick: (i, r) => ({ kind: 'band', dir: 1, ax: Math.floor(i / 2) % 2, str: RS(r) }),
-    tips: [{ at: n => true, early: 3.4, t: '[시즌 2 · 4강] 이번 줄은 <b>새총</b>처럼 두 가닥이에요. 왼쪽 위에서 떨어지면 <b>오른쪽 아래로</b>, 오른쪽 위에서 떨어지면 <b>왼쪽 아래로</b> 당겼다 놓기~', me: '…떨어지는 쪽의 반대로.' }] },
-  { id: '8-2', st: 8, name: '엇갈려', what: '왼쪽, 오른쪽이 섞여서 와요.', bpm: 80, sec: 50, sp: [4, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: 1, ax: r() < .5 ? 0 : 1, str: RS(r) }) },
-  { id: '8-3', st: 8, name: '다리 위 바람', what: '두 갈래 보스. 빠르게 엇갈려요.', bpm: 88, sec: 60, sp: [2, 2, 1, 2], boss: true, pick: (i, r) => ({ kind: 'band', dir: 1, ax: r() < .5 ? 0 : 1, str: RS(r) }) },
+  // ---------- 시즌 2 · 8장: 십자 줄(전작 상하좌우 모드). 가로줄+세로줄이 가운데서 겹침, 물건이 위·아래·왼쪽·오른쪽 네 방향에서 옴. ax 0 위 1 아래 2 왼쪽 3 오른쪽 ----------
+  { id: '8-1', st: 8, name: '십자', what: '가로줄 위에 세로줄이 겹쳤어요. 위아래 다음엔 왼쪽·오른쪽.', bpm: 76, sec: 45, sp: [4, 4, 2, 2], pick: (i, r) => ({ kind: 'band', dir: 1, ax: i < 4 ? i % 2 : i < 8 ? 2 + i % 2 : Math.floor(r() * 4), str: RS(r) }),
+    tips: [{ at: n => n.ax >= 2, early: 3.4, t: '[시즌 2 · 4강] 이제 줄이 <b>십자</b>예요. 왼쪽에서 오면 <b>오른쪽으로</b>, 오른쪽에서 오면 <b>왼쪽으로</b> 당겼다 놓기. 위아래랑 똑같아요~', me: '…오는 쪽의 반대로. 가로든 세로든.' }] },
+  { id: '8-2', st: 8, name: '네 방향', what: '위·아래·왼쪽·오른쪽이 섞여서 와요.', bpm: 80, sec: 50, sp: [4, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: 1, ax: Math.floor(r() * 4), str: RS(r) }) },
+  { id: '8-3', st: 8, name: '다리 위 바람', what: '십자 줄 보스. 네 방향, 1박까지.', bpm: 88, sec: 60, sp: [2, 2, 1, 2], boss: true, pick: (i, r) => ({ kind: 'band', dir: 1, ax: Math.floor(r() * 4), str: RS(r) }) },
   // ---------- 시즌 2 · 9장: 세 갈래(Y자) 줄. 물건이 위·왼쪽 아래·오른쪽 아래 세 방향에서 옴 ----------
   { id: '9-1', st: 9, name: '세 갈래', what: '줄이 세 갈래로 묶였어요. 위와 왼쪽 아래에서 와요.', bpm: 80, sec: 45, sp: [4, 4, 2, 2], pick: (i, r) => ({ kind: 'band', dir: 1, ax: i < 2 ? 0 : i < 4 ? 1 : (r() < .5 ? 0 : 1), str: RS(r) }),
     tips: [{ at: n => true, early: 3.4, t: '[시즌 2 · 5강] 줄 세 가닥이 가운데에서 만나요. 물건이 오는 쪽의 <b>반대편 가닥 쪽으로</b> 당겼다 놓으면 그쪽으로 콩! 위에서 오면 아래로, 왼쪽 아래에서 오면 <b>오른쪽 위로</b> 당기기~', me: '…오는 쪽의 반대 가닥으로.' }] },

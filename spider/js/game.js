@@ -14,7 +14,7 @@ let ROT = false;
 // 거미 자리 = 가운데 - TAX[축] * S.d (S.d 양수 = 물건 반대쪽으로 당김), 당길 땐 손이 간 쪽과 가장 가까운 축을 고름
 let TRI = false;
 const TAX3 = [{ x: 0, y: -1 }, { x: -Math.cos(Math.PI / 6), y: Math.sin(Math.PI / 6) }, { x: Math.cos(Math.PI / 6), y: Math.sin(Math.PI / 6) }];
-const TAX2 = [{ x: -Math.SQRT1_2, y: -Math.SQRT1_2 }, { x: Math.SQRT1_2, y: -Math.SQRT1_2 }]; // 두 갈래: 왼쪽 위·오른쪽 위
+const TAX4 = [{ x: 0, y: -1 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 1, y: 0 }]; // 십자 줄(전작 상하좌우): 위·아래·왼쪽·오른쪽
 let TAX = TAX3;
 function triPull(dx, dy) { let k = 0, best = -1e9; TAX.forEach((u, i) => { const d = -(dx * u.x + dy * u.y); if (d > best) { best = d; k = i; } }); return [k, Math.max(0, best)]; }
 function resize() {
@@ -57,7 +57,7 @@ function startLevel(L, opt = {}) {
     rescued: [], got: [], guide: L.st === 1 || L.id === '2-1' || L.id === '2-2', babies: [], strOn: L.idx >= LEVELS.findIndex(x => x.id === '2-2'), upOnly: L.st === 1, tipDone: {},
   });
   G.spb = 60 / G.bpm;
-  ROT = !!L.stage.rot; TRI = !!L.stage.tri; TAX = L.stage.tri === 2 ? TAX2 : TAX3; S.ax = 0; resize();
+  ROT = !!L.stage.rot; TRI = !!L.stage.tri; TAX = L.stage.tri === 4 ? TAX4 : TAX3; S.ax = 0; resize();
   G.lat = (AU.ctx && (AU.ctx.outputLatency || AU.ctx.baseLatency) || 0.02) + (+(localStorage.getItem('sp-sync') || 0)) / 1000;
   Object.assign(S, { d: 0, mode: 'rest', pose: 'stand', held: false, charge: 0, charged: false, vw: 0, vwv: 0, tgt: 0, rebase: false, lastT: 0 });
   PT.length = 0; POPS.length = 0; IMP.length = 0; TM.length = 0; WATER.beads.length = 0; WATER.wet = 0; WATER.rain.length = 0; G.coach = null;
@@ -200,7 +200,7 @@ addEventListener('keydown', e => {
   if (!G.on || G.ended) return;
   if (e.key === 'Escape' || e.key === 'p') { UI.pause(); return; }
   if (G.paused || e.repeat) return;
-  if (TRI) { const k = (TAX === TAX2 ? { ArrowLeft: 0, ArrowRight: 1 } : { ArrowUp: 0, ArrowLeft: 1, ArrowRight: 2 })[e.key]; if (k !== undefined) { AU.unlock(); S.ax = k; release(1, e.shiftKey ? 's' : 'w', false); e.preventDefault(); } return; }
+  if (TRI) { const k = (TAX === TAX4 ? { ArrowUp: 0, ArrowDown: 1, ArrowLeft: 2, ArrowRight: 3 } : { ArrowUp: 0, ArrowLeft: 1, ArrowRight: 2 })[e.key]; if (k !== undefined) { AU.unlock(); S.ax = k; release(1, e.shiftKey ? 's' : 'w', false); e.preventDefault(); } return; }
   const kU = ROT ? 'ArrowLeft' : 'ArrowUp', kD = ROT ? 'ArrowRight' : 'ArrowDown';
   if (e.key === kU || (e.key === kD && !G.upOnly)) { AU.unlock(); release(e.key === kU ? 1 : -1, !G.strOn ? 'one' : e.shiftKey ? 's' : 'w', false); e.preventDefault(); }
 });
@@ -417,7 +417,8 @@ function drawTriString() { // 세 갈래: 물건이 오는 세 방향 사이(아
   const { cx, cy, R } = GEO, u = pxU(), a = TAX[S.ax || 0], px = cx - a.x * S.d, py = cy - a.y * S.d;
   const ink = '#2b2030', silk = '#f6eedb', silkD = 'rgba(246,238,219,.55)', L = Math.min(Math.min(W, H) * 0.46, R * 2.4);
   for (const t of TAX) {
-    const ax = cx - t.x * L, ay = cy - t.y * L; // 가닥 끝(물건 오는 방향 반대쪽)
+    const Lt = TAX === TAX4 ? Math.min((Math.abs(t.x) * W + Math.abs(t.y) * H) * 0.44, R * 3.4) : L; // 십자: 가로줄은 화면 폭만큼 길게
+    const ax = cx - t.x * Lt, ay = cy - t.y * Lt; // 가닥 끝(물건 오는 방향 반대쪽)
     pxWeb(ax, ay, R * 0.3, Math.atan2(t.y, t.x) - 0.7, Math.atan2(t.y, t.x) + 0.7, silkD);
     pxLine(ax, ay, px, py, 3, ink); pxLine(ax, ay - u * 0.5, px, py - u * 0.5, 1, silk);
     pxDot(ax, ay, 6, ink); pxDot(ax, ay, 2, silk);
