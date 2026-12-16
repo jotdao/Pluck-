@@ -98,6 +98,7 @@ const SONG = {
     const bar = Math.floor(b / 4), pos = b % 4, ch = this.chord(bar), m = AU.music;
     const hi = this.stage >= 3;
     if (pos === 0 || pos === 2) AU.kick(t, pos === 0 ? 0.42 : 0.3);
+    if (this.hits && this.hits.has(b)) { AU.noise2(t, 0.2, 0.07, 1900); if (pos % 2) AU.kick(t, 0.3); } // 쳐야 할 박자엔 탁 소리(손 떼는 박자가 귀로 들리게)
     if (hi) AU.noise(t + spb / 2, 0.045, 0.04);
     if (pos === 0) AU.pluck(ch[0] - 24, t, 0.42, m, 0.25);          // 베이스
     if (pos === 2 && this.stage >= 2) AU.pluck(ch[0] - 12, t, 0.22, m, 0.3);

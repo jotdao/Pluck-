@@ -49,6 +49,7 @@ function startLevel(L, opt = {}) {
   if (L.st === 5) G.babies = [{ x: 0.42, img: 'D3_baby1', hurt: 0 }, { x: -0.42, img: 'D3_baby3', hurt: 0 }];
   AU.ensure(); AU.music.gain.value = 0.75; SONG.hold = false;
   G.t0 = AU.now() + 0.5 + 4 * G.spb; // 4박 카운트인
+  SONG.hits = new Set(G.notes.filter(n => n.kind !== 'stay').map(n => n.b));
   SONG.start({ bpm: G.bpm, beats: G.total, key: L.stage.key, minor: L.stage.minor, prog: L.stage.prog, stage: L.st }, G.t0);
   UI.hud(true); UI.hudUpdate();
   requestAnimationFrame(loop);
@@ -87,9 +88,9 @@ function bump(n) {
 
 function actionable(n) { return n.kind !== 'stay'; }
 // 놓고 나서 거미가 꼭대기에 닿기까지(ms). 놓는 때 = 물건이 만날 자리에 닿기 UP ms 전 → 들이받는 순간이 정확히 박자
-const UP = 90;
+const UP = 60;
 function winOf(n) { return n.kind === 'drop' ? 0.26 : GOOD; } // 물 털기는 흔들다 놓는 거라 넉넉하게
-function trOf(n) { return n.kind === 'drop' ? n.b : n.b - UP / 1000 / G.spb; } // 물 털기는 놓는 순간이 바로 박자
+function trOf(n) { return n.b; } // 손 떼는 순간 = 정박(귀에 들리는 박자). 거미가 닿는 건 그 직후 UP ms
 const IMP = [];
 
 function release(dir, str, shook) {
@@ -593,7 +594,7 @@ function drawFall(n, b, now) {
   if (n.state === 1) {
     const kd = any ? (n.kdir || 1) : dir;
     // 거미가 꼭대기에 닿는 순간(n.hitB)까지는 만날 자리에서 기다림
-    if (n.hitB === undefined) n.hitB = Math.max(b, n.b);
+    if (n.hitB === undefined) n.hitB = b + UP / 1000 / G.spb; // 놓은 뒤 거미가 꼭대기에 닿을 때
     if (b < n.hitB) { drawImg(item, cx, ty, w); return; }
     if (!n.counted) { n.counted = 1; n.hs = now + (heavy ? 110 : 60); SHAKE = heavy ? 16 : 8; AU.bump(); if (heavy) AU.kick(AU.now(), 0.7); S.wob = 0;
       if (res) G.rescued.push(item);
