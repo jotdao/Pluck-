@@ -36,8 +36,6 @@ function ampOf(str) { return str === 's' ? GEO.As : str === 'one' ? GEO.R * 0.72
 
 function startLevel(L, opt = {}) {
   const ch = buildChart(L);
-  // 떨어지는 시간 = 앞 물건과의 간격까지만(앞 물건을 쳐낸 뒤에 다음 물건이 나타남 → 화면엔 한 번에 하나만 다가옴)
-  { let pb = -99; for (const n of ch.notes) { if (n.kind === 'stay') continue; n.fall = Math.max(0.95, Math.min(3.2, n.b - pb)); pb = n.b; } }
   const rate = opt.practice ? 0.75 : 1;
   Object.assign(G, {
     on: true, L, st: L.stage, notes: ch.notes, total: ch.total, practice: !!opt.practice,
@@ -246,7 +244,10 @@ function loop() {
   drawString();
   drawBeads(now);
   drawBabies(b, now);
-  for (const n of G.notes) { if (n.kind === 'drop') drawDrop(n, b, now); else if (n.kind === 'drip') drawDrip(n, b); else if (n.kind === 'rescue' || n.kind === 'band' || n.kind === 'any') drawFall(n, b, now); }
+  // 다음에 칠 물건(G.nextFall)만 진하게·고리 표시, 뒤에 줄 선 건 흐리고 작게. 다음 것이 맨 위에 그려지게 거꾸로 그림
+  const isF = n => n.kind === 'rescue' || n.kind === 'band' || n.kind === 'any';
+  G.nextFall = G.notes.find(n => !n.state && isF(n));
+  for (let i = G.notes.length - 1; i >= 0; i--) { const n = G.notes[i]; if (n.kind === 'drop') drawDrop(n, b, now); else if (n.kind === 'drip') drawDrip(n, b); else if (isF(n)) drawFall(n, b, now); }
   drawSpider(now);
   drawMeter();
   drawParticles();
@@ -649,7 +650,7 @@ function drawFall(n, b, now) {
     drawImg(item, x, y, w * (f < .12 ? 1.25 - f : 1.12 - f * .35), side * f * 18, f > .5 ? Math.max(0, (1.3 - f) / .8) * .8 : 1);
     return;
   }
-  const fall = n.fall || 3.2, sy = dir > 0 ? -R * 0.5 : H + R * 0.5;
+  const fall = Math.max(2, 1.5 / G.spb), sy = dir > 0 ? -R * 0.5 : H + R * 0.5; // 속도는 늘 같게(약 1.5초)
   if (n.state === 2) {
     // 못 쳐냈으면 줄을 지나쳐 그대로 떨어짐(아래에서 온 건 도로 떨어짐)
     const f = (b - (n.missB ?? (n.missB = b)));
@@ -666,16 +667,17 @@ function drawFall(n, b, now) {
   const y = sy + (ty - sy) * f;
   // 만날 자리에 닫히는 점선 고리: 고리가 잎 크기로 작아질 때 놓기
   const left = tr - b, r = w * 0.55 + Math.max(0, left) * R * 0.16;
-  if (b > n.b - fall * 0.8) { g.save(); g.strokeStyle = 'rgba(255,250,236,.9)'; g.lineWidth = 3; g.setLineDash([8, 6]);
+  const isNext = n === G.nextFall;
+  if (isNext && b > n.b - fall * 0.8) { g.save(); g.strokeStyle = 'rgba(255,250,236,.9)'; g.lineWidth = 3; g.setLineDash([8, 6]);
     g.beginPath(); g.arc(cx, ty, r, 0, Math.PI * 2); g.stroke();
     // 안쪽 과녁(물건 크기): 바깥 고리가 여기 딱 겹칠 때 놓기
     const near = Math.max(0, 1 - Math.abs(left) * 2.5);
     g.setLineDash([]); g.lineWidth = 2 + near * 3; g.strokeStyle = `rgba(255,214,120,${0.35 + near * 0.65})`;
     g.beginPath(); g.arc(cx, ty, w * 0.55, 0, Math.PI * 2); g.stroke(); g.restore(); }
-  if (heavy) { // 무거움 표시: 무게 선
+  if (heavy && isNext) { // 무거움 표시: 무게 선
     for (const k of [-1, 0, 1]) pxLine(cx + k * w * 0.22, y - w * 0.62 - dir * 0, cx + k * w * 0.22, y - w * (0.62 + 0.3 * f0) , 1, 'rgba(246,238,219,.55)');
   }
-  drawImg(item, cx + (light ? Math.sin(now / 300 + n.b) * R * 0.09 : 0), y, w, light ? Math.sin(now / 220 + n.b) * 0.45 : 0);
+  drawImg(item, cx + (light ? Math.sin(now / 300 + n.b) * R * 0.09 : 0), y, isNext ? w : w * .78, light ? Math.sin(now / 220 + n.b) * 0.45 : 0, isNext ? 1 : .45);
 }
 function drawBabies(b, now) {
   if (!G.babies.length) return;
