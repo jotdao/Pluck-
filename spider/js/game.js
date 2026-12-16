@@ -413,16 +413,33 @@ function pxWeb(x, y, r, a0, a1, col) {
     pxSag(x + Math.cos(p) * r * f, y + Math.sin(p) * r * f, x + Math.cos(q) * r * f, y + Math.sin(q) * r * f, -r * 0.06 * f, 1, col);
   }
 }
-function drawTriString() { // 세 갈래: 물건이 오는 세 방향 사이(아래·왼쪽 위·오른쪽 위)에 묶은 세 가닥
+function drawTriString() { // 십자·세 갈래: 가닥마다 보통 줄과 같은 꾸밈(끝에 긴 기둥+밝은 테, 모서리 거미줄, 늘어진 자락, 매듭)
   const { cx, cy, R } = GEO, u = pxU(), a = TAX[S.ax || 0], px = cx - a.x * S.d, py = cy - a.y * S.d;
-  const ink = '#2b2030', silk = '#f6eedb', silkD = 'rgba(246,238,219,.55)', L = Math.min(Math.min(W, H) * 0.46, R * 2.4);
-  for (const t of TAX) {
-    const Lt = TAX === TAX4 ? Math.min((Math.abs(t.x) * W + Math.abs(t.y) * H) * 0.44, R * 3.4) : L; // 십자: 가로줄은 화면 폭만큼 길게
-    const ax = cx - t.x * Lt, ay = cy - t.y * Lt; // 가닥 끝(물건 오는 방향 반대쪽)
-    pxWeb(ax, ay, R * 0.3, Math.atan2(t.y, t.x) - 0.7, Math.atan2(t.y, t.x) + 0.7, silkD);
-    pxLine(ax, ay, px, py, 3, ink); pxLine(ax, ay - u * 0.5, px, py - u * 0.5, 1, silk);
-    pxDot(ax, ay, 6, ink); pxDot(ax, ay, 2, silk);
+  const ink = '#2b2030', inkL = '#5a4658', silk = '#f6eedb', silkD = 'rgba(246,238,219,.55)', rim = 'rgba(246,238,219,.7)', pw = 4;
+  const wink = WATER.wet > 0.3 ? '#1e2a44' : ink, L = Math.min(Math.min(W, H) * 0.46, R * 2.4);
+  const ends = TAX.map(t => { const Lt = TAX === TAX4 ? Math.min(Math.abs(t.x) * W * 0.44 + Math.abs(t.y) * H * 0.37, R * 3.4) : L; return { t, x: cx - t.x * Lt, y: cy - t.y * Lt }; });
+  // 기둥: 가닥 끝에 가닥과 직각으로 길게
+  for (const e of ends) {
+    const nx = -e.t.y, ny = e.t.x, h = TAX === TAX4 && Math.abs(e.t.y) > .5 ? Math.min(R * 0.9, W * 0.15) : R * 1.75, ox = -e.t.x * u * 2, oy = -e.t.y * u * 2;
+    const x1 = e.x + ox + nx * h, y1 = e.y + oy + ny * h, x2 = e.x + ox - nx * h, y2 = e.y + oy - ny * h;
+    pxLine(x1, y1, x2, y2, pw + 2, rim); pxLine(x1, y1, x2, y2, pw, ink);
+    pxLine(x1 + e.t.x * u, y1 + e.t.y * u, x2 + e.t.x * u, y2 + e.t.y * u, 1, inkL);
+    for (const [qx, qy] of [[x1, y1], [x2, y2]]) { pxDot(qx, qy, pw + 2, rim); pxDot(qx, qy, pw, ink); }
   }
+  // 모서리 거미줄: 기둥과 가닥 사이 한쪽 구석
+  ends.forEach((e, i) => { const ang = Math.atan2(e.t.y, e.t.x), sd = i % 2 ? 1 : -1;
+    pxWeb(e.x + e.t.x * u * 2, e.y + e.t.y * u * 2, R * (i % 2 ? 0.36 : 0.42), ang + (sd > 0 ? 0.05 : -Math.PI / 2 + 0.05), ang + (sd > 0 ? Math.PI / 2 - 0.05 : -0.05), silkD); });
+  // 늘어진 자락: 누운 가닥 밑에만(중력 방향으로 처짐)
+  for (const e of ends) {
+    if (Math.abs(e.t.x) < 0.5) continue;
+    for (const [t0, t1, sg] of [[0.18, 0.34, 0.07], [0.52, 0.62, 0.05], [0.72, 0.9, 0.08]]) {
+      const ax = e.x + (px - e.x) * t0, ay = e.y + (py - e.y) * t0, bx = e.x + (px - e.x) * t1, by = e.y + (py - e.y) * t1;
+      pxSag(ax, ay, bx, by, R * sg, 1, silkD);
+    }
+  }
+  // 굵은 줄
+  for (const e of ends) { pxLine(e.x, e.y, px, py, 3, wink); pxLine(e.x, e.y - u * 0.5, px, py - u * 0.5, 1, silk); }
+  for (const e of ends) { pxDot(e.x, e.y, 5, ink); pxDot(e.x, e.y, 2, silk); }
 }
 function drawString() {
   if (TRI) return drawTriString();
