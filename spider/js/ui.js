@@ -123,7 +123,19 @@ const UI = {
     $('#tip .ptxt').innerHTML = tp.t; $('#tip .cmt span').textContent = tp.me || '';
     $('#tip .cmt').style.visibility = tp.me ? 'visible' : 'hidden';
     $('#tip .likes b').textContent = (1 + Math.random() * 8).toFixed(1) + '만'; $('#tip .cnt b').textContent = 200 + Math.floor(Math.random() * 3000);
-    show('tip'); paperAll($('#tip')); AU.tick();
+    show('tip'); paperAll($('#tip')); AU.tick(); this.tipHero();
+  },
+  // 게시물 옆에 폰 보는 주인공(도트 6장). 자리가 있으면 옆에 서고, 없으면 게시물 뒤에서 상체만
+  tipHero() {
+    const el = $('#tip .phero'), post = $('#tip .post'); clearTimeout(this.phT); el.classList.remove('on');
+    const pc = innerWidth > innerHeight, k = pc ? 'pc' : 'm', IW = pc ? 91 : 114, IH = pc ? 240 : 300;
+    const sc = Math.max(1, Math.round(Math.min(innerHeight * (pc ? .5 : .34), 420) / IH)), w = IW * sc, h = IH * sc;
+    const L = post.offsetLeft, T = post.offsetTop, B = T + post.offsetHeight;
+    const side = L >= w + 24;
+    Object.assign(el.style, { width: w + 'px', height: h + 'px', left: (side ? L - w - 14 : L + 6) + 'px', top: (side ? B - h : T - h * .5) + 'px' });
+    const D = [600, 500, 500, 160, 500, 500]; let f = 0;
+    const step = () => { el.src = `art/heroph_${k}_${f + 1}.png`; this.phT = setTimeout(() => { f = (f + 1) % 6; step(); }, D[f]); };
+    step(); el.classList.add('on');
   },
   // ---------- 연습 일기장 ----------
   diary(stage) {
@@ -180,6 +192,7 @@ const UI = {
     holdOn(); show('pause'); paperAll($('#pause'));
   },
   resume() {
+    clearTimeout(this.phT); $('#tip .phero')?.classList.remove('on');
     if (AU.ctx && AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); // 누른 손길 안에서
     show(null); let n = 3; const c = $('#count'); c.classList.add('on'); c.textContent = n;
     const t = setInterval(() => { n--; if (n > 0) { c.textContent = n; return; } clearInterval(t); c.classList.remove('on'); holdOff(); }, 450);
