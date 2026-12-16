@@ -167,7 +167,8 @@ function up(e) {
   if (S.charged) { // 가득 차서 놓음: 당긴 반대쪽(거의 안 당겼으면 손이 가던 쪽)으로 크게
     const pp = pl ? pull : P.vY, dir = Math.sign(pp) || 1;
     S.charged = false; S.charge = 0;
-    return release(G.upOnly ? 1 : dir, 'super', true);
+    const dropNear = G.notes.some(n => n.kind === 'drop' && !n.state && Math.abs((beatNow() - trOf(n)) * G.spb) < 0.5);
+    return release(G.upOnly || dropNear ? 1 : dir, 'super', true); // 큰 물방울은 늘 위에 있으니 위로 들이받음
   }
   S.charge = 0;
   if (Math.abs(pn) < .07) { S.mode = 'rest'; S.rebase = true; return; } // 전작 level 0: 거의 안 당김 = 안 튕김
@@ -457,13 +458,19 @@ function drawMeter() {
 }
 
 function drawDrop(n, b, now) {
-  // 물방울: 전작처럼 흔들어서 게이지를 채우고(가득 = 띵), '탁' 박자에 놓으면 촤악
+  // 물방울: 큰 빗방울 하나가 위에서 떨어져 거미 머리에 닿는 순간 = 놓는 박자(잎과 같은 과녁).
+  // 그동안 흔들어서 거미 둘레 동그라미를 채워 두고, 닿을 때 놓으면 큰 방울을 들이받아 물이 촤악
   const { cx, cy, R } = GEO;
-  if (n.state || b < n.b - 3.2 || G.coach) return;
-  const left = trOf(n) - b;
-  if (left > 2.4) { bubble(cx, cy - R * 0.85, '물이 맺히고 있어요…'); return; }
+  if (n.state || G.coach) return;
+  const tr = trOf(n), fall = 3.2;
+  if (b < tr - fall) return;
+  const ty = cy - R * 0.42, w = R * 0.16, f = Math.min(1, (b - (tr - fall)) / fall), y = -R * 0.5 + (ty + R * 0.5) * f * f;
+  const left = tr - b, r = w * 1.1 + Math.max(0, left) * R * 0.16;
+  if (left < 2.4) { g.save(); g.strokeStyle = 'rgba(190,230,255,.9)'; g.lineWidth = 3; g.setLineDash([8, 6]); g.beginPath(); g.arc(cx, ty, r, 0, Math.PI * 2); g.stroke();
+    const near = Math.max(0, 1 - Math.abs(left) * 2.5); g.setLineDash([]); g.lineWidth = 2 + near * 3; g.strokeStyle = `rgba(255,214,120,${0.35 + near * 0.65})`; g.beginPath(); g.arc(cx, ty, w * 1.1, 0, Math.PI * 2); g.stroke(); g.restore(); }
+  drawWater(cx, y, w * (1 + Math.sin(now / 90) * 0.04));
   drawCharge(now);
-  const msg = !S.held ? '줄을 꾹 잡고 흔들흔들!' : !S.charged ? '흔들흔들… 동그라미를 채워요' : left > 0.3 ? '가득! "탁" 소리에 손 떼기' : '지금!';
+  const msg = !S.held ? '줄을 꾹 잡고 흔들흔들!' : !S.charged ? '흔들흔들… 동그라미를 채워요' : '큰 물방울이 닿을 때 손 떼기!';
   bubble(cx, cy + R * 1.05, msg);
 }
 function drawCharge(now) { // 거미 둘레 게이지(흔든 만큼 참). 가득 차면 금빛으로 두근
