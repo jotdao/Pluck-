@@ -44,9 +44,9 @@ const TITLE = (() => {
     clouds('c2', D.y2, D.W * .0035 + 1); clouds('c1', D.y1, D.W * .006 + 2.4);
     for (const f of fly) { // 실을 돛처럼 띄워 날아가는 새끼 거미
       const x = f.x, y = f.y + Math.sin(t * .9 + f.p) * 3, L = f.L; let a = x, b = y; c.fillStyle = '#f4ede6'; for (let i = 1; i <= L; i++) { const q = i / L; c.fillRect(Math.round(x + q * L * .55 + Math.sin(t * 1.6 + f.p + q * 4) * 2.4 * q), Math.round(y - i), 1, 1); }
-      const k = '#17131f', w = Math.sin(t * 5 + f.p) > 0 ? 1 : 0; px(x - 1, y, k, 4, 3); px(x - 2, y + 1, k, 6, 1); px(x - 3, y + 2 + w, k); px(x + 4, y + 3 - w, k); px(x - 2, y + 3, k); px(x + 3, y + 3, k); px(x, y + 1, '#f3eee5'); px(x + 2, y + 1, '#f3eee5'); }
+      const k = '#0d0a12', w = Math.sin(t * 5 + f.p) > 0 ? 1 : 0; px(x - 2, y - 1, '#b0aab0', 6, 1); px(x - 3, y, '#b0aab0', 8, 2); px(x - 2, y + 2, '#b0aab0', 6, 2); px(x - 1, y, k, 4, 3); px(x - 2, y + 1, k, 6, 1); px(x - 3, y + 2 + w, k); px(x + 4, y + 3 - w, k); px(x - 2, y + 3, k); px(x + 3, y + 3, k); px(x, y + 1, '#f3eee5'); px(x + 2, y + 1, '#f3eee5'); }
     c.drawImage(C, 0, 0);
-    for (const q of wins) if (q.a > 0) { const [x, y, w, h] = q.w; px(x, y, q.a > .6 ? '#f0c45c' : '#a5989d', w, h); if (q.a > .6 && w > 2) px(x, y, '#fff0b4', w - 1, 1); }
+    for (const q of wins) if (q.a > 0) { const [x, y, w, h] = q.w; px(x, y, q.a > .6 ? '#f0c45c' : '#6f6266', w, h); if (q.a > .6 && w > 2) px(x, y, '#fff0b4', w - 1, 1); }
     // 실과 거미줄
     const R = D.W * .12, near = D.H * .11, mid = (D.x0 + D.x1) / 2;
     const web = (x, y) => { const f = Math.min(1, Math.abs(x - (x < mid ? D.x0 : D.x1)) / R), s = Math.max(0, 1 - Math.abs(y - base(x)) / near); return [x + Math.sin(t * 1.3 + y * .05) * gust * 1.7 * f * (1 - s), y + U(x) * s + Math.sin(t * 1.7 + x * .08 + y * .05) * gust * 1.2 * f * (1 - s)]; };
@@ -56,9 +56,10 @@ const TITLE = (() => {
     const nm = sp.st === 'wave' ? (Math.sin(sp.T * 15) > 0 ? 'wave' : 'stand') : 'stand', g = im[`tl_${nm}_${key}.png`];
     if (g.naturalWidth) { let w = g.width, h = g.height; if (sp.st === 'crouch' || sp.st === 'land') { h -= 3; w += 4; } else if (sp.h > 0) { h += sp.vy > 0 ? 2 : 0; w -= sp.vy > 0 ? 2 : 0; } else if (sp.st === 'walk') { h -= sp.walk & 1; w += (sp.walk & 1) * 2; } else if (sp.st === 'pump') { const q = Math.sin(sp.T * 12.6) > 0; h -= q ? 2 : 0; w += q ? 2 : 0; } else if (Math.sin(t * 2.4) > .3) h -= 1;
       const x = Math.round(sp.x - w / 2), y = Math.round(base(sp.x) + U(sp.x) - sp.h - h + 3); c.save(); if (sp.dir < 0) { c.translate(x * 2 + w, 0); c.scale(-1, 1); }
-      c.drawImage(sp.eye < 0 ? shut(nm, g) : g, x, y, w, h); c.restore(); }
+      const r = rim(nm, g); for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) c.drawImage(r, x + a, y + b, w, h); c.drawImage(sp.eye < 0 ? shut(nm, g) : g, x, y, w, h); c.restore(); }
     for (const m of motes) { const a = Math.sin(t * .8 + m.p); if (a > -.2) px(m.x + Math.sin(t * .5 + m.p) * 6, m.y, a > .5 ? 'rgba(238, 230, 221,.8)' : 'rgba(224, 212, 209,.4)'); } }
-  function shut(n, g) { const k = 'x' + n + key; if (im[k]) return im[k]; const q = document.createElement('canvas'); q.width = g.width; q.height = g.height; const x = q.getContext('2d'); x.drawImage(g, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#100e17'; x.fillRect(0, 0, q.width, q.height); return im[k] = q; }
+  const shut = (n, g) => flat('x', n, g, '#100e17'), rim = (n, g) => flat('r', n, g, '#d1c9ce'); // 눈 감은 모습, 밤하늘에서 보이게 두르는 밝은 테
+  function flat(z, n, g, col) { const k = z + n + key; if (im[k]) return im[k]; const q = document.createElement('canvas'); q.width = g.width; q.height = g.height; const x = q.getContext('2d'); x.drawImage(g, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, q.width, q.height); return im[k] = q; }
   function step(h) {
     t += h; for (let r = h; r > 0; r -= DT) { spider(DT); wave(DT); }
     if ((nextWin -= h) < 0 && wins.length) { const w = wins[Math.random() * wins.length | 0]; w.on = !w.on; nextWin = rnd(.9, 3); } for (const w of wins) w.a = Math.max(0, Math.min(1, w.a + (w.on ? h * 5 : -h * 5)));

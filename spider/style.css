@@ -314,3 +314,5 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 /* 주인공이 서 있는 컷(가로 화면): 글 상자를 왼쪽으로 비켜 발까지 보이게 */
 @media (orientation: landscape) { #intro .cap.side { left: 3vw; width: min(60vw, 640px); transform: none; } #intro .cap.right { left: auto; right: 3vw; width: min(38vw, 560px); transform: none; } }
 @media (orientation: portrait) { #intro .cap.low { bottom: calc(2vh + var(--sab)); } }
+/* 밤 타이틀: 로고에 매달린 검은 거미가 묻히지 않게 밝은 테 */
+.logospider { filter: drop-shadow(1.5px 0 0 #d1c9ce) drop-shadow(-1.5px 0 0 #d1c9ce) drop-shadow(0 1.5px 0 #d1c9ce); }
