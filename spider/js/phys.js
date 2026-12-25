@@ -16,6 +16,7 @@ function strEnds() { // 줄이 묶인 자리들
   return TAX.map(t => { const Lt = TAX === TAX4 ? Math.min(Math.abs(t.x) * W * 0.44 + Math.abs(t.y) * H * 0.37, R * 3.4) : L; return [cx - t.x * Lt, cy - t.y * Lt]; });
 }
 function physReset() {
+  PHY.dead = null;
   Object.assign(B, { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, free: 1 });
   PHY.bodies.length = 0; PHY.trail.length = 0; PHY.stop = 0; PHY.acc = 0; PHY.hitT = 0; CAM.x = CAM.y = CAM.vx = CAM.vy = 0;
   physLayout();
@@ -27,6 +28,7 @@ function physLayout() {
 }
 // 가닥 k의 s 자리(0 = 묶인 곳, 1 = 거미)가 지금 있는 곳
 function strPt(k, s) {
+  if (PHY.dead) return deadPt(k, s);
   const q = STR[k], f = s * (SN + 1), i = Math.min(SN, Math.floor(f)), t = f - i, ax = q.ax + q.ox, ay = q.ay + q.oy;
   return [ax + (GEO.cx + B.x - ax) * s + q.u[i] * (1 - t) + q.u[i + 1] * t, ay + (GEO.cy + B.y - ay) * s + q.w[i] * (1 - t) + q.w[i + 1] * t];
 }
@@ -191,6 +193,7 @@ function webStep(h) {
 }
 
 function physFrame(dt) { // 한 화면만큼 계산. 맞는 순간에도 멈추지 않음
+  if (PHY.dead) { deadStep(dt); return; }
   if (PHY.key !== [W, H, ROT, TRI, GEO.R].join()) physLayout();
   for (let k = 0; k < 4; k++) { const h = dt / 4; CAM.vx += (-900 * CAM.x - 26 * CAM.vx) * h; CAM.vy += (-900 * CAM.y - 26 * CAM.vy) * h; CAM.x += CAM.vx * h; CAM.y += CAM.vy * h; }
   // 멈춰 세우지 않음(끊겨 보임). 묵직한 순간에만 아주 잠깐 느리게. 화면 한 장의 시간을 딱 나눠 떨어지게 써서 남는 시간 때문에 떨리지 않게
@@ -199,6 +202,56 @@ function physFrame(dt) { // 한 화면만큼 계산. 맞는 순간에도 멈추�
   PHY.webT = Math.min(.04, PHY.webT + dt); while (PHY.webT >= 1 / 120) { PHY.webT -= 1 / 120; webStep(1 / 120); }
   const sp = Math.hypot(B.vx, B.vy); PHY.trail.push([B.x, B.y, sp]); if (PHY.trail.length > 6) PHY.trail.shift();
 }
+
+// ---------- 쓰러질 때: 줄이 버티다 한 가닥씩 끊어지고, 거미줄이 찢어지고, 거미가 떨어짐 ----------
+// 끊어진 줄도 계산으로 움직임: 가닥마다 매듭 줄(밧줄)로 바꿔 놓고, 정해진 때에 거미 곁에서 끊음
+function deadStart() {
+  const gv = grav(), sp = { x: GEO.cx + B.x, y: GEO.cy + B.y, px: GEO.cx + B.x - B.vx * .004, py: GEO.cy + B.y - B.vy * .004 };
+  const ropes = STR.map((q, k) => { const N = []; for (let i = 0; i <= SN + 1; i++) { const p = strPt(k, i / (SN + 1)); N.push({ x: p[0], y: p[1], px: p[0], py: p[1] }); } return { N, l: Math.hypot(q.ax - sp.x, q.ay - sp.y) / (SN + 1), cut: -1, up: (q.ax - sp.x) * -gv[0] + (q.ay - sp.y) * -gv[1] }; });
+  // 마지막까지 버티는 건 가장 위쪽 가닥(거미가 매달리게)
+  const od = ropes.map((r, k) => k).sort((a, b) => ropes[a].up - ropes[b].up || b - a), n = od.length;
+  PHY.dead = { t: 0, acc: 0, sp, ropes, cuts: od.map((k, i) => ({ k, t: i === n - 1 ? 1.28 : .5 + i * .3 / Math.max(1, n - 1) })), tick: 0, last: od[n - 1], rot: 0 };
+  B.held = 0; PHY.trail.length = 0; WATER.beads.length = 0;
+}
+function deadPt(k, s) { const r = PHY.dead.ropes[k], f = s * (SN + 1), i = Math.min(SN, Math.floor(f)), t = r.cut === i + 1 ? (f - i < .5 ? 0 : 1) : f - i, a = r.N[i], b = r.N[i + 1]; return [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t]; }
+function deadSnap(k, last) {
+  const D = PHY.dead, r = D.ropes[k], c = r.cut = last ? 17 : 19, U = U1(), q = STR[k], L = Math.hypot(q.ax - D.sp.x, q.ay - D.sp.y) || 1, tx = (q.ax - D.sp.x) / L, ty = (q.ay - D.sp.y) / L;
+  for (let i = 1; i <= SN; i++) { const n = r.N[i], v = i < c ? i / c * 2100 * U : -420 * U, w = Math.sin(i * .9) * (i < c ? 520 : 160) * U; n.px = n.x - (tx * v - ty * w) * .004; n.py = n.y - (ty * v + tx * w) * .004; } // 당겨져 있던 힘이 풀려 기둥 쪽으로 채찍처럼 말려 감
+  r.l *= .9; if (last) { D.sp.px += ty * U * 1.2; D.sp.py -= tx * U * 1.2; } else { D.sp.px += tx * 260 * U * .004; D.sp.py += ty * 260 * U * .004; }
+  deadFx(r.N[c].x, r.N[c].y, tx, ty, last);
+}
+function deadStep(dt) {
+  const D = PHY.dead, gv = grav(), U = U1(); D.t += dt;
+  for (let k = 0; k < 4; k++) { const h = dt / 4; CAM.vx += (-900 * CAM.x - 26 * CAM.vx) * h; CAM.vy += (-900 * CAM.y - 26 * CAM.vy) * h; CAM.x += CAM.vx * h; CAM.y += CAM.vy * h; }
+  // 마지막 가닥: 매달려 흔들리다 화면 가장자리에 닿기 전에 끊어짐
+  const bw = ROT ? H : W, bh = ROT ? W : H, lc = D.cuts[D.cuts.length - 1], one = D.cuts.every(c => c.done || c === lc);
+  if (!lc.done && one && D.t > .82 && (D.sp.x < bw * .17 || D.sp.x > bw * .83 || (!ROT && D.sp.y > bh * .8))) lc.t = Math.min(lc.t, D.t);
+  for (const c of D.cuts) if (!c.done && D.t >= c.t) { if (c === lc) D.end = D.t; c.done = 1; deadSnap(c.k, c.k === D.last); }
+  // 끊어지기 전엔 줄이 조금씩 늘어나며 파르르 떨림
+  const strain = Math.min(1, D.t / .5); for (const r of D.ropes) if (r.cut < 0 && r.g === undefined) { r.g = r.l; }
+  for (const r of D.ropes) if (r.cut < 0) r.l = r.g * (1 + .035 * strain * strain);
+  D.acc = Math.min(.05, D.acc + dt);
+  while (D.acc >= .004) { D.acc -= .004; const h2 = .004 * .004, G = 2700 * U;
+    const mv = (n, g, dr) => { const vx = (n.x - n.px) * dr, vy = (n.y - n.py) * dr; n.px = n.x; n.py = n.y; n.x += vx + gv[0] * g * h2; n.y += vy + gv[1] * g * h2; };
+    mv(D.sp, G, .9985);
+    for (const r of D.ropes) { for (let i = 1; i <= SN; i++) { mv(r.N[i], 1500 * U, .988); if (r.cut < 0 && D.t < 1.3) { const j = (Math.random() - .5) * U * .9 * strain; r.N[i].y += j; r.N[i].x += j * .4; } } }
+    for (let it = 0; it < 14; it++) for (const r of D.ropes) for (let i = 0; i <= SN; i++) { if (r.cut === i + 1) continue;
+      const a = r.N[i], b = i === SN ? D.sp : r.N[i + 1], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d <= r.l || !d) continue;
+      const wa = i === 0 ? 0 : 1, wb = i === SN ? .06 : 1, f = (d - r.l) / d / (wa + wb); a.x += dx * f * wa; a.y += dy * f * wa; b.x -= dx * f * wb; b.y -= dy * f * wb; }
+    for (const r of D.ropes) { r.N[SN + 1].x = D.sp.x; r.N[SN + 1].y = D.sp.y; } }
+  B.x = D.sp.x - GEO.cx; B.y = D.sp.y - GEO.cy; B.vx = (D.sp.x - D.sp.px) / .004; B.vy = (D.sp.y - D.sp.py) / .004;
+  if (D.cuts.every(c => c.done)) D.rot += dt * 5; else { const r = D.ropes[D.last], a = r.N[SN - 3], up = Math.atan2(D.sp.y - a.y, D.sp.x - a.x) - Math.atan2(gv[1], gv[0]); D.rot = D.cuts.some(c => c.done) ? Math.max(-.7, Math.min(.7, Math.atan2(Math.sin(up), Math.cos(up)))) : 0; }
+  // 거미줄: 거미 가까운 쪽부터 실이 툭툭 끊어지며 번져 감. 줄에 묶였던 매듭도 풀려 늘어짐
+  const rad = Math.max(0, D.t - .12) * GEO.R * 2.6; let broke = 0;
+  for (const w of PHY.web) {
+    w.L = w.L.filter(l => { const a = w.N[l[0]], b = w.N[l[1]]; if (l[4] === undefined) l[4] = Math.random(); const d = Math.hypot(a.x - GEO.cx, a.y - GEO.cy) * (.8 + l[4] * .5); if (d < rad && l[4] < .62 && Math.random() < dt * 7) { broke++; if (broke < 5) deadBit(a.x, a.y); return false; } return Math.hypot(a.x - b.x, a.y - b.y) < l[2] * 2.2 + 4 * U; });
+    w.fuzz = w.fuzz.filter(f => Math.hypot(f[1] - GEO.cx, f[2] - GEO.cy) > rad || Math.random() > dt * 5);
+    for (const n of w.N) if (n.pin && n.pin.k !== undefined && D.t > .5 && Math.random() < dt * 1.6) n.pin = null; }
+  if (broke && (D.tick -= dt) <= 0) { D.tick = .05; deadTick(); }
+  PHY.webT = Math.min(.04, PHY.webT + dt); while (PHY.webT >= 1 / 120) { PHY.webT -= 1 / 120; webStep(1 / 120); }
+  bodyStepDead(dt);
+}
+function bodyStepDead(dt) { const gv = grav(), G2 = 2700 * U1(); for (const b of PHY.bodies) { b.vx += gv[0] * G2 * dt; b.vy += gv[1] * G2 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.om * dt; } }
 
 // ---------- 줄·거미줄 그리기: 도트 한 칸 크기의 작은 판에 찍고 키움 ----------
 const LAY = { c: document.createElement('canvas') };
@@ -230,7 +283,7 @@ function drawWebs() {
 }
 function drawRope(col, tw) { // 굵은 줄: 휘어진 모양 그대로
   layBegin(); const ink = rgba(16, 10, 24, 1);
-  for (const pass of [0, 1]) STR.forEach((q, k) => { let p = strPt(k, 0); for (let i = 1; i <= SN + 1; i++) { const n = strPt(k, i / (SN + 1)); pass ? layLine(p[0], p[1], n[0], n[1], 2, col, tw) : layLine(p[0], p[1], n[0], n[1], 4, ink); p = n; } });
+  for (const pass of [0, 1]) STR.forEach((q, k) => { let p = strPt(k, 0); for (let i = 1; i <= SN + 1; i++) { const n = strPt(k, i / (SN + 1)); if (PHY.dead && PHY.dead.ropes[k].cut === i) { p = n; continue; } pass ? layLine(p[0], p[1], n[0], n[1], 2, col, tw) : layLine(p[0], p[1], n[0], n[1], 4, ink); p = n; } });
   STR.forEach(q => { layDot(Math.round((q.ax + q.ox) / LAY.u), Math.round((q.ay + q.oy) / LAY.u), 6, ink); layDot(Math.round((q.ax + q.ox) / LAY.u), Math.round((q.ay + q.oy) / LAY.u), 4, col); });
   layEnd();
 }

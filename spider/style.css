@@ -265,3 +265,6 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 /* 살아 있는 타이틀(js/title.js) */
 .tlive { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; pointer-events: none; }
 .tbtns { bottom: calc(6vh + var(--sab)); }
+/* 쓰러진 뒤 결과창: 어두운 데서 종이가 툭 내려옴 */
+#result.fell .card { animation: fell .55s steps(10) both; }
+@keyframes fell { from { transform: translateY(-46px) rotate(-3deg); opacity: 0; } 60% { transform: translateY(6px) rotate(1deg); opacity: 1; } to { transform: none; opacity: 1; } }

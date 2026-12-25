@@ -78,8 +78,25 @@ function endLevel(fail) {
   SONG.stop();
   const N = G.notes.length;
   const acc = Math.round(((G.perf + G.good * 0.7) / N) * 1000) / 10;
-  setTimeout(() => { G.on = false; UI.hud(false); UI.result({ L: G.L, acc, fail, perf: G.perf, good: G.good, miss: G.miss, maxCombo: G.maxCombo, rescued: G.rescued, got: G.got, practice: G.practice, hp: G.hp }); }, fail ? 1400 : 900);
+  const done = () => { if (!G.on || G.dieDone) return; G.dieDone = 1; G.on = false; UI.hud(false); UI.result({ L: G.L, acc, fail, perf: G.perf, good: G.good, miss: G.miss, maxCombo: G.maxCombo, rescued: G.rescued, got: G.got, practice: G.practice, hp: G.hp }); };
+  G.dieDone = 0; G.done = done; if (!fail) return void setTimeout(done, 900);
+  // 쓰러짐: 줄이 끊어지고 거미가 떨어진 다음에 결과창(phys.js deadStep)
+  P.id = null; S.held = false; S.charge = 0; S.charged = false; S.pose = 'curl'; S.poseT = performance.now() + 9e5; TM.length = 0; UI.hud(false); deadStart(); AU.kick(AU.now(), .8);
 }
+
+// 쓰러질 때 소리와 조각들(phys.js가 부름)
+function deadFx(x, y, tx, ty, last) {
+  const t = AU.now(); AU.noise2(t, last ? .5 : .36, last ? .22 : .13, 2600); AU.pluck(last ? 45 : 57, t, last ? .7 : .5, AU.sfx, .9); AU.pluck(last ? 38 : 50, t + .02, .4, AU.sfx, .2); if (last) AU.kick(t, 1);
+  if (last) for (let i = 0; i < 5; i++) AU.pluck(67 - i * 4, t + .12 + i * .09, .16 - i * .02, AU.sfx, .4); // 떨어지는 소리
+  CAM.vx += tx * (last ? 500 : 380); CAM.vy += ty * (last ? 500 : 380); S.pose = last ? 'curl' : 'swing';
+  for (let k = 0; k < (last ? 26 : 16); k++) { const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 8; PT.push({ x, y, vx: Math.cos(a) * v + tx * 3, vy: Math.sin(a) * v + ty * 3, life: 1, kind: 'dust', col: '#fff6e8' }); }
+  if (navigator.vibrate) try { navigator.vibrate(last ? 60 : 25); } catch (e) {}
+}
+function deadTick() { AU.noise2(AU.now(), .07 + Math.random() * .08, .03, 3500 + Math.random() * 2500); }
+function deadBit(x, y) { PT.push({ x, y, vx: (Math.random() - .5) * 2, vy: -Math.random(), life: .8, kind: 'dust', col: '#d8cce0' }); }
+function drawDead() { // 끝에 화면이 어두워지고 결과창으로
+  const t = PHY.dead.t - (PHY.dead.end ?? 9), k = Math.floor(Math.max(0, Math.min(1, (t - .6) / .5)) * 8) / 8;
+  if (k > 0) { g.fillStyle = `rgba(20,14,26,${k})`; g.fillRect(-60, -60, W + 120, H + 120); } if (t > 1.2) G.done(); }
 
 // ---------- 판정 ----------
 const JN = { p: '명중', g: '스침', m: '놓침' }; // 판정 이름: 맞은 정도 그대로, 말투 하나로
@@ -177,6 +194,7 @@ const P = { id: null, sx: 0, sy: 0, lx: 0, ly: 0, vX: 0, vY: 0, gx: 0, gy: 0, tr
 const toBoard = (x, y) => ROT ? [-y, x] : [x, y]; // 화면에서 움직인 만큼 → 놀이판에서 움직인 만큼
 cv.addEventListener('pointerdown', e => {
   AU.unlock();
+  if (G.on && PHY.dead && PHY.dead.t > 1) return void G.done(); // 눌러서 바로 결과로
   if (!G.on || (G.paused && !G.coach) || G.ended || P.id !== null) return;
   Object.assign(P, { id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, vX: 0, vY: 0, gx: 0, gy: 0, trX: 0, trY: 0, rev: 0, lastRevT: performance.now(), pull: 0 });
   S.charge = 0; S.charged = false; S.held = true; S.pose = 'stand'; S.lv = 0; B.tx = B.ty = 0;
@@ -305,7 +323,9 @@ function loop() {
   // 다음에 칠 물건(G.nextFall)만 진하게·고리 표시, 뒤에 줄 선 건 흐리고 작게. 다음 것이 맨 위에 그려지게 거꾸로 그림
   const isF = falls;
   G.nextFall = G.notes.find(n => !n.state && isF(n));
-  for (let i = G.notes.length - 1; i >= 0; i--) { const n = G.notes[i]; if (n.kind === 'drop') drawDrop(n, b, now); else if (n.kind === 'drip') drawDrip(n, b); else if (isF(n)) drawFall(n, b, now); }
+  const dA = PHY.dead ? Math.max(0, 1 - PHY.dead.t / .35) : 1; g.save(); g.globalAlpha = dA; // 쓰러지면 남은 물건은 사라짐
+  if (dA > 0) for (let i = G.notes.length - 1; i >= 0; i--) { const n = G.notes[i]; if (n.kind === 'drop') drawDrop(n, b, now); else if (n.kind === 'drip') drawDrip(n, b); else if (isF(n)) drawFall(n, b, now); }
+  g.restore();
   drawImpacts(now);
   drawBodies(now);
   drawSpider(now);
@@ -315,10 +335,7 @@ function loop() {
   if (ROT) { g.restore(); [W, H] = [H, W]; keep = { ...GEO }; Object.assign(GEO, GEOH); } // 글자·표시는 돌리지 않고 화면 기준으로
   drawWet(now);
   drawPops();
-  drawTiming(now);
-  drawCoach(now);
-  drawCount(b);
-  drawHint(b);
+  if (PHY.dead) drawDead(); else { drawTiming(now); drawCoach(now); drawCount(b); drawHint(b); }
   if (keep) Object.assign(GEO, keep);
   if (!G.paused) UI.progress(Math.max(0, Math.min(1, b / G.total)));
 }
@@ -419,6 +436,7 @@ function drawString() {
 
 // 거미: 빠르기만큼 날아가는 쪽으로 늘어나고, 부딪히면 그 쪽으로 납작해짐
 function spiderSquash(now) { // [돌릴 각도, 늘이기, 줄이기]
+  if (PHY.dead) return [0, 1, 1];
   const h = (now - PHY.hitT) / 1000;
   if (h < .1) return [PHY.hitA, .62, 1.36];
   if (h < .2) return [PHY.hitA, 1.16, .9];
@@ -437,7 +455,7 @@ function drawSpider(now) {
   const { cx, cy, R } = GEO;
   const pose = S.pose === 'curl' ? 'D7_curl' : S.pose === 'swing' ? 'D7_swing' : S.pose === 'wave' ? 'D7_wave' : 'D7_stand';
   const w = R * (pose === 'D7_swing' ? 0.46 : 0.52), i = img(pose); if (!i.naturalWidth) return;
-  const h = w * i.naturalHeight / i.naturalWidth, rc = rimmed(i, pose), e = rc.k * w / i.naturalWidth, up = ROT ? Math.PI / 2 : 0;
+  const h = w * i.naturalHeight / i.naturalWidth, rc = rimmed(i, pose), e = rc.k * w / i.naturalWidth, up = (ROT ? Math.PI / 2 : 0) + (PHY.dead ? PHY.dead.rot : 0);
   const put = (x, y, a) => { g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(up); g.drawImage(rc, -w / 2 - e, -h * 0.6 - e, w + 2 * e, h + 2 * e); g.restore(); };
   g.save(); g.imageSmoothingEnabled = false;
   PHY.trail.forEach(([x, y, sp], k) => { if (sp > 1300 * U1()) put(cx + x, cy + y, .06 + k * .05); }); // 빠를 때 잔상
@@ -652,7 +670,7 @@ function drawBodies(now) { for (const b of PHY.bodies) { if (b.t > 90) continue;
 function drawBabies(b, now) {
   if (!G.babies.length) return;
   for (const bb of G.babies) {
-    const x = GEO.cx + bb.x * GEO.R * 1.1, y = stringY(x);
+    const x = GEO.cx + bb.x * GEO.R * 1.1, y = PHY.dead ? (bb.dy ??= GEO.cy) + Math.max(0, PHY.dead.t - .5) ** 2 * 1350 * U1() : stringY(x); // 줄이 끊어지면 같이 떨어짐
     const i = img(bb.img); if (!i.naturalWidth) continue;
     const w = GEO.R * 0.2, h = w * i.naturalHeight / i.naturalWidth;
     const hurt = bb.hurt ? Math.max(0, 1 - (now - bb.hurt) / 600) : 0;

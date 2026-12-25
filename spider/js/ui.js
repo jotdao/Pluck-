@@ -233,7 +233,7 @@ const UI = {
         ${canNext ? '<button class="pb main" data-act="next">다음</button>' : `<button class="pb main" data-act="retry">${r.fail ? '다시 하기' : '한 번 더'}</button>`}
         <div>${canNext ? '<button class="pb small" data-act="retry">한 번 더</button>' : ''}${r.fail ? '<button class="pb small" data-act="practice">느리게 연습</button>' : ''}<button class="pb small" data-act="diary">일기장</button></div>
       </div>`;
-    show('result'); paperAll($('#result')); this.last = r;
+    show('result'); paperAll($('#result')); this.last = r; const fc = $('#result'); fc.classList.remove('fell'); if (r.fail) { void fc.offsetWidth; fc.classList.add('fell'); }
   },
 
   // ---------- 유물 도감 ----------
