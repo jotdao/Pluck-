@@ -25,9 +25,13 @@ function webLetter(ch, H, col, o = {}) {
   const mask = () => { const k = document.createElement('canvas'); k.width = N; k.height = M; return k.getContext('2d', { willReadFrequently: true }); }, bits = q => { const d = q.getImageData(0, 0, N, M).data, b = new Uint8Array(N * M); for (let i = 0; i < b.length; i++) b[i] = d[i * 4 + 3] > 127; return b; };
   let all = new Uint8Array(N * M), done = 0; const strokes = D.s.map(S => {
     const P = []; for (let i = 0; i < S.length - 1; i++) { const a = S[Math.max(0, i - 1)], b = S[i], z = S[i + 1], e = S[Math.min(S.length - 1, i + 2)]; for (let k = 0; k < 16; k++) P.push([0, 1, 2].map(j => cat(a[j], b[j], z[j], e[j], k / 16))); } P.push(S[S.length - 1]);
-    let len = 0; const Q = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; if (i) len += Math.hypot(p[0] - a[0], p[1] - a[1]); const h = Math.max(min, p[2]), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; return { p, h, n, len, l: T(p[0] + n[0] * h, p[1] + n[1] * h), r: T(p[0] - n[0] * h, p[1] - n[1] * h), c: T(p[0], p[1]) }; });
+    let len = 0; const Q = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; if (i) len += Math.hypot(p[0] - a[0], p[1] - a[1]); const h = Math.max(min, p[2] > .04 ? p[2] * 1.14 : p[2]), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; return { p, h, n, len, l: T(p[0] + n[0] * h, p[1] + n[1] * h), r: T(p[0] - n[0] * h, p[1] - n[1] * h), c: T(p[0], p[1]) }; });
+    // 겉줄은 매듭에서 매듭으로 팽팽히 걸린 실: 바깥으로 볼록할 수 없고, 매듭 사이가 획 안쪽으로 당겨짐
+    const straight = Math.hypot(S[0][0] - S[S.length - 1][0], S[0][1] - S[S.length - 1][1]) > len * .97, knots = []; if (S[0][2] > .005) { const n = straight ? Math.max(2, Math.round(len / .25)) : Math.round(len / .4) * 2; for (let j = 0, i = 0; j <= n; j++) { while (i < Q.length - 1 && Q[i].len < len * j / n - 1e-6) i++; knots.push(i); } // 매듭 자리는 고르게
+      for (let j = 0; j < knots.length - 1; j++) { const A = Q[knots[j]], Z = Q[knots[j + 1]]; for (const e of ['l', 'r']) { const a = A[e], z = Z[e], C = [(A.c[0] + Z.c[0]) / 2, (A.c[1] + Z.c[1]) / 2], M0 = [(a[0] + z[0]) / 2, (a[1] + z[1]) / 2], vx = C[0] - M0[0], vy = C[1] - M0[1], d = Math.hypot(vx, vy) || 1, hh = (A.h + Z.h) / 2 * H, pull = Math.min(hh * .42, Math.max(0, d - .8)), m = [M0[0] + vx / d * pull, M0[1] + vy / d * pull];
+        for (let i = knots[j] + 1; i < knots[j + 1]; i++) { const u = (Q[i].len - A.len) / (Z.len - A.len); Q[i][e] = [0, 1].map(w => (1 - u) ** 2 * a[w] + 2 * u * (1 - u) * m[w] + u * u * z[w]); } } } }
     const q = mask(); q.beginPath(); Q.forEach((k, i) => i ? q.lineTo(...k.l) : q.moveTo(...k.l)); for (let i = Q.length - 1; i >= 0; i--) q.lineTo(...Q[i].r); q.fill(); const own = bits(q), before = all.slice(); for (let i = 0; i < own.length; i++) all[i] |= own[i];
-    const R = { Q, len, own, before, at: done }; done += Math.max(.3, len); return R; });
+    const R = { Q, straight, knots, len, own, before, at: done }; done += Math.max(.3, len); return R; });
   // 2) 겉줄 = 덩어리의 테두리. 오른쪽·아래는 두 칸, 왼쪽·위는 한 칸: 펜촉을 눕혀 쓴 듯한 굵기
   const on = (x, y) => x >= 0 && y >= 0 && x < N && y < M && all[y * N + x], px = new Map(), put = (x, y, a, t, f) => { const i = y * N + x; if (x < 0 || y < 0 || x >= N || y >= M || (px.has(i) && px.get(i)[0] >= a)) return; px.set(i, [a, t, f]); };
   const when = (x, y) => { let b = 1e9, t = 0; for (const S of strokes) for (let i = 0; i < S.Q.length; i += 3) { const k = S.Q[i], d = (k.c[0] - x) ** 2 + (k.c[1] - y) ** 2; if (d < b) { b = d; t = (S.at + k.len) / done; } } return t; };
@@ -39,6 +43,11 @@ function webLetter(ch, H, col, o = {}) {
     S.Q.forEach((k, i) => { const t = (S.at + k.len) / done, w = k.h * H; if (w < (big ? 3 : 2.2)) { next = Math.max(next, k.len + gap * .4); return; } const z = S.Q[i + 1]; if (big && z) line(k.c, z.c, .5, t, ok);
       if (k.len >= next) { next = k.len + gap; const s = w * .6, tx = k.n[1], ty = -k.n[0]; const m = [k.c[0] + (tx * cs - ty * sn) * s * 2, k.c[1] + (tx * sn + ty * cs) * s * 2]; bow(k.l, m, k.r, big ? .72 : .6, t, ok); } }); }
   const out = i => !all[i];
+  // 매듭마다 가로로 묶은 실 + 바깥에서 매듭을 잡아당기는 짧은 실(이 실이 있어서 모서리가 섬)
+  if (big) for (const S of strokes) S.knots.slice(1, -1).forEach((i, j) => { const k = S.Q[i], t = (S.at + k.len) / done, A = S.Q[S.knots[j]].c, Z = S.Q[S.knots[j + 2]].c, bx = k.c[0] - (A[0] + Z[0]) / 2, by = k.c[1] - (A[1] + Z[1]) / 2; // b = 획이 굽은 바깥쪽
+    if (k.h * H < 2.2) return; line(k.l, k.r, .9, t, q => S.own[q] && !S.before[q]);
+    if (S.straight) return; // 곧은 기둥에는 가시처럼 보여서 안 붙임
+    for (const p of [k.l, k.r]) { const dx = p[0] - k.c[0], dy = p[1] - k.c[1], l = Math.hypot(dx, dy) || 1; if ((dx * bx + dy * by) / l > H * .018) { const v = (r() - .5) * 1.1, e = H * (.035 + r() * .055); line(p, [p[0] + (dx * Math.cos(v) - dy * Math.sin(v)) / l * e, p[1] + (dx * Math.sin(v) + dy * Math.cos(v)) / l * e], .6, t, out); } } });
   if (big && D.hole) { const [m, ring, open] = D.hole, C = T(...m), P = ring.map(p => T(...p)), n = P.length, mid = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
     P.forEach(p => line(C, mid(C, p, 1.12), .3, .9, out)); for (const f of [.3, .55, .8]) for (let i = 0; i < n - (open ? 1 : 0); i++) { const a = mid(C, P[i], f), b = mid(C, P[(i + 1) % n], f); bow(a, mid(mid(a, b, .5), C, .3), b, .3, .9, out); } }
   // 4) 뾰족한 획 끝에서 벽으로 뻗은 실 한 올
