@@ -49,6 +49,9 @@ let SHAKE = 0, ZOOM = 0, FR = 1;
 // 소리 시계는 몇 ms씩 뭉쳐서 넘어감 → 화면 시계로 이어 붙여 물건이 매끄럽게 움직이게(크게 벌어지면 바로 맞춤)
 const CLK = { o: null };
 function clock() { const p = performance.now() / 1000, d = AU.now() - p; if (CLK.o === null || Math.abs(d - CLK.o) > .03) CLK.o = d; else CLK.o += (d - CLK.o) * .04; return p + CLK.o; }
+// 소리가 귀에 닿기까지 늦는 만큼(기기) + 박자 맞추기로 잰 만큼(사람)
+function outLat() { return AU.ctx && (AU.ctx.outputLatency || AU.ctx.baseLatency) || 0.02; }
+function latNow() { return outLat() + (+(localStorage.getItem('sp-sync') || 0)) / 1000; }
 function beatNow() { return (clock() - G.t0 - G.lat) / G.spb; }
 function ampOf(str) { return str === 's' ? GEO.As : str === 'one' ? GEO.R * 0.72 : GEO.Aw; }
 
@@ -62,7 +65,7 @@ function startLevel(L, opt = {}) {
   });
   G.spb = 60 / G.bpm;
   ROT = !!L.stage.rot; TRI = !!L.stage.tri; TAX = L.stage.tri === 4 ? TAX4 : TAX3; S.ax = 0; resize();
-  G.lat = (AU.ctx && (AU.ctx.outputLatency || AU.ctx.baseLatency) || 0.02) + (+(localStorage.getItem('sp-sync') || 0)) / 1000;
+  G.lat = latNow();
   Object.assign(S, { pose: 'stand', held: false, charge: 0, charged: false, lastT: 0, lv: 0 }); physReset();
   PT.length = 0; POPS.length = 0; IMP.length = 0; TM.length = 0; WATER.beads.length = 0; WATER.wet = 0; WATER.rain.length = 0; G.coach = null;
   if (L.st === 5 || L.babies) G.babies = [{ x: 0.42, img: 'D3_baby1', hurt: 0 }, { x: -0.42, img: 'D3_baby3', hurt: 0 }];
@@ -324,6 +327,7 @@ let RUN = 0; // 다시 하기로 새 판이 시작되면 옛 판의 그리기는
 function loop(id) {
   if (id !== RUN || (!G.on && !((PHY.dead || PHY.win) && document.getElementById('result').classList.contains('on')))) return;
   requestAnimationFrame(() => loop(id));
+  if (!G.paused && (AU.now() - G.t0) / G.spb < -1) G.lat = latNow(); // 소리 장치가 막 켜졌을 땐 늦는 값이 아직 0일 수 있어 세는 동안 다시 잼
   const b = G.paused ? G.pb : beatNow(), now = performance.now();
   FR = S.lastT ? Math.min(3, (now - S.lastT) / 16.667) : 1; // 60분의 1초를 1로 본 지난 시간(144Hz 화면에서도 같은 빠르기)
   update(b, now);

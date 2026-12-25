@@ -279,7 +279,7 @@ const UI = {
   // ---------- 설정 ----------
   settings() {
     $('#settings').style.setProperty('--dbg', pxURL('C3_room')); show('settings'); paperAll($('#settings'));
-    $('#s-vol').value = AU.vol; $('#s-sync').value = localStorage.getItem('sp-sync') || 0; $('#s-syncv').textContent = $('#s-sync').value + 'ms';
+    $('#s-vol').value = AU.vol;
     $('#s-meter').checked = localStorage.getItem('sp-meter') === '1'; $('#s-all').checked = store.flag('all');
   },
 };
@@ -296,6 +296,9 @@ document.addEventListener('click', e => {
     play: () => store.flag('intro') ? UI.diary() : UI.intro(() => { UI.sel = LEVELS[0]; UI.begin(LEVELS[0]); }),
     story: () => UI.intro(() => UI.title()),
     settings: () => UI.settings(),
+    sync: () => SYNC.open(),
+    syncgo: () => SYNC.go(),
+    syncback: () => { SYNC.stop(); UI.settings(); },
     dex: () => UI.dexOpen(),
     dexback: () => UI.dexFrom === 'diary' ? UI.diary(UI.stage) : UI.title(),
     skip: () => { store.flag('intro', 1); UI.after ? UI.after() : UI.diary(); },
@@ -316,7 +319,7 @@ document.addEventListener('click', e => {
 CutFX.onPluck = p => UI.onCutPluck(p);
 $('#intro').addEventListener('click', e => { if (e.target.closest('[data-act]') || (UI.CUTS[UI.ci]?.pluck && (UI.waitPluck || !e.target.closest('.cap')))) return; UI.cutTap(); });
 $('#s-vol').addEventListener('input', e => AU.setVol(+e.target.value));
-$('#s-sync').addEventListener('input', e => { localStorage.setItem('sp-sync', e.target.value); $('#s-syncv').textContent = e.target.value + 'ms'; });
+$('#s-sync').addEventListener('input', e => SYNC.save(+e.target.value));
 $('#s-meter').addEventListener('change', e => localStorage.setItem('sp-meter', e.target.checked ? '1' : '0'));
 $('#s-all').addEventListener('change', e => store.flag('all', e.target.checked));
 addEventListener('keydown', e => {

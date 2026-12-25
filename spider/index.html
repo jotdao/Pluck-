@@ -95,13 +95,23 @@
 <section id="settings" class="scr dim">
   <div class="card paper"><h2>설정</h2>
     <label class="row">소리 크기 <input type="range" id="s-vol" min="0" max="1" step=".05"></label>
-    <label class="row">박자 맞추기 <input type="range" id="s-sync" min="-120" max="200" step="10"><span id="s-syncv"></span></label>
-    <p class="note">튕긴 게 늘 '늦게' 판정되면 오른쪽, '빠르게'면 왼쪽으로.</p>
     <label class="row chk"><input type="checkbox" id="s-meter"> 세기 막대 늘 보기</label>
     <label class="row chk"><input type="checkbox" id="s-all"> 모든 레벨 열기 (테스트용)</label>
+    <button class="pb small" data-ic="speed" data-act="sync">박자 맞추기</button>
     <button class="pb small" data-ic="post" data-act="tipreset">설명 게시물 다시 보기</button>
     <button class="pb small" data-ic="trash" data-act="wipe">기록 지우기</button>
     <button class="pb main" data-ic="check" data-act="sback">닫기</button>
+  </div>
+</section>
+<!-- 박자 맞추기: 똑 소리에 맞춰 튕기면 차이를 재서 자동 보정 -->
+<section id="sync" class="scr dim">
+  <div class="card paper"><h2>박자 맞추기</h2>
+    <p class="symsg" aria-live="polite"></p>
+    <canvas class="sycv" aria-hidden="true"></canvas>
+    <div class="sylab"><span>빠름</span><span>정박</span><span>느림</span></div>
+    <button class="pb main" data-ic="play" data-act="syncgo">시작</button>
+    <label class="row">직접 조절 <input type="range" id="s-sync" min="-200" max="300" step="5"><span id="s-syncv"></span></label>
+    <button class="pb small" data-ic="back" data-act="syncback">설정으로</button>
   </div>
 </section>
 <div id="count"></div>
@@ -118,6 +128,7 @@
 <script src="js/cuts.js"></script>
 <script src="js/webletter.js"></script>
 <script src="js/how.js"></script>
+<script src="js/sync.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>
