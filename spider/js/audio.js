@@ -63,11 +63,6 @@ const AU = {
     const c = this.ctx; if (!this._nb) this.noise(t, 0.0001); const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this._nb; s.loop = true; f.type = 'bandpass'; f.Q.value = 1.2;
     f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(v0, t); g.gain.linearRampToValueAtTime(v1, t + dur); s.connect(f); f.connect(g); g.connect(this.music); s.start(t); s.stop(t + dur);
   },
-  hum(e, key) { // 흔드는 동안 차오르는 울림: 기(e)가 모일수록 높고 밝게. 0이면 끔
-    const c = this.ctx; if (!c) return; let h = this._hum; if (!h) { if (e <= 0) return; h = this._hum = { o: c.createOscillator(), o2: c.createOscillator(), f: c.createBiquadFilter(), g: c.createGain() }; h.o.type = h.o2.type = 'sawtooth'; h.o2.detune.value = 9; h.f.type = 'lowpass'; h.f.Q.value = 5; h.g.gain.value = 0; h.o.connect(h.f); h.o2.connect(h.f); h.f.connect(h.g); h.g.connect(this.sfx); h.o.start(); h.o2.start(); }
-    const t = c.currentTime, fr = 440 * Math.pow(2, (key - 24 - 69 + 24 * e) / 12); if (e <= 0) { h.g.gain.setTargetAtTime(0, t, .012); return; }
-    h.o.frequency.setTargetAtTime(fr, t, .05); h.o2.frequency.setTargetAtTime(fr, t, .05); h.f.frequency.setTargetAtTime(180 + 2600 * e * e, t, .05); h.g.gain.setTargetAtTime(.02 + .11 * e, t, .05);
-  },
   sub(t) { const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(36, t + .7); g.gain.setValueAtTime(.42, t); g.gain.exponentialRampToValueAtTime(.001, t + .9); o.connect(g); g.connect(this.music); o.start(t); o.stop(t + .95); }, // 터질 때 바닥을 울리는 소리
   // 효과음
   bump() { const c = this.ensure(), t = c.currentTime; const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.15); g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.connect(g); g.connect(this.sfx); o.start(t); o.stop(t + 0.22); this.noise2(t, 0.18, 0.12, 900); },
@@ -90,7 +85,7 @@ const SONG = {
     Object.assign(this, cfg); this.t0 = t0; this.hold = false; this.next = -4; this.on = true;
     clearInterval(this.timer); this.timer = setInterval(() => this.pump(), 25); this.pump();
   },
-  stop() { this.on = false; AU.hum(0, 60); clearInterval(this.timer); },
+  stop() { this.on = false; clearInterval(this.timer); },
   spb() { return 60 / this.bpm; },
   pump() {
     if (!this.on || !AU.ctx || this.hold) return;

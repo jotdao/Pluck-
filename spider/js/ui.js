@@ -32,7 +32,7 @@ function paperAll(root = document) { $$('.pb', root).forEach(paperBtn); $$('.pap
 // 멈춤: 소리 장치는 끄지 않고(아이폰은 다시 켜기를 거절할 수 있음) 게임 시계만 붙잡음.
 // 풀 때 멈춰 있던 시간만큼 게임·노래 시작 시각을 뒤로 밀어서, 멈춘 동안 장애물이 지나가 버리지 않게 함
 function holdOn() {
-  AU.hum(0, 60); G.pb = beatNow(); G.paused = true; G.hold = AU.now(); SONG.hold = true;
+  G.pb = beatNow(); G.paused = true; G.hold = AU.now(); SONG.hold = true;
   if (AU.music) AU.music.gain.setValueAtTime(0, AU.now());
 }
 function holdOff() {
