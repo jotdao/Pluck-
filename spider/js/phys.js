@@ -48,8 +48,8 @@ function launch(ux, uy, amp) {
 }
 function ballStep(b, h) {
   if (b.held) { const w = 75; b.fx = w * w * (b.tx - b.x) - 1.45 * w * b.vx; b.fy = w * w * (b.ty - b.y) - 1.45 * w * b.vy; }
-  else { const c = b.free < .13 ? 3.4 : 9, wx = TRI ? OMG : OMG * 1.12, gv = grav(), sag = b.sag || 0;
-    b.fx = -wx * wx * (b.x - gv[0] * sag) - c * b.vx; b.fy = -OMG * OMG * (b.y - gv[1] * sag) - c * b.vy; }
+  else { const q = Math.max(0, Math.min(1, (b.free - .12) / .05)), c = 3.4 + 20 * q, om = OMG * (1 + .4 * q), wx = TRI ? om : om * 1.12, gv = grav(), sag = b.sag || 0; // 치고 난 뒤엔 줄이 팽팽하게 잡아 금방 멎음
+    b.fx = -wx * wx * (b.x - gv[0] * sag) - c * b.vx; b.fy = -om * om * (b.y - gv[1] * sag) - c * b.vy; }
   b.vx += b.fx * h; b.vy += b.fy * h; b.x += b.vx * h; b.y += b.vy * h; b.free += h;
 }
 function strandStep(h) {
@@ -58,11 +58,11 @@ function strandStep(h) {
     const { u, w, uv, wv } = q;
     for (let i = 1; i <= SN; i++) {
       const s = i / (SN + 1), ld = q.load ? q.load[i] || 0 : 0;
-      uv[i] += (c2 * (u[i + 1] - 2 * u[i] + u[i - 1]) - s * B.fx * .55 + g0[0] * G0 * (1 + ld) - 7 * uv[i] + 150 * (uv[i + 1] - 2 * uv[i] + uv[i - 1])) * h;
-      wv[i] += (c2 * (w[i + 1] - 2 * w[i] + w[i - 1]) - s * B.fy * .55 + g0[1] * G0 * (1 + ld) - 7 * wv[i] + 150 * (wv[i + 1] - 2 * wv[i] + wv[i - 1])) * h;
+      uv[i] += (c2 * (u[i + 1] - 2 * u[i] + u[i - 1]) - s * B.fx * .55 + g0[0] * G0 * (1 + ld) - 17 * uv[i] + 150 * (uv[i + 1] - 2 * uv[i] + uv[i - 1])) * h;
+      wv[i] += (c2 * (w[i + 1] - 2 * w[i] + w[i - 1]) - s * B.fy * .55 + g0[1] * G0 * (1 + ld) - 17 * wv[i] + 150 * (wv[i + 1] - 2 * wv[i] + wv[i - 1])) * h;
     }
     for (let i = 1; i <= SN; i++) { u[i] = Math.max(-lim, Math.min(lim, u[i] + uv[i] * h)); w[i] = Math.max(-lim, Math.min(lim, w[i] + wv[i] * h)); }
-    q.ovx += (-3600 * q.ox - 14 * q.ovx) * h; q.ovy += (-3600 * q.oy - 14 * q.ovy) * h; q.ox += q.ovx * h; q.oy += q.ovy * h; // 기둥
+    q.ovx += (-3600 * q.ox - 26 * q.ovx) * h; q.ovy += (-3600 * q.oy - 26 * q.ovy) * h; q.ox += q.ovx * h; q.oy += q.ovy * h; // 기둥
   }
 }
 
@@ -93,7 +93,10 @@ function bodyStep(h) {
       const dx = b.x - GEO.cx - B.x, dy = b.y - GEO.cy - B.y, d = Math.hypot(dx, dy) || 1, rs = BALLR * GEO.R + b.r;
       if (d < rs) { const nx = dx / d, ny = dy / d, rel = (B.vx - b.vx) * nx + (B.vy - b.vy) * ny; if (rel > 0) { collide(b, nx, ny, rel); break; } }
     }
-    if (b.t > 3 || b.x < -W * .5 || b.x > W * 1.5 || b.y < -H * .6 || b.y > H * 1.3) PHY.bodies.splice(i, 1);
+    // 쳐 낸 물건은 다시 안 돌아옴: 화면 밖으로 나가면 끝, 화면 안에서 힘이 다해 되돌아오려 하면 그 자리에서 사라짐(새로 떨어지는 것과 헷갈리지 않게)
+    const bw = ROT ? H : W, bh = ROT ? W : H, o = b.r * 1.3, out = b.x < -o || b.x > bw + o || b.y < -o || b.y > bh + o;
+    if (b.hit && b.st === 'meet' && (b.fade || (b.x - GEO.cx) * b.vx + (b.y - GEO.cy) * b.vy < 0)) b.fade = (b.fade || 0) + h / .16;
+    if (b.t > 3 || (b.hit && out) || b.fade >= 1 || b.x < -bw * .5 || b.x > bw * 1.5 || b.y < -bh * .6 || b.y > bh * 1.3) PHY.bodies.splice(i, 1);
   }
 }
 // 부딪힘: 운동량 보존 + 튕김. 가벼운 건 휙, 무거운 건 묵직하게 날아가고 그만큼 거미도 되밀림
@@ -175,7 +178,7 @@ function webStep(h) {
     const N = w.N;
     for (const n of N) {
       if (n.pin) { const p = n.pin; if (p.k !== undefined) { const q = strPt(p.k, p.s); n.x = q[0]; n.y = q[1]; } else if (p.p >= 0) { n.x = p.x + STR[p.p].ox; n.y = p.y + STR[p.p].oy; } continue; }
-      const vx = (n.x - n.px) * .982, vy = (n.y - n.py) * .982; n.px = n.x; n.py = n.y; n.x += vx + gv[0] * g0; n.y += vy + gv[1] * g0;
+      const vx = (n.x - n.px) * .962, vy = (n.y - n.py) * .962; n.px = n.x; n.py = n.y; n.x += vx + gv[0] * g0; n.y += vy + gv[1] * g0;
       for (const b of PHY.bodies) { const dx = n.x - b.x, dy = n.y - b.y, d = dx * dx + dy * dy; if (d < b.r * b.r) { n.x += b.vx * h * .35; n.y += b.vy * h * .35; } } // 지나가는 물건에 쓸림
       const dx = n.x - bx, dy = n.y - by, d = Math.hypot(dx, dy); if (d < br && d > 1) { n.x += dx / d * (br - d) * .3; n.y += dy / d * (br - d) * .3; }
     }
@@ -187,12 +190,12 @@ function webStep(h) {
   }
 }
 
-function physFrame(dt) { // 한 화면만큼 계산. 맞는 순간엔 아주 잠깐 멈춤
+function physFrame(dt) { // 한 화면만큼 계산. 맞는 순간에도 멈추지 않음
   if (PHY.key !== [W, H, ROT, TRI, GEO.R].join()) physLayout();
   for (let k = 0; k < 4; k++) { const h = dt / 4; CAM.vx += (-900 * CAM.x - 26 * CAM.vx) * h; CAM.vy += (-900 * CAM.y - 26 * CAM.vy) * h; CAM.x += CAM.vx * h; CAM.y += CAM.vy * h; }
-  if (PHY.stop > 0) { PHY.stop -= dt; return; }
-  PHY.acc = Math.min(.04, PHY.acc + dt);
-  while (PHY.acc >= STEP) { PHY.acc -= STEP; B.held = S.held; ballStep(B, STEP); strandStep(STEP); bodyStep(STEP); if (PHY.stop > 0) { PHY.acc = 0; break; } }
+  // 멈춰 세우지 않음(끊겨 보임). 묵직한 순간에만 아주 잠깐 느리게. 화면 한 장의 시간을 딱 나눠 떨어지게 써서 남는 시간 때문에 떨리지 않게
+  if (PHY.stop > 0) { PHY.stop -= dt; dt *= .45; }
+  const n = Math.max(1, Math.ceil(dt / STEP)), h = dt / n; B.held = S.held; for (let i = 0; i < n; i++) { ballStep(B, h); strandStep(h); bodyStep(h); }
   PHY.webT = Math.min(.04, PHY.webT + dt); while (PHY.webT >= 1 / 120) { PHY.webT -= 1 / 120; webStep(1 / 120); }
   const sp = Math.hypot(B.vx, B.vy); PHY.trail.push([B.x, B.y, sp]); if (PHY.trail.length > 6) PHY.trail.shift();
 }

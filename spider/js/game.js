@@ -43,9 +43,12 @@ const PERF = 0.07, GOOD = 0.15; // 초
 const G = { on: false };
 const S = { get d() { return B.y; }, pose: 'stand', poseT: 0 };
 const PT = [], POPS = [], TM = [];
-let SHAKE = 0, ZOOM = 0;
+let SHAKE = 0, ZOOM = 0, FR = 1;
 
-function beatNow() { return (AU.now() - G.t0 - G.lat) / G.spb; }
+// 소리 시계는 몇 ms씩 뭉쳐서 넘어감 → 화면 시계로 이어 붙여 물건이 매끄럽게 움직이게(크게 벌어지면 바로 맞춤)
+const CLK = { o: null };
+function clock() { const p = performance.now() / 1000, d = AU.now() - p; if (CLK.o === null || Math.abs(d - CLK.o) > .03) CLK.o = d; else CLK.o += (d - CLK.o) * .04; return p + CLK.o; }
+function beatNow() { return (clock() - G.t0 - G.lat) / G.spb; }
 function ampOf(str) { return str === 's' ? GEO.As : str === 'one' ? GEO.R * 0.72 : GEO.Aw; }
 
 function startLevel(L, opt = {}) {
@@ -143,7 +146,7 @@ function release(dir, str, kb, ux, uy) {
 }
 // 가득 흔들어 놓았을 때: 던진 쪽으로 화면이 쏠리고 번쩍
 function superFx(ux, uy) {
-  const t = AU.now(), now = performance.now(); PHY.stop = .05; CAM.vx += ux * 900; CAM.vy += uy * 900; ZOOM = 0.09; WATER.flash = now;
+  const t = AU.now(), now = performance.now(); PHY.stop = .03; CAM.vx += ux * 700; CAM.vy += uy * 700; ZOOM = 0.04; WATER.flash = now;
   AU.pluck(43, t, 0.6, AU.sfx, 0.3); AU.pluck(91, t, 0.14, AU.sfx, 0.9); AU.kick(t, 0.9); AU.noise2(t, 0.35, 0.22, 900);
   IMP.push({ x: GEO.cx + B.x, y: GEO.cy + B.y, t: now, big: true, word: '' });
   for (let k = 0; k < 26; k++) { const a = Math.atan2(uy, ux) + (Math.random() - .5) * 1.1, v = 10 + Math.random() * 22; PT.push({ x: GEO.cx + B.x, y: GEO.cy + B.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .8, kind: 'dust' }); }
@@ -151,11 +154,11 @@ function superFx(ux, uy) {
 }
 // 물건과 부딪힌 순간(phys.js가 부름)
 function onHit(b, good, x, y, nx, ny) {
-  const now = performance.now(), n = b.n, heavy = b.m > 1, res = n.kind === 'rescue', perfect = n.res === 'p';
+  const now = performance.now(), n = b.n, heavy = b.m > 1, res = n.kind === 'rescue';
   PHY.hitT = now; PHY.hitA = Math.atan2(ny, nx);
   const dust = (c, v0) => { for (let k = 0; k < c; k++) { const a = Math.atan2(ny, nx) + (Math.random() - .5) * 2.2, v = v0 * (.4 + Math.random()); PT.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .9, kind: 'dust', col: heavy ? '#ff9a80' : '#ffe48a' }); } };
   if (good) {
-    PHY.stop = (heavy ? .085 : .045) + (perfect ? .015 : 0); const p = heavy ? 620 : 300; CAM.vx += nx * p; CAM.vy += ny * p; ZOOM = Math.max(ZOOM, heavy ? .05 : .025);
+    if (heavy) PHY.stop = .035; const p = heavy ? 460 : 220; CAM.vx += nx * p; CAM.vy += ny * p; if (heavy) ZOOM = Math.max(ZOOM, .018);
     AU.bump(); AU.noise2(AU.now(), heavy ? .32 : .2, .07, heavy ? 900 : 2200); if (heavy) AU.kick(AU.now(), 0.85);
     if (navigator.vibrate) try { navigator.vibrate(heavy ? 35 : 15); } catch (e) {}
     G.got.push(b.item); if (res) G.rescued.push(b.item);
@@ -284,11 +287,12 @@ function loop() {
   if (!G.on) return;
   requestAnimationFrame(loop);
   const b = G.paused ? G.pb : beatNow(), now = performance.now();
+  FR = S.lastT ? Math.min(3, (now - S.lastT) / 16.667) : 1; // 60분의 1초를 1로 본 지난 시간(144Hz 화면에서도 같은 빠르기)
   update(b, now);
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (ZOOM > 0.002) { const zx = ROT ? GEO.cy : GEO.cx, zy = ROT ? H - GEO.cx : GEO.cy; g.translate(zx, zy); g.scale(1 + ZOOM, 1 + ZOOM); g.translate(-zx, -zy); ZOOM *= 0.88; }
+  if (ZOOM > 0.002) { const zx = ROT ? GEO.cy : GEO.cx, zy = ROT ? H - GEO.cx : GEO.cy; g.translate(zx, zy); g.scale(1 + ZOOM, 1 + ZOOM); g.translate(-zx, -zy); ZOOM *= Math.pow(.88, FR); }
   g.translate(CAM.x, CAM.y);
-  if (SHAKE > 0.2) { g.translate((Math.random() - .5) * SHAKE, (Math.random() - .5) * SHAKE); SHAKE *= 0.86; }
+  if (SHAKE > 0.2) { g.translate((Math.random() - .5) * SHAKE, (Math.random() - .5) * SHAKE); SHAKE *= Math.pow(.86, FR); }
   cover(G.st.bg, true);
   if (G.st.n === 4 || G.st.rain) drawRain(b, now);
   if (ROT) { g.save(); g.translate(W / 2, H / 2); g.rotate(-Math.PI / 2); g.translate(-H / 2, -W / 2); [W, H] = [H, W]; }
@@ -328,7 +332,7 @@ function update(b, now) {
   if (S.pose === 'swing' && now - S.swT > 260) S.pose = 'stand';
   S.lastT = now;
   // 흔들기 게이지: 멈추면 천천히 빠짐(전작)
-  if (S.held && !S.charged && performance.now() - P.lastRevT > 300) S.charge = Math.max(0, (S.charge || 0) - 1 / 60 / (G.spb * 2.5));
+  if (S.held && !S.charged && performance.now() - P.lastRevT > 300) S.charge = Math.max(0, (S.charge || 0) - FR / 60 / (G.spb * 2.5));
   if (S.pose === 'curl' && now > S.poseT) S.pose = 'stand';
   if (G.paused || G.ended) return;
   // 이 레벨에서 새로 나오는 것: 처음 다가올 때 멈추고 거미스타그램 게시물로 알려 줌
@@ -527,7 +531,7 @@ function waterBurst(n, ux = 0, uy = -1) { // 제대로 털었을 때: 줄이 탁
   for (let k = 0; k < 70; k++) { const a = Math.random() * Math.PI * 2, v = 8 + Math.random() * 16; PT.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, life: 1.4 + Math.random() * .6, kind: 'splash', s: 2 + Math.floor(Math.random() * 4) }); }
   // 큰 물덩이 몇 개는 포물선으로 멀리
   for (let k = 0; k < 8; k++) { const a = th + (Math.random() - .5) * 1.4, v = 16 + Math.random() * 8; PT.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 2, kind: 'blob', r: GEO.R * (0.04 + Math.random() * 0.04) }); }
-  W2.beads.length = 0; W2.flash = now; W2.ring = now; SHAKE = 14; W2.wet = 0; ZOOM = 0.1; PHY.stop = .09;
+  W2.beads.length = 0; W2.flash = now; W2.ring = now; SHAKE = 8; W2.wet = 0; ZOOM = 0.045; PHY.stop = .04;
   AU.splash(); AU.splash(); AU.bump(); AU.pluck(79, AU.now(), 0.35, AU.sfx, 0.9); AU.pluck(86, AU.now() + 0.03, 0.25, AU.sfx, 0.9);
   if (navigator.vibrate) try { navigator.vibrate([20, 30, 40]); } catch (e) {}
   IMP.push({ x: cx, y: cy, t: now, big: true, word: '탈탈!', col: '#bfe4ff' });
@@ -644,7 +648,7 @@ function drawFall(n, b, now) {
   glow(p.x, p.y, w * (heavy ? 1.15 : 1.05), col, .8);
   drawImg(itemOf(n), p.x, p.y, w, p.rot, 1);
 }
-function drawBodies(now) { for (const b of PHY.bodies) { if (b.t > 90) continue; if (!b.hit) glow(b.x, b.y, b.w * 1.05, colOf(b.n), .7); drawImg(b.item, b.x, b.y, b.w * (b.hit && b.t < .12 ? 1.15 : 1), b.rot, 1); } }
+function drawBodies(now) { for (const b of PHY.bodies) { if (b.t > 90) continue; if (!b.hit) glow(b.x, b.y, b.w * 1.05, colOf(b.n), .7); drawImg(b.item, b.x, b.y, b.w * (b.hit && b.t < .12 ? 1.15 : 1) * (1 - .5 * (b.fade || 0)), b.rot, 1 - (b.fade || 0)); } }
 function drawBabies(b, now) {
   if (!G.babies.length) return;
   for (const bb of G.babies) {
@@ -675,18 +679,18 @@ function drawImpacts(now) { // 들이받은 자리: 번쩍 + 퍼지는 고리 + 
 }
 function drawParticles() {
   for (let i = PT.length - 1; i >= 0; i--) {
-    const p = PT[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life -= 0.025;
+    const p = PT[i]; p.x += p.vx * FR; p.y += p.vy * FR; p.vy += 0.35 * FR; p.life -= 0.025 * FR;
     if (p.life <= 0) { PT.splice(i, 1); continue; }
-    if (p.kind === 'dust') { p.vy -= 0.3; p.vx *= 0.93; g.globalAlpha = Math.max(0, p.life); pxDot(p.x, p.y, 2, p.col || '#f3ead7'); g.globalAlpha = 1; }
-    else if (p.kind === 'splash') { p.vx *= 0.985; pxDot(p.x, p.y, p.s, `rgba(${180 + p.s * 10},225,250,${Math.min(1, p.life)})`); }
-    else if (p.kind === 'blob') { p.vy -= 0.05; g.globalAlpha = Math.min(1, p.life); drawWater(p.x, p.y, p.r); g.globalAlpha = 1; if (p.y > H) p.life = 0; }
+    if (p.kind === 'dust') { p.vy -= 0.3 * FR; p.vx *= Math.pow(.93, FR); g.globalAlpha = Math.max(0, p.life); pxDot(p.x, p.y, 2, p.col || '#f3ead7'); g.globalAlpha = 1; }
+    else if (p.kind === 'splash') { p.vx *= Math.pow(.985, FR); pxDot(p.x, p.y, p.s, `rgba(${180 + p.s * 10},225,250,${Math.min(1, p.life)})`); }
+    else if (p.kind === 'blob') { p.vy -= 0.05 * FR; g.globalAlpha = Math.min(1, p.life); drawWater(p.x, p.y, p.r); g.globalAlpha = 1; if (p.y > H) p.life = 0; }
     else pxDot(p.x, p.y, 3, `rgba(159,208,236,${p.life})`);
   }
 }
 function drawPops() {
   const y = GEO.cy - GEO.R * 1.75;
   POPS.forEach((p, k) => {
-    p.a += 1; const life = p.a / 50; if (life > 1) return;
+    p.a += FR; const life = p.a / 50; if (life > 1) return;
     const s = 1 + Math.max(0, 0.25 - p.a * 0.03);
     g.save(); g.translate(GEO.cx, Math.max(70, y) - (k === POPS.length - 1 ? 0 : 30) - life * 10); g.scale(s, s);
     g.globalAlpha = 1 - life * life; g.font = `700 ${Math.max(24, Math.round(Math.min(48, GEO.R * 0.24) / 12) * 12)}px Galmuri11, sans-serif`; g.textAlign = 'center';

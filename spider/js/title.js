@@ -1,7 +1,7 @@
 // 타이틀 화면을 살아 있게: 하늘·구름 두 겹·건물·창문 불빛·실·거미를 층으로 나눠 매 순간 다시 그림
 // 줄은 게임처럼 진짜로 출렁임(파동). 거미가 걷고 뛰면 줄이 눌리고, 마우스로 줄을 스치면 떨림
 const TITLE = (() => {
-  const N = 24, K = 13100, DT = 1 / 240, rnd = (a, b) => a + (b - a) * Math.random(), im = {};
+  const N = 24, K = 22000, DT = 1 / 240, rnd = (a, b) => a + (b - a) * Math.random(), im = {};
   let D, cv2, c, key = '', t = 0, last = 0, u, v, sp, stars, wins, fly, motes, shoot, blinkEye, mx = null, my = null, raf = 0, nextWin = 0, nextFly = 3, nextShoot = 6;
   const load = n => im[n] || (im[n] = Object.assign(new Image(), { src: `art/${n}` }));
   const sx = x => Math.max(0, Math.min(N, (x - D.x0) / (D.x1 - D.x0) * N)), U = x => { const s = sx(x), i = Math.min(N - 1, s | 0), f = s - i; return u[i] * (1 - f) + u[i + 1] * f; };
@@ -18,7 +18,7 @@ const TITLE = (() => {
     for (let i = 0; i < 400; i++) wave(DT); }
   function wave(h) {
     const s = sx(sp.x), F = sp.h > 0 ? 0 : sp.load * D.H * .0062 * K * 4 / N;
-    for (let i = 1; i < N; i++) { const w = Math.max(0, 1 - Math.abs(i - s)); v[i] += (K * (u[i - 1] + u[i + 1] - 2 * u[i]) + F * w - 3.2 * v[i]) * h; }
+    for (let i = 1; i < N; i++) { const w = Math.max(0, 1 - Math.abs(i - s)); v[i] += (K * (u[i - 1] + u[i + 1] - 2 * u[i]) + F * w - 7.5 * v[i]) * h; }
     for (let i = 1; i < N; i++) u[i] += v[i] * h; }
   // 거미가 하는 일: 쉬기, 걷기, 폴짝, 두 번 구르기, 손 흔들기
   function next() { const r = Math.random();
