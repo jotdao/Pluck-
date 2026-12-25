@@ -11,7 +11,7 @@ const GEO = {}, GEOH = {};
 // 돌린 판의 점 (x, y) → 화면 (y, H - x)
 let ROT = false;
 // 시즌 2 '세 갈래 줄'(TRI): 가운데에서 세 가닥이 만나는 Y자 줄. 물건이 오는 방향 TAX[k](위·왼쪽 아래·오른쪽 아래)
-// 거미 자리 = 가운데 - TAX[축] * S.d (S.d 양수 = 물건 반대쪽으로 당김), 당길 땐 손이 간 쪽과 가장 가까운 축을 고름
+// 거미 자리는 phys.js의 B(가운데에서 떨어진 만큼). 치는 축은 당긴 쪽과 가장 가까운 축을 고름
 let TRI = false;
 const TAX3 = [{ x: 0, y: -1 }, { x: -Math.cos(Math.PI / 6), y: Math.sin(Math.PI / 6) }, { x: Math.cos(Math.PI / 6), y: Math.sin(Math.PI / 6) }];
 const TAX4 = [{ x: 0, y: -1 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 1, y: 0 }]; // 십자 줄(전작 상하좌우): 위·아래·왼쪽·오른쪽
@@ -29,7 +29,7 @@ function geo(GEO, W, H, rot) {
   const port = H > W;
   GEO.cx = W / 2; GEO.cy = H * (port ? 0.53 : 0.54);
   GEO.R = Math.min(H * (rot ? 0.27 : 0.2), W * 0.45, 190);
-  GEO.Aw = GEO.R * 0.45; GEO.As = GEO.R;
+  GEO.Aw = GEO.R * 0.45; GEO.As = GEO.R * 0.85;
   GEO.half = GEO.R * 0.24;
   const span = Math.min(W * 0.47, 560);
   GEO.xL = GEO.cx - span; GEO.xR = GEO.cx + span;
@@ -41,7 +41,7 @@ addEventListener('resize', resize); resize();
 
 const PERF = 0.07, GOOD = 0.15; // 초
 const G = { on: false };
-const S = { d: 0, mode: 'rest', pose: 'stand', poseT: 0 };
+const S = { get d() { return B.y; }, pose: 'stand', poseT: 0 };
 const PT = [], POPS = [], TM = [];
 let SHAKE = 0, ZOOM = 0;
 
@@ -59,7 +59,7 @@ function startLevel(L, opt = {}) {
   G.spb = 60 / G.bpm;
   ROT = !!L.stage.rot; TRI = !!L.stage.tri; TAX = L.stage.tri === 4 ? TAX4 : TAX3; S.ax = 0; resize();
   G.lat = (AU.ctx && (AU.ctx.outputLatency || AU.ctx.baseLatency) || 0.02) + (+(localStorage.getItem('sp-sync') || 0)) / 1000;
-  Object.assign(S, { d: 0, mode: 'rest', pose: 'stand', held: false, charge: 0, charged: false, vw: 0, vwv: 0, tgt: 0, rebase: false, lastT: 0 });
+  Object.assign(S, { pose: 'stand', held: false, charge: 0, charged: false, lastT: 0, lv: 0 }); physReset();
   PT.length = 0; POPS.length = 0; IMP.length = 0; TM.length = 0; WATER.beads.length = 0; WATER.wet = 0; WATER.rain.length = 0; G.coach = null;
   if (L.st === 5 || L.babies) G.babies = [{ x: 0.42, img: 'D3_baby1', hurt: 0 }, { x: -0.42, img: 'D3_baby3', hurt: 0 }];
   AU.ensure(); AU.music.gain.value = 0.75; SONG.hold = false;
@@ -79,93 +79,121 @@ function endLevel(fail) {
 }
 
 // ---------- 판정 ----------
+const JN = { p: '명중', g: '스침', m: '놓침' }; // 판정 이름: 맞은 정도 그대로, 말투 하나로
+const falls = n => n.kind === 'rescue' || n.kind === 'band' || n.kind === 'any';
 function judge(n, ok, dt, why) {
   if (ok) TM.push({ dt, t: performance.now() }), TM.length > 14 && TM.shift();
   if (ok) {
     const p = Math.abs(dt) <= (n.kind === 'drop' ? 0.12 : PERF); n.state = 1; n.res = p ? 'p' : 'g';
     p ? G.perf++ : G.good++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
     if (G.st.n >= 3) G.hp = Math.min(100, G.hp + (p ? 3 : 2));
-    pop(p ? '완벽' : '좋아', p ? '#d9572b' : '#3f7f4f', p ? '' : dt < 0 ? '빠름' : '느림');
+    pop(p ? JN.p : JN.g, p ? '#ffd84a' : '#9be8c4', p ? '' : dt < 0 ? '조금 빨랐어요' : '조금 늦었어요');
   } else {
-    n.state = 2; G.miss++; G.combo = 0; bump(n);
+    n.state = 2; G.miss++; G.combo = 0; if (!falls(n)) bump(n);
     if (G.st.n >= 3 && !G.practice) G.hp -= n.kind === 'drop' ? 18 : 12;
-    pop(why || '놓침', '#5a514a');
+    pop(JN.m, '#ff8f80', why);
     if (G.hp <= 0) { G.hp = 0; endLevel(true); }
   }
   UI.hudUpdate();
 }
 function pop(t, c, sub) { POPS.push({ t, c, sub, a: 0 }); if (POPS.length > 3) POPS.shift(); }
 function bump(n) {
-  S.pose = 'curl'; S.poseT = performance.now() + 450; SHAKE = 7; AU.bump();
+  S.pose = 'curl'; S.poseT = performance.now() + 450; CAM.vy += 260; AU.bump();
   if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
   if (n && n.kind === 'stay') n.burst = performance.now();
 }
 
-const EB = (k, s) => 1 + (s + 1) * (k - 1) ** 3 + s * (k - 1) ** 2, EIO = k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; // 전작 곡선
 function actionable(n) { return n.kind !== 'stay'; }
-// 놓고 나서 거미가 꼭대기에 닿기까지(ms). 놓는 때 = 물건이 만날 자리에 닿기 UP ms 전 → 들이받는 순간이 정확히 박자
-const UP = 60;
 function winOf(n) { return n.kind === 'drop' ? 0.26 : GOOD; } // 물 털기는 흔들다 놓는 거라 넉넉하게
-function trOf(n) { return n.b; } // 손 떼는 순간 = 정박(귀에 들리는 박자). 거미가 닿는 건 그 직후 UP ms
+function trOf(n) { return n.b; } // 손 떼는 순간 = 정박(귀에 들리는 박자). 거미가 닿는 건 줄이 되튀는 0.08초쯤 뒤
 const IMP = [];
 
-function release(dir, str) {
-  const b = beatNow(), t = AU.now();
-  // 소리: 다음 장애물 박자 기준으로 화음 음
+// 놓기: 지금 거미가 있는 자리에서 줄의 힘으로 날아감. (ux, uy) = 날아갈 쪽(안 주면 치는 축 방향)
+function release(dir, str, kb, ux, uy) {
+  const b = beatNow(), t = AU.now(), R = GEO.R, sup = str === 'super';
   const nx = G.notes.find(n => n.state === 0 && n.b > b - 1);
-  const sup = str === 'super';
   AU.pluck(SONG.playerNote(nx ? nx.b : b, str !== 'w'), t, str === 'w' ? 0.42 : 0.55, AU.sfx, str === 'w' ? 0.45 : 0.7);
-  if (sup) { AU.pluck(43, t, 0.5, AU.sfx, 0.3); AU.pluck(91, t, 0.12, AU.sfx, 0.9); }
-  // 전작 튕김 곡선: 지금 잡힌 자리에서 출발, 목표를 살짝 지나쳤다(s) 머물고 돌아옴 + 용수철 출렁
-  const amp = sup ? GEO.As * 1.35 : ampOf(str), vsp = Math.min(1, Math.abs(P.vY) / 40);
-  S.mode = 'fly'; S.fly = { b0: b, dir, from: S.d, to: -dir * amp, s: 1.7 + vsp * 0.9 + (sup || str === 's' ? 0.9 : 0) }; S.pose = 'swing'; S.rebase = true;
-  if (sup) SHAKE = Math.max(SHAKE, 8);
-  if (str === 'super') str = 's';
-  // 가까운 장애물 찾기
-  let best = null, bdt = 1e9;
-  for (const n of G.notes) {
-    if (n.state || !actionable(n)) continue;
-    const dt = (b - trOf(n)) * G.spb;
-    if (Math.abs(dt) <= winOf(n) && Math.abs(dt) < Math.abs(bdt)) { best = n; bdt = dt; }
+  if (ux === undefined) { const a = TRI ? TAX[S.ax] : { x: 0, y: -dir }; ux = a.x; uy = a.y; }
+  const pl = Math.hypot(B.x, B.y);
+  launch(ux, uy, sup ? R * 1.45 : str === 's' ? Math.max(R * 0.98, pl * 1.3) : str === 'one' ? Math.max(R * 0.72, Math.min(R * 1.05, pl * 1.3)) : Math.max(R * 0.5, Math.min(R * 0.7, pl * 1.3)));
+  S.pose = 'swing'; S.swT = performance.now();
+  if (sup) superFx(ux, uy);
+  if (sup) str = 's';
+  // 가까운 물건 찾기
+  let n = null, bdt = 1e9;
+  for (const m of G.notes) {
+    if (m.state || !actionable(m)) continue;
+    const dt = (b - trOf(m)) * G.spb;
+    if (Math.abs(dt) <= winOf(m) && Math.abs(dt) < Math.abs(bdt)) { n = m; bdt = dt; }
   }
-  if (best) {
-    const n = best;
-    if (n.kind === 'drop') { if (!sup) return judge(n, false, bdt, '흔들어!'); waterBurst(n); return judge(n, true, bdt); }
-    if (n.kind === 'any') { n.kdir = 1; return judge(n, dir === 1, bdt, '반대!'); }
-    if (n.kind === 'drip') return judge(n, str === 'w' && dir !== 0, bdt, str === 's' ? '살살!' : '놓침');
-    const okDir = n.dir === dir && (!TRI || (n.ax || 0) === S.ax), okStr = n.str === str || !G.strOn;
-    if (n.kind === 'rescue') return judge(n, okDir && okStr, bdt, !okDir ? '반대!' : !okStr ? (n.str === 's' ? '무거워!' : '너무 세게!') : '놓침');
-    return judge(n, okDir && okStr, bdt, !okDir ? '반대!' : !okStr ? (n.str === 's' ? '힘껏!' : '살살!') : '놓침');
+  if (n) {
+    if (n.kind === 'drop') { if (!sup) return judge(n, false, bdt, '흔들어서 털기'); waterBurst(n, ux, uy); return judge(n, true, bdt); }
+    if (n.kind === 'drip') { judge(n, str === 'w' && dir !== 0, bdt, str === 's' ? '너무 셌어요' : ''); return; }
+    const okDir = (n.dir || 1) === dir && (!TRI || (n.ax || 0) === S.ax), okStr = n.kind === 'any' || n.str === str || !G.strOn;
+    judge(n, okDir && okStr, bdt, !okDir ? '반대쪽이에요' : n.str === 's' ? '더 세게' : '너무 셌어요');
+    // 물건은 이제부터 물리로 움직임: 제대로 = 만나서 튕김, 너무 세게 = 부서짐, 약하거나 반대쪽 = 그대로 떨어져 거미와 부딪힘
+    const bd = addBody(n, itemAt(n, b), { st: !okDir || (!okStr && n.str === 's') ? 'free' : okStr ? 'meet' : 'crush' });
+    if (bd.st !== 'free') meetBody(bd, ux, uy);
+    return;
   }
-  // 맞힐 게 없는데 튕김: 곧 올 물건이 있으면 그걸 '빨라'로 놓친 걸로, 아니면 아무 일 없음
+  // 맞힐 게 없는데 튕김: 곧 올 물건이 있으면 그걸 놓친 걸로, 아니면 아무 일 없음(헛손질 벌칙 없음, 사용자 요청)
   const soon = G.notes.find(n => !n.state && actionable(n) && n.kind !== 'drop' && (trOf(n) - b) * G.spb > GOOD && (trOf(n) - b) * G.spb < 0.42);
-  if (soon) return judge(soon, false, 0, '빨라');
-  if (!G.notes.some(n => !n.state && n.kind === 'stay' && Math.abs((b - trOf(n)) * G.spb) <= 0.28)) return; // 헛손질 벌칙 없음(사용자 요청)
-  // 가만히 있어야 할 때 튕김
-  for (const n of G.notes) if (!n.state && n.kind === 'stay' && Math.abs((b - trOf(n)) * G.spb) <= 0.28) return judge(n, false, 0, '가만히!');
+  if (soon) { judge(soon, false, 0, '너무 빨랐어요'); if (falls(soon)) addBody(soon, itemAt(soon, b)); return; }
+  for (const n of G.notes) if (!n.state && n.kind === 'stay' && Math.abs((b - trOf(n)) * G.spb) <= 0.28) return judge(n, false, 0, '가만히 있기');
+}
+// 가득 흔들어 놓았을 때: 던진 쪽으로 화면이 쏠리고 번쩍
+function superFx(ux, uy) {
+  const t = AU.now(), now = performance.now(); PHY.stop = .05; CAM.vx += ux * 900; CAM.vy += uy * 900; ZOOM = 0.09; WATER.flash = now;
+  AU.pluck(43, t, 0.6, AU.sfx, 0.3); AU.pluck(91, t, 0.14, AU.sfx, 0.9); AU.kick(t, 0.9); AU.noise2(t, 0.35, 0.22, 900);
+  IMP.push({ x: GEO.cx + B.x, y: GEO.cy + B.y, t: now, big: true, word: '' });
+  for (let k = 0; k < 26; k++) { const a = Math.atan2(uy, ux) + (Math.random() - .5) * 1.1, v = 10 + Math.random() * 22; PT.push({ x: GEO.cx + B.x, y: GEO.cy + B.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .8, kind: 'dust' }); }
+  if (navigator.vibrate) try { navigator.vibrate([30, 20, 60]); } catch (e) {}
+}
+// 물건과 부딪힌 순간(phys.js가 부름)
+function onHit(b, good, x, y, nx, ny) {
+  const now = performance.now(), n = b.n, heavy = b.m > 1, res = n.kind === 'rescue', perfect = n.res === 'p';
+  PHY.hitT = now; PHY.hitA = Math.atan2(ny, nx);
+  const dust = (c, v0) => { for (let k = 0; k < c; k++) { const a = Math.atan2(ny, nx) + (Math.random() - .5) * 2.2, v = v0 * (.4 + Math.random()); PT.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .9, kind: 'dust', col: heavy ? '#ff9a80' : '#ffe48a' }); } };
+  if (good) {
+    PHY.stop = (heavy ? .085 : .045) + (perfect ? .015 : 0); const p = heavy ? 620 : 300; CAM.vx += nx * p; CAM.vy += ny * p; ZOOM = Math.max(ZOOM, heavy ? .05 : .025);
+    AU.bump(); AU.noise2(AU.now(), heavy ? .32 : .2, .07, heavy ? 900 : 2200); if (heavy) AU.kick(AU.now(), 0.85);
+    if (navigator.vibrate) try { navigator.vibrate(heavy ? 35 : 15); } catch (e) {}
+    G.got.push(b.item); if (res) G.rescued.push(b.item);
+    IMP.push({ x, y, t: now, big: heavy }); dust(heavy ? 18 : 10, heavy ? 11 : 8);
+  } else if (b.st === 'crush') { // 가벼운 걸 너무 세게: 산산조각
+    b.t = 99; AU.noise2(AU.now(), .25, .14, 2600); CAM.vy += ny * 200;
+    for (let k = 0; k < 26; k++) { const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 12; PT.push({ x: b.x, y: b.y, vx: Math.cos(a) * v + nx * 4, vy: Math.sin(a) * v + ny * 4, life: 1, kind: 'dust', col: '#ffe48a' }); }
+  } else { bump(n); if (res) G.babies.forEach(q => q.hurt = now); dust(6, 5); }
 }
 
 // ---------- 입력 ----------
 // ---------- 입력: 전작(pluck!) 잡기·흔들기·놓기 그대로 옮김 ----------
 // 흔들기 = 방향이 바뀔 때마다(14px 넘게 움직인 뒤) 'rev'. 두 번째 rev부터 그 사이 시간(최대 0.3초)을 박자로 나눠 charge에 더함 → 1이 되면 가득(띵)
 // 가득 찬 채로 놓으면 SUPER(1.35배) 튕김. 방향 = 놓을 때 당겨 있던 반대쪽, 거의 안 당겨져 있으면 손이 가던 쪽
-const P = { id: null, y0: 0, y: 0, lm: 0, vY: 0, sg: 0, tr: 0, rev: 0, lastRevT: 0 };
+const P = { id: null, sx: 0, sy: 0, lx: 0, ly: 0, vX: 0, vY: 0, gx: 0, gy: 0, trX: 0, trY: 0, rev: 0, lastRevT: 0, pull: 0 };
+const toBoard = (x, y) => ROT ? [-y, x] : [x, y]; // 화면에서 움직인 만큼 → 놀이판에서 움직인 만큼
 cv.addEventListener('pointerdown', e => {
   AU.unlock();
   if (!G.on || (G.paused && !G.coach) || G.ended || P.id !== null) return;
-  const ay = TRI ? 0 : ROT ? e.clientX : e.clientY; P.sx = e.clientX; P.sy = e.clientY;
-  Object.assign(P, { id: e.pointerId, y0: ay, y: ay, lm: ay, vY: 0, sg: 0, tr: 0, rev: 0, lastRevT: performance.now() });
-  S.charge = 0; S.charged = false; S.held = true; S.mode = 'held'; S.pose = 'stand'; S.rebase = true;
+  Object.assign(P, { id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, vX: 0, vY: 0, gx: 0, gy: 0, trX: 0, trY: 0, rev: 0, lastRevT: performance.now(), pull: 0 });
+  S.charge = 0; S.charged = false; S.held = true; S.pose = 'stand'; S.lv = 0; B.tx = B.ty = 0;
   try { cv.setPointerCapture(e.pointerId); } catch (er) {}
 });
 cv.addEventListener('pointermove', e => {
   if (e.pointerId !== P.id) return;
-  let ay = ROT ? e.clientX : e.clientY; // 옆줄은 좌우로 당김(오른쪽으로 당기면 왼쪽으로 튕김)
-  if (TRI) { const [k, d] = triPull(e.clientX - P.sx, e.clientY - P.sy); if (d > 8) S.ax = k; ay = d; } // 세 갈래: 손이 간 쪽 가닥으로
-  P.y = ay;
-  const my = ay - P.lm; P.lm = ay; P.vY = P.vY * .5 + my * .5;
-  const sy = Math.sign(my); P.tr += Math.abs(my);
-  if (sy && sy !== P.sg) { if (P.sg && P.tr > 14) onRev(); P.sg = sy; P.tr = 0; }
+  const [dx, dy] = toBoard(e.clientX - P.sx, e.clientY - P.sy), [mx, my] = toBoard(e.clientX - P.lx, e.clientY - P.ly); P.lx = e.clientX; P.ly = e.clientY;
+  // 거미는 손을 따라 어느 쪽으로든 그대로 움직임. 멀리 당길수록 줄이 버텨서 덜 따라옴
+  const R = GEO.R, r = Math.hypot(dx, dy), f = r < R * .7 ? r : R * .7 + R * .3 * (1 - Math.exp(-(r - R * .7) / (R * .3))), k = r ? f / r : 0;
+  B.tx = dx * k; B.ty = dy * k;
+  if (TRI) { const [a, d] = triPull(dx, dy); if (d > 8) S.ax = a; P.pull = d; } else P.pull = dy;
+  P.vX = P.vX * .5 + mx * .5; P.vY = P.vY * .5 + my * .5;
+  // 흔들기: 가로든 세로든 방향이 바뀔 때마다(전작과 같음)
+  const sx = Math.sign(mx), sy = Math.sign(my); P.trX += Math.abs(mx); P.trY += Math.abs(my);
+  if (sx && sx !== P.gx) { if (P.gx && P.trX > 14) onRev(); P.gx = sx; P.trX = 0; }
+  if (sy && sy !== P.gy) { if (P.gy && P.trY > 14) onRev(); P.gy = sy; P.trY = 0; }
+  // 살살/힘껏 경계를 넘는 순간 줄 색이 바뀌고 딸깍
+  const pn = Math.abs(P.pull) / GEO.PM, lv = pn < .07 ? 0 : !G.strOn ? 1 : pn >= .58 ? 2 : 1;
+  if (lv !== S.lv) { if (lv === 2) AU.pluck(76, AU.now(), .12, AU.sfx, .9); S.lv = lv; }
 });
 function onRev() {
   const nt = performance.now();
@@ -173,26 +201,24 @@ function onRev() {
     S.charge += Math.min(300, nt - P.lastRevT) / 1000 / (G.spb || 0.75);
     if (S.charge >= 1) { S.charge = 1; S.charged = true; AU.pluck(81, AU.now(), 0.16, AU.sfx, 0.9); AU.pluck(88, AU.now() + 0.06, 0.16, AU.sfx, 0.9); if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {} }
   }
+  if (nt - (P.swT || 0) > 70) { P.swT = nt; const v = Math.min(1, Math.hypot(P.vX, P.vY) / 45); AU.noise2(AU.now(), .05 + .12 * v, .09, 500 + 900 * v + 900 * (S.charge || 0)); }
   P.rev++; P.lastRevT = nt;
 }
 function up(e) {
   if (e.pointerId !== P.id) return;
   P.id = null; S.held = false;
   if (G.coach) return coachRelease();
-  if (!G.on || G.paused || G.ended) { S.mode = 'rest'; S.rebase = true; return; }
-  const pull = Math.max(G.upOnly ? 0 : -GEO.PM, Math.min(GEO.PM, P.y - P.y0)), pn = pull / GEO.PM;
-  const pl = Math.abs(pn) > .04;
-  if (S.charged) { // 가득 차서 놓음: 당긴 반대쪽(거의 안 당겼으면 손이 가던 쪽)으로 크게
-    const pp = pl ? pull : P.vY, dir = Math.sign(pp) || 1;
-    S.charged = false; S.charge = 0;
-    const dropNear = G.notes.some(n => n.kind === 'drop' && !n.state && Math.abs((beatNow() - trOf(n)) * G.spb) < 0.5);
-    return release(G.upOnly || dropNear ? 1 : dir, 'super', true); // 큰 물방울은 늘 위에 있으니 위로 들이받음
+  if (!G.on || G.paused || G.ended) { S.charged = false; S.charge = 0; return; }
+  const pull = Math.max(-GEO.PM, Math.min(GEO.PM, P.pull)), pn = pull / GEO.PM;
+  if (S.charged) { // 가득 차서 놓음: 당긴 쪽의 정반대로 크게. 거의 안 당겼으면 손이 가던 쪽을 당긴 쪽으로 봄(전작과 같음)
+    let px = B.tx, py = B.ty; if (Math.hypot(px, py) < GEO.R * .12) [px, py] = toBoard(P.vX, P.vY);
+    const l = Math.hypot(px, py); S.charged = false; S.charge = 0;
+    const ux = l ? -px / l : 0, uy = l ? -py / l : -1; if (TRI) S.ax = triPull(-ux, -uy)[0];
+    return release(TRI ? 1 : uy <= 0 ? 1 : -1, 'super', false, ux, uy);
   }
   S.charge = 0;
-  if (Math.abs(pn) < .07) { S.mode = 'rest'; S.rebase = true; return; } // 전작 level 0: 거의 안 당김 = 안 튕김
-  const dir = pull > 0 ? 1 : -1; // 아래로 당기면 위로
-  const str = !G.strOn ? 'one' : Math.abs(pn) >= 0.58 ? 's' : 'w';
-  release(dir, str, false);
+  if (Math.abs(pn) < .07) return; // 거의 안 당김: 줄이 알아서 제자리로
+  release(pull > 0 ? 1 : -1, !G.strOn ? 'one' : Math.abs(pn) >= 0.58 ? 's' : 'w', false); // 아래로 당기면 위로
 }
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 // 키보드: ↑/↓ 살살, Shift+↑/↓ 힘껏, 스페이스 흔들고 놓기 대신 Esc 일시정지
@@ -238,9 +264,9 @@ function drawItem(i, n, x, y, w, rot, a) {
 const PXBG = new Set(['C1_home', 'A1_orchard', 'A3_shops', 'A5_rain_alley', 'A4_bridge', 'C2_eaves', 'C2b_slack', 'C2b_slack_dark', 'C3_room', 'C4b_doorcrack', 'C5_broadcast', 'C4_thread', 'S7_snow', 'S8_deck', 'S9_stairs']);
 function pxURL(n) { const p = pxName(n); return p ? `url(art/${p}.webp)` : pixURL(n); }
 function pxName(n) { return PXBG.has(n) ? `px_${n}_${innerWidth > innerHeight ? 'pc' : 'm'}` : null; }
-function cover(n) {
-  const pn = pxName(n), pi = pn && img(pn);
-  if (pi && pi.naturalWidth) { const s = Math.max(W / pi.naturalWidth, H / pi.naturalHeight), w = pi.naturalWidth * s, h = pi.naturalHeight * s; g.save(); g.imageSmoothingEnabled = false; g.drawImage(pi, (W - w) / 2, (H - h) / 2, w, h); g.restore(); return; }
+function cover(n, play) { // play: 게임 중엔 어둡게 가라앉힌 판(pg_)
+  const pn = play && pxName(n) ? pxName(n).replace('px_', 'pg_') : pxName(n), pi = pn && img(pn);
+  if (pi && pi.naturalWidth) { const s = Math.max(W / pi.naturalWidth, H / pi.naturalHeight), w = pi.naturalWidth * s, h = pi.naturalHeight * s; g.save(); g.imageSmoothingEnabled = false; g.drawImage(pi, (W - w) / 2, (H - h) / 2, w, h); if (play) { g.fillStyle = 'rgb(10,6,20)'; for (const [x, y, a, c] of [[-60, -60, W + 120, 60], [-60, H, W + 120, 60], [-60, 0, 60, H], [W, 0, 60, H]]) g.fillRect(x, y, a, c); } g.restore(); return; }
   const pb = pixCover(n, W, H);
   if (pb) { g.save(); g.imageSmoothingEnabled = false; g.drawImage(pb.cv, pb.x, pb.y, pb.w, pb.h); g.restore(); return; }
   const i = img(n); if (!i.naturalWidth) { g.fillStyle = '#e8dcc4'; g.fillRect(0, 0, W, H); return; }
@@ -251,24 +277,9 @@ function hash(a) { const x = Math.sin(a * 127.1) * 43758.5453; return x - Math.f
 
 // 줄 높이(거미가 끌어당긴 모양): x에서의 y
 function stringY(x) {
-  const { cx, cy, xL, xR } = GEO, d = S.d;
-  if (x < cx) return cy + d * (x - xL) / (cx - xL);
-  return cy + d * (xR - x) / (xR - cx);
+  const px = GEO.cx + B.x, k = x < px ? 0 : 1, q = STR[k]; if (!q) return GEO.cy;
+  return strPt(k, Math.max(0, Math.min(1, (x - q.ax) / (px - q.ax))))[1];
 }
-function crayonLine(pts, w, col, dark) {
-  g.lineCap = 'round'; g.lineJoin = 'round';
-  if (dark) { g.strokeStyle = dark; g.lineWidth = w + 2.2; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }
-  g.strokeStyle = col; g.lineWidth = w; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
-}
-function web(x, y, s, flip) { // 줄 끝 작은 거미줄 장식
-  g.save(); g.translate(x, y); if (flip) g.scale(-1, 1);
-  g.strokeStyle = 'rgba(250,244,230,.75)'; g.lineWidth = 1.2;
-  const ang = [-1.2, -0.75, -0.3, 0.3, 0.75, 1.2];
-  ang.forEach(a => { g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * s, Math.sin(a) * s); g.stroke(); });
-  [0.4, 0.7, 0.95].forEach(r => { g.beginPath(); ang.forEach((a, i) => { const px = Math.cos(a) * s * r, py = Math.sin(a) * s * r; i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke(); });
-  g.restore();
-}
-
 function loop() {
   if (!G.on) return;
   requestAnimationFrame(loop);
@@ -276,24 +287,26 @@ function loop() {
   update(b, now);
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (ZOOM > 0.002) { const zx = ROT ? GEO.cy : GEO.cx, zy = ROT ? H - GEO.cx : GEO.cy; g.translate(zx, zy); g.scale(1 + ZOOM, 1 + ZOOM); g.translate(-zx, -zy); ZOOM *= 0.88; }
+  g.translate(CAM.x, CAM.y);
   if (SHAKE > 0.2) { g.translate((Math.random() - .5) * SHAKE, (Math.random() - .5) * SHAKE); SHAKE *= 0.86; }
-  cover(G.st.bg);
+  cover(G.st.bg, true);
   if (G.st.n === 4 || G.st.rain) drawRain(b, now);
-  g.fillStyle = 'rgba(40,30,20,.08)'; g.fillRect(-10, -10, W + 20, H + 20);
   if (ROT) { g.save(); g.translate(W / 2, H / 2); g.rotate(-Math.PI / 2); g.translate(-H / 2, -W / 2); [W, H] = [H, W]; }
   for (const n of G.notes) if (n.kind === 'stay') drawBand(n, b, now);
   waterStep(b, now);
+  drawWebs();
   drawString();
   drawBeads(now);
   drawBabies(b, now);
   // 다음에 칠 물건(G.nextFall)만 진하게·고리 표시, 뒤에 줄 선 건 흐리고 작게. 다음 것이 맨 위에 그려지게 거꾸로 그림
-  const isF = n => n.kind === 'rescue' || n.kind === 'band' || n.kind === 'any';
+  const isF = falls;
   G.nextFall = G.notes.find(n => !n.state && isF(n));
   for (let i = G.notes.length - 1; i >= 0; i--) { const n = G.notes[i]; if (n.kind === 'drop') drawDrop(n, b, now); else if (n.kind === 'drip') drawDrip(n, b); else if (isF(n)) drawFall(n, b, now); }
+  drawImpacts(now);
+  drawBodies(now);
   drawSpider(now);
   drawMeter();
   drawParticles();
-  drawImpacts(now);
   let keep = null;
   if (ROT) { g.restore(); [W, H] = [H, W]; keep = { ...GEO }; Object.assign(GEO, GEOH); } // 글자·표시는 돌리지 않고 화면 기준으로
   drawWet(now);
@@ -307,29 +320,12 @@ function loop() {
 }
 
 function update(b, now) {
-  // 거미 위치
-  if (S.held && P.id !== null) {
-    const pull = Math.max(G.upOnly ? -6 : -GEO.PM, Math.min(GEO.PM, P.y - P.y0));
-    S.d += (pull * 0.62 - S.d) * 0.45;
-  } else if (S.mode === 'fly') {
-    const u = b - S.fly.b0, F = S.fly, OUT = .28, STAY = 0, BACK = .34; // 전작 곡선이지만 꼭대기에서 버티지 않고 바로 떨어짐(박치기라서)
-    let tgt;
-    if (u < OUT) tgt = F.from + (F.to - F.from) * EB(u / OUT, F.s);
-    else if (u < OUT + STAY) tgt = F.to;
-    else if (u < OUT + STAY + BACK) tgt = F.to * (1 - EIO((u - OUT - STAY) / BACK));
-    else { tgt = 0; S.mode = 'rest'; }
-    S.tgt = tgt;
-    if (u > 0.4 && S.pose === 'swing') S.pose = 'stand';
-  } else {
-    S.tgt = Math.min(GEO.R * 0.22, WATER.mass * GEO.R * 0.02);
-  }
-  // 전작 용수철(VW): 목표가 툭 바뀌면(놓기·잡기) 그 차이만큼 출렁이다 가라앉음
-  if (!S.held) {
-    const dt = Math.min(.033, S.lastT ? (now - S.lastT) / 1000 : 0);
-    if (S.rebase) { S.vw = S.d - S.tgt; S.rebase = false; }
-    if (dt > 0) for (let k = 0; k < 3; k++) { const h = dt / 3; S.vwv += (-640 * S.vw - 10 * S.vwv) * h; S.vw += S.vwv * h; }
-    S.d = S.tgt + S.vw;
-  } else { S.vw = 0; S.vwv = 0; }
+  // 거미·줄·거미줄·물건: 전부 물리로(phys.js)
+  B.sag = Math.min(GEO.R * 0.22, WATER.mass * GEO.R * 0.02);
+  for (const q of STR) { q.load = q.load || new Float32Array(SN + 2); q.load.fill(0); }
+  if (!TRI) for (const d of WATER.beads) if (d.fall <= 0) { const k = d.u < 0 ? 0 : 1, i = Math.round((1 - Math.abs(d.u)) * (SN + 1)); STR[k].load[Math.max(1, Math.min(SN, i))] += d.r / GEO.R * 260; } // 물방울 무게로 줄이 처짐
+  physFrame(Math.min(.033, S.lastT ? (now - S.lastT) / 1000 : 0));
+  if (S.pose === 'swing' && now - S.swT > 260) S.pose = 'stand';
   S.lastT = now;
   // 흔들기 게이지: 멈추면 천천히 빠짐(전작)
   if (S.held && !S.charged && performance.now() - P.lastRevT > 300) S.charge = Math.max(0, (S.charge || 0) - 1 / 60 / (G.spb * 2.5));
@@ -353,18 +349,10 @@ function update(b, now) {
   // 놓침 처리
   for (const n of G.notes) {
     if (n.state) continue;
-    if (n.kind === 'stay') { if (b > n.b + 0.25) { n.state = 1; n.res = 'p'; G.perf++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); pop('가만히 완벽', '#d9572b'); UI.hudUpdate(); } continue; }
-    if ((b - trOf(n)) * G.spb > winOf(n)) judge(n, false, 0, n.kind === 'drop' ? '흠뻑…' : '놓침');
+    if (n.kind === 'stay') { if (b > n.b + 0.25) { n.state = 1; n.res = 'p'; G.perf++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); pop(JN.p, '#ffd84a'); UI.hudUpdate(); } continue; }
+    if ((b - trOf(n)) * G.spb > winOf(n)) { judge(n, false, 0, n.kind === 'drop' ? '흠뻑 젖었어요' : ''); if (falls(n)) addBody(n, itemAt(n, b)); }
   }
   if (b > G.total + 1.5) endLevel(false);
-}
-
-function drawGuideLine(b) {
-  const nx = G.notes.find(n => !n.state && (n.kind === 'band' || n.kind === 'stay' || n.kind === 'any') && n.b - b < 4.5);
-  const st = G.st.n, x = GEO.cx + 0.5 * GEO.speed;
-  const a = st <= 2 ? 0.55 : 0.2;
-  g.save(); g.strokeStyle = `rgba(250,244,230,${nx ? a : a * 0.4})`; g.lineWidth = 2.5; g.setLineDash([7, 9]);
-  g.beginPath(); g.moveTo(x, GEO.cy - GEO.R * 1.5); g.lineTo(x, GEO.cy + GEO.R * 1.5); g.stroke(); g.restore();
 }
 
 function drawBand(n, b, now) {
@@ -373,13 +361,6 @@ function drawBand(n, b, now) {
   if (burst > 1) return;
   const fade = 1 - burst;
   const t = now / 1000;
-  if (n.kind === 'any') {
-    if (n.state === 1 && b >= n.b) { const f = b - n.b; if (f > 1.4) return; const d = n.kdir || 1;
-      drawImg(lf.any, GEO.cx + f * W * 0.5, cy - d * f * R * 1.4 + f * f * R * 1.1, R * 0.62, f * 9, f > 1 ? (1.4 - f) / .4 : 1); return; }
-    const a = n.state === 2 && x < GEO.cx ? Math.max(0, 1 - (GEO.cx - x) / (R * 1.2)) : 1;
-    drawImg(lf.any, x, cy, R * 0.62, Math.sin(t * 2 + n.b) * 0.12, a);
-    return;
-  }
   if (n.kind === 'stay') { // 솜털: 위에서 천천히 내려와 거미 곁을 스쳐 지나감. 쳐내면(튕기면) 흩어짐
     if (b < n.b - 3.2 || b > n.b + 2.6) return;
     const fy = cy + (b - n.b) * R * 0.95, fx = GEO.cx + Math.sin(b * 1.3 + n.b) * R * 0.18;
@@ -388,51 +369,14 @@ function drawBand(n, b, now) {
       const ox = burst ? (h1 - .5) * 160 * burst : 0, oy = burst ? (h2 - .3) * 140 * burst + 60 * burst * burst : 0;
       drawImg(lf.stay, fx + k * sz * 0.7 + ox, fy + (h1 - .5) * sz * .6 + Math.sin(t * 1.6 + k) * 3 + oy, sz * (0.85 + h2 * .3), (h1 - .5) + burst * 4 * (h2 - .5), (1 - Math.abs(k) * .18) * fade);
     }
-    return;
-  }
-  // 잎 한 장이 거미가 튀어 오를 높이로 날아옴 → 박자에 맞춰 튕기면 거미가 들이받아 쳐냄
-  const gy = cy - n.dir * ampOf(n.str), name = hash(n.b * 1.7) < .5 ? lf.s : lf.w, s = sz * 1.5;
-  if (n.state === 1) {
-    const hb = Math.max(n.b, n.hitB ?? (n.hitB = n.b));
-    if (b >= hb) {
-      const f = b - hb; if (f > 1.4) return;
-      if (!n.knocked) { n.knocked = 1; SHAKE = n.str === 's' ? 6 : 3; AU.noise2(AU.now(), 0.16, 0.08, 1600);
-        for (let k = 0; k < 10; k++) PT.push({ x: GEO.cx, y: gy, vx: (Math.random() - .5) * 7, vy: -Math.random() * 3, life: .7, kind: 'dust' }); }
-      const side = hash(n.b * 2.3) < .3 ? -1 : 1;
-      const kx = GEO.cx + side * f * W * 0.5, ky = gy - n.dir * f * R * 1.4 + f * f * R * 1.1;
-      drawImg(name, kx, ky, s * (1 + f * .2), side * f * 10, f > 1 ? (1.4 - f) / .4 : 1);
-      return;
-    }
-  }
-  const pass = n.state === 2 && x < GEO.cx ? Math.max(0, 1 - (GEO.cx - x) / (R * 1.2)) : 1;
-  if (pass <= 0) return;
-  drawImg(name, x, gy + Math.sin(t * 2.2 + n.b) * 3, s, Math.sin(t * 1.4 + n.b) * 0.18 + (n.state === 2 ? (GEO.cx - x) / 80 : 0), pass);
-  // 맞힐 자리 표시(1·2단계만): 거미가 닿을 높이에 점선 동그라미
-  if (!n.state && G.st.n <= 2 && n.b - b < 3) {
-    g.save(); g.strokeStyle = 'rgba(255,250,236,.7)'; g.lineWidth = 2; g.setLineDash([3, 5]);
-    g.beginPath(); g.arc(GEO.cx, gy, s * 0.55, 0, Math.PI * 2); g.stroke(); g.restore();
   }
 }
 
-// ---- 픽셀 펜(2px 칸에 맞춰 찍음): 줄·기둥·거미줄을 배경과 같은 결로 ----
 function pxU() { return Math.max(2, Math.round(GEO.R / 80)); }
 function pxDot(x, y, w, col) { const u = pxU(); g.fillStyle = col; g.fillRect(Math.round(x / u) * u - (w * u) / 2 | 0, Math.round(y / u) * u - (w * u) / 2 | 0, w * u, w * u); }
 function pxLine(x0, y0, x1, y1, w, col) {
   const u = pxU(), n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / u));
   for (let i = 0; i <= n; i++) pxDot(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, w, col);
-}
-function pxSag(x0, y0, x1, y1, sag, w, col) { // 늘어진 실(가운데가 처짐)
-  const u = pxU(), n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / u));
-  for (let i = 0; i <= n; i++) { const t = i / n; pxDot(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * sag, w, col); }
-}
-// 모서리 거미줄: (x,y)에서 a0~a1 방향으로 부채꼴
-function pxWeb(x, y, r, a0, a1, col) {
-  const k = 5;
-  for (let i = 0; i <= k; i++) { const a = a0 + (a1 - a0) * i / k; pxLine(x, y, x + Math.cos(a) * r, y + Math.sin(a) * r, 1, col); }
-  for (const f of [0.35, 0.62, 0.88]) for (let i = 0; i < k; i++) {
-    const p = a0 + (a1 - a0) * i / k, q = a0 + (a1 - a0) * (i + 1) / k;
-    pxSag(x + Math.cos(p) * r * f, y + Math.sin(p) * r * f, x + Math.cos(q) * r * f, y + Math.sin(q) * r * f, -r * 0.06 * f, 1, col);
-  }
 }
 // 나무 기둥: 결·옹이·거미줄 감은 자리까지 점으로 찍어 한 번만 만들고 돌려 씀. (x1,y1)→(x2,y2), 줄은 가운데에 묶임
 const POST = new Map();
@@ -440,121 +384,73 @@ function pxPost(x1, y1, x2, y2) {
   const u = pxU(), n = Math.max(12, Math.round(Math.hypot(x2 - x1, y2 - y1) / u)), Wd = 13;
   if (!POST.has(n)) {
     const c = document.createElement('canvas'); c.width = Wd; c.height = n; const q = c.getContext('2d'), dot = (x, y, col, w = 1, h = 1) => { q.fillStyle = col; q.fillRect(x, y, w, h); };
-    const rim = 'rgba(255,246,226,.8)', ink = '#22142a', wood = ['#b87c5e', '#a0664f', '#a0664f', '#84504a', '#6a3e44', '#6a3e44', '#50303c', '#3c2434', '#3c2434'];
+    const rim = 'rgba(226,210,236,.42)', ink = '#150c1c', wood = ['#7d5a62', '#6b4a56', '#6b4a56', '#583c4a', '#48303f', '#48303f', '#382434', '#2a1a2a', '#2a1a2a'];
     dot(1, 0, rim, Wd - 2, n); dot(0, 1, rim, Wd, n - 2); dot(1, 1, ink, Wd - 2, n - 2);
     for (let x = 0; x < 9; x++) for (let y = 2; y < n - 2; y++) {
       const r = hash(x * 3.7 + Math.floor((y + hash(x) * 17) / (5 + x % 3 * 3)) * 9.1), k = Math.max(0, Math.min(8, x + (r > .8 ? 2 : r < .16 ? -1 : 0))); dot(x + 2, y, wood[k]);
     }
-    for (let y = 9; y < n - 12; y += 23) { if (Math.abs(y - n / 2) < 14) continue; const x = 4 + Math.floor(hash(y) * 3); dot(x, y, '#50303c', 3, 4); dot(x + 1, y + 1, '#2e1a2a', 1, 2); dot(x - 1, y - 1, '#b87c5e', 3, 1); }
-    dot(2, 2, '#d49a70', 7, 1); dot(2, 3, '#b87c5e', 8, 1); dot(2, n - 4, '#3c2434', 9, 2);
+    for (let y = 9; y < n - 12; y += 23) { if (Math.abs(y - n / 2) < 14) continue; const x = 4 + Math.floor(hash(y) * 3); dot(x, y, '#382434', 3, 4); dot(x + 1, y + 1, '#1c1020', 1, 2); dot(x - 1, y - 1, '#7d5a62', 3, 1); }
+    dot(2, 2, '#967078', 7, 1); dot(2, 3, '#7d5a62', 8, 1); dot(2, n - 4, '#2a1a2a', 9, 2);
     // 감긴 실: 가운데 매듭 자리는 촘촘히, 위아래 끝은 두 줄씩
-    const wrap = (y, m) => { for (let i = 0; i < m; i++) for (let x = 0; x < Wd; x++) { const yy = y + i * 2 + (x > 6 ? 1 : 0) - (i % 3 === 1 && x < 4 ? 1 : 0); dot(x, yy, x < 3 ? '#fffaf0' : x < 9 ? '#f0e2d2' : '#b89aa4'); dot(x, yy + 1, x < 9 ? '#8a6470' : '#4a2c3c'); } };
+    const wrap = (y, m) => { for (let i = 0; i < m; i++) for (let x = 0; x < Wd; x++) { const yy = y + i * 2 + (x > 6 ? 1 : 0) - (i % 3 === 1 && x < 4 ? 1 : 0); dot(x, yy, x < 3 ? '#d8c8dc' : x < 9 ? '#b6a2bc' : '#806a88'); dot(x, yy + 1, x < 9 ? '#4e3850' : '#2c1c30'); } };
     wrap(Math.round(n / 2) - 5, 5); wrap(8, 2); wrap(n - 13, 2);
     POST.set(n, c);
   }
   const c = POST.get(n), a = Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2, L = Math.hypot(x2 - x1, y2 - y1);
   g.save(); g.imageSmoothingEnabled = false; g.translate((x1 + x2) / 2, (y1 + y2) / 2); g.rotate(a); g.drawImage(c, -Wd * u / 2, -L / 2, Wd * u, L); g.restore();
 }
-// 꼰 거미줄: 먹 테 + 밝은 실 두 칸, 세 칸마다 꼬인 그늘
-function pxRope(x0, y0, x1, y1, ink) {
-  const u = pxU(), n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / u)), v = Math.abs(y1 - y0) > Math.abs(x1 - x0);
-  pxLine(x0, y0, x1, y1, 4, ink);
-  for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n, k = i % 4; pxDot(x, y, 2, '#fff6e4'); if (k < 2) pxDot(x + (v ? (k ? u : 0) : 0), y + (v ? 0 : (k ? u : 0)), 1, '#d8a8a8'); }
-}
-function drawTriString() { // 십자·세 갈래: 가닥마다 보통 줄과 같은 꾸밈(끝에 긴 기둥+밝은 테, 모서리 거미줄, 늘어진 자락, 매듭)
-  const { cx, cy, R } = GEO, u = pxU(), a = TAX[S.ax || 0], px = cx - a.x * S.d, py = cy - a.y * S.d;
-  const ink = '#2b2030', silk = '#f6eedb', silkD = 'rgba(246,238,219,.55)';
-  const wink = WATER.wet > 0.3 ? '#1e2a44' : ink, L = Math.min(Math.min(W, H) * 0.46, R * 2.4);
-  const ends = TAX.map(t => { const Lt = TAX === TAX4 ? Math.min(Math.abs(t.x) * W * 0.44 + Math.abs(t.y) * H * 0.37, R * 3.4) : L; return { t, x: cx - t.x * Lt, y: cy - t.y * Lt }; });
-  // 기둥: 가닥 끝에 가닥과 직각으로 길게
-  for (const e of ends) {
-    const nx = -e.t.y, ny = e.t.x, h = TAX === TAX4 && Math.abs(e.t.y) > .5 ? Math.min(R * 0.9, W * 0.15) : TAX === TAX4 ? R * 1.35 : R * 0.8, ox = -e.t.x * u * 2, oy = -e.t.y * u * 2;
-    const x1 = e.x + ox + nx * h, y1 = e.y + oy + ny * h, x2 = e.x + ox - nx * h, y2 = e.y + oy - ny * h;
-    pxPost(x1, y1, x2, y2);
-  }
-  // 모서리 거미줄: 기둥과 가닥 사이 한쪽 구석
-  ends.forEach((e, i) => { const ang = Math.atan2(e.t.y, e.t.x), sd = i % 2 ? 1 : -1;
-    pxWeb(e.x + e.t.x * u * 2, e.y + e.t.y * u * 2, R * (i % 2 ? 0.36 : 0.42), ang + (sd > 0 ? 0.05 : -Math.PI / 2 + 0.05), ang + (sd > 0 ? Math.PI / 2 - 0.05 : -0.05), silkD); });
-  // 늘어진 자락: 누운 가닥 밑에만(중력 방향으로 처짐)
-  for (const e of ends) {
-    if (Math.abs(e.t.x) < 0.5) continue;
-    for (const [t0, t1, sg] of [[0.18, 0.34, 0.07], [0.52, 0.62, 0.05], [0.72, 0.9, 0.08]]) {
-      const ax = e.x + (px - e.x) * t0, ay = e.y + (py - e.y) * t0, bx = e.x + (px - e.x) * t1, by = e.y + (py - e.y) * t1;
-      pxSag(ax, ay, bx, by, R * sg, 1, silkD);
-    }
-  }
-  // 굵은 줄
-  for (const e of ends) pxRope(e.x, e.y, px, py, wink);
-  for (const e of ends) { pxDot(e.x, e.y, 5, ink); pxDot(e.x, e.y, 2, silk); }
-}
 function drawString() {
-  if (TRI) return drawTriString();
-  const { cx, cy, xL, xR, R, H: _ } = GEO, d = S.d, u = pxU();
-  const ink = '#2b2030', silk = '#f6eedb', silkD = 'rgba(246,238,219,.55)';
-  const top = cy - R * 1.75, bot = cy + R * 1.75;
-  // 기둥 두 개(위아래로 길게)
-  for (const [x, s] of [[xL, -1], [xR, 1]]) {
-    const px = x + s * u * 2;
-    pxPost(px, top, px, bot);
-  }
-  // 모서리 거미줄: 왼쪽은 줄 아래, 오른쪽은 줄 위
-  pxWeb(xL + u * 2, cy, R * 0.42, 0.05, Math.PI / 2 - 0.05, silkD);
-  pxWeb(xR - u * 2, cy, R * 0.36, Math.PI + 0.05, Math.PI * 1.5 - 0.05, silkD);
-  // 줄 밑에 늘어진 거미줄 자락(줄과 같이 움직임)
-  for (const [t0, t1, sg] of [[0.18, 0.34, 0.07], [0.52, 0.62, 0.05], [0.72, 0.9, 0.08]]) {
-    for (const side of [-1, 1]) {
-      const xa = side < 0 ? xL + (cx - xL) * t0 : cx + (xR - cx) * (1 - t1), xb = side < 0 ? xL + (cx - xL) * t1 : cx + (xR - cx) * (1 - t0);
-      pxSag(xa, stringY(xa), xb, stringY(xb), R * sg, 1, silkD);
-    }
-  }
-  // 굵은 줄: 거미 자리에서 V자로 꺾임
-  const wink = WATER.wet > 0.3 ? '#1e2a44' : ink;
-  pxRope(xL, cy, cx, cy + d, wink); pxRope(cx, cy + d, xR, cy, wink);
-  // 매듭
-  pxDot(xL, cy, 5, ink); pxDot(xR, cy, 5, ink); pxDot(xL, cy, 2, silk); pxDot(xR, cy, 2, silk);
+  const { R } = GEO, u = pxU();
+  STR.forEach((q, k) => { // 기둥: 가닥과 직각으로 길게. 줄이 확 당겨지면 같이 떨림
+    const L = Math.hypot(GEO.cx - q.ax, GEO.cy - q.ay), tx = (q.ax - GEO.cx) / L, ty = (q.ay - GEO.cy) / L, nx = -ty, ny = tx;
+    const h = !TRI ? R * 1.7 : TAX === TAX4 ? (Math.abs(ty) > .5 ? Math.min(R * 0.9, W * 0.15) : R * 1.2) : R * 0.8, x = q.ax + q.ox + tx * u * 3, y = q.ay + q.oy + ty * u * 3;
+    pxPost(x + nx * h, y + ny * h, x - nx * h, y - ny * h);
+  });
+  // 줄 색 = 지금 세기(노랑 살살, 빨강 힘껏). 가득 흔들었으면 하얗게 달아오름
+  const lv = S.held ? S.lv : 0, wet = WATER.wet > 0.3;
+  const col = S.held && S.charged ? rgba(255, 255, 255, 1) : lv === 2 ? rgba(255, 112, 88, 1) : lv === 1 && G.strOn ? rgba(255, 222, 96, 1) : wet ? rgba(196, 228, 255, 1) : rgba(255, 248, 232, 1);
+  const tw = lv === 2 ? rgba(255, 190, 170, 1) : wet ? rgba(110, 160, 220, 1) : rgba(198, 170, 190, 1);
+  drawRope(col, tw);
 }
 
-// 거미: 꿀렁(튈 때) 4프레임 + 가만히 매달림 2프레임. 프레임은 뚝뚝 끊어서 손그림 애니처럼
-function spiderSquash(now) {
-  if (S.mode === 'fly' && S.fly) {
-    const f = (beatNow() - S.fly.b0) * G.spb * 1000; // 놓은 뒤 ms
-    if (f < UP) return [0.78, 1.32]; // 쭉 늘어나며 튀어 오름
-    if (f < UP + 70) return [1.36, 0.68]; // 부딪히는 순간 납작
-    const fr = Math.min(2, Math.floor((f - UP - 70) / 70));
-    if (f < UP + 280) return [[0.9, 1.14], [1.08, 0.94], [1, 1]][fr];
-    return [1, 1];
-  }
-  if (S.held) { const k = Math.min(1, Math.abs(S.d) / GEO.PM); return [1 + k * 0.22, 1 - k * 0.18]; } // 당기는 동안 눌림
-  if (S.wob && now - S.wob < 300) { const fr = Math.floor((now - S.wob) / 75); return [[1.3, 0.72], [0.88, 1.16], [1.08, 0.94], [1, 1]][Math.min(3, fr)]; }
-  return Math.floor(now / 520) % 2 ? [1.05, 0.95] : [1, 1]; // 매달려 숨쉬기
+// 거미: 빠르기만큼 날아가는 쪽으로 늘어나고, 부딪히면 그 쪽으로 납작해짐
+function spiderSquash(now) { // [돌릴 각도, 늘이기, 줄이기]
+  const h = (now - PHY.hitT) / 1000;
+  if (h < .1) return [PHY.hitA, .62, 1.36];
+  if (h < .2) return [PHY.hitA, 1.16, .9];
+  const sp = Math.hypot(B.vx, B.vy) / U1(), k = Math.min(.42, sp / 7000);
+  if (k > .04) return [Math.atan2(B.vy, B.vx), 1 + k, 1 - k * .55];
+  if (S.held) { const q = Math.min(1, Math.hypot(B.x, B.y) / GEO.R); return [Math.atan2(B.y, B.x), 1 - q * .14, 1 + q * .16]; }
+  return Math.floor(now / 520) % 2 ? [0, 1.04, .96] : [0, 1, 1];
+}
+const GLOW = new Map();
+function glow(x, y, r, col, a) { // 계단진 둥근 빛(도트)
+  if (!GLOW.has(col)) { const c = document.createElement('canvas'), N = c.width = c.height = 48, q = c.getContext('2d'); q.fillStyle = col;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const d = Math.hypot(i - 23.5, j - 23.5) / 24, v = d < .42 ? .75 : d < .6 ? .45 : d < .8 ? .22 : d < 1 ? .09 : 0; if (v) { q.globalAlpha = v; q.fillRect(i, j, 1, 1); } } GLOW.set(col, c); }
+  g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= a; g.drawImage(GLOW.get(col), x - r, y - r, r * 2, r * 2); g.restore();
 }
 function drawSpider(now) {
   const { cx, cy, R } = GEO;
   const pose = S.pose === 'curl' ? 'D7_curl' : S.pose === 'swing' ? 'D7_swing' : S.pose === 'wave' ? 'D7_wave' : 'D7_stand';
-  const w = R * (pose === 'D7_swing' ? 0.42 : 0.5);
-    const i = img(pose); if (!i.naturalWidth) return;
-  const h = w * i.naturalHeight / i.naturalWidth;
-  const a = TRI ? TAX[S.ax || 0] : { x: 0, y: -1 };
-  const [sx, sy] = spiderSquash(now), ay = cy - a.y * S.d + h * 0.1; // 줄 잡은 곳(배 아래)을 축으로
-  g.save(); g.imageSmoothingEnabled = false; g.translate(cx - a.x * S.d, ay); g.scale(sx, sy);
-  const rc = rimmed(i, pose), e = rc.k * w / i.naturalWidth; g.drawImage(rc, -w / 2 - e, -h * 0.72 - e, w + 2 * e, h + 2 * e);
+  const w = R * (pose === 'D7_swing' ? 0.46 : 0.52), i = img(pose); if (!i.naturalWidth) return;
+  const h = w * i.naturalHeight / i.naturalWidth, rc = rimmed(i, pose), e = rc.k * w / i.naturalWidth, up = ROT ? Math.PI / 2 : 0;
+  const put = (x, y, a) => { g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(up); g.drawImage(rc, -w / 2 - e, -h * 0.6 - e, w + 2 * e, h + 2 * e); g.restore(); };
+  g.save(); g.imageSmoothingEnabled = false;
+  PHY.trail.forEach(([x, y, sp], k) => { if (sp > 1300 * U1()) put(cx + x, cy + y, .06 + k * .05); }); // 빠를 때 잔상
+  const hot = S.held && (S.charge || 0);
+  glow(cx + B.x, cy + B.y, R * (.52 + .1 * (hot || 0)), S.charged ? '#ffd84a' : '#efe2ff', .5);
+  const [a, sx, sy] = spiderSquash(now), j = S.charged ? (Math.random() - .5) * 5 : 0;
+  g.translate(cx + B.x + j, cy + B.y + j * .6); g.rotate(a); g.scale(sx, sy); g.rotate(-a); put(0, 0, 1);
   g.restore();
 }
 
-function drawMeter() {
-  const on = S.held && G.strOn && !G.coach && !G.notes.some(n => n.kind === 'drop' && !n.state && beatNow() > n.b - 3.2);
+function drawMeter() { // 세기 막대: 가운데 줄에서 당긴 쪽으로. 노랑 = 살살, 빨강 = 힘껏
+  const on = S.held && G.strOn && !G.coach && !TRI && !S.charge && !G.notes.some(n => n.kind === 'drop' && !n.state && beatNow() > n.b - 3.2);
   if (!on) return;
-  const pull = Math.max(-GEO.PM, Math.min(GEO.PM, P.y - P.y0)), x = GEO.cx + GEO.R * 0.62, cy = GEO.cy, PM = GEO.PM;
-  const sgn = pull >= 0 ? 1 : -1;
-  g.save();
-  // 종이 띠
-  g.fillStyle = '#f3ead7'; g.fillRect(x - 9, cy - PM * 0.7 * 0 + (sgn > 0 ? 0 : -PM * 0.7), 18, PM * 0.7);
-  g.fillStyle = 'rgba(232,196,64,.85)'; g.fillRect(x - 7, sgn > 0 ? cy : cy - PM * 0.7 * 0.58, 14, PM * 0.7 * 0.58);
-  g.fillStyle = 'rgba(200,70,50,.85)'; g.fillRect(x - 7, sgn > 0 ? cy + PM * 0.7 * 0.58 : cy - PM * 0.7, 14, PM * 0.7 * 0.42);
-  g.fillStyle = '#2b2520'; g.fillRect(x - 13, cy + pull * 0.7 - 2, 26, 4);
-  g.font = '700 12px Galmuri11, sans-serif'; g.textAlign = 'left';
-  g.fillText(Math.abs(pull) >= PM * 0.58 ? '힘껏' : '살살', x + 16, cy + pull * 0.7 + 5);
-  g.restore();
+  const pull = Math.max(-GEO.PM, Math.min(GEO.PM, P.pull)), x = GEO.cx + GEO.R * 0.72, { cy, PM } = GEO, s = pull >= 0 ? 1 : -1, bar = (a, b, w, c) => { g.fillStyle = c; g.fillRect(x - w / 2, Math.min(cy + s * a, cy + s * b), w, Math.abs(b - a)); };
+  g.save(); bar(0, PM, 14, 'rgba(14,8,24,.8)'); bar(3, PM * .58 - 1, 8, '#7a6420'); bar(PM * .58 + 1, PM - 3, 8, '#7c2e26');
+  const p = Math.abs(pull); bar(3, Math.min(p, PM * .58 - 1), 8, '#ffd84a'); if (p > PM * .58) bar(PM * .58 + 1, Math.min(p, PM - 3), 8, '#ff6a50');
+  g.fillStyle = '#fff'; g.fillRect(x - 11, cy + s * p - 2, 22, 4); g.restore();
 }
 
 function drawDrop(n, b, now) {
@@ -564,20 +460,20 @@ function drawDrop(n, b, now) {
   if (n.state || G.coach) return;
   const tr = trOf(n), fall = 3.2;
   if (b < tr - fall) return;
-  const sy = cy + S.d, ty = sy - R * 0.42, w = R * 0.16, f = Math.min(1, (b - (tr - fall)) / fall), y = -R * 0.5 + (ty + R * 0.5) * f * f;
-  drawWater(cx, y, w * (1 + Math.sin(now / 90) * 0.04));
+  const sx = cx + B.x, sy = cy + B.y, ty = sy - R * 0.42, w = R * 0.16, f = Math.min(1, (b - (tr - fall)) / fall), y = -R * 0.5 + (ty + R * 0.5) * f * f;
+  drawWater(cx + B.x * f, y, w * (1 + Math.sin(now / 90) * 0.04));
   drawCharge(now);
   const r = tr - b, now0 = Math.abs(r) <= .18, pu = .5 + .5 * Math.sin(now / 110);
   const msg = now0 ? '3' : r > 1 && r <= 2.2 ? '1' : r > .18 && r <= 1 ? '2' : '';
   if (msg) { g.save(); g.textAlign = 'center'; g.font = `700 ${Math.round(Math.min(now0 ? 84 : 64, W / (now0 ? 6 : 8)) / 12) * 12}px Galmuri11, sans-serif`;
     g.lineWidth = 7; g.strokeStyle = 'rgba(20,10,40,.85)'; g.strokeText(msg, cx, H * 0.24);
     g.fillStyle = now0 ? '#ffffff' : S.charged ? '#ffd23f' : `rgba(255,${200 + 55 * pu | 0},${120 + 100 * pu | 0},1)`; g.fillText(msg, cx, H * 0.24); g.restore(); }
-  if (r > -.1 && r < 2.2) { const rr = R * 0.3 + Math.max(0, r) * R * 0.34; g.save(); g.strokeStyle = now0 ? '#ffffff' : 'rgba(255,210,63,.9)'; g.lineWidth = now0 ? 6 : 3; g.beginPath(); g.arc(cx, sy, rr, 0, Math.PI * 2); g.stroke(); g.restore(); }
-  if (!S.held && r < 2.4) bubble(cx, cy + R * 1.05, '잡고 위아래로 흔들기');
-  else if (S.held && !S.charged && (S.charge || 0) < .2) bubble(cx, cy + R * 1.05, '위아래로 흔들기');
+  if (r > -.1 && r < 2.2) { const rr = R * 0.3 + Math.max(0, r) * R * 0.34; g.save(); g.strokeStyle = now0 ? '#ffffff' : 'rgba(255,210,63,.9)'; g.lineWidth = now0 ? 6 : 3; g.beginPath(); g.arc(sx, sy, rr, 0, Math.PI * 2); g.stroke(); g.restore(); }
+  if (!S.held && r < 2.4) bubble(cx, cy + R * 1.5, '잡고 마음껏 흔들기');
+  else if (S.held && !S.charged && (S.charge || 0) < .2) bubble(cx, cy + R * 1.5, '더 흔들기');
 }
 function drawCharge(now) { // 전작 게이지: 거미 둘레 노란 고리가 흔든 만큼 참, 가득 차면 노란 빛이 두근
-  const { cx, cy, R } = GEO, x = cx, y = cy + S.d, rr = R * 0.3, c = S.charged ? 1 : (S.charge || 0);
+  const { cx, cy, R } = GEO, x = cx + B.x, y = cy + B.y, rr = R * 0.3, c = S.charged ? 1 : (S.charge || 0);
   if (!S.held || c <= 0) return;
   g.save(); g.lineCap = 'round'; g.strokeStyle = 'rgba(255,210,63,.25)'; g.lineWidth = 7; g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.stroke();
   g.strokeStyle = '#ffd23f'; g.beginPath(); g.arc(x, y, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * c); g.stroke();
@@ -618,32 +514,31 @@ function waterStep(b, now) {
   }
   W2.mass = mass; W2.wet += ((W2.beads.length ? Math.min(1, 0.35 + mass * 0.12) : 0) - W2.wet) * 0.05;
 }
-function beadXY(d) { const x = GEO.cx + d.u * (GEO.cx - GEO.xL); return [x, stringY(x)]; }
+function beadXY(d) { return d.u < 0 ? strPt(0, 1 + d.u) : strPt(1, 1 - d.u); } // 줄에 붙어 같이 흔들림
 function flingBead(d, vd, spray) {
   const [x, y] = beadXY(d), n = spray ? 2 : 4 + Math.round(d.r / GEO.R * 60);
-  for (let k = 0; k < n; k++) PT.push({ x, y: y + d.r, vx: (Math.random() - .5) * 5 + d.u * 3, vy: vd * 0.9 + (Math.random() - .5) * 4, life: 1, kind: 'drop' });
+  for (let k = 0; k < n; k++) PT.push({ x, y: y + d.r, vx: (Math.random() - .5) * 5 + B.vx / 90, vy: B.vy / 90 + (Math.random() - .5) * 4, life: 1, kind: 'drop' });
   AU.ctx && AU.noise2(AU.now(), spray ? 0.04 : 0.08, 0.05, 3000);
 }
-function waterBurst(n) { // 제대로 털었을 때: 줄이 탁 튕기며 모인 물이 파바박 사방으로
-  const W2 = WATER, now = performance.now(), cx = GEO.cx, cy = GEO.cy + S.d;
-  let vol = 0;
-  for (const d of W2.beads) { vol += d.r; const [x, y] = beadXY(d), m = 8 + Math.round(d.r / GEO.R * 160);
-    for (let k = 0; k < m; k++) { const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.6, v = 7 + Math.random() * 13; PT.push({ x, y: y + d.r, vx: Math.cos(a) * v + d.u * 6, vy: Math.sin(a) * v, life: 1.3 + Math.random() * .5, kind: 'splash', s: 2 + Math.floor(Math.random() * 3) }); } }
+function waterBurst(n, ux = 0, uy = -1) { // 제대로 털었을 때: 줄이 탁 튕기며 모인 물이 던진 쪽으로 파바박
+  const W2 = WATER, now = performance.now(), cx = GEO.cx + B.x, cy = GEO.cy + B.y, th = Math.atan2(uy, ux);
+  for (const d of W2.beads) { const [x, y] = beadXY(d), m = 8 + Math.round(d.r / GEO.R * 160);
+    for (let k = 0; k < m; k++) { const a = th + (Math.random() - .5) * Math.PI * 1.3, v = 7 + Math.random() * 13; PT.push({ x, y: y + d.r, vx: Math.cos(a) * v + d.u * 4, vy: Math.sin(a) * v, life: 1.3 + Math.random() * .5, kind: 'splash', s: 2 + Math.floor(Math.random() * 3) }); } }
   for (let k = 0; k < 70; k++) { const a = Math.random() * Math.PI * 2, v = 8 + Math.random() * 16; PT.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, life: 1.4 + Math.random() * .6, kind: 'splash', s: 2 + Math.floor(Math.random() * 4) }); }
   // 큰 물덩이 몇 개는 포물선으로 멀리
-  for (let k = 0; k < 8; k++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = 12 + Math.random() * 8; PT.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 2, kind: 'blob', r: GEO.R * (0.04 + Math.random() * 0.04) }); }
-  W2.beads.length = 0; W2.flash = now; W2.ring = now; SHAKE = 18; W2.wet = 0; ZOOM = 0.07;
+  for (let k = 0; k < 8; k++) { const a = th + (Math.random() - .5) * 1.4, v = 16 + Math.random() * 8; PT.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 2, kind: 'blob', r: GEO.R * (0.04 + Math.random() * 0.04) }); }
+  W2.beads.length = 0; W2.flash = now; W2.ring = now; SHAKE = 14; W2.wet = 0; ZOOM = 0.1; PHY.stop = .09;
   AU.splash(); AU.splash(); AU.bump(); AU.pluck(79, AU.now(), 0.35, AU.sfx, 0.9); AU.pluck(86, AU.now() + 0.03, 0.25, AU.sfx, 0.9);
   if (navigator.vibrate) try { navigator.vibrate([20, 30, 40]); } catch (e) {}
   IMP.push({ x: cx, y: cy, t: now, big: true, word: '탈탈!', col: '#bfe4ff' });
-  S.wob = now; n.splashed = 1;
+  n.splashed = 1;
 }
 function drawBeads(now) {
   for (const d of WATER.beads) {
-    const x0 = GEO.cx + d.u * (GEO.cx - GEO.xL);
-    if (d.fall > 0) { const y = stringY(x0) - d.fall * GEO.R * 2.2; pxLine(x0, y - GEO.R * 0.12, x0, y, 1, 'rgba(200,228,250,.85)'); continue; }
-    const y = stringY(x0), st = 1 + Math.sin(now / 60 + d.u * 9) * 0.25 * d.wob; // 흔들릴 때 출렁
-    drawWater(x0, y + d.r * 1.15 * st, d.r * (2 - st) * 0.9 + d.r * 0.1);
+    const [x0, y0] = beadXY(d);
+    if (d.fall > 0) { const y = y0 - d.fall * GEO.R * 2.2; pxLine(x0, y - GEO.R * 0.12, x0, y, 1, 'rgba(200,228,250,.85)'); continue; }
+    const st = 1 + Math.sin(now / 60 + d.u * 9) * 0.25 * d.wob; // 흔들릴 때 출렁
+    drawWater(x0, y0 + d.r * 1.15 * st, d.r * (2 - st) * 0.9 + d.r * 0.1);
   }
 }
 function drawRain(b, now) { // 진짜로 내리는 비(옅게). 물방울이 다가오면 더 세짐
@@ -688,10 +583,10 @@ function drawCoach(now) {
   const { cx, cy, R } = GEO;
   g.save(); g.fillStyle = 'rgba(20,16,28,.35)'; g.fillRect(0, 0, W, H); g.restore();
   const step = !S.held ? 0 : !S.charged ? 1 : 2;
-  const t = ['① 줄을 꾹 잡아요', '② 잡은 채로 위아래로 흔들흔들', '③ 가득! 이제 손을 떼요'][step];
+  const t = ['① 줄을 꾹 잡아요', '② 잡은 채로 마음껏 흔들흔들', '③ 가득! 이제 손을 떼요'][step];
   if (S.held) drawCharge(now);
-  bubble(cx, cy - R * 0.9, t);
-  bubble(cx, cy + R * 1.0, '젖은 줄은 무거워서 안 울려요');
+  bubble(cx, cy - R * 1.35, t);
+  if (step === 0) bubble(cx, cy + R * 1.35, '젖은 줄은 무거워서 안 울려요');
   // 손가락 그림 대신 화살표: 잡기 = 동그라미, 흔들기 = 위아래 화살표
   g.save(); g.strokeStyle = 'rgba(255,250,236,.9)'; g.lineWidth = 3;
   if (step === 0) { const r = R * 0.18 + Math.sin(now / 200) * 4; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); }
@@ -700,9 +595,10 @@ function drawCoach(now) {
 }
 function coachRelease() {
   const c = G.coach;
-  if (!S.charged) { S.mode = 'rest'; S.charge = 0; pop('동그라미를 채워요', '#3d7fb8'); return; }
+  if (!S.charged) { S.charge = 0; pop('동그라미를 채워요', '#9fd8ff'); return; }
   S.charged = false; S.charge = 0;
-  G.coach = null; holdOff(); waterBurst(c.n); judge(c.n, true, 0); S.mode = 'fly'; S.fly = { b0: beatNow(), dir: 1, from: S.d, to: -GEO.As * 1.35, s: 2.6 }; S.pose = 'swing'; S.rebase = true;
+  let px = B.tx, py = B.ty; if (Math.hypot(px, py) < GEO.R * .12) { px = P.vX; py = P.vY; } const l = Math.hypot(px, py) || 1, ux = -px / l, uy = l === 1 ? -1 : -py / l;
+  G.coach = null; holdOff(); waterBurst(c.n, ux, uy); judge(c.n, true, 0); launch(ux, uy, GEO.R * 1.45); superFx(ux, uy); S.pose = 'swing'; S.swT = performance.now();
 }
 function drawWater(x, y, r) {
   g.save(); g.translate(x, y);
@@ -713,101 +609,42 @@ function drawWater(x, y, r) {
 }
 function drawDrip(n, b) {
   const { cx, R } = GEO, x = cx + R * 0.42, tr = trOf(n);
-  if (n.state) { if (n.doneB === undefined) { n.doneB = b; for (let k = 0; k < 5; k++) PT.push({ x, y: stringY(x), vx: (Math.random() - .5) * 4, vy: -Math.random() * 4 - (n.state === 1 ? 2 : 0), life: 0.7, kind: 'drop' }); } return; }
+  if (n.state) { if (n.doneB === undefined) { n.doneB = b; plinkStr(1, .7, 0, 500); for (let k = 0; k < 5; k++) PT.push({ x, y: stringY(x), vx: (Math.random() - .5) * 4, vy: -Math.random() * 4 - (n.state === 1 ? 2 : 0), life: 0.7, kind: 'drop' }); } return; }
   if (b < tr - 1.6 || b > tr + 0.4) return;
   const f = Math.min(1, (b - (tr - 1.6)) / 1.6), y = -20 + (stringY(x) - 8 + 20) * f * f;
   drawWater(x, y, R * 0.07);
 }
-function drawRescue(n, b, now) { return drawFall(n, b, now); }
-// 떨어지는(아래 방향이면 솟아오르는) 장애물: 거미가 튀어 올라 들이받으면 포물선을 그리며 튕겨 나가 떨어짐
-function drawFallTri(n, b, now) { // 세 갈래: 물건이 자기 방향에서 곧게 다가와 가운데 옆 과녁에서 만남
-  const { cx, cy, R } = GEO, tr = trOf(n), heavy = n.str === 's', u = TAX[n.ax || 0], item = n.item;
-  const w = R * (heavy ? 0.4 : 0.34), D = ampOf(n.str) + R * 0.12, tx = cx + u.x * D, ty = cy + u.y * D;
-  const far = Math.max(W, H) * 0.75, isNext = n === G.nextFall;
-  if (n.state === 1) {
-    if (n.hitB === undefined) n.hitB = b + 0.09;
-    if (b < n.hitB) { drawImg(item, tx, ty, w); return; }
-    if (!n.counted) { n.counted = 1; n.hs = now + (heavy ? 110 : 60); SHAKE = heavy ? 16 : 8; AU.bump(); if (heavy) AU.kick(AU.now(), 0.7); S.wob = 0; G.got.push(item);
-      IMP.push({ x: tx, y: ty, t: now, big: heavy });
-      for (let k = 0; k < 14; k++) { const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 6; PT.push({ x: tx, y: ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: .9, kind: 'dust' }); } }
-    if (now < n.hs) { drawImg(item, tx, ty, w * 1.25); return; }
-    const f = b - n.hitB - 70 / 1000 / G.spb; if (f > 1.3) return;
-    drawImg(item, tx + u.x * f * R * 3.6, ty + u.y * f * R * 3.6 - f * R * 1.2 + f * f * R * 4.2, w * (1.12 - f * .35), f * 14, f > .5 ? Math.max(0, (1.3 - f) / .8) * .8 : 1);
-    return;
-  }
-  const fall = Math.max(2, 1.5 / G.spb);
-  if (n.state === 2) { const f = b - (n.missB ?? (n.missB = b)); if (f > 0.9) return;
-    drawImg(item, tx - u.x * f * R * 2, ty - u.y * f * R * 2 + f * f * R * 3, w, f * 3, (1 - f / 0.9) * .7); return; }
-  if (b < tr - fall) return;
-  const f0 = Math.min(1, (b - (tr - fall)) / fall), k = 1 - f0, x = tx + u.x * far * k, y = ty + u.y * far * k + k * k * R * 2.2; // 던져진 듯 포물선(중력): 아래서 오면 느려지며 올라오고 위에선 빨라지며 떨어짐
-  const left = tr - b, r = w * 0.55 + Math.max(0, left) * R * 0.16;
-  if (isNext && b > n.b - fall * 0.8) { g.save(); g.strokeStyle = 'rgba(255,250,236,.9)'; g.lineWidth = 3; g.setLineDash([8, 6]);
-    g.beginPath(); g.arc(tx, ty, r, 0, Math.PI * 2); g.stroke(); const near = Math.max(0, 1 - Math.abs(left) * 2.5);
-    g.setLineDash([]); g.lineWidth = 2 + near * 3; g.strokeStyle = `rgba(255,214,120,${0.35 + near * 0.65})`; g.beginPath(); g.arc(tx, ty, w * 0.55, 0, Math.PI * 2); g.stroke(); g.restore(); }
-  drawImg(item, x, y, isNext ? w : w * .78, heavy ? 0 : Math.sin(now / 220 + n.b) * 0.45, isNext ? 1 : .45);
+// 아직 안 부딪힌 물건이 박자 b에 있어야 할 자리와 속도. 손 뗀 뒤 거미가 닿기까지 걸리는 0.08초를 더해 만날 자리에 옴
+const REACH = .08;
+function itemPos(n, b) {
+  const { cx, cy, R } = GEO, heavy = n.str === 's', T = Math.max(2 * G.spb, 1.5), f = 1 - ((n.b - b) * G.spb + REACH) / T, ph = b * G.spb;
+  const sway = heavy || TRI ? 0 : Math.sin(ph * 3.3 + n.b) * R * 0.1 * Math.max(0, 1 - f * .7), rot = heavy ? 0 : Math.sin(ph * 4.5 + n.b) * 0.45, D = ampOf(n.str) + R * 0.12;
+  if (TRI) { const u = TAX[n.ax || 0], far = Math.max(W, H) * 0.75, k = 1 - f; return { x: cx + u.x * (D + far * k), y: cy + u.y * (D + far * k) + k * Math.abs(k) * R * 2.2, rot, f }; } // 던져진 듯 포물선
+  const dir = n.dir || 1, ty = cy - dir * D;
+  if (ROT) return { x: cx + R * 1.7 * (heavy ? 1.15 : 1) * (1 - f * f), y: (dir > 0 ? -R * .5 : H + R * .5) * (1 - f) + ty * f, rot: rot + Math.PI / 2, f }; // 옆줄: 옆으로 오면서 위에서 아래로 떨어짐
+  if (dir > 0) return { x: cx + sway, y: -R * .5 + (ty + R * .5) * (heavy ? .35 * f + .65 * f * f : f), rot, f }; // 무거운 건 점점 빨라짐
+  return { x: cx + sway, y: H + R * .5 + (ty - H - R * .5) * (1.5 * f - .5 * f * f), rot, f }; // 아래에서 던져 올린 건 점점 느려짐
 }
+function itemOf(n) { return n.item || (n.item = n.kind === 'any' ? G.st.leaf.any : G.st.leaf[n.str === 's' ? 's' : 'w']); }
+function itemW(n) { return GEO.R * (n.str === 's' ? 0.44 : 0.38); }
+function itemAt(n, b) {
+  const e = .01, p = itemPos(n, b), a = itemPos(n, b - e), c = itemPos(n, b + e), k = 1 / (2 * e * G.spb);
+  return { x: p.x, y: p.y, rot: p.rot, vx: (c.x - a.x) * k, vy: (c.y - a.y) * k, w: itemW(n), item: itemOf(n) };
+}
+const colOf = n => n.str === 's' ? '#ff6a50' : '#ffd84a'; // 빨강 = 힘껏, 노랑 = 살살
 function drawFall(n, b, now) {
-  if (TRI) return drawFallTri(n, b, now);
-  const { cx, cy, R } = GEO, lf = G.st.leaf, tr = trOf(n);
-  const any = n.kind === 'any', res = n.kind === 'rescue';
-  const dir = any ? 1 : (n.dir || 1), heavy = n.str === 's';
-  const item = n.item || (n.item = any ? lf.any : hash(n.b * 1.7) < .5 ? lf.s : lf.w);
-  const light = !heavy; // 무게: 가벼운 건(잎·클립) 팔랑팔랑 / 무거운 건(열쇠·병뚜껑) 흔들림 없이 뚝
-  const ty = any ? cy - GEO.Aw - R * 0.1 : cy - dir * (ampOf(n.str) + R * 0.12);
-  const w = res ? R * (heavy ? 0.4 : 0.34) : any ? R * 0.5 : R * (heavy ? 0.4 : 0.34);
-  const side = hash(n.b) < .5 ? -1 : 1, RU = ROT ? Math.PI / 2 : 0; // RU: 옆줄에서도 물건이 화면에 똑바로 서 보이게
-  const GA = R * 1.7; // 옆줄: 위쪽 높이에서 던져져 중력대로 떨어지며 들어옴(돌린 판 x 오프셋)
-  if (n.state === 1) {
-    const kd = any ? (n.kdir || 1) : dir;
-    // 거미가 꼭대기에 닿는 순간(n.hitB)까지는 만날 자리에서 기다림
-    if (n.hitB === undefined) n.hitB = b + 0.09; // 놓은 뒤 거미(전작 곡선)가 목표에 닿을 때
-    if (b < n.hitB) { drawImg(item, cx, ty, w, RU); return; }
-    if (!n.counted) { n.counted = 1; n.hs = now + (heavy ? 110 : 60); SHAKE = heavy ? 16 : 8; AU.bump(); if (heavy) AU.kick(AU.now(), 0.7); S.wob = 0;
-      if (res) G.rescued.push(item);
-      if (n.kind !== 'any') G.got.push(item);
-      IMP.push({ x: cx, y: ty + kd * w * .25, t: now, big: heavy });
-      for (let k = 0; k < 14; k++) { const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 6; PT.push({ x: cx, y: ty + kd * w * .25, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: .9, kind: 'dust' }); } }
-    // 맞은 직후 아주 잠깐 멈칫(납작) → 밀쳐 낸 쪽으로 확 솟았다가 포물선으로 화면 아래까지 떨어짐
-    if (now < n.hs) { drawImg(item, cx, ty - kd * R * 0.04, w * 1.25, RU); return; }
-    const f = b - n.hitB - 70 / 1000 / G.spb;
-    if (f > 1.3) return; // 쳐낸 건 빨리 퇴장(다음 물건을 가리지 않게)
-    // 옆줄(ROT): 돌린 판의 x = 화면 위아래(+x가 화면 위). 옆으로 날아가며 중력대로 화면 아래로 떨어짐
-    const x = ROT ? cx + f * R * 1.8 - f * f * R * 4.5 : cx + side * f * W * 0.3, y = ROT ? ty - kd * f * R * 3.6 : ty - kd * f * R * 3.6 + f * f * R * 4.2;
-    drawImg(item, x, y, w * (f < .12 ? 1.25 - f : 1.12 - f * .35), side * f * 18 + RU, f > .5 ? Math.max(0, (1.3 - f) / .8) * .8 : 1);
-    return;
-  }
-  const fall = Math.max(2, 1.5 / G.spb), sy = dir > 0 ? -R * 0.5 : H + R * 0.5; // 속도는 늘 같게(약 1.5초)
-  if (n.state === 2) {
-    // 못 쳐냈으면 줄을 지나쳐 그대로 떨어짐(아래에서 온 건 도로 떨어짐)
-    const f = (b - (n.missB ?? (n.missB = b)));
-    if (f > 0.9) return;
-    const y0 = sy + (ty - sy) * Math.min(1, (n.missB - (tr - fall)) / fall);
-    if (ROT) drawImg(item, cx - f * f * R * 5, y0 + dir * f * R * 2, w, f * 3 + RU, (1 - f / 0.9) * .7);
-    else { const y = dir > 0 ? y0 + f * R * 1.6 + f * f * R * 3 : y0 + f * f * R * 3.2;
-    drawImg(item, cx + f * R * 0.3, y, w, f * 3, (1 - f / 0.9) * .7); }
-    if (res && f < 0.8) G.babies.forEach(bb => bb.hurt = now);
-    return;
-  }
-  if (b < tr - fall) return;
-  const f0 = Math.min(1, (b - (tr - fall)) / fall); // 놓을 때(tr) 딱 과녁에 들어와서 기다림
-  const f = heavy && !ROT ? Math.pow(f0, 1.6) : f0; // 무거운 건 점점 빨라지며 뚝
-  const y = sy + (ty - sy) * f;
-  const gx = ROT ? GA * (heavy ? 1.15 : 1) * (1 - f0 * f0) : 0; // 옆줄: 옆으로 오면서 위에서 아래로 떨어짐(점점 빨리)
-  // 만날 자리에 닫히는 점선 고리: 고리가 잎 크기로 작아질 때 놓기
-  const left = tr - b, r = w * 0.55 + Math.max(0, left) * R * 0.16;
-  const isNext = n === G.nextFall;
-  if (isNext && b > n.b - fall * 0.8) { g.save(); g.strokeStyle = 'rgba(255,250,236,.9)'; g.lineWidth = 3; g.setLineDash([8, 6]);
-    g.beginPath(); g.arc(cx, ty, r, 0, Math.PI * 2); g.stroke();
-    // 안쪽 과녁(물건 크기): 바깥 고리가 여기 딱 겹칠 때 놓기
-    const near = Math.max(0, 1 - Math.abs(left) * 2.5);
-    g.setLineDash([]); g.lineWidth = 2 + near * 3; g.strokeStyle = `rgba(255,214,120,${0.35 + near * 0.65})`;
-    g.beginPath(); g.arc(cx, ty, w * 0.55, 0, Math.PI * 2); g.stroke(); g.restore(); }
-  if (heavy && isNext) { // 무거움 표시: 무게 선
-    for (const k of [-1, 0, 1]) ROT ? pxLine(cx + gx + w * 0.62, y + k * w * 0.22, cx + gx + w * (0.62 + 0.3 * f0), y + k * w * 0.22, 1, 'rgba(246,238,219,.55)')
-      : pxLine(cx + k * w * 0.22, y - w * 0.62 - dir * 0, cx + k * w * 0.22, y - w * (0.62 + 0.3 * f0) , 1, 'rgba(246,238,219,.55)');
-  }
-  drawImg(item, cx + gx + (light ? Math.sin(now / 300 + n.b) * R * 0.09 : 0), y, isNext ? w : w * .78, (light ? Math.sin(now / 220 + n.b) * 0.45 : 0) + RU, isNext ? 1 : .45);
+  if (n.state) return; // 부딪힌 뒤는 drawBodies
+  const { cx, cy, R } = GEO, p = itemPos(n, b), w = itemW(n), isNext = n === G.nextFall, heavy = n.str === 's';
+  if (p.f < 0) return;
+  if (!isNext) { drawImg(itemOf(n), p.x, p.y, w * .8, p.rot, .42); return; }
+  const D = ampOf(n.str) + R * 0.12, u = TRI ? TAX[n.ax || 0] : { x: 0, y: -(n.dir || 1) }, tx = cx + u.x * D, ty = cy + u.y * D, left = trOf(n) - b, near = Math.max(0, 1 - Math.abs(left) * 2.5), col = colOf(n);
+  // 과녁: 줄어드는 고리가 안쪽 고리에 겹칠 때 놓기
+  g.save(); g.strokeStyle = col; g.globalAlpha = .55 + near * .45; g.lineWidth = 3 + near * 3; g.beginPath(); g.arc(tx, ty, w * 0.62, 0, Math.PI * 2); g.stroke();
+  if (left > -.2) { g.globalAlpha = .9; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.arc(tx, ty, w * 0.62 + Math.max(0, left) * R * 0.2, 0, Math.PI * 2); g.stroke(); } g.restore();
+  glow(p.x, p.y, w * (heavy ? 1.15 : 1.05), col, .8);
+  drawImg(itemOf(n), p.x, p.y, w, p.rot, 1);
 }
+function drawBodies(now) { for (const b of PHY.bodies) { if (b.t > 90) continue; if (!b.hit) glow(b.x, b.y, b.w * 1.05, colOf(b.n), .7); drawImg(b.item, b.x, b.y, b.w * (b.hit && b.t < .12 ? 1.15 : 1), b.rot, 1); } }
 function drawBabies(b, now) {
   if (!G.babies.length) return;
   for (const bb of G.babies) {
@@ -824,7 +661,7 @@ function drawImpacts(now) { // 들이받은 자리: 번쩍 + 퍼지는 고리 + 
     const p = IMP[i], k = (now - p.t) / 320; if (k > 1) { IMP.splice(i, 1); continue; }
     const R = GEO.R * (p.big ? 0.62 : 0.5), e = 1 - (1 - k) * (1 - k);
     g.save(); g.translate(p.x, p.y);
-    if (k < 0.22) { g.fillStyle = `rgba(255,252,238,${0.9 - k * 3})`; g.beginPath(); g.arc(0, 0, R * (0.35 + k), 0, Math.PI * 2); g.fill(); }
+    if (k < 0.22) { g.fillStyle = `rgba(255,252,238,${0.7 - k * 3})`; g.beginPath(); g.arc(0, 0, R * (0.35 + k), 0, Math.PI * 2); g.fill(); }
     g.strokeStyle = `rgba(255,248,226,${1 - k})`; g.lineWidth = Math.max(2, 6 * (1 - k));
     g.beginPath(); g.arc(0, 0, R * (0.3 + e * 0.9), 0, Math.PI * 2); g.stroke();
     g.lineWidth = Math.max(2, 5 * (1 - k)); g.beginPath();
@@ -832,7 +669,7 @@ function drawImpacts(now) { // 들이받은 자리: 번쩍 + 퍼지는 고리 + 
     g.stroke();
     const s = 1 + Math.max(0, 0.4 - k * 2);
     g.globalAlpha = 1 - k * k; g.font = `700 ${Math.round(Math.max(24, GEO.R * 0.2) / 12) * 12}px Galmuri11, sans-serif`; g.textAlign = 'center';
-    g.translate(R * 0.75, -R * 0.55 - e * 14); g.scale(s, s); g.lineWidth = 6; g.strokeStyle = '#2b2520'; g.strokeText(p.word || '콩!', 0, 0); g.fillStyle = p.col || '#fff6dc'; g.fillText(p.word || '콩!', 0, 0);
+    g.translate(R * 0.75, -R * 0.55 - e * 14); g.scale(s, s); g.lineWidth = 6; g.strokeStyle = '#2b2520'; g.strokeText(p.word ?? '콩!', 0, 0); g.fillStyle = p.col || '#fff6dc'; g.fillText(p.word ?? '콩!', 0, 0);
     g.restore();
   }
 }
@@ -840,7 +677,7 @@ function drawParticles() {
   for (let i = PT.length - 1; i >= 0; i--) {
     const p = PT[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life -= 0.025;
     if (p.life <= 0) { PT.splice(i, 1); continue; }
-    if (p.kind === 'dust') { p.vy -= 0.3; p.vx *= 0.93; g.globalAlpha = Math.max(0, p.life); pxDot(p.x, p.y, 2, '#f3ead7'); g.globalAlpha = 1; }
+    if (p.kind === 'dust') { p.vy -= 0.3; p.vx *= 0.93; g.globalAlpha = Math.max(0, p.life); pxDot(p.x, p.y, 2, p.col || '#f3ead7'); g.globalAlpha = 1; }
     else if (p.kind === 'splash') { p.vx *= 0.985; pxDot(p.x, p.y, p.s, `rgba(${180 + p.s * 10},225,250,${Math.min(1, p.life)})`); }
     else if (p.kind === 'blob') { p.vy -= 0.05; g.globalAlpha = Math.min(1, p.life); drawWater(p.x, p.y, p.r); g.globalAlpha = 1; if (p.y > H) p.life = 0; }
     else pxDot(p.x, p.y, 3, `rgba(159,208,236,${p.life})`);
@@ -853,8 +690,8 @@ function drawPops() {
     const s = 1 + Math.max(0, 0.25 - p.a * 0.03);
     g.save(); g.translate(GEO.cx, Math.max(70, y) - (k === POPS.length - 1 ? 0 : 30) - life * 10); g.scale(s, s);
     g.globalAlpha = 1 - life * life; g.font = `700 ${Math.max(24, Math.round(Math.min(48, GEO.R * 0.24) / 12) * 12)}px Galmuri11, sans-serif`; g.textAlign = 'center';
-    g.lineWidth = 6; g.strokeStyle = '#f6eedb'; g.strokeText(p.t, 0, 0); g.fillStyle = p.c; g.fillText(p.t, 0, 0);
-    if (p.sub) { g.font = '700 12px Galmuri11, sans-serif'; g.lineWidth = 4; g.strokeText(p.sub, 0, 20); g.fillStyle = p.sub === '빠름' ? '#3d7fb8' : '#c96a2b'; g.fillText(p.sub, 0, 20); }
+    g.lineWidth = 8; g.lineJoin = 'round'; g.strokeStyle = '#140a1e'; g.strokeText(p.t, 0, 0); g.fillStyle = p.c; g.fillText(p.t, 0, 0);
+    if (p.sub) { g.font = '700 14px Galmuri14, Galmuri11, sans-serif'; g.lineWidth = 5; g.strokeText(p.sub, 0, 22); g.fillStyle = '#fff6e4'; g.fillText(p.sub, 0, 22); }
     g.restore();
   });
 }
@@ -875,7 +712,7 @@ function drawCount(b) {
   const n = Math.ceil(-b);
   if (n > 4) return;
   g.save(); g.font = `700 ${Math.round(GEO.R * 0.5 / 12) * 12}px Galmuri11, sans-serif`; g.textAlign = 'center';
-  g.globalAlpha = 0.85; g.lineWidth = 8; g.strokeStyle = '#f6eedb'; g.strokeText(n, GEO.cx, GEO.cy - GEO.R * 1.1); g.fillStyle = '#2b2520'; g.fillText(n, GEO.cx, GEO.cy - GEO.R * 1.1); g.restore();
+  g.globalAlpha = 0.85; g.lineWidth = 8; g.strokeStyle = '#140a1e'; g.strokeText(n, GEO.cx, GEO.cy - GEO.R * 1.1); g.fillStyle = '#fff6e4'; g.fillText(n, GEO.cx, GEO.cy - GEO.R * 1.1); g.restore();
 }
 // 처음 배우는 레벨: 앞 몇 개는 말풍선으로 알려 줌
 function drawHint(b) {

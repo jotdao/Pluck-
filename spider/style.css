@@ -143,15 +143,25 @@ button { font: inherit; color: inherit; }
 .row input[type=range] { flex: 1; accent-color: var(--ink); }
 .row.chk input { width: 22px; height: 22px; accent-color: var(--ink); }
 .note { margin: -8px 0 0; font-size: 16px; opacity: .65; }
-.res-top { display: flex; align-items: center; justify-content: center; gap: 22px; }
-.res-acc { font-size: 84px; font-weight: 700; line-height: 1; } .res-acc small { font-size: 36px; }
-.res-name { text-align: center; font-size: 22px; opacity: .75; }
-.res-row { display: flex; justify-content: center; gap: 22px; font-size: 22px; flex-wrap: wrap; }
-.res-row b { font-size: 28px; }
-.res-items { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; } .res-items img { width: 34px; height: 34px; object-fit: contain; }
-.res-diary { font-size: 22px; text-align: center; color: #6b4f38; border-top: 2px dashed rgba(43, 37, 32, .3); padding-top: 12px; word-break: keep-all; }
-.res-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
-.res-new { text-align: center; font-size: 20px; color: #b0493a; font-weight: 700; }
+/* 결과: 등급과 정확도가 주인공, 그다음 맞힌 비율 막대 하나, 나머지는 작게 */
+#result .card { width: min(92vw, 440px); padding: 24px 28px 24px; gap: 18px; word-break: keep-all; }
+.res-lv { text-align: center; font-size: 16px; opacity: .6; }
+.res-hero { display: flex; align-items: center; justify-content: center; gap: 24px; margin: -2px 0 2px; }
+.res-hero.fail { flex-direction: column; gap: 8px; } .res-hero.fail h2 { font-size: 28px; margin: 0; }
+.res-gr { font-size: 144px; line-height: .86; font-weight: 700; color: var(--ink); text-shadow: 0 6px 0 rgba(43, 37, 32, .18); }
+.res-gr.gP, .res-gr.gS { color: #c8453a; } .res-gr.gA { color: #c07a1c; } .res-gr.gB { color: #3f7f62; }
+.res-acc { position: relative; font-size: 48px; font-weight: 700; line-height: 1; } .res-acc small { font-size: 24px; margin-left: 2px; }
+.res-acc em { position: absolute; left: 0; top: calc(100% + 8px); font-style: normal; font-size: 14px; color: #fff; background: #c8453a; padding: 4px 8px 2px; white-space: nowrap; line-height: 1.2; }
+.res-hero.fail .res-acc { font-size: 72px; }
+.res-bar { display: flex; height: 16px; border: 2px solid var(--ink); background: #d9cdb8; } .res-bar i { min-width: 4px; }
+.res-bar .p { background: #e8b52c; } .res-bar .g { background: #6fb592; } .res-bar .m { background: #b9a898; }
+.res-leg { display: flex; justify-content: space-between; margin-top: 10px; font-size: 15px; } .res-leg span { display: flex; align-items: baseline; gap: 6px; } .res-leg b { font-size: 26px; }
+.res-leg span::before { content: ''; width: 10px; height: 10px; border: 2px solid var(--ink); align-self: center; }
+.res-leg .p::before { background: #e8b52c; } .res-leg .g::before { background: #6fb592; } .res-leg .m::before { background: #b9a898; }
+.res-max { margin-top: 10px; font-size: 14px; opacity: .65; text-align: center; }
+.res-diary { font-size: 16px; line-height: 1.7; text-align: center; color: #6b4f38; } .res-need { text-align: center; font-size: 15px; color: #b0493a; }
+.res-btns { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 2px; } .res-btns > div { display: flex; gap: 12px; }
+.res-btns .main > span { min-width: 150px; }
 #count { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; font-size: 120px; font-weight: 700; z-index: 8; pointer-events: none; text-shadow: 4px 4px 0 var(--cream), -4px 4px 0 var(--cream), 4px -4px 0 var(--cream), -4px -4px 0 var(--cream); }
 #count.on { display: flex; }
 
@@ -172,7 +182,6 @@ button { font: inherit; color: inherit; }
   .info .ibtns .main { font-size: 26px; }
   .ribbon { display: none; }
   .stamp.big { width: 92px; height: 92px; font-size: 58px; line-height: 80px; border-width: 5px; }
-  .res-acc { font-size: 68px; }
   #hud .combo { top: calc(62px + var(--sat)); font-size: 28px; }
   #hud .acc { font-size: 24px; top: calc(18px + var(--sat)); }
 }
@@ -245,3 +254,11 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 #dex .dpic { display: flex; align-items: center; justify-content: center; align-self: stretch; height: 108px; margin: -12px -12px 6px; background: #3a2b4a center 40% / cover; image-rendering: pixelated; border-bottom: 2px solid #2b2520; }
 #dex .dcard .dpic img { width: 72px; height: 72px; }
 #dex .dcard.lock .dpic { background: #d9cdb8; border-bottom-style: dashed; }
+/* 게임 중 글자: 어두운 판 위라 밝은 글자 + 먹 테두리, 필요한 것만 */
+#hud .combo, #hud .acc { color: #fff6e4; text-shadow: 3px 0 0 #140a1e, -3px 0 0 #140a1e, 0 3px 0 #140a1e, 0 -3px 0 #140a1e, 2px 2px 0 #140a1e, -2px 2px 0 #140a1e, 2px -2px 0 #140a1e, -2px -2px 0 #140a1e; }
+#hud .acc { font-size: 20px; opacity: .75; }
+#hud .pz { opacity: .7; }
+#hud .hp { background: #140a1e; box-shadow: 0 0 0 2px rgba(255, 246, 228, .35); height: 10px; }
+#hud .prog { background: rgba(255, 246, 228, .2); } #hud .prog i { background: rgba(255, 246, 228, .75); }
+#hud .prog b { filter: drop-shadow(1px 0 0 #fff2dc) drop-shadow(-1px 0 0 #fff2dc) drop-shadow(0 -1px 0 #fff2dc); }
+#count { color: #fff6e4; text-shadow: 4px 4px 0 #140a1e, -4px 4px 0 #140a1e, 4px -4px 0 #140a1e, -4px -4px 0 #140a1e; }

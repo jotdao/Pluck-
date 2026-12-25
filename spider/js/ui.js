@@ -36,7 +36,6 @@ function holdOn() {
 function holdOff() {
   const dt = AU.now() - (G.hold ?? AU.now());
   G.t0 += dt; SONG.t0 += dt; SONG.hold = false;
-  if (S.fly) S.fly.b0 = G.pb - 9; // 멈추기 전 튀던 동작은 끝난 걸로
   if (AU.music) AU.music.gain.setValueAtTime(0.75, AU.now());
   G.paused = false;
 }
@@ -180,7 +179,7 @@ const UI = {
     paperAll($('.info'));
   },
   begin(L, opt = {}) {
-    show(null); preload([pxName(L.stage.bg) || L.stage.bg, L.stage.anchor, ...Object.values(L.stage.leaf), 'D7_stand', 'D7_swing', 'D7_curl', 'D3_baby1', 'D3_baby3', ...LIGHT, ...HEAVY]).then(() => startLevel(L, opt));
+    show(null); preload([pxName(L.stage.bg).replace('px_', 'pg_'), L.stage.anchor, ...Object.values(L.stage.leaf), 'D7_stand', 'D7_swing', 'D7_curl', 'D3_baby1', 'D3_baby3', ...LIGHT, ...HEAVY]).then(() => startLevel(L, opt));
   },
 
   // ---------- 게임 중 ----------
@@ -214,23 +213,25 @@ const UI = {
       stageDone = last.id === L.id && !wasCleared && cleared(L);
     }
     const next = LEVELS[L.idx + 1], canNext = next && isOpen(next) && !r.fail;
-    const items = [...new Set(r.rescued)];
     const fresh = r.practice ? [] : dex.add(r.got || []);
+    const N = r.perf + r.good + r.miss || 1, seg = (k, n) => n ? `<i class="${k}" style="flex:${n}"></i>` : '', leg = (k, n) => `<span class="${k}"><b>${n}</b>${JN[k]}</span>`;
     $('#result .card').innerHTML = `
-      <div class="res-name">${L.id} · ${L.name}${r.practice ? ' · 연습' : ''}</div>
-      ${r.fail ? '<h2>오늘은 여기까지…</h2>' : ''}
-      <div class="res-top"><div class="res-acc">${r.acc}<small>%</small></div>${r.fail || r.practice ? '' : `<span class="stamp big">${gr}</span>`}</div>
-      ${newBest && !r.fail ? '<div class="res-new">새 기록!</div>' : ''}
-      <div class="res-row"><span>완벽 <b>${r.perf}</b></span><span>좋아 <b>${r.good}</b></span><span>놓침 <b>${r.miss}</b></span><span>최고 연속 <b>${r.maxCombo}</b></span></div>
-      ${items.length ? `<div class="res-name">쳐내서 주운 것</div><div class="res-items">${items.map(i => `<img src="art/${i}.webp" alt="">`).join('')}</div>` : ''}
+      <div class="res-lv">${L.id} ${L.name}${r.practice ? ' (연습)' : ''}</div>
+      <div class="res-hero${r.fail ? ' fail' : ''}">
+        ${r.fail ? '<h2>오늘은 여기까지…</h2>' : `<strong class="res-gr g${gr}">${gr}</strong>`}
+        <div class="res-acc">${r.acc}<small>%</small>${newBest && !r.fail ? '<em>새 기록</em>' : ''}</div>
+      </div>
+      <div class="res-hit">
+        <div class="res-bar">${seg('p', r.perf)}${seg('g', r.good)}${seg('m', r.miss)}</div>
+        <div class="res-leg">${leg('p', r.perf)}${leg('g', r.good)}${leg('m', r.miss)}</div>
+        <div class="res-max">${r.maxCombo >= N ? '한 번도 안 놓쳤어요!' : `가장 길게 이어 친 횟수 ${r.maxCombo}번`}</div>
+      </div>
       ${fresh.length ? `<div class="res-relic">${fresh.map(i => `<span><img src="art/${i}.webp" alt=""><i>NEW</i><b>${RELICS.find(x => x.id === i).nm}</b></span>`).join('')}</div>` : ''}
-      ${stageDone ? `<div class="res-diary">연습 일기: “${L.stage.diary}”</div>` : ''}
-      ${!r.fail && L.st >= 3 && r.acc < 65 && !r.practice ? '<div class="res-name">C(65%) 이상이면 다음 날이 열려요.</div>' : ''}
+      ${stageDone ? `<div class="res-diary">${L.stage.diary}</div>` : ''}
+      ${!r.fail && L.st >= 3 && r.acc < 65 && !r.practice ? '<div class="res-need">C(65%) 이상이면 다음 날이 열려요.</div>' : ''}
       <div class="res-btns">
-        <button class="pb" data-act="retry">다시</button>
-        ${r.fail ? '<button class="pb" data-act="practice">0.75배로 연습</button>' : ''}
-        <button class="pb" data-act="diary">일기장</button>
-        ${canNext ? '<button class="pb main" data-act="next">다음 ▶</button>' : ''}
+        ${canNext ? '<button class="pb main" data-act="next">다음</button>' : `<button class="pb main" data-act="retry">${r.fail ? '다시 하기' : '한 번 더'}</button>`}
+        <div>${canNext ? '<button class="pb small" data-act="retry">한 번 더</button>' : ''}${r.fail ? '<button class="pb small" data-act="practice">느리게 연습</button>' : ''}<button class="pb small" data-act="diary">일기장</button></div>
       </div>`;
     show('result'); paperAll($('#result')); this.last = r;
   },

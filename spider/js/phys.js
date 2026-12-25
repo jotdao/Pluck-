@@ -1,0 +1,233 @@
+// 물리: 거미(공) · 줄(파동) · 거미줄(실 매듭들) · 떨어지고 튕겨 나가는 물건
+// 정해진 동작을 재생하지 않고, 매 순간 힘 → 속도 → 위치를 계산함. 좌표는 놀이판(px), 시간은 초
+'use strict';
+const B = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, free: 1 }; // 거미: 쉬는 자리(cx, cy)에서 떨어진 만큼
+const PHY = { acc: 0, stop: 0, web: [], webT: 0, bodies: [], hitT: 0, trail: [], key: '' };
+const CAM = { x: 0, y: 0, vx: 0, vy: 0 }; // 맞을 때 화면이 맞은 쪽으로 밀렸다 돌아옴
+const STR = []; // 가닥: { ax, ay(묶인 자리), ox, oy(기둥 흔들림), u(휘어짐) … }
+const SN = 21, STEP = 0.002, OMG = 25; // 줄 마디 수, 한 번에 계산하는 시간, 거미가 줄에 매달려 떨리는 빠르기(전작 용수철과 같음)
+const U1 = () => GEO.R / 190; // 화면 크기에 맞춘 단위
+
+function grav() { return ROT ? [-1, 0] : [0, 1]; } // 놀이판을 돌린 장에서도 화면 아래가 아래
+function strEnds() { // 줄이 묶인 자리들
+  const { cx, cy, xL, xR, R } = GEO;
+  if (!TRI) return [[xL, cy], [xR, cy]];
+  const L = Math.min(Math.min(W, H) * 0.46, R * 2.4);
+  return TAX.map(t => { const Lt = TAX === TAX4 ? Math.min(Math.abs(t.x) * W * 0.44 + Math.abs(t.y) * H * 0.37, R * 3.4) : L; return [cx - t.x * Lt, cy - t.y * Lt]; });
+}
+function physReset() {
+  Object.assign(B, { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, free: 1 });
+  PHY.bodies.length = 0; PHY.trail.length = 0; PHY.stop = 0; PHY.acc = 0; PHY.hitT = 0; CAM.x = CAM.y = CAM.vx = CAM.vy = 0;
+  physLayout();
+}
+function physLayout() {
+  STR.length = 0;
+  for (const [x, y] of strEnds()) STR.push({ ax: x, ay: y, ox: 0, oy: 0, ovx: 0, ovy: 0, u: new Float32Array(SN + 2), w: new Float32Array(SN + 2), uv: new Float32Array(SN + 2), wv: new Float32Array(SN + 2) });
+  buildWebs(); PHY.key = [W, H, ROT, TRI, GEO.R].join();
+}
+// 가닥 k의 s 자리(0 = 묶인 곳, 1 = 거미)가 지금 있는 곳
+function strPt(k, s) {
+  const q = STR[k], f = s * (SN + 1), i = Math.min(SN, Math.floor(f)), t = f - i, ax = q.ax + q.ox, ay = q.ay + q.oy;
+  return [ax + (GEO.cx + B.x - ax) * s + q.u[i] * (1 - t) + q.u[i + 1] * t, ay + (GEO.cy + B.y - ay) * s + q.w[i] * (1 - t) + q.w[i + 1] * t];
+}
+// 거미 속도가 툭 바뀌면 줄은 관성 때문에 뒤처짐 → 휘어짐이 줄을 타고 퍼짐
+function kickBall(dx, dy) {
+  B.vx += dx; B.vy += dy;
+  for (const q of STR) { for (let i = 1; i <= SN; i++) { const s = i / (SN + 1); q.uv[i] -= dx * s * .55; q.wv[i] -= dy * s * .55; }
+    const L = Math.hypot(q.ax - GEO.cx, q.ay - GEO.cy), nx = (q.ax - GEO.cx) / L, ny = (q.ay - GEO.cy) / L, p = Math.hypot(dx, dy) * .035; q.ovx -= nx * p; q.ovy -= ny * p; }
+}
+function plinkStr(k, s, dx, dy) { const q = STR[k]; if (!q) return; for (let i = 1; i <= SN; i++) { const d = (i / (SN + 1) - s) / .12, e = Math.exp(-d * d); q.uv[i] += dx * e; q.wv[i] += dy * e; } }
+
+// 놓기: 당긴 만큼 줄에 쌓인 힘으로 반대쪽으로 날아감. (ux, uy) = 날아갈 쪽, amp = 다다를 거리
+function launch(ux, uy, amp) {
+  const p = -(B.x * ux + B.y * uy), a = amp * 1.24, v0 = Math.sqrt(Math.max(0, a * a - p * p)) * OMG;
+  const lim = 1500 * U1(), sp = Math.hypot(B.vx, B.vy), k = sp > lim ? lim / sp : 1, hv = (B.vx * k) * ux + (B.vy * k) * uy;
+  // 손이 움직이던 속도는 옆으로 휘청이는 데 남고, 앞으로는 줄의 힘
+  const sx = B.vx * k - ux * hv, sy = B.vy * k - uy * hv;
+  kickBall(sx * .5 + ux * v0 - B.vx, sy * .5 + uy * v0 - B.vy); B.free = 0;
+}
+function ballStep(b, h) {
+  if (b.held) { const w = 75; b.fx = w * w * (b.tx - b.x) - 1.45 * w * b.vx; b.fy = w * w * (b.ty - b.y) - 1.45 * w * b.vy; }
+  else { const c = b.free < .13 ? 3.4 : 9, wx = TRI ? OMG : OMG * 1.12, gv = grav(), sag = b.sag || 0;
+    b.fx = -wx * wx * (b.x - gv[0] * sag) - c * b.vx; b.fy = -OMG * OMG * (b.y - gv[1] * sag) - c * b.vy; }
+  b.vx += b.fx * h; b.vy += b.fy * h; b.x += b.vx * h; b.y += b.vy * h; b.free += h;
+}
+function strandStep(h) {
+  const c2 = 19 * 19 * (SN + 1) * (SN + 1), lim = GEO.R * .3, g0 = grav(), G0 = 700 * U1();
+  for (const q of STR) {
+    const { u, w, uv, wv } = q;
+    for (let i = 1; i <= SN; i++) {
+      const s = i / (SN + 1), ld = q.load ? q.load[i] || 0 : 0;
+      uv[i] += (c2 * (u[i + 1] - 2 * u[i] + u[i - 1]) - s * B.fx * .55 + g0[0] * G0 * (1 + ld) - 7 * uv[i] + 150 * (uv[i + 1] - 2 * uv[i] + uv[i - 1])) * h;
+      wv[i] += (c2 * (w[i + 1] - 2 * w[i] + w[i - 1]) - s * B.fy * .55 + g0[1] * G0 * (1 + ld) - 7 * wv[i] + 150 * (wv[i + 1] - 2 * wv[i] + wv[i - 1])) * h;
+    }
+    for (let i = 1; i <= SN; i++) { u[i] = Math.max(-lim, Math.min(lim, u[i] + uv[i] * h)); w[i] = Math.max(-lim, Math.min(lim, w[i] + wv[i] * h)); }
+    q.ovx += (-3600 * q.ox - 14 * q.ovx) * h; q.ovy += (-3600 * q.oy - 14 * q.ovy) * h; q.ox += q.ovx * h; q.oy += q.ovy * h; // 기둥
+  }
+}
+
+// ---------- 물건 ----------
+const MASS = { w: .3, one: .45, s: 1.5 }, BALLR = .17; // 거미 무게 = 1
+function addBody(n, it, o) { const b = Object.assign({ n, x: it.x, y: it.y, vx: it.vx, vy: it.vy, w: it.w, rot: it.rot, om: it.om || 0, r: it.w * .46, m: MASS[n.str] || .4, item: it.item, st: 'free', g: 500 * U1(), t: 0 }, o); PHY.bodies.push(b); n.body = b; return b; }
+// 제때 놓았을 때: 거미가 날아갈 길과 물건이 떨어지는 길을 앞질러 계산해 만나는 순간을 찾음. 살짝 어긋나면 물건 속도를 조금만 고쳐 줌(몇 칸 차이로 헛치지 않게)
+function meetBody(b, ux, uy) {
+  const c = { ...B, held: 0 }, rs = BALLR * GEO.R + b.r, P = []; let ix = b.x, iy = b.y, vm = 0;
+  for (let t = 0; t < .2; t += STEP) {
+    ballStep(c, STEP); ix += b.vx * STEP; iy += b.vy * STEP; const vp = c.vx * ux + c.vy * uy; vm = Math.max(vm, vp); P.push([t + STEP, c.x, c.y, vp]);
+    const dx = ix - GEO.cx - c.x, dy = iy - GEO.cy - c.y, d = Math.hypot(dx, dy);
+    if (t > .012 && d < rs && vp > vm * .4 && (dx * ux + dy * uy) / d > .72) return; // 그대로 두어도 잘 만남
+  }
+  const want = (b.x - GEO.cx) * ux + (b.y - GEO.cy) * uy - rs; let best = null, bd = 1e9;
+  for (const q of P) { if (q[0] < .03 || q[3] < vm * .42) continue; const d = Math.abs(q[1] * ux + q[2] * uy - want); if (d < bd) { bd = d; best = q; } }
+  if (!best) best = P[Math.floor(P.length / 2)];
+  const side = Math.max(-.45, Math.min(.45, ((b.x - GEO.cx - best[1]) * -uy + (b.y - GEO.cy - best[2]) * ux) / rs)), k = Math.sqrt(1 - side * side); // 비껴 맞은 만큼은 남겨 비스듬히 날아가게
+  b.vx = (GEO.cx + best[1] + (ux * k - uy * side) * rs * .97 - b.x) / best[0]; b.vy = (GEO.cy + best[2] + (uy * k + ux * side) * rs * .97 - b.y) / best[0]; b.g = 0;
+}
+function bodyStep(h) {
+  const gv = grav(), G2 = 2700 * U1();
+  for (let i = PHY.bodies.length - 1; i >= 0; i--) {
+    const b = PHY.bodies[i], g0 = b.hit ? G2 : b.g; b.t += h;
+    const dr = b.hit ? (b.m < 1 ? .9 : .15) : 0;
+    b.vx += (gv[0] * g0 - b.vx * dr) * h; b.vy += (gv[1] * g0 - b.vy * dr) * h; b.x += b.vx * h; b.y += b.vy * h; b.rot += b.om * h;
+    if (!b.hit) {
+      const dx = b.x - GEO.cx - B.x, dy = b.y - GEO.cy - B.y, d = Math.hypot(dx, dy) || 1, rs = BALLR * GEO.R + b.r;
+      if (d < rs) { const nx = dx / d, ny = dy / d, rel = (B.vx - b.vx) * nx + (B.vy - b.vy) * ny; if (rel > 0) { collide(b, nx, ny, rel); break; } }
+    }
+    if (b.t > 3 || b.x < -W * .5 || b.x > W * 1.5 || b.y < -H * .6 || b.y > H * 1.3) PHY.bodies.splice(i, 1);
+  }
+}
+// 부딪힘: 운동량 보존 + 튕김. 가벼운 건 휙, 무거운 건 묵직하게 날아가고 그만큼 거미도 되밀림
+function collide(b, nx, ny, rel) {
+  const good = b.st === 'meet', e = good ? .85 : .35, J = (1 + e) * rel / (1 + 1 / b.m), tx = -ny, ty = nx, rt = (B.vx - b.vx) * tx + (B.vy - b.vy) * ty, Jt = .22 * rt / (1 + 1 / b.m);
+  b.vx += (J * nx + Jt * tx) / b.m; b.vy += (J * ny + Jt * ty) / b.m; b.om = (rt * .5 / b.r) + (Math.abs(nx) > .05 ? Math.sign(nx) : 1) * (good ? 9 : 4);
+  if (good) { const s = Math.hypot(b.vx, b.vy), u = U1(), k = Math.max(1150 * u, 3700 * u * s / (s + 2600 * u)) / s; b.vx *= k; b.vy *= k; }
+  else if (Math.abs(b.vx) < 120 * U1() && !ROT) b.vx += (nx >= 0 ? 1 : -1) * 160 * U1();
+  kickBall(-(J * nx + Jt * tx), -(J * ny + Jt * ty)); b.hit = true; b.hx = nx; b.hy = ny;
+  onHit(b, good, GEO.cx + B.x + nx * BALLR * GEO.R, GEO.cy + B.y + ny * BALLR * GEO.R, nx, ny);
+}
+
+// ---------- 거미줄: 매듭(점)과 실 ----------
+// 실제 거미줄 사진(2026-12-26, 주인님이 보내 준 8장)에서 뽑은 규칙
+//  1) 테두리 실은 안쪽 실에 끌려 오목하게 휜다  2) 방사실의 가운데는 위로 치우치고, 가운데 둘레는 비어 있다
+//  3) 가로실은 촘촘하고 일정한 간격, 방사실 사이에서 아래로 처진다. 끝에서는 되돌아온다  4) 큰 실은 밝고 굵게, 잔실은 거의 안 보이게
+//  5) 구석에는 솜처럼 엉킨 잔실이 뭉친다  6) 당겨진 실 셋이 만나면 Y자로 갈라져 둥근 구멍이 된다  7) 찢긴 자리와 늘어진 실오라기, 먼지 뭉치
+// 실은 늘어나기만 버티고 밀지는 못함. 줄에 붙은 매듭은 줄과 같이 움직임. l = [매듭, 매듭, 원래 길이, 밝기 단계(0 잔실, 1 가로실, 2 큰 실)]
+function buildWebs() {
+  const web = PHY.web = [], { R, cx, cy } = GEO; let sd = (G.st ? G.st.n : 1) * 7919 + 13;
+  const rnd = () => { sd = (sd * 1103515245 + 12345) & 0x7fffffff; return sd / 0x7fffffff; }, rr = (a, b) => a + (b - a) * rnd();
+  const mk = () => { const w = { N: [], L: [], fuzz: [], dust: [] }; web.push(w); return w; };
+  const node = (w, x, y, pin) => { w.N.push({ x, y, px: x, py: y, pin }); return w.N.length - 1; };
+  const link = (w, a, b, sl, lv) => { const p = w.N[a], q = w.N[b]; w.L.push([a, b, Math.hypot(p.x - q.x, p.y - q.y) * sl, lv]); };
+  const thread = (w, a, b, sl, m, lv) => { // 두 매듭 사이를 m마디로 이은 실. 지나는 매듭 번호를 돌려줌
+    const p = w.N[a], q = w.N[b], L = Math.hypot(p.x - q.x, p.y - q.y) * sl / m, ids = [a];
+    for (let i = 1; i < m; i++) ids.push(node(w, p.x + (q.x - p.x) * i / m, p.y + (q.y - p.y) * i / m)); ids.push(b);
+    for (let i = 0; i < m; i++) w.L.push([ids[i], ids[i + 1], L, lv]); return ids; };
+  const strPin = (w, k, s) => { const [x, y] = strPt(k, s); return node(w, x, y, { k, s }); };
+  const postPin = (w, k, x, y) => node(w, x, y, { p: k, x, y }), fix = (w, x, y) => node(w, x, y, { p: -1, x, y });
+  const gv = grav(), dang = (w, id, len, lv = 1) => { const m = Math.max(3, Math.round(len / (R * .05))); let last = id; const p = w.N[id]; for (let i = 1; i <= m; i++) { const c = node(w, p.x + gv[0] * len * i / m, p.y + gv[1] * len * i / m); w.L.push([last, c, len / m, lv]); last = c; } if (rnd() < .5) w.dust.push(last); };
+  // 둥근 그물: pts = 매달린 자리(둘레 순서). old = 낡은 정도(0 새것 ~ 1 거의 무너짐)
+  const orb = (w, pts, hx, hy, gap, old) => {
+    const hub = node(w, hx, hy), rim = [], sp = [];
+    for (let i = 0; i < pts.length; i++) { const p = w.N[pts[i]], q = w.N[pts[(i + 1) % pts.length]], m = Math.max(2, Math.round(Math.hypot(p.x - q.x, p.y - q.y) / (R * .26))); const ids = thread(w, pts[i], pts[(i + 1) % pts.length], .94, m, 2); ids.pop(); rim.push(...ids); }
+    for (const id of rim) if (w.N[id].pin || rnd() > .12 + old * .2) sp.push(id);
+    const rows = sp.map(id => { const p = w.N[id], D = Math.hypot(p.x - hx, p.y - hy), end = D * rr(.74, .93), ids = []; let last = hub;
+      for (let r = 0, d = gap * 1.9; d < end; r++, d += gap * (1 + r * .035)) { const t = (d + rr(-.13, .13) * gap) / D, c = node(w, hx + (p.x - hx) * t, hy + (p.y - hy) * t); link(w, last, c, .95, r % 3 === 2 && rnd() < .5 ? 2 : 1); ids.push(c); last = c; }
+      link(w, last, id, .9, 1); return ids; });
+    const n = sp.length, tear = Math.floor(rr(0, n)), tw = old > .4 ? 2 : 1;
+    for (let i = 0; i < n; i++) { const a = rows[i], b = rows[(i + 1) % n], torn = (i - tear + n) % n < tw, up = w.N[sp[i]].y < hy;
+      for (let r = 0; r < Math.max(a.length, b.length); r++) {
+        if (r < a.length && r < b.length) { if (rnd() < .03 + old * .22 || (torn && r > 1 && rnd() < .75)) { if (rnd() < .3) dang(w, a[r], gap * rr(1, 3), 0); continue; } link(w, a[r], b[r], rr(1.01, 1.05 + old * .16) + (up ? 0 : .02), 1); }
+        else if ((r === a.length || r === b.length) && r > 0 && rnd() < .8) link(w, (a[r] ?? a[a.length - 1]), (b[r] ?? b[b.length - 1]), 1.03, 1); } } // 끝에서 되돌아옴
+    w.dust.push(hub); return { rows, rim: sp, hub }; };
+  // 구석에 뭉친 솜털 같은 잔실: 기둥과 줄 사이를 마구 가로지름. 매듭 없이 줄 모양만 따라감
+  const fuzz = (w, k, px, py, len, sz, n) => { for (let i = 0; i < n; i++) { const a = Math.pow(rnd(), 1.5), t = Math.min(len * .9, sz * (.04 + a * .8)), s = sz * (.05 + Math.min(1, a * rr(.5, 1.6)) * .95); w.fuzz.push([k, STR[k].ax + px * t, STR[k].ay + py * t, Math.min(.8, s / len), rr(.02, .16), rnd() < .3 ? 1 : 0]); } };
+  STR.forEach((q, k) => {
+    const L = Math.hypot(cx - q.ax, cy - q.ay), dx = (cx - q.ax) / L, dy = (cy - q.ay) / L, S1 = d => Math.min(.82, d / L), lay = Math.abs(dx * gv[1] - dy * gv[0]) > .5;
+    const reach = .94 * (!TRI ? R * 1.6 : TAX === TAX4 ? (Math.abs(dy) > .5 ? Math.min(R * 0.9, W * 0.15) : R * 1.2) : R * 0.8); // 기둥 길이 안쪽에만 매닮
+    for (const side of [-1, 1]) { // 기둥과 줄이 만나는 구석 두 곳. 한쪽은 크고 한쪽은 작게
+      const main = side < 0, px = -dy * side, py = dx * side, sz = R * (TRI ? (main ? .5 : .24) : (main ? .8 : .42)), w = mk();
+      fuzz(w, k, px, py, L, sz * .62, main ? 26 : 12);
+      const m = main ? 5 : 3, th = []; let f = rr(.26, .34);
+      for (let i = 0; i < m; i++) { // 기둥에서 줄로 건너가는 큰 실들
+        const t = Math.min(reach * (.7 + .3 * i / m), sz * f * rr(.85, 1.15)), s = S1(sz * f * rr(1.0, 1.6)); th.push(thread(w, postPin(w, k, q.ax + px * t, q.ay + py * t), strPin(w, k, s), rr(.97, 1.04), 6, i % 2 && i < m - 1 ? 1 : 2)); f += rr(.16, .3); }
+      for (let i = 0; i + 1 < m; i++) for (let r = 1; r < 6; r++) { if (rnd() < .22) continue; const c = Math.max(1, Math.min(5, r + (rnd() < .3 ? (rnd() < .5 ? 1 : -1) : 0))); link(w, th[i][r], th[i + 1][c], rr(.8, 1.0), 1); if (rnd() < .25) link(w, th[i][r], th[i + 1][Math.min(5, c + 1)], rr(.9, 1.05), 0); } // 사이를 당기는 실 → 둥근 구멍
+      if (main) { w.dust.push(th[1][3]); dang(w, th[m - 1][Math.floor(rr(2, 5))], R * rr(.12, .3), 1); if (lay) dang(w, th[m - 2][3], R * rr(.08, .2), 0); }
+    }
+    // 줄 밑에 물결처럼 늘어진 자락 + 끊어진 실오라기
+    const w = mk();
+    if (lay) { let s = TRI ? .5 : rr(.36, .44); for (let i = 0; i < (TRI ? 1 : 3); i++) { const s1 = s + rr(.07, .17); if (s1 > .84) break; const a = strPin(w, k, s), b = strPin(w, k, s1), up = thread(w, a, b, rr(1.06, 1.2), 8, 1), dn = thread(w, a, b, rr(1.35, 1.7), 8, 2);
+        for (const r of [2, 3, 5, 6]) if (rnd() < .7) link(w, up[r], dn[r], rr(.7, 1), 0); if (rnd() < .55) dang(w, dn[Math.floor(rr(3, 6))], R * rr(.06, .2), 1); s = rnd() < .6 ? s1 : s1 + rr(.03, .1); } }
+    for (let i = 0; i < 2; i++) dang(w, strPin(w, k, rr(.4, .88)), R * rr(.05, .2), 1);
+  });
+  // 위쪽 구석의 큰 그물: 한쪽은 성한 것, 한쪽은 낡아서 처진 것. 실 하나로 줄과 이어져 떨림이 전해짐
+  if (!TRI && !ROT) for (const k of [0, 1]) {
+    const q = STR[k], sg = k ? -1 : 1, top = cy - R * 1.7, ex = k ? W + 6 : -6, w = mk(), wd = Math.min(W * .34, R * 1.35) * (k ? .8 : 1), old = k ? .75 : .12;
+    if (top < 60) continue;
+    const y0 = -6, h = top - y0;
+    const pts = [postPin(w, k, q.ax + sg * 4, top + R * rr(.16, .3)), fix(w, ex, top - h * rr(.12, .24)), fix(w, ex, top - h * rr(.7, .85)), fix(w, ex + sg * wd * rr(.3, .42), y0), fix(w, ex + sg * wd * rr(1.05, 1.2), y0)];
+    const o = orb(w, pts, ex + sg * wd * .47, top - h * .58, Math.max(pxU() * 3.6, wd / 17), old);
+    const far = o.rim[o.rim.length - 1]; thread(w, far, strPin(w, k, rr(.17, .26)), rr(1.0, 1.04), 10, 1); for (let i = 0; i < (k ? 3 : 1); i++) dang(w, o.rim[Math.max(0, o.rim.length - 2 - i)], R * rr(.2, .75), 1); }
+  for (let i = 0; i < 120; i++) webStep(1 / 120); // 처음부터 자리 잡힌 모양으로
+}
+function webStep(h) {
+  const gv = grav(), g0 = 800 * U1() * h * h, bx = GEO.cx + B.x, by = GEO.cy + B.y, br = GEO.R * .2;
+  for (const w of PHY.web) {
+    const N = w.N;
+    for (const n of N) {
+      if (n.pin) { const p = n.pin; if (p.k !== undefined) { const q = strPt(p.k, p.s); n.x = q[0]; n.y = q[1]; } else if (p.p >= 0) { n.x = p.x + STR[p.p].ox; n.y = p.y + STR[p.p].oy; } continue; }
+      const vx = (n.x - n.px) * .982, vy = (n.y - n.py) * .982; n.px = n.x; n.py = n.y; n.x += vx + gv[0] * g0; n.y += vy + gv[1] * g0;
+      for (const b of PHY.bodies) { const dx = n.x - b.x, dy = n.y - b.y, d = dx * dx + dy * dy; if (d < b.r * b.r) { n.x += b.vx * h * .35; n.y += b.vy * h * .35; } } // 지나가는 물건에 쓸림
+      const dx = n.x - bx, dy = n.y - by, d = Math.hypot(dx, dy); if (d < br && d > 1) { n.x += dx / d * (br - d) * .3; n.y += dy / d * (br - d) * .3; }
+    }
+    for (let it = 0; it < 5; it++) for (const l of w.L) {
+      const a = N[l[0]], b = N[l[1]], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d <= l[2] || d === 0) continue;
+      const ia = a.pin ? 0 : 1, ib = b.pin ? 0 : 1; if (!ia && !ib) continue; const f = (d - l[2]) / d / (ia + ib) * .9;
+      a.x += dx * f * ia; a.y += dy * f * ia; b.x -= dx * f * ib; b.y -= dy * f * ib;
+    }
+  }
+}
+
+function physFrame(dt) { // 한 화면만큼 계산. 맞는 순간엔 아주 잠깐 멈춤
+  if (PHY.key !== [W, H, ROT, TRI, GEO.R].join()) physLayout();
+  for (let k = 0; k < 4; k++) { const h = dt / 4; CAM.vx += (-900 * CAM.x - 26 * CAM.vx) * h; CAM.vy += (-900 * CAM.y - 26 * CAM.vy) * h; CAM.x += CAM.vx * h; CAM.y += CAM.vy * h; }
+  if (PHY.stop > 0) { PHY.stop -= dt; return; }
+  PHY.acc = Math.min(.04, PHY.acc + dt);
+  while (PHY.acc >= STEP) { PHY.acc -= STEP; B.held = S.held; ballStep(B, STEP); strandStep(STEP); bodyStep(STEP); if (PHY.stop > 0) { PHY.acc = 0; break; } }
+  PHY.webT = Math.min(.04, PHY.webT + dt); while (PHY.webT >= 1 / 120) { PHY.webT -= 1 / 120; webStep(1 / 120); }
+  const sp = Math.hypot(B.vx, B.vy); PHY.trail.push([B.x, B.y, sp]); if (PHY.trail.length > 6) PHY.trail.shift();
+}
+
+// ---------- 줄·거미줄 그리기: 도트 한 칸 크기의 작은 판에 찍고 키움 ----------
+const LAY = { c: document.createElement('canvas') };
+function layBegin() {
+  const u = pxU(), w = Math.ceil(W / u), h = Math.ceil(H / u);
+  if (LAY.w !== w || LAY.h !== h) { LAY.c.width = LAY.w = w; LAY.c.height = LAY.h = h; LAY.q = LAY.c.getContext('2d'); LAY.im = LAY.q.createImageData(w, h); LAY.b = new Uint32Array(LAY.im.data.buffer); }
+  LAY.u = u; LAY.b.fill(0);
+}
+function layEnd(a = 1) { LAY.q.putImageData(LAY.im, 0, 0); g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = a; g.drawImage(LAY.c, 0, 0, LAY.w * LAY.u, LAY.h * LAY.u); g.restore(); }
+const rgba = (r, gg, b, a) => ((a * 255 | 0) << 24 | b << 16 | gg << 8 | r) >>> 0;
+function layDot(x, y, w, col) { const o = (w - 1) >> 1; for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) { const X = x - o + i, Y = y - o + j; if (X >= 0 && Y >= 0 && X < LAY.w && Y < LAY.h) LAY.b[Y * LAY.w + X] = col; } }
+function layLine(x0, y0, x1, y1, w, col, col2) {
+  const u = LAY.u; x0 = Math.round(x0 / u); y0 = Math.round(y0 / u); x1 = Math.round(x1 / u); y1 = Math.round(y1 / u);
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy, k = 0;
+  if (dx - dy > 6000) return;
+  for (;;) { layDot(x0, y0, w, col2 && ((x0 + y0) & 3) === 0 ? col2 : col); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+}
+const WCOL = [[236, 228, 240, .13], [236, 228, 240, .3], [246, 238, 246, .55]].map(c => rgba(...c)), WDUST = rgba(250, 244, 250, .7), WFUZ = rgba(236, 228, 240, .22);
+function drawWebs() {
+  layBegin(); const gv = grav();
+  for (const w of PHY.web) { // 잔실 → 가로실 → 큰 실 차례로 찍어 큰 실이 위에 남게
+    for (const [k, x, y, s, sag, b] of w.fuzz) { const q = STR[k], [x1, y1] = strPt(k, s), x0 = x + q.ox, y0 = y + q.oy, d = Math.hypot(x1 - x0, y1 - y0) * sag, mx = (x0 + x1) / 2 + gv[0] * d, my = (y0 + y1) / 2 + gv[1] * d; layLine(x0, y0, mx, my, 1, b ? WFUZ : WCOL[0]); layLine(mx, my, x1, y1, 1, b ? WFUZ : WCOL[0]); }
+    for (const lv of [0, 1, 2]) for (const l of w.L) { if (l[3] !== lv) continue; const a = w.N[l[0]], b = w.N[l[1]], d = Math.hypot(a.x - b.x, a.y - b.y);
+      const sl = l[2] > d ? Math.sqrt(.375 * d * (l[2] - d)) : 0; // 남는 길이만큼 가운데가 처짐
+      if (sl > LAY.u * .7) { const mx = (a.x + b.x) / 2 + gv[0] * sl, my = (a.y + b.y) / 2 + gv[1] * sl; layLine(a.x, a.y, mx, my, 1, WCOL[lv]); layLine(mx, my, b.x, b.y, 1, WCOL[lv]); } else layLine(a.x, a.y, b.x, b.y, 1, WCOL[lv]); }
+    for (const id of w.dust) { const n = w.N[id], x = Math.round(n.x / LAY.u), y = Math.round(n.y / LAY.u); layDot(x, y, 2, WDUST); layDot(x + 2, y - 1, 1, WCOL[1]); layDot(x - 2, y + 1, 1, WCOL[1]); }
+  }
+  layEnd();
+}
+function drawRope(col, tw) { // 굵은 줄: 휘어진 모양 그대로
+  layBegin(); const ink = rgba(16, 10, 24, 1);
+  for (const pass of [0, 1]) STR.forEach((q, k) => { let p = strPt(k, 0); for (let i = 1; i <= SN + 1; i++) { const n = strPt(k, i / (SN + 1)); pass ? layLine(p[0], p[1], n[0], n[1], 2, col, tw) : layLine(p[0], p[1], n[0], n[1], 4, ink); p = n; } });
+  STR.forEach(q => { layDot(Math.round((q.ax + q.ox) / LAY.u), Math.round((q.ay + q.oy) / LAY.u), 6, ink); layDot(Math.round((q.ax + q.ox) / LAY.u), Math.round((q.ay + q.oy) / LAY.u), 4, col); });
+  layEnd();
+}
