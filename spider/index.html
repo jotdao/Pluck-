@@ -17,10 +17,12 @@
 <section id="title" class="scr">
   <div class="logo"><picture><source media="(min-width: 700px) and (orientation: landscape)" srcset="art/logo1.png"><img class="logoimg" src="art/logo2.png" alt="WEBCRUSH"></picture><img class="logospider" src="art/D7_hang.webp" alt=""></div>
   <div class="tbtns">
-    <button class="pb main" data-act="play">시작하기</button>
-    <button class="pb" data-act="dex">유물 도감</button>
-    <button class="pb" data-act="story">이야기 다시 보기</button>
-    <button class="pb" data-act="settings">설정</button>
+    <button class="pb main" data-ic="play" data-act="play">시작하기</button>
+    <div class="tsub">
+      <button class="pb small" data-ic="dex" data-act="dex">유물 도감</button>
+      <button class="pb small" data-ic="story" data-act="story">이야기</button>
+      <button class="pb small" data-ic="gear" data-act="settings">설정</button>
+    </div>
     <a class="oldlink" href="https://jotdao.github.io/Pluck-/" target="_blank" rel="noopener">예전 pluck! 하러 가기</a>
   </div>
 </section>
@@ -31,7 +33,7 @@
   <img class="hero" alt="">
   <div class="dust"></div>
   <div class="cap paper"><p class="l1"></p><p class="l2"></p><div class="tapnext">눌러서 넘기기</div></div>
-  <button class="pb small skip" data-act="skip">건너뛰기</button>
+  <button class="pb small skip" data-ic="skip" data-only data-act="skip">건너뛰기</button>
 </section>
 
 <!-- 거미스타그램: 레벨 중 새로 나오는 것이 있을 때 잠깐 멈추고 게시물로 알려 줌 -->
@@ -42,7 +44,7 @@
     <div class="ptxt"></div>
     <div class="pfoot"><span class="likes">♥ 좋아요 <b></b></span><span class="cnt">댓글 <b></b>개</span></div>
     <div class="cmt"><img src="art/D7_stand.webp" alt=""><b>나</b><span></span></div>
-    <button class="pb main" data-act="tipok">알겠어요</button>
+    <button class="pb main" data-ic="check" data-act="tipok">알겠어요</button>
   </div>
 </section>
 
@@ -61,8 +63,8 @@
     </div>
     <div class="ribbon"></div>
   </div>
-  <button class="pb small home" data-act="home">처음으로</button>
-  <button class="pb small dexb" data-act="dex">유물 도감</button>
+  <button class="pb small home" data-ic="home" data-only data-act="home">처음으로</button>
+  <button class="pb small dexb" data-ic="dex" data-act="dex">유물 도감</button>
 </section>
 
 <!-- 유물 도감 -->
@@ -72,12 +74,12 @@
     <p class="dsub">줄에서 쳐낸 옛사람들의 물건. 이름은 내가 붙였다.</p>
     <div class="dgrid"></div>
   </div>
-  <button class="pb small home" data-act="dexback">돌아가기</button>
+  <button class="pb small home" data-ic="back" data-only data-act="dexback">돌아가기</button>
 </section>
 
 <!-- 게임 중 표시 -->
 <div id="hud">
-  <button class="pb small pz" data-act="pause">멈춤</button>
+  <button class="pb small pz" data-ic="pause" data-only data-act="pause">멈춤</button>
   <div class="hp"><i></i></div>
   <div class="combo"></div>
   <div class="acc"></div>
@@ -87,7 +89,8 @@
 <!-- 일시정지 / 결과 / 설정 -->
 <section id="pause" class="scr dim">
   <div class="card paper"><h2>잠깐 쉬기</h2>
-    <button class="pb main" data-act="resume">계속</button><button class="pb" data-act="retry">처음부터</button><button class="pb" data-act="diary">일기장</button></div>
+    <button class="pb main" data-ic="play" data-act="resume">계속</button>
+    <div class="two"><button class="pb" data-ic="retry" data-act="retry">처음부터</button><button class="pb" data-ic="diary" data-act="diary">일기장</button></div></div>
 </section>
 <section id="result" class="scr dim"><div class="card paper wide"></div></section>
 <section id="settings" class="scr dim">
@@ -97,13 +100,14 @@
     <p class="note">튕긴 게 늘 '늦게' 판정되면 오른쪽, '빠르게'면 왼쪽으로.</p>
     <label class="row chk"><input type="checkbox" id="s-meter"> 세기 막대 늘 보기</label>
     <label class="row chk"><input type="checkbox" id="s-all"> 모든 레벨 열기 (테스트용)</label>
-    <button class="pb small" data-act="tipreset">설명 게시물 다시 보기</button>
-    <button class="pb small" data-act="wipe">기록 지우기</button>
-    <button class="pb main" data-act="sback">닫기</button>
+    <button class="pb small" data-ic="post" data-act="tipreset">설명 게시물 다시 보기</button>
+    <button class="pb small" data-ic="trash" data-act="wipe">기록 지우기</button>
+    <button class="pb main" data-ic="check" data-act="sback">닫기</button>
   </div>
 </section>
 <div id="count"></div>
 
+<script src="js/icons.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/levels.js"></script>
 <script src="js/pixbg.js"></script>

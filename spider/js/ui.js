@@ -21,7 +21,9 @@ function tear(el, seed = Math.random() * 1000) {
   el.style.clipPath = `polygon(${pts.join(',')})`;
 }
 function paperBtn(b) {
-  if (!b.firstElementChild || b.firstElementChild.tagName !== 'SPAN') { const s = document.createElement('span'); s.innerHTML = b.innerHTML; b.textContent = ''; b.appendChild(s); }
+  if (!b.firstElementChild || b.firstElementChild.tagName !== 'SPAN') { const s = document.createElement('span'), t = b.innerHTML, ic = b.dataset.ic; // data-ic = 기호, data-only = 글자 없이 기호만
+    s.innerHTML = (ic ? icon(ic) : '') + (b.dataset.only === undefined ? `<em class="lb">${t}</em>` : ''); if (ic) { b.title = b.textContent; b.setAttribute('aria-label', b.textContent); }
+    b.textContent = ''; b.appendChild(s); }
   tear(b.firstElementChild);
   b.style.rotate = '0deg';
 }
@@ -178,8 +180,8 @@ const UI = {
       <div class="best">${bb !== undefined ? `<span class="stamp big">${grade(bb)}</span> 최고 ${bb}%` : '아직 안 해 봤어요'}</div>
       <div class="rels">${rel}</div>
       <div class="ibtns">
-        <button class="pb small" data-act="practice">연습 0.75배</button>
-        <button class="pb main" data-act="start">시작</button>
+        <button class="pb small" data-ic="snail" data-act="practice">연습 0.75배</button>
+        <button class="pb main" data-ic="play" data-act="start">시작</button>
       </div>` : `<div class="lid">${L.id}</div><h3>아직 잠겨 있어요</h3><div class="what">${prev ? `${prev.id} ‘${prev.name}’을 ${prev.st <= 2 ? '끝까지 하면' : 'C 이상 받으면'} 열려요.` : ''}</div>`;
     paperAll($('.info'));
   },
@@ -235,8 +237,8 @@ const UI = {
       ${stageDone ? `<div class="res-diary">${L.stage.diary}</div>` : ''}
       ${!r.fail && L.st >= 3 && r.acc < 65 && !r.practice ? '<div class="res-need">C(65%) 이상이면 다음 날이 열려요.</div>' : ''}
       <div class="res-btns">
-        ${canNext ? '<button class="pb main" data-act="next">다음</button>' : `<button class="pb main" data-act="retry">${r.fail ? '다시 하기' : '한 번 더'}</button>`}
-        <div>${canNext ? '<button class="pb small" data-act="retry">한 번 더</button>' : ''}${r.fail ? '<button class="pb small" data-act="practice">느리게 연습</button>' : ''}<button class="pb small" data-act="diary">일기장</button></div>
+        ${canNext ? '<button class="pb main" data-ic="next" data-act="next">다음</button>' : `<button class="pb main" data-ic="retry" data-act="retry">${r.fail ? '다시 하기' : '한 번 더'}</button>`}
+        <div>${canNext ? '<button class="pb small" data-ic="retry" data-act="retry">한 번 더</button>' : ''}${r.fail ? '<button class="pb small" data-ic="snail" data-act="practice">느리게</button>' : ''}<button class="pb small" data-ic="diary" data-act="diary">일기장</button></div>
       </div>`;
     show('result'); paperAll($('#result')); this.last = r; const fc = $('#result'); fc.classList.remove('fell'); if (r.fail) { void fc.offsetWidth; fc.classList.add('fell'); }
   },
@@ -255,7 +257,7 @@ const UI = {
   },
   // ---------- 설정 ----------
   settings() {
-    show('settings'); paperAll($('#settings'));
+    $('#settings').style.setProperty('--dbg', pxURL('C3_room')); show('settings'); paperAll($('#settings'));
     $('#s-vol').value = AU.vol; $('#s-sync').value = localStorage.getItem('sp-sync') || 0; $('#s-syncv').textContent = $('#s-sync').value + 'ms';
     $('#s-meter').checked = localStorage.getItem('sp-meter') === '1'; $('#s-all').checked = store.flag('all');
   },
@@ -277,7 +279,7 @@ document.addEventListener('click', e => {
     dexback: () => UI.dexFrom === 'diary' ? UI.diary(UI.stage) : UI.title(),
     skip: () => { store.flag('intro', 1); UI.after ? UI.after() : UI.diary(); },
     tipok: () => UI.resume(),
-    tipreset: () => { Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); t.firstElementChild.textContent = '다시 보이게 했어요'; },
+    tipreset: () => { Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); $('.lb', t).textContent = '다시 보이게 했어요'; },
     home: () => UI.title(),
     start: () => UI.begin(L),
     practice: () => { const lv = $('#result').classList.contains('on') ? G.L : L; UI.quit(); UI.begin(lv, { practice: true, noLesson: true }); },
@@ -287,7 +289,7 @@ document.addEventListener('click', e => {
     diary: () => { UI.quit(); UI.diary(G.L ? G.L.st : undefined); },
     next: () => { const n = LEVELS[G.L.idx + 1]; UI.sel = n; UI.begin(n); },
     sback: () => UI.title(),
-    wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.firstElementChild.textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
+    wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; $('.lb', t).textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
   }[a] || (() => {}))();
 });
 $('#intro').addEventListener('click', e => { if (!e.target.closest('[data-act]')) UI.cutTap(); });

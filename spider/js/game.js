@@ -210,17 +210,17 @@ cv.addEventListener('pointermove', e => {
   const sx = Math.sign(mx), sy = Math.sign(my); P.trX += Math.abs(mx); P.trY += Math.abs(my);
   if (sx && sx !== P.gx) { if (P.gx && P.trX > 14) onRev(); P.gx = sx; P.trX = 0; }
   if (sy && sy !== P.gy) { if (P.gy && P.trY > 14) onRev(); P.gy = sy; P.trY = 0; }
-  // 살살/힘껏 경계를 넘는 순간 줄 색이 바뀌고 딸깍
+  // 살살/힘껏 경계를 넘는 순간 줄 색이 바뀜. 당기는 동안엔 소리를 내지 않음(소리는 놓을 때만)
   const pn = Math.abs(P.pull) / GEO.PM, lv = pn < .07 ? 0 : !G.strOn ? 1 : pn >= .58 ? 2 : 1;
-  if (lv !== S.lv) { if (lv === 2) AU.pluck(76, AU.now(), .12, AU.sfx, .9); S.lv = lv; }
+  S.lv = lv;
 });
 function onRev() {
-  const nt = performance.now();
+  const nt = performance.now(), wet = G.coach || G.notes.some(n => n.kind === 'drop' && !n.state && Math.abs(beatNow() - trOf(n)) < 3.4); // 물 터는 중일 때만 소리가 남
   if (P.rev >= 1 && !S.charged) {
     S.charge += Math.min(300, nt - P.lastRevT) / 1000 / (G.spb || 0.75);
-    if (S.charge >= 1) { S.charge = 1; S.charged = true; AU.pluck(81, AU.now(), 0.16, AU.sfx, 0.9); AU.pluck(88, AU.now() + 0.06, 0.16, AU.sfx, 0.9); if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {} }
+    if (S.charge >= 1) { S.charge = 1; S.charged = true; if (wet) { AU.pluck(81, AU.now(), 0.16, AU.sfx, 0.9); AU.pluck(88, AU.now() + 0.06, 0.16, AU.sfx, 0.9); } if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {} }
   }
-  if (nt - (P.swT || 0) > 70) { P.swT = nt; const v = Math.min(1, Math.hypot(P.vX, P.vY) / 45); AU.noise2(AU.now(), .05 + .12 * v, .09, 500 + 900 * v + 900 * (S.charge || 0)); }
+  if (wet && nt - (P.swT || 0) > 70) { P.swT = nt; const v = Math.min(1, Math.hypot(P.vX, P.vY) / 45); AU.noise2(AU.now(), .05 + .12 * v, .09, 500 + 900 * v + 900 * (S.charge || 0)); }
   P.rev++; P.lastRevT = nt;
 }
 function up(e) {
@@ -312,6 +312,7 @@ function loop(id) {
   if (SHAKE > 0.2) { g.translate((Math.random() - .5) * SHAKE, (Math.random() - .5) * SHAKE); SHAKE *= Math.pow(.86, FR); }
   cover(G.st.bg, true);
   if (G.st.n === 4 || G.st.rain) drawRain(b, now);
+  if (!ROT && !PHY.dead) drawTiming(now); // 타이밍 막대는 물건보다 뒤에(아래에서 오는 물건을 가리지 않게)
   if (ROT) { g.save(); g.translate(W / 2, H / 2); g.rotate(-Math.PI / 2); g.translate(-H / 2, -W / 2); [W, H] = [H, W]; }
   for (const n of G.notes) if (n.kind === 'stay') drawBand(n, b, now);
   waterStep(b, now);
@@ -334,7 +335,7 @@ function loop(id) {
   if (ROT) { g.restore(); [W, H] = [H, W]; keep = { ...GEO }; Object.assign(GEO, GEOH); } // 글자·표시는 돌리지 않고 화면 기준으로
   drawWet(now);
   drawPops();
-  if (PHY.dead) drawDead(); else { drawTiming(now); drawCoach(now); drawCount(b); drawHint(b); }
+  if (PHY.dead) drawDead(); else { if (ROT) drawTiming(now); drawCoach(now); drawCount(b); drawHint(b); }
   if (keep) Object.assign(GEO, keep);
   if (!G.paused) UI.progress(Math.max(0, Math.min(1, b / G.total)));
 }
@@ -585,17 +586,23 @@ function drawWet(now) {
     g.globalAlpha = w * (0.5 + hash(k) * 0.4); drawWater(x, y + sl, r); }
   g.restore();
 }
-function drawTiming(now) { // 전작 타이밍 막대: 가운데 노란 칸 = 완벽, 왼쪽 파랑 = 빠름, 오른쪽 주황 = 느림
-  const last = TM.length ? TM[TM.length - 1].t : 0, a = Math.max(0, Math.min(1, (3200 - (now - last)) / 600));
-  if (a <= 0) return;
-  const bw = Math.min(180, W * 0.42), x0 = 14, y0 = H - 46, s = bw / 2 / GOOD;
+function drawTiming(now) { // 타이밍 막대(아래 가운데): 가운데 노란 칸 = 딱 맞음, 왼쪽 파랑 = 빠름, 오른쪽 주황 = 느림
+  if (!TM.length) return;
+  const last = TM[TM.length - 1], age = now - last.t, a = Math.max(.5, Math.min(1, (3200 - age) / 600));
+  const bw = Math.round(Math.min(420, W * .66) / 2) * 2, x0 = Math.round(W / 2 - bw / 2), h = 16, y0 = Math.round(H - 62), mid = x0 + bw / 2, s = bw / 2 / GOOD, pw = Math.round(PERF * s);
+  const at = m => Math.round(mid + Math.max(-GOOD, Math.min(GOOD, m.dt)) * s);
   g.save(); g.globalAlpha = a;
-  g.fillStyle = 'rgba(30,24,36,.65)'; g.fillRect(x0 - 4, y0 - 10, bw + 8, 22);
-  g.fillStyle = 'rgba(80,150,210,.75)'; g.fillRect(x0, y0 - 3, bw / 2 - PERF * s, 8);
-  g.fillStyle = 'rgba(220,140,70,.75)'; g.fillRect(x0 + bw / 2 + PERF * s, y0 - 3, bw / 2 - PERF * s, 8);
-  g.fillStyle = 'rgba(240,200,70,.95)'; g.fillRect(x0 + bw / 2 - PERF * s, y0 - 3, PERF * s * 2, 8);
-  TM.forEach((m, i) => { const k = (i + 1) / TM.length; g.fillStyle = `rgba(255,250,236,${0.25 + k * 0.75})`; g.fillRect(Math.round(x0 + bw / 2 + Math.max(-GOOD, Math.min(GOOD, m.dt)) * s) - 1, y0 - 8, i === TM.length - 1 ? 4 : 2, 18); });
-  g.font = '700 11px Galmuri11, sans-serif'; g.fillStyle = '#cfe6ff'; g.textAlign = 'left'; g.fillText('빠름', x0, y0 - 13); g.textAlign = 'right'; g.fillStyle = '#f0c08a'; g.fillText('느림', x0 + bw, y0 - 13);
+  g.fillStyle = '#140a1e'; g.fillRect(x0 - 4, y0 - 4, bw + 8, h + 8);
+  g.fillStyle = '#4f8fc4'; g.fillRect(x0, y0, bw / 2 - pw, h);
+  g.fillStyle = '#d2854a'; g.fillRect(mid + pw, y0, bw / 2 - pw, h);
+  g.fillStyle = '#f0c846'; g.fillRect(mid - pw, y0, pw * 2, h);
+  g.fillStyle = 'rgba(20,10,30,.45)'; g.fillRect(mid - 1, y0, 2, h);
+  TM.slice(-7, -1).forEach((m, i) => { g.fillStyle = `rgba(255,250,236,${.2 + i * .07})`; g.fillRect(at(m) - 1, y0, 2, h); });
+  // 방금 친 자리: 크게 튀어나왔다가 자리 잡음
+  const x = at(last), up = Math.round(Math.max(0, 1 - age / 160) * 8);
+  g.fillStyle = '#140a1e'; g.fillRect(x - 5, y0 - 10 - up, 10, h + 20 + up); g.fillStyle = '#fffaec'; g.fillRect(x - 3, y0 - 8 - up, 6, h + 16 + up);
+  g.font = '700 16px Galmuri11, sans-serif'; g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#140a1e'; g.textBaseline = 'middle';
+  for (const [t, c, al, tx] of [['빠름', '#a9d6ff', 'right', x0 - 12], ['느림', '#ffc48f', 'left', x0 + bw + 12]]) { g.textAlign = al; g.strokeText(t, tx, y0 + h / 2 + 1); g.fillStyle = c; g.fillText(t, tx, y0 + h / 2 + 1); }
   g.restore();
 }
 // 물기 털기 처음: 멈춘 채로 잡기 → 흔들기 → 놓기를 하나씩
@@ -690,7 +697,7 @@ function drawImpacts(now) { // 들이받은 자리: 번쩍 + 퍼지는 고리 + 
     g.stroke();
     const s = 1 + Math.max(0, 0.4 - k * 2);
     g.globalAlpha = 1 - k * k; g.font = `700 ${Math.round(Math.max(24, GEO.R * 0.2) / 12) * 12}px Galmuri11, sans-serif`; g.textAlign = 'center';
-    g.translate(R * 0.75, -R * 0.55 - e * 14); g.scale(s, s); g.lineWidth = 6; g.strokeStyle = '#2b2520'; g.strokeText(p.word ?? '콩!', 0, 0); g.fillStyle = p.col || '#fff6dc'; g.fillText(p.word ?? '콩!', 0, 0);
+    if (ROT) g.rotate(Math.PI / 2); g.translate(R * 0.75, -R * 0.55 - e * 14); g.scale(s, s); g.lineWidth = 6; g.strokeStyle = '#2b2520'; g.strokeText(p.word ?? '콩!', 0, 0); g.fillStyle = p.col || '#fff6dc'; g.fillText(p.word ?? '콩!', 0, 0);
     g.restore();
   }
 }
@@ -710,15 +717,17 @@ function drawPops() {
     p.a += FR; const life = p.a / 50; if (life > 1) return;
     const s = 1 + Math.max(0, 0.25 - p.a * 0.03);
     g.save(); g.translate(GEO.cx, Math.max(70, y) - (k === POPS.length - 1 ? 0 : 30) - life * 10); g.scale(s, s);
-    g.globalAlpha = 1 - life * life; g.font = `700 ${Math.max(24, Math.round(Math.min(48, GEO.R * 0.24) / 12) * 12)}px Galmuri11, sans-serif`; g.textAlign = 'center';
+    g.globalAlpha = 1 - life * life; g.font = `700 ${Math.max(36, Math.round(Math.min(60, GEO.R * 0.34) / 12) * 12)}px Galmuri11, sans-serif`; g.textAlign = 'center';
     g.lineWidth = 8; g.lineJoin = 'round'; g.strokeStyle = '#140a1e'; g.strokeText(p.t, 0, 0); g.fillStyle = p.c; g.fillText(p.t, 0, 0);
-    if (p.sub) { g.font = '700 14px Galmuri14, Galmuri11, sans-serif'; g.lineWidth = 5; g.strokeText(p.sub, 0, 22); g.fillStyle = '#fff6e4'; g.fillText(p.sub, 0, 22); }
+    if (p.sub) { g.font = '700 18px Galmuri14, Galmuri11, sans-serif'; g.lineWidth = 5; g.strokeText(p.sub, 0, 28); g.fillStyle = '#fff6e4'; g.fillText(p.sub, 0, 28); }
     g.restore();
   });
 }
 function bubble(x, y, t) { // 찢은 종이 말풍선: 계단 모서리, 글자는 칸 가운데
-  const u = pxU(), fs = Math.max(12, Math.round(Math.max(17, GEO.R * 0.11) / 12) * 12);
-  g.save(); g.font = `700 ${fs}px Galmuri11, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const u = pxU(); let fs = Math.max(12, Math.round(Math.max(17, GEO.R * 0.11) / 12) * 12);
+  g.save(); g.font = `700 ${fs}px Galmuri11, sans-serif`;
+  // 좁은 화면에서 옆으로 넘치지 않게
+  const room = (W - 40) / (g.measureText(t).width + fs * 1.5); if (room < 1) { fs = Math.max(12, Math.floor(fs * room)); g.font = `700 ${fs}px Galmuri11, sans-serif`; } g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   const m = g.measureText(t), w = Math.round((m.width + fs * 1.5) / u / 2) * u, h = Math.round((fs + 18) / u / 2) * u;
   x = Math.round(x); y = Math.round(y);
   const plate = (e, col) => { g.fillStyle = col; g.fillRect(x - w - e, y - h - e + u, 2 * w + 2 * e, 2 * h + 2 * e - 2 * u); g.fillRect(x - w - e + u, y - h - e, 2 * w + 2 * e - 2 * u, 2 * h + 2 * e); };
