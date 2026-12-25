@@ -49,7 +49,7 @@ function launch(ux, uy, amp) {
   kickBall(sx * .5 + ux * v0 - B.vx, sy * .5 + uy * v0 - B.vy); B.free = 0;
 }
 function ballStep(b, h) {
-  if (b.held) { const w = 75; b.fx = w * w * (b.tx - b.x) - 1.45 * w * b.vx; b.fy = w * w * (b.ty - b.y) - 1.45 * w * b.vy; }
+  if (b.held) { const w = 75 - 27 * (S.en || 0); b.fx = w * w * (b.tx - b.x) - 1.45 * w * b.vx; b.fy = w * w * (b.ty - b.y) - 1.45 * w * b.vy; }
   else { const q = Math.max(0, Math.min(1, (b.free - .12) / .05)), c = 3.4 + 20 * q, om = OMG * (1 + .4 * q), wx = TRI ? om : om * 1.12, gv = grav(), sag = b.sag || 0; // 치고 난 뒤엔 줄이 팽팽하게 잡아 금방 멎음
     b.fx = -wx * wx * (b.x - gv[0] * sag) - c * b.vx; b.fy = -om * om * (b.y - gv[1] * sag) - c * b.vy; }
   b.vx += b.fx * h; b.vy += b.fy * h; b.x += b.vx * h; b.y += b.vy * h; b.free += h;
