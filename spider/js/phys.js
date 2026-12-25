@@ -243,7 +243,7 @@ function deadStep(dt) {
   if (D.cuts.every(c => c.done)) D.rot += dt * 5; else { const r = D.ropes[D.last], a = r.N[SN - 3], up = Math.atan2(D.sp.y - a.y, D.sp.x - a.x) - Math.atan2(gv[1], gv[0]); D.rot = D.cuts.some(c => c.done) ? Math.max(-.7, Math.min(.7, Math.atan2(Math.sin(up), Math.cos(up)))) : 0; }
   // 거미줄: 거미 가까운 쪽부터 실이 툭툭 끊어지며 번져 감. 줄에 묶였던 매듭도 풀려 늘어짐
   const rad = Math.max(0, D.t - .12) * GEO.R * 2.6; let broke = 0;
-  for (const w of PHY.web) {
+  if (D.t < 2.4) for (const w of PHY.web) {
     w.L = w.L.filter(l => { const a = w.N[l[0]], b = w.N[l[1]]; if (l[4] === undefined) l[4] = Math.random(); const d = Math.hypot(a.x - GEO.cx, a.y - GEO.cy) * (.8 + l[4] * .5); if (d < rad && l[4] < .62 && Math.random() < dt * 7) { broke++; if (broke < 5) deadBit(a.x, a.y); return false; } return Math.hypot(a.x - b.x, a.y - b.y) < l[2] * 2.2 + 4 * U; });
     w.fuzz = w.fuzz.filter(f => Math.hypot(f[1] - GEO.cx, f[2] - GEO.cy) > rad || Math.random() > dt * 5);
     for (const n of w.N) if (n.pin && n.pin.k !== undefined && D.t > .5 && Math.random() < dt * 1.6) n.pin = null; }

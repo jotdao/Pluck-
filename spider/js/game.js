@@ -70,7 +70,7 @@ function startLevel(L, opt = {}) {
   SONG.hits = new Set(G.notes.filter(n => n.kind !== 'stay').map(n => n.b));
   SONG.start({ bpm: G.bpm, beats: G.total, key: L.stage.key, minor: L.stage.minor, prog: L.stage.prog, stage: L.st }, G.t0);
   UI.hud(true); UI.hudUpdate();
-  requestAnimationFrame(loop);
+  const id = ++RUN; requestAnimationFrame(() => loop(id));
 }
 
 function endLevel(fail) {
@@ -94,9 +94,7 @@ function deadFx(x, y, tx, ty, last) {
 }
 function deadTick() { AU.noise2(AU.now(), .07 + Math.random() * .08, .03, 3500 + Math.random() * 2500); }
 function deadBit(x, y) { PT.push({ x, y, vx: (Math.random() - .5) * 2, vy: -Math.random(), life: .8, kind: 'dust', col: '#d8cce0' }); }
-function drawDead() { // 끝에 화면이 어두워지고 결과창으로
-  const t = PHY.dead.t - (PHY.dead.end ?? 9), k = Math.floor(Math.max(0, Math.min(1, (t - .6) / .5)) * 8) / 8;
-  if (k > 0) { g.fillStyle = `rgba(20,14,26,${k})`; g.fillRect(-60, -60, W + 120, H + 120); } if (t > 1.2) G.done(); }
+function drawDead() { if (PHY.dead.t - (PHY.dead.end ?? 9) > .75) G.done(); } // 거미가 떨어진 뒤 결과창. 배경과 찢어진 거미줄은 결과창 뒤에 그대로 남아 흔들림
 
 // ---------- 판정 ----------
 const JN = { p: '명중', g: '스침', m: '놓침' }; // 판정 이름: 맞은 정도 그대로, 말투 하나로
@@ -301,9 +299,10 @@ function stringY(x) {
   const px = GEO.cx + B.x, k = x < px ? 0 : 1, q = STR[k]; if (!q) return GEO.cy;
   return strPt(k, Math.max(0, Math.min(1, (x - q.ax) / (px - q.ax))))[1];
 }
-function loop() {
-  if (!G.on) return;
-  requestAnimationFrame(loop);
+let RUN = 0; // 다시 하기로 새 판이 시작되면 옛 판의 그리기는 멈춤
+function loop(id) {
+  if (id !== RUN || (!G.on && !(PHY.dead && document.getElementById('result').classList.contains('on')))) return;
+  requestAnimationFrame(() => loop(id));
   const b = G.paused ? G.pb : beatNow(), now = performance.now();
   FR = S.lastT ? Math.min(3, (now - S.lastT) / 16.667) : 1; // 60분의 1초를 1로 본 지난 시간(144Hz 화면에서도 같은 빠르기)
   update(b, now);

@@ -268,3 +268,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 /* 쓰러진 뒤 결과창: 어두운 데서 종이가 툭 내려옴 */
 #result.fell .card { animation: fell .55s steps(10) both; }
 @keyframes fell { from { transform: translateY(-46px) rotate(-3deg); opacity: 0; } 60% { transform: translateY(6px) rotate(1deg); opacity: 1; } to { transform: none; opacity: 1; } }
+#result.fell { animation: dimin .6s steps(8) both; } @keyframes dimin { from { background-color: rgba(35, 26, 18, 0); } to { background-color: rgba(20, 14, 26, .28); } }
+/* 종이 위의 작은 버튼: 종이와 같은 색이라 테두리만 보이던 것 → 한 톤 진하게 */
+#result .pb.small > span { background: var(--noise), #dccfb4; }
+#result.scr.dim { background: rgba(20, 14, 26, .28); }
