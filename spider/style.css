@@ -286,7 +286,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
   .rel span { flex: none; width: 60px; height: 56px; } .rel span::before { width: 30px; height: 12px; margin-left: -15px; top: -8px; }
   .rel img { width: 44px; height: 44px; } .rel b { margin: 0; font-size: 15px; } .rel.no span { font-size: 28px; }
 }
-@media (min-width: 701px) and (max-height: 800px) { /* 낮은 창: 버튼과 겹치지 않게 이름을 옆으로 */
+@media (min-width: 701px) { /* 책 높이는 창이 커도 그대로라 자리가 빠듯함: 이름은 늘 옆으로 */
   .info .best { margin: 12px 0; } .rels { gap: 14px; margin-top: 22px; } .rel { flex: 0 1 190px; display: flex; align-items: center; gap: 10px; text-align: left; }
   .rel span { flex: none; width: 88px; height: 84px; } .rel img { width: 66px; height: 66px; } .rel b { margin: 0; } .rel.no span { font-size: 40px; }
 }
@@ -309,3 +309,8 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 #settings { background: linear-gradient(rgba(35, 26, 18, .35), rgba(35, 26, 18, .35)), var(--dbg, none) center / cover; image-rendering: pixelated; }
 .dexb[data-ic] > span { flex-direction: row; gap: 9px; padding: 8px 14px 7px; } .dexb .ic { width: 32px; height: 32px; }
 @media (max-width: 760px) { .dexb { top: calc(4px + var(--sat)); } .home { top: calc(2px + var(--sat)); } .dexb[data-ic] > span { padding: 5px 12px; } .home[data-only] > span { padding: 6px 9px; } }
+/* 일기장 오른쪽은 위에서 아래로 차례로 쌓음. 버튼은 맨 아래로 밀리되 위 내용과 절대 겹치지 않음 */
+.page.right { display: flex; flex-direction: column; } .info { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.info .ibtns { position: static; margin-top: auto; padding-top: 10px; flex-wrap: nowrap; justify-content: space-between; } .info > * { flex: none; }
+.sttl { word-break: keep-all; } @media (min-width: 761px) and (orientation: landscape) { .sttl { padding-right: 40px; } } /* 긴 제목이 장 꼬리표 밑으로 들어가지 않게 */
+@media (min-width: 701px) and (max-height: 680px) { .info .best .stamp.big { width: 76px; height: 76px; font-size: 48px; line-height: 66px; border-width: 5px; } #result .card { padding: 18px 28px 16px; gap: 12px; } #result .pb.main .ic { width: 32px; height: 32px; } .res-gr { font-size: 108px; } }
