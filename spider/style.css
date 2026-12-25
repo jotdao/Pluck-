@@ -2,11 +2,14 @@
 @font-face { font-family: 'Galmuri11'; src: url(fonts/Galmuri11.woff2) format('woff2'); font-weight: 400; font-display: block; }
 @font-face { font-family: 'Galmuri11'; src: url(fonts/Galmuri11-Bold.woff2) format('woff2'); font-weight: 700; font-display: block; }
 @font-face { font-family: 'Galmuri14'; src: url(fonts/Galmuri14.woff2) format('woff2'); font-weight: 400; font-display: block; }
+/* 게임 글꼴: 송명(OFL)을 도트로 찍은 낡은 활자. 만드는 법은 art/font/dotfont.py, 없는 글자만 갈무리 */
+@font-face { font-family: 'WebCrush'; src: url(fonts/WebCrush-Regular.woff2) format('woff2'); font-weight: 400; font-display: block; size-adjust: 109%; }
+@font-face { font-family: 'WebCrush'; src: url(fonts/WebCrush-Bold.woff2) format('woff2'); font-weight: 700; font-display: block; size-adjust: 109%; }
 /* 거미줄 세계: 종이 오리기 판 + 크레용 글씨. 버튼·창은 모두 찢은 종이를 테이프로 붙인 모양 */
 :root {
   --ink: #28242f; --cream: #f1ece3; --cream2: #e4dfd8; --kraft: #c4bbb7; --acc: #b8303a;
   --tape: rgba(231, 225, 217, .72);
-  --hand: 'Galmuri11', 'Apple SD Gothic Neo', sans-serif; --serif: 'Galmuri14', 'Galmuri11', sans-serif;
+  --hand: 'WebCrush', 'Galmuri11', 'Apple SD Gothic Neo', sans-serif; --serif: 'WebCrush', 'Galmuri14', 'Galmuri11', sans-serif;
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
 }
@@ -322,3 +325,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .book::before { inset: -20px; border-radius: 4px; background: var(--noise), linear-gradient(90deg, transparent calc(50% - 15px), #1f172e calc(50% - 15px) calc(50% + 15px), transparent calc(50% + 15px)), #412c60; box-shadow: inset 0 0 0 3px #231a34, inset 0 3px 0 3px #5d4680, 0 16px 40px rgba(10, 9, 16, .45); }
 .diarycut .pg { box-shadow: 0 0 0 10px #412c60, 0 0 0 13px #231a34, 0 14px 30px rgba(10, 9, 16, .4); }
 @media (max-width: 760px) { .book::before { inset: -8px; background: var(--noise), #412c60; } }
+/* 활자 글꼴은 획이 가늘어서 작은 글씨만 한 단계 키움 */
+.pb[data-ic] .lb { font-size: 16px; } .pb.main[data-ic] .lb { font-size: 19px; } #dex .dcard p { font-size: 14.5px; } #dex .dcard small, #dex .dcard em { font-size: 13.5px; }
+@media (max-width: 699px) { #intro .cap { font-size: 16.5px; } }
+@media (min-width: 701px) and (max-height: 680px) { .info .best { margin: 12px 0 4px; } .info .best .stamp.big { width: 66px; height: 66px; font-size: 42px; line-height: 56px; } }
