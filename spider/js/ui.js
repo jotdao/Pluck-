@@ -154,8 +154,9 @@ const UI = {
     }
     this.stage = stage;
     const S = STAGES[stage - 1]; setAcc(S.color);
-    $('.tabs').innerHTML = STAGES.map(s => { const open = isOpen(LEVELS.find(l => l.st === s.n)); return `${s.n === 6 ? '<span class="s2mark">시즌 2</span>' : ''}<button class="tab ${s.n === stage ? 'on' : ''} ${open ? '' : 'lock'}" data-st="${s.n}"><b>${s.n}</b>장</button>`; }).join('');
-    $('.sttl').innerHTML = `<b>${S.n}장</b> ${S.name}`; $('.splace').textContent = `${S.s2 ? '시즌 2 · ' : ''}${S.season}, ${S.place}`;
+    // 메인(1~5장)과 EX(6~9장)를 똑같은 모양으로 묶음: 이름표 + 묶음 줄 + 장들
+    $('.tabs').innerHTML = [0, 1].map(k => { const G = STAGES.filter(s => !!s.s2 === !!k); return `<div class="season ${G.includes(S) ? 'on' : ''}" style="--n:${G.length}" role="group" aria-label="${k ? 'EX' : '메인'}"><span class="sname">${k ? 'EX' : '메인'}</span>${G.map(s => { const open = isOpen(LEVELS.find(l => l.st === s.n)); return `<button class="tab ${s.n === stage ? 'on' : ''} ${open ? '' : 'lock'}" data-st="${s.n}"><b>${s.n}</b>장</button>`; }).join('')}</div>`; }).join('');
+    $('.sttl').innerHTML = `<b>${S.n}장</b> ${S.name}`; $('.splace').textContent = `${S.s2 ? 'EX' : '메인'} · ${S.season}, ${S.place}`;
     const Ls = LEVELS.filter(l => l.st === stage);
     $('.cells').innerHTML = Ls.map(L => {
       const open = isOpen(L), bb = b[L.id];
