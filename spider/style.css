@@ -316,3 +316,9 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 @media (orientation: portrait) { #intro .cap.low { bottom: calc(2vh + var(--sab)); } }
 /* 밤 타이틀: 로고에 매달린 검은 거미가 묻히지 않게 밝은 테 */
 .logospider { filter: drop-shadow(1.5px 0 0 #d1c9ce) drop-shadow(-1.5px 0 0 #d1c9ce) drop-shadow(0 1.5px 0 #d1c9ce); }
+/* 일기장: 짙은 보라 표지, 줄 없는 흰 속지 */
+.book, .diarycut .pg { --sheet: #f8f6f2; }
+.page, .diarycut .pg { background: var(--noise), var(--sheet); }
+.book::before { inset: -20px; border-radius: 4px; background: var(--noise), linear-gradient(90deg, transparent calc(50% - 15px), #1f172e calc(50% - 15px) calc(50% + 15px), transparent calc(50% + 15px)), #412c60; box-shadow: inset 0 0 0 3px #231a34, inset 0 3px 0 3px #5d4680, 0 16px 40px rgba(10, 9, 16, .45); }
+.diarycut .pg { box-shadow: 0 0 0 10px #412c60, 0 0 0 13px #231a34, 0 14px 30px rgba(10, 9, 16, .4); }
+@media (max-width: 760px) { .book::before { inset: -8px; background: var(--noise), #412c60; } }
