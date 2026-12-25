@@ -190,6 +190,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .logo { font-size: 72px; letter-spacing: 0; text-shadow: 4px 0 0 var(--cream), -4px 0 0 var(--cream), 0 4px 0 var(--cream), 0 -4px 0 var(--cream), 4px 4px 0 var(--cream), -4px 4px 0 var(--cream), 4px -4px 0 var(--cream), -4px -4px 0 var(--cream), 0 8px 0 rgba(43, 37, 32, .25); }
 .logo .sub { font-size: 24px; letter-spacing: 0; margin-top: .4em; }
 @media (min-width: 700px) { .logo { font-size: 108px; } .logo .sub { font-size: 24px; } }
+@media (min-width: 700px) and (orientation: landscape) { .logo br { display: none; } } /* 가로 화면은 로고 한 줄(버튼과 안 겹치게) */
 #intro .cap { font-size: 15px; line-height: 2; transform: translateX(-50%); }
 @media (min-width: 700px) { #intro .cap { font-size: 22px; } }
 .post, .card, .newtag, .cell.sel, #hud .hp, .diarycut .pg { transform: none; }
