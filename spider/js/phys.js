@@ -16,7 +16,7 @@ function strEnds() { // 줄이 묶인 자리들
   return TAX.map(t => { const Lt = TAX === TAX4 ? Math.min(Math.abs(t.x) * W * 0.44 + Math.abs(t.y) * H * 0.37, R * 3.4) : L; return [cx - t.x * Lt, cy - t.y * Lt]; });
 }
 function physReset() {
-  PHY.dead = null;
+  PHY.dead = PHY.win = null;
   Object.assign(B, { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, free: 1 });
   PHY.bodies.length = 0; PHY.trail.length = 0; PHY.stop = 0; PHY.acc = 0; PHY.hitT = 0; CAM.x = CAM.y = CAM.vx = CAM.vy = 0;
   physLayout();
@@ -198,9 +198,30 @@ function physFrame(dt) { // 한 화면만큼 계산. 맞는 순간에도 멈추�
   for (let k = 0; k < 4; k++) { const h = dt / 4; CAM.vx += (-900 * CAM.x - 26 * CAM.vx) * h; CAM.vy += (-900 * CAM.y - 26 * CAM.vy) * h; CAM.x += CAM.vx * h; CAM.y += CAM.vy * h; }
   // 멈춰 세우지 않음(끊겨 보임). 묵직한 순간에만 아주 잠깐 느리게. 화면 한 장의 시간을 딱 나눠 떨어지게 써서 남는 시간 때문에 떨리지 않게
   if (PHY.stop > 0) { PHY.stop -= dt; dt *= .45; }
-  const n = Math.max(1, Math.ceil(dt / STEP)), h = dt / n; B.held = S.held; for (let i = 0; i < n; i++) { ballStep(B, h); strandStep(h); bodyStep(h); }
+  const n = Math.max(1, Math.ceil(dt / STEP)), h = dt / n; B.held = S.held; for (let i = 0; i < n; i++) { ballStep(B, h); strandStep(h); bodyStep(h); if (PHY.win) winStep(h); }
   PHY.webT = Math.min(.04, PHY.webT + dt); while (PHY.webT >= 1 / 120) { PHY.webT -= 1 / 120; webStep(1 / 120); }
   const sp = Math.hypot(B.vx, B.vy); PHY.trail.push([B.x, B.y, sp]); if (PHY.trail.length > 6) PHY.trail.shift();
+}
+
+// ---------- 해냈을 때: 줄 위에서 통통 뛰고, 크게 뛰어 한 바퀴 돌고, 실에 매달려 출렁이다 내려감 ----------
+// 뛰는 힘·중력·실이 당기는 힘만 정하고 움직임은 계산에 맡김. 실이 팽팽해지면 줄 가운데도 같이 끌려 내려감
+function winStart() { PHY.win = { t: 0, n: 0, fly: 0, x: 0, y: 0, vx: 0, vy: 0, rot: 0, om: 0, L: GEO.R * .8, Lv: 0, taut: 0, end: 0 }; B.held = 0; }
+function winStep(h) {
+  const D = PHY.win, gv = grav(), R = GEO.R, U = U1(), G2 = 2500 * U, side = [-gv[1], gv[0]]; D.t += h;
+  if (D.n < 3 && D.t >= [.12, .5, .9][D.n]) { D.n++; launch(-gv[0], -gv[1], R * [0, .42, .55, .5][D.n]); winFx(D.n); }
+  if (D.n === 3 && !D.fly && D.t > .94) { const v = Math.sqrt(2 * G2 * R * .85); Object.assign(D, { fly: 1, t0: D.t, x: GEO.cx + B.x, y: GEO.cy + B.y, vx: -gv[0] * v + side[0] * R * .55, vy: -gv[1] * v + side[1] * R * .55, om: 9.2 }); }
+  if (!D.fly) return;
+  const ax = GEO.cx + B.x, ay = GEO.cy + B.y, dx = D.x - ax, dy = D.y - ay, d = Math.hypot(dx, dy) || 1, nx = dx / d, ny = dy / d;
+  D.vx += gv[0] * G2 * h; D.vy += gv[1] * G2 * h;
+  if (d > D.L && dx * gv[0] + dy * gv[1] > 0) { // 실이 팽팽: 늘어난 만큼 당김
+    if (!D.taut) { D.taut = D.t; winFx(4); }
+    const T = Math.max(0, 260 * (d - D.L) + 15 * ((D.vx - B.vx) * nx + (D.vy - B.vy) * ny)); D.vx -= T * nx * h; D.vy -= T * ny * h; B.vx += T * nx * h * .5; B.vy += T * ny * h * .5; B.free = 0;
+  }
+  D.x += D.vx * h; D.y += D.vy * h;
+  if (D.taut) { const a = Math.atan2(nx * side[0] + ny * side[1], nx * gv[0] + ny * gv[1]); D.rot = Math.atan2(Math.sin(D.rot), Math.cos(D.rot)); D.om += (-120 * (D.rot - a * .8) - 12 * D.om) * h; } // 몸은 실 방향으로 바로 섬
+  D.rot += D.om * h;
+  if (D.taut && D.t > D.taut + .9) { D.Lv = Math.min(900 * U, D.Lv + 1300 * U * h); D.L += D.Lv * h; } // 실을 풀며 내려감
+  const low = D.x * gv[0] + D.y * gv[1] - (gv[1] ? H : 0); if (!D.end && low > R * .4) D.end = D.t; if (D.end) { D.L -= D.Lv * h; D.Lv = 0; }
 }
 
 // ---------- 쓰러질 때: 줄이 버티다 한 가닥씩 끊어지고, 거미줄이 찢어지고, 거미가 떨어짐 ----------

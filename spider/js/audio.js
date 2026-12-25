@@ -8,7 +8,7 @@ const AU = {
       const C = window.AudioContext || window.webkitAudioContext;
       this.ctx = new C({ latencyHint: 'interactive' });
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-      this.master = this.ctx.createGain(); this.master.gain.value = this.vol; this.master.connect(this.ctx.destination);
+      this.master = this.ctx.createGain(); this.master.gain.value = this.vol; const lim = this.ctx.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .12; this.master.connect(lim); lim.connect(this.ctx.destination); // 크게 터질 때 찢어지지 않게
       this.music = this.ctx.createGain(); this.music.gain.value = 0.75; this.music.connect(this.master);
       this.sfx = this.ctx.createGain(); this.sfx.gain.value = 1; this.sfx.connect(this.master);
     }
@@ -54,11 +54,16 @@ const AU = {
   noise(t, v = 0.12, dur = 0.05, hp = 6000) {
     const c = this.ctx;
     if (!this._nb) { const b = c.createBuffer(1, c.sampleRate * 0.5, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this._nb = b; }
-    const s = c.createBufferSource(); s.buffer = this._nb;
+    const s = c.createBufferSource(); s.buffer = this._nb; s.loop = true;
     const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp;
     const g = c.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     s.connect(f); f.connect(g); g.connect(this.music); s.start(t, Math.random() * 0.3); s.stop(t + dur + 0.02);
   },
+  sweep(t, dur, f0, f1, v0, v1) { // 차오르는 바람 소리(박자마다 이어 붙임: 멈췄다 이어도 안 어긋나게)
+    const c = this.ctx; if (!this._nb) this.noise(t, 0.0001); const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this._nb; s.loop = true; f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(v0, t); g.gain.linearRampToValueAtTime(v1, t + dur); s.connect(f); f.connect(g); g.connect(this.music); s.start(t); s.stop(t + dur);
+  },
+  sub(t) { const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(36, t + .7); g.gain.setValueAtTime(.42, t); g.gain.exponentialRampToValueAtTime(.001, t + .9); o.connect(g); g.connect(this.music); o.start(t); o.stop(t + .95); }, // 터질 때 바닥을 울리는 소리
   // 효과음
   bump() { const c = this.ensure(), t = c.currentTime; const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.15); g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.connect(g); g.connect(this.sfx); o.start(t); o.stop(t + 0.22); this.noise2(t, 0.18, 0.12, 900); },
   noise2(t, v, dur, hp) { const c = this.ctx; if (!this._nb) this.noise(t, 0.0001); const s = c.createBufferSource(); s.buffer = this._nb; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = hp; const g = c.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(f); f.connect(g); g.connect(this.sfx); s.start(t); s.stop(t + dur + 0.02); },
@@ -97,6 +102,10 @@ const SONG = {
     if (b >= this.beats) return;
     const bar = Math.floor(b / 4), pos = b % 4, ch = this.chord(bar), m = AU.music;
     const hi = this.stage >= 3;
+    // 물 털기가 있는 곡: 두 마디 동안 기를 모으고(build), 놓는 박자에 터뜨리고(burst) 두 마디 신나게
+    const D = this.drops || [], nd = D.find(d => d > b), ld = D.filter(d => d <= b).pop();
+    if (nd !== undefined && nd - b <= 8) return this.build(nd - b, t, spb, this.chord(Math.floor(nd / 4)), m);
+    if (ld !== undefined && b - ld < 8) return this.burst(b - ld, t, spb, ch, m);
     if (pos === 0 || pos === 2) AU.kick(t, pos === 0 ? 0.42 : 0.3);
     if (this.hits && this.hits.has(b)) { AU.noise2(t, 0.2, 0.07, 1900); if (pos % 2) AU.kick(t, 0.3); } // 쳐야 할 박자엔 탁 소리(손 떼는 박자가 귀로 들리게)
     if (hi) AU.noise(t + spb / 2, 0.045, 0.04);
@@ -106,6 +115,23 @@ const SONG = {
     const arp = [ch[0], ch[1], ch[2], ch[1] + 12];
     AU.pluck(arp[pos], t, 0.12, m, 0.55, -0.3);
     if (this.stage >= 4) AU.pluck(arp[(pos + 2) % 4] + 12, t + spb / 2, 0.06, m, 0.6, 0.3);
+  },
+  // 기 모으기: k = 터질 때까지 남은 박자(8 → 1). 북과 줄 뜯기가 점점 촘촘하고 높아지고, 바람 소리가 차오르다 마지막 박에 뚝 멎음
+  build(k, t, spb, ch, m) {
+    const x = (8 - k) / 8, scale = this.minor ? [0, 2, 3, 5, 7, 8, 10, 12] : [0, 2, 4, 5, 7, 9, 11, 12];
+    if (k > 1) AU.sweep(t, spb, 500 * Math.pow(9, x), 500 * Math.pow(9, x + .125), .02 + .13 * x, .02 + .13 * (x + .125));
+    else { AU.sweep(t, spb * .3, 4500, 6500, .15, .001); return; } // 숨 멎는 한 박
+    const n = k > 4 ? 2 : 4;
+    for (let i = 0; i < n; i++) { const q = t + i * spb / n, v = x + i / n / 8; AU.pluck(ch[0] + 12 + scale[8 - k], q, .1 + .16 * v, m, .55, i % 2 ? .3 : -.3); if (k <= 4 || i === 0) AU.noise(q, .06 + .14 * v, .06, 1800); }
+    AU.kick(t, .34 + .2 * x); if (k <= 4) AU.kick(t + spb / 2, .3 + .2 * x);
+  },
+  // 터짐: p = 터진 뒤 지난 박자(0 → 7)
+  burst(p, t, spb, ch, m) {
+    if (p === 0) { AU.sub(t); AU.noise(t, .3, 1.3, 4200); [-12, 0, 4, 7, 12].forEach((_, i) => AU.pluck([ch[0] - 12, ch[0], ch[1], ch[2], ch[0] + 12][i], t + i * .012, .27, m, .6, (i - 2) * .2)); }
+    AU.kick(t, p === 0 ? .68 : .5); if (p % 2) AU.noise(t, .2, .1, 1700); AU.noise(t + spb / 2, .09, .05);
+    AU.pluck(ch[0] - 24, t, .42, m, .35); AU.pluck(ch[0] - 24, t + spb / 2, .36, m, .35);
+    const mel = [ch[0], ch[2], ch[1], ch[2], ch[0] + 12, ch[2], ch[1] + 12, ch[2]];
+    for (let i = 0; i < 2; i++) AU.pluck(mel[(p * 2 + i) % 8] + 12, t + i * spb / 2, .24, m, .65, i ? .25 : -.25);
   },
   noise(t, v) { AU.pluck(96, t, v * 2, AU.music, 0.9); },
   // 플레이어가 튕긴 소리: 세게 = 높은 음, 살살 = 낮은 화음 음

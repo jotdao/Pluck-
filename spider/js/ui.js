@@ -192,7 +192,7 @@ const UI = {
       </div>
       <div class="ibtns">
         <button class="pb small" data-ic="snail" data-act="practice">연습 0.75배</button>
-        <button class="pb main" data-ic="play" data-act="start">시작하기</button>
+        <button class="pb main" data-ic="play" data-act="start">튕기기</button>
       </div>` : `<h3><span class="lid">${L.id}</span>아직 잠겨 있어요</h3><p class="what">${prev ? `${prev.id} ‘${prev.name}’을 ${prev.st <= 2 ? '끝까지 하면' : 'C 이상 받으면'} 열려요.` : ''}</p>`;
     if (open && bb !== undefined) $('.rec').prepend(stampArt(grade(bb)));
     this.dots(); if (open) HOW.set($('.how canvas'), L);
@@ -204,7 +204,7 @@ const UI = {
     $$('#diary .box').forEach((e, i) => torn(e, '', i + 40)); torn($('.dphoto'), '', 60); $$('.page').forEach((e, i) => torn(e, '', i + 70));
   },
   begin(L, opt = {}) {
-    show(null); preload([pxName(L.stage.bg).replace('px_', 'pg_'), L.stage.anchor, ...Object.values(L.stage.leaf), 'D7_stand', 'D7_swing', 'D7_curl', 'D3_baby1', 'D3_baby3', ...LIGHT, ...HEAVY]).then(() => startLevel(L, opt));
+    show(null); preload([pxName(L.stage.bg).replace('px_', 'pg_'), L.stage.anchor, ...Object.values(L.stage.leaf), 'D7_stand', 'D7_swing', 'D7_curl', 'D7_wave', 'D3_baby1', 'D3_baby3', ...LIGHT, ...HEAVY]).then(() => startLevel(L, opt));
   },
 
   // ---------- 게임 중 ----------

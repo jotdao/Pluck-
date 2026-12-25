@@ -59,9 +59,9 @@ const LEVELS = [
     tips: [{ at: n => true, t: '[8강] 가볍고 무겁고 번갈아 나올 땐 <b>손에 힘 줬다 뺐다</b> 바로바로 바꿔 주기! 물건만 봐도 세기 딱 보이거든요. 이거 되면 진짜 여유 넘쳐 보여요♥', me: '꽃잎은 살짝, 병뚜껑은 힘껏… 좋아, 방금 건 좀 멋있게 외운 것 같아.' }] },
   { id: '3-3', st: 3, name: '옛 상가 처마', what: '지금까지 배운 것 전부.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }) },
   { id: '4-1', st: 4, coach: true, name: '첫 빗방울', what: '물방울이 떨어지면 흔들어 털기.', bpm: 80, sec: 45, sp: [4, 4, 4, 4], drops: [0.28, 0.52, 0.76], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
-    tips: [{ at: n => n.kind === 'drop', early: 3.4, t: '[9강] 비 오는 날 줄 관리 어떻게 하냐고 많이들 물어보는데, 물방울 맺히면 줄 무거워져서 아예 안 울려요! 화면 젖어 보이면 바로 털기~ <b>① 줄 꾹 잡고</b> <b>② 잡은 채로 위아래 흔들흔들</b>(둘레 동그라미 채우기) ③ 박자 맞춰 1·2·3 뜰 때 고리가 노란 게이지에 겹치는 <b>3에서 손 떼기</b>! 물 촤악 털리는 거 은근 시원함. 첫 판은 같이 해 봐요♥', me: '으으, 축축해… 흔들흔들, 톡! …누가 보고 있진 않겠지?' }] },
+    tips: [{ at: n => n.kind === 'drop', early: 4.7, t: '[9강] 비 오는 날 줄 관리 어떻게 하냐고 많이들 물어보는데, 물방울 맺히면 줄 무거워져서 아예 안 울려요! 화면 젖어 보이면 바로 털기~ <b>① 줄 꾹 잡고</b> <b>② 잡은 채로 위아래 흔들흔들</b>(둘레 동그라미 채우기) ③ 노래가 차오르다 <b>빵 터질 때 손 떼기</b>! 물 촤악 털리는 거 은근 시원함. 첫 판은 같이 해 봐요♥', me: '으으, 축축해… 흔들흔들, 톡! …누가 보고 있진 않겠지?' }] },
   { id: '4-2', st: 4, name: '비 오는 골목', what: '물방울과 잎이 섞여요.', bpm: 84, sec: 55, sp: [2, 2, 2, 2], drops: [0.18, 0.34, 0.5, 0.66, 0.82], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: r() < .7 ? 'w' : 's' }) },
-  { id: '4-3', st: 4, name: '낙숫물', what: '톡톡 떨어지는 낙숫물은 박자마다 살짝.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], drops: [0.3, 0.62], drip: [[0.4, 0.5], [0.72, 0.86]], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
+  { id: '4-3', st: 4, name: '낙숫물', what: '톡톡 떨어지는 낙숫물은 박자마다 살짝.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], drops: [0.3, 0.73], drip: [[0.42, 0.51], [0.84, 0.97]], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
     tips: [{ at: n => n.kind === 'drip', early: 2.2, t: '[10강] 아 근데 처마 낙숫물까지 굳이 흔들 필요는 없어요~ 가벼운 거라 <b>박자마다 살짝 톡</b>! 과하지 않게 쿨하게 넘기는 게 포인트예요.', me: '…톡, 톡. 이 정도면 꽤 차분하게 잘하고 있는 거 맞지?' }] },
   { id: '5-1', st: 5, name: '첫 관객', what: '하늘에서 떨어지는 물건을 박치기로 쳐내요.', bpm: 84, sec: 50, sp: [2, 2, 2, 2], pick: (i, r) => i % 5 === 4 ? { kind: 'band', dir: RD(r), str: 'w' } : { kind: 'rescue', dir: 1, str: 'w' },
     tips: [{ at: n => n.kind === 'rescue', early: 3.6, t: '[11강] 오늘 줄 위에 꼬마들 놀러 왔더라고요? 머리 위로 옛날 물건 떨어지면 <b>콩 쳐내 주기</b>! 가벼운 건 살짝만 쳐도 충분해요. 이런 데서 다정한 느낌 은근 잘 먹힘♥', me: '꼬, 꼬마들이 보고 있어…! 아, 안 돼, 도망치면 안 돼. …지켜 줄게!' }] },
@@ -125,7 +125,7 @@ function buildChart(L) {
   const notes = [], start = 8, end = total - 4;
   const secOf = b => { const f = (b - start) / (end - start); return f < .3 ? 0 : f < .62 ? 1 : f < .88 ? 2 : 3; };
   // 물방울 자리 먼저 (앞 3박 떨어지고, 앞뒤 비움)
-  const dropB = (L.drops || []).map(f => Math.round((start + f * (end - start)) / 2) * 2);
+  const dropB = (L.drops || []).map(f => Math.round((start + f * (end - start)) / 16) * 16).filter((d, i, a) => d >= 16 && d <= end && a.indexOf(d) === i); // 물 털기는 늘 4마디 묶음의 첫 박 = 노래가 기를 모으다 터지는 자리(audio.js SONG.build)
   const dripR = (L.drip || []).map(([a, b]) => [Math.round(start + a * (end - start)), Math.round(start + b * (end - start))]);
   const busy = b => dropB.some(d => b > d - 5 && b < d + 3);
   let b = start, i = 0, di = 0;
