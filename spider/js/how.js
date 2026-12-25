@@ -45,7 +45,7 @@ const HOW = (() => {
     if (s.hit > 0) for (let q = 0; q < 6; q++) { const a = q * 1.05, r = H * .2 + (.16 - s.hit) * 90; px(x + u[0] * H * .12 + Math.cos(a) * r, y + u[1] * H * .12 + Math.sin(a) * r, INK, 2, 2); }
   }
   function frame(now) { if (!cv || !cv.isConnected || !cv.offsetParent) { raf = 0; return; } raf = requestAnimationFrame(frame); const d = Math.min(.05, (now - last) / 1000); if (d < .015) return; last = now; for (let q = 0; q < 8; q++) step(d / 8); size(); draw(); }
-  return { set, size, sim(d) { for (let q = 0; q < d * 240; q++) step(1 / 240); draw(); } };
+  return { fit, set, size, sim(d) { for (let q = 0; q < d * 240; q++) step(1 / 240); draw(); } };
 })();
 
 // ---------- 도트 조각 ----------
@@ -61,4 +61,4 @@ function torn(el, kind = '', seed = 1) {
   for (let i = m; i > 0; i--) { const x = j(); add(x, pc(i / m)); add(x, pc((i - 1) / m)); }
   b.style.clipPath = `polygon(${P.join(',')})`; }
 // 최고 기록 등급: 결과창과 똑같이 거미줄이 보이는 글자. 자리가 작아서 한 칸을 1px로 촘촘하게(작은 칸으로 줄이면 거미줄이 뭉개짐)
-function stampArt(ch) { const a = webLetter(ch, innerWidth <= 760 || innerHeight <= 680 ? 50 : 62, [65, 44, 96], { rot: -.06, pad: 5 }); a.className = 'stamp big'; return a; }
+function stampArt(ch) { const a = webLetter(ch, innerWidth <= 760 || innerHeight <= 680 ? 50 : 62, 'PS'.includes(ch) ? GRADE[ch].col : [65, 44, 96], { ...('PS'.includes(ch) ? GRADE[ch] : 0), rot: -.06, pad: 5 }); a.className = 'stamp big'; return a; }

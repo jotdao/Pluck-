@@ -40,10 +40,31 @@ function webLetter(ch, H, col, o = {}) {
       else if (big) for (const [p, s] of [[k.l, 1], [k.r, -1]]) if (r() < .5) { const e = .02 + r() * .035; line(T(...p), T(p[0] + k.n[0] * s * e, p[1] + k.n[1] * s * e), THR); }
       if (big) for (const p of [k.l, k.r]) line(T(...p), T(...p), ink(4, 1)); });
   }
-  const paint = m => { g.clearRect(0, 0, c.width, c.height); g.fillStyle = `rgba(${col},${(big ? .27 : mid ? .45 : 1) * Math.min(1, m)})`; // 옅은 솜털 바탕: 멀리서도 글자로 읽히게
+  const paint = m => { g.clearRect(0, 0, c.width, c.height); g.fillStyle = o.fill ? `rgba(${o.fill},${m})` : `rgba(${col},${(big ? .27 : mid ? .45 : 1) * m})`; // 옅은 솜털 바탕: 멀리서도 글자로 읽히게
     const I = document.createElement('canvas'); I.width = c.width; I.height = c.height; const q = I.getContext('2d'); q.fillStyle = '#000'; for (const f of fills) { q.beginPath(); f.forEach((p, i) => i ? q.lineTo(...p) : q.moveTo(...p)); q.fill(); }
     const d = q.getImageData(0, 0, c.width, c.height).data; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 127) g.fillRect(x, y, 1, 1);
-    const N = Math.ceil(ops.length * m); for (let i = 0; i < N; i++) { const { d, k } = ops[i]; g.fillStyle = k.f; for (const [x, y] of d) { if (k.w === 1 && k.f !== LIGHT.f) g.clearRect(x, y, 1, 1); g.fillRect(x, y, k.w, k.w); } } };
+    const N = Math.ceil(ops.length * m); for (let i = 0; i < N; i++) { const { d, k } = ops[i]; g.fillStyle = k.f; for (const [x, y] of d) { if (k.w === 1 && k.f !== LIGHT.f && !o.fill) g.clearRect(x, y, 1, 1); g.fillRect(x, y, k.w, k.w); } } };
   if (o.weave && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const t0 = performance.now(), step = () => { const m = Math.min(1, (performance.now() - t0) / 700); paint(m); if (m < 1 && c.isConnected !== false) requestAnimationFrame(step); }; paint(0); requestAnimationFrame(step); } else paint(1);
   return c;
+}
+
+// 등급별 색과 꾸밈. P(완벽) = 먹색 실 사이에 불빛 노랑을 채운 색유리 + 뒤의 금빛 거미줄 + 기뻐하는 거미, S = 빨강 + 뒤의 붉은 거미줄
+const GRADE = { P: { col: [40, 36, 47], fill: [240, 196, 92], web: [206, 150, 40] }, S: { col: [176, 40, 52], fill: [232, 158, 158], web: [184, 48, 58] }, A: { col: [40, 36, 47] }, B: { col: [92, 84, 100] }, C: { col: [65, 44, 96] }, D: { col: [65, 44, 96] } };
+// 글자 뒤의 둥근 거미줄(반지름 R칸): 가운데가 조금 치우치고 살 길이가 들쭉날쭉, 가로실은 안쪽으로 처짐. k = 떨림이 지나가는 둘레 번호(0 안쪽 → 2 바깥, -1이면 전체 옅게)
+function gradeWeb(R, col, k = -1) {
+  const c = document.createElement('canvas'), N = c.width = c.height = R * 2 + 4, g = c.getContext('2d'), r = rng(77), n = 15, hx = N * .47, hy = N * .53, P = []; const dot = (x, y, a, w = 1) => { g.fillStyle = `rgba(${col},${a})`; g.clearRect(Math.round(x), Math.round(y), w, w); g.fillRect(Math.round(x), Math.round(y), w, w); };
+  const line = (a, b, al) => { const m = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])))); for (let i = 0; i <= m; i++) dot(a[0] + (b[0] - a[0]) * i / m, a[1] + (b[1] - a[1]) * i / m, al); };
+  for (let i = 0; i < n; i++) { const a = (i + (r() - .5) * .45) / n * Math.PI * 2, l = R * (.8 + r() * .2); P.push([Math.cos(a) * l, Math.sin(a) * l]); }
+  const at = (i, f) => [hx + P[i % n][0] * f, hy + P[i % n][1] * f]; 
+  if (k < 0) P.forEach((p, i) => line([hx, hy], at(i, 1), .3));
+  for (let t = 1; t <= 8; t++) for (let i = 0; i < n; i++) { const f = .12 + t * .1 + i / n * .06, a = at(i, f), b = at(i + 1, f + .004), skip = r() < .1 || (t > 6 && r() < .3), m = [(a[0] + b[0]) / 2 + (hx - (a[0] + b[0]) / 2) * .13, (a[1] + b[1]) / 2 + (hy - (a[1] + b[1]) / 2) * .13];
+    if (!skip && (k < 0 || Math.floor((t - 1) / 3) === k)) { line(a, m, k < 0 ? .42 : 1); line(m, b, k < 0 ? .42 : 1); } }
+  c.className = k < 0 ? 'gweb' : 'gweb wv d' + k; c.style.width = c.style.height = N * 2 + 'px'; c.setAttribute('aria-hidden', 'true'); return c;
+}
+// 결과창에 넣는 한 벌: 글자(+ P와 S는 뒤의 거미줄, P는 글자 위에서 손 흔드는 거미)
+function gradeArt(box, ch) {
+  const Q = GRADE[ch], H = innerHeight <= 680 ? 54 : 72, w = webLetter(ch, H, Q.col, { ...Q, weave: true }); w.style.width = w.width * 2 + 'px'; w.className = 'gl';
+  if (Q.web) for (const k of [-1, 0, 1, 2]) box.append(gradeWeb(Math.round(H * .8), Q.web, k));
+  box.append(w);
+  if (ch === 'P') { const i = img('D7_wave'), go = () => { const s = HOW.fit('D7_wave', Math.round(H * .27)); if (!s) return; const c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); c.className = 'gsp'; c.style.width = c.width * 2 + 'px'; c.setAttribute('aria-hidden', 'true'); box.append(c); }; HOW.fit('D7_wave', 9); setTimeout(go, 650); }
 }

@@ -344,3 +344,10 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .rel b { text-wrap: balance; }
 .cell .gr canvas { display: block; image-rendering: pixelated; } .cell.sel .gr canvas { filter: brightness(0) invert(1); }
 .res-hero { align-items: center; }
+
+/* 등급 글자: P와 S는 뒤에 큰 거미줄, 떨림이 번져 나감(이슬은 사용자가 싫어함) */
+.res-hero { position: relative; z-index: 0; } .res-lv, .res-hit { position: relative; z-index: 1; }
+.res-gr { position: relative; } .res-gr .gl { position: relative; } .res-gr .gweb { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: -1; max-width: none; }
+.res-gr .wv { opacity: 0; animation: wv 2.8s steps(1) 1s infinite; } .res-gr .d1 { animation-delay: 1.14s; } .res-gr .d2 { animation-delay: 1.28s; } @keyframes wv { 0% { opacity: .9; } 6% { opacity: .4; } 12%, 100% { opacity: 0; } } /* 줄을 튕긴 떨림이 가운데에서 바깥으로 번짐 */
+.res-gr .gsp { position: absolute; left: 47%; top: -12px; animation: gsp 1.1s steps(1) infinite; } @keyframes gsp { 50% { transform: scaleX(-1); } }
+@media (prefers-reduced-motion: reduce) { .res-gr .wv, .res-gr .gsp { animation: none; } }
