@@ -196,12 +196,12 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .paper { border-radius: 0 !important; filter: drop-shadow(0 4px 0 rgba(43, 37, 32, .3)); }
 .paper::after { transform: none; }
 /* 로고: 도트로 찍은 그림(redraw2026/logo.py). 세로 화면 두 줄, 가로 화면 한 줄 */
-.logo { left: 50%; right: auto; width: min(94vw, 420px); transform: translateX(-50%); line-height: 0; }
+.logo { left: 50%; right: auto; width: min(98vw, 380px); transform: translateX(-50%); line-height: 0; }
 .logoimg { width: 100%; image-rendering: pixelated; }
-.logospider { left: 84.5%; top: 68%; }
-@media (min-width: 700px) { .logo { width: 630px; } }
-@media (min-width: 700px) and (orientation: landscape) { .logo { width: 656px; } .logospider { left: 90.1%; top: 52%; } }
-@media (min-width: 1500px) and (min-height: 800px) and (orientation: landscape) { .logo { width: 984px; } }
+.logospider { left: 88.6%; top: 75%; }
+@media (min-width: 700px) { .logo { width: 570px; } }
+@media (min-width: 700px) and (orientation: landscape) { .logo { width: min(800px, 80vw); } .logospider { left: 92%; top: 48%; } }
+@media (min-width: 1500px) and (min-height: 800px) and (orientation: landscape) { .logo { width: 1200px; } }
 #intro .cap { font-size: 15px; line-height: 2; transform: translateX(-50%); }
 @media (min-width: 700px) { #intro .cap { font-size: 22px; } }
 .post, .card, .newtag, .cell.sel, #hud .hp, .diarycut .pg { transform: none; }
@@ -237,7 +237,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .res-relic span { position: relative; display: flex; flex-direction: column; align-items: center; font-size: 13px; }
 .res-relic img { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; }
 .res-relic i { position: absolute; top: -6px; right: -14px; font-style: normal; font-weight: 700; font-size: 12px; color: #fff; background: #c8453a; padding: 1px 5px; transform: rotate(8deg); }
-@media (max-height: 720px) and (orientation: portrait) { .logo { top: calc(4vh + var(--sat)); } }
+@media (max-height: 720px) and (orientation: portrait) { .logo { top: calc(4vh + var(--sat)); width: 300px; } }
 /* 일기장: 그 단계 장소 사진 + 거기서 떨어지는 물건 둘 / 도감: 물건이 나온 장소를 뒤에 깐 칸 */
 #diary::before { opacity: .6; }
 .page.left { display: flex; flex-direction: column; }
