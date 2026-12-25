@@ -280,7 +280,7 @@ function drawItem(i, n, x, y, w, rot, a) {
   const c = ITC.get(key), d = c.width * s; g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= a; g.drawImage(c, x - d / 2, y - d / 2, d, d); g.restore();
 }
 // 직접 그린 픽셀 배경(휴대폰 세로 / 컴퓨터 가로)
-const PXBG = new Set(['C1_home', 'A1_orchard', 'A3_shops', 'A5_rain_alley', 'A4_bridge', 'C2_eaves', 'C2b_slack', 'C2b_slack_dark', 'C3_room', 'C4b_doorcrack', 'C5_broadcast', 'C4_thread', 'S7_snow', 'S8_deck', 'S9_stairs']);
+const PXBG = new Set(['C1_home', 'A1_orchard', 'A3_shops', 'A5_rain_alley', 'A4_bridge', 'C2_eaves', 'C2b_slack', 'C2b_slack_dark', 'C3_room', 'C6_peek', 'C5_broadcast', 'C4_thread', 'S7_snow', 'S8_deck', 'S9_stairs']);
 function pxURL(n) { const p = pxName(n); return p ? `url(art/${p}.webp)` : pixURL(n); }
 function pxName(n) { return PXBG.has(n) ? `px_${n}_${innerWidth > innerHeight ? 'pc' : 'm'}` : null; }
 function cover(n, play) { // play: 게임 중엔 어둡게 가라앉힌 판(pg_)

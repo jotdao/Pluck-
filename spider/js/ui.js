@@ -56,7 +56,7 @@ const UI = {
     { bg: 'C2b_slack', a: '그해 가을, 나는 한 사람의 줄에', b: '처음으로 내 마음을 실어 보냈다.' },
     { bg: 'C2b_slack_dark', a: '대답은 오지 않았다.', b: '그 줄은 그저, 다른 박자에 맞춰 흔들리고 있었다.', dark: true },
     { bg: 'C3_room', a: '그날 이후로 나는 문을 닫았다. 바깥의 어떤 떨림도 들어오지 않도록.', b: '계절이 두 번, 돌아왔다 갔다.' },
-    { bg: 'C4b_doorcrack', a: '문틈 너머로 오늘도 줄들이 둘씩 짝을 지어 운다. 옆집도, 그 옆집도, 작년에 알을 깬 꼬맹이들까지.', b: '…이대로 가다간, 내 줄은 평생 혼자만 울다 끝나겠지. 으으…' },
+    { bg: 'C6_peek', side: 'right', a: '문틈 너머로 오늘도 줄들이 둘씩 짝을 지어 운다. 옆집도, 그 옆집도, 작년에 알을 깬 꼬맹이들까지.', b: '…이대로 가다간, 내 줄은 평생 혼자만 울다 끝나겠지. 으으…' },
     { bg: 'C5_broadcast', hero: { set: 'heroph', big: [440, 470], n: 6, D: [300, 260, 260, 110, 260, 260], m: [191, 660], pc: [784, 587] }, a: '(거미스타그램 @떨리미) "남자들 다 꼬시는 에겐녀 줄튕기기♥1탄"', b: '…어차피 아무도 안 보니까, 딱 한 번만.' },
     { bg: 'C4_thread', a: '', b: '', pluck: true },
     { diary: true },
@@ -83,7 +83,7 @@ const UI = {
       cut.classList.remove('fade'); CutFX.set(c.bg); CutFX.el.classList.remove('fade');
     }, this.ci ? 350 : 0);
     CutFX.el?.classList.add('fade');
-    cap.classList.toggle('side', !!c.hero);
+    cap.classList.toggle('side', !!c.hero); cap.classList.toggle('right', c.side === 'right'); cap.classList.toggle('low', c.side === 'right');
     const [l1, l2] = $$('p', cap);
     l1.classList.remove('on'); l2.classList.remove('on');
     if (c.pluck) { cap.style.display = ''; l1.textContent = ''; l2.textContent = ''; $('.tapnext', cap).textContent = '줄을 잡아당겼다 놓아 보세요'; this.waitPluck = true; return; }

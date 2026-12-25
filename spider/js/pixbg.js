@@ -97,7 +97,7 @@ const PIXG = {
   A4_bridge:    { st: ['#241a45', '#8a3f6a', '#ef8a5c', '#ffe0a0'], a: .55, sky: '#ff9a6a' },
   C3_room:      { st: ['#21183a', '#6a4a62', '#c98d6a', '#f6dcb4'], a: .5 },
   C2b_slack:    { st: ['#1c1a3c', '#4c4a7a', '#b08aa8', '#f0dcea'], a: .55 },
-  C4b_doorcrack:{ st: ['#140f26', '#463458', '#c48a62', '#ffd9a0'], a: .55 },
+  C6_peek:{ st: ['#140f26', '#463458', '#c48a62', '#ffd9a0'], a: .55 },
 };
 function hx(h) { return [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)); }
 function pixGrade(x, w, h, gr) {

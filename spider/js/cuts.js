@@ -1,4 +1,4 @@
-// 도입부 컷 위에 겹쳐 그리는 살아 있는 그림: 줄(파동), 거미, 하트, 문틈의 주인공, 마지막 컷의 튕기는 줄
+// 도입부 컷 위에 겹쳐 그리는 살아 있는 그림: 줄(파동), 거미, 하트, 문틈을 엿보는 주인공, 마지막 컷의 튕기는 줄
 // 배경 그림과 같은 칸(PC 960x600, 휴대폰 360x784)에 그려서 도트 크기가 똑같음. 자리는 cutdata.js
 'use strict';
 const CutFX = (() => {
@@ -83,15 +83,11 @@ const CutFX = (() => {
       const mine = new Silk(D.me, D.hisL, { L: 1100, sag: pc() ? 120 : 100 }), me = { pose: 'curl', w: Math.round((pc() ? 92 : 76) * mine.k(.2)), eye: '#e23a44', dir: 1 };
       const p = new Pair({ silk: new Silk(D.hisR, D.otherL, { L: pc() ? 330 : 330, sag: pc() ? 12 : 4, c: pc() ? 230 : 220, visc: 16, n: 80, sponge: .04 }), P: [{ s: 0, at: D.his, dir: 1, w: pc() ? 44 : 38 }, { s: 1, at: D.other, dir: -1, w: pc() ? 34 : 34 }], hs: pc() ? 20 : 18, amp: pc() ? 9 : 8, f: 4.4, rest: .15, delay: .3 });
       return { step: d => p.step(d), draw() { mine.draw('#b0aab0'); const [x, y] = mine.at(.2); drawSpider(me, x, y + 3); p.draw(); } }; },
-    C4b_doorcrack() { // 문틈으로 한쪽 눈만 내밀고 골목을 엿봄. 골목 줄마다 둘씩
-      const Z = pc() ? [[0, 40, 13], [2, 26, 11], [3, 19, 8]] : [[0, 26, 10], [2, 18, 8], [3, 13, 6]], P = Z.map(([i, w, hs], j) => { const a = D['l' + i], b = D['r' + i], v = Math.min(b[0], W - 6), e = (v - a[0]) / (b[0] - a[0]); return new Pair({ silk: new Silk(a, b, { sag: w * .3, c: (b[0] - a[0]) * .42, sponge: .06, n: 60 }), P: [{ s: e * .24, dir: 1 }, { s: e * .8, dir: -1 }], w, hs, amp: w * .13, f: 4.5, rest: .3 + j * .35, delay: .2 + j * .7, col: '#fff8ee', sh: 'rgba(24,20,32,.9)' }); }).reverse();
-      const gx = D.gapL[0], gw = D.gapR[0] - gx, fy = D.foot[1], top = Math.max(0, D.gapL[1]); for (let i = 1; i <= 5; i++) load(`heropk_${i}.png`); const fr = [], DUR = [.5, .5, .45, .15, .5];
-      const shade = i => { if (fr[i]) return fr[i]; const g = load(`heropk_${i + 1}.png`); if (!g.naturalWidth) return null; const a = cvs(g.width, g.height), x = a.getContext('2d'); x.drawImage(g, 0, 0); const I = x.getImageData(0, 0, a.width, a.height), d = I.data;
-        for (let q = 0; q < d.length; q += 4) { const y = (q >> 2) / a.width | 0; if (d[q] > 110 && d[q + 1] < 110 && d[q] - d[q + 1] > 60) { d[q] = Math.min(255, d[q] * 1.12); continue; } const f = y < 118 ? .86 : y < 220 ? .62 : .42; d[q] *= f; d[q + 1] *= f * .97; d[q + 2] *= f * 1.04; } x.putImageData(I, 0, 0); return fr[i] = a; };
-      let x = -92, v = 0, f = 0, ft = 0, hold = 0;
-      return { step(d) { P.forEach(p => p.step(d)); hold += d; const cyc = hold % 9, to = hold < .9 ? -92 : cyc > 7.4 && cyc < 8.5 ? -46 : 0; v += (26 * (to - x) - 10 * v) * d; x += v * d; ft += d; if (ft > DUR[f]) { ft = 0; f = (f + 1) % 5; } },
-        draw() { P.forEach(p => p.draw()); const g = shade(f); if (g) { c.save(); c.beginPath(); c.rect(gx, top, gw, fy - top + 2); c.clip(); c.drawImage(g, Math.round(gx + gw * .5 - 100 + x), fy - 480); c.restore(); }
-          const y = pc() ? 229 : 326; for (let i = -4; i <= gw; i += 5) { const q = (i + 4) / (gw + 4), yy = y + 10 * 4 * q * (1 - q) * .8; px(gx + i, yy, '#0d0a12', 5, 4); px(gx + i, yy, '#b0aab0', 4, 1); px(gx + i, yy + 2, '#7e7884', 4, 1); px(gx + i, yy + 1, '#b0aab0'); px(gx + i + 3, yy + 1, '#7e7884'); } } }; },
+    C6_peek() { // 어두운 방 안, 문 뒤에 숨어 골목을 엿보는 뒷모습(사용자 그림). 좁은 문틈으로 둘씩 짝지은 거미들이 보임
+      const hero = load(`heroback_${k}.png`), [x0, y0] = D.d0, [x1, y1] = D.j0, B = [D.d1, D.j1], gw = x1 - x0, q = (pc() ? 430 : 378) / 1223;
+      const P = (pc() ? [[112, 21, 11, 0], [192, 25, 13, 1.5]] : [[138, 18, 10, 0], [204, 22, 11, 1.5]]).map(([y, w, hs, delay], j) => new Pair({ silk: new Silk([x0 - 60, y - 4], [x1 + 50, y + 3], { sag: 7, c: 95, visc: 5, sponge: .08, n: 70 }), P: [{ s: (60 + gw * (j ? .32 : .22)) / (gw + 110), dir: 1 }, { s: (60 + gw * .82) / (gw + 110), dir: -1 }], w, hs, amp: 3.5, f: 4.5, rest: .5 + j * .3, delay: .8 + delay, col: '#17131f', sh: '#efe6da' }));
+      return { step(d) { P.forEach(p => p.step(d)); }, draw() { c.save(); c.beginPath(); c.moveTo(x0 + 2, y0); c.lineTo(x1, y1); c.lineTo(...B[1]); c.lineTo(B[0][0] + 2, B[0][1]); c.clip(); P.forEach(p => p.draw()); c.restore();
+        if (hero.naturalWidth) c.drawImage(hero, Math.round(D.edge[0] - 455 * q), D.foot[1] - hero.naturalHeight + 6); } }; },
     C4_thread: bigString,
   };
 
