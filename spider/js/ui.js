@@ -156,7 +156,7 @@ const UI = {
       const open = isOpen(L), bb = b[L.id];
       return `<button class="cell ${open ? '' : 'lock'}" data-lv="${L.id}"><span class="no">${L.id}${L.boss ? ' · 보스' : ''}</span><span class="nm">${open ? L.name : '……'}</span>${bb !== undefined ? `<span class="stamp">${grade(bb)}</span>` : ''}</button>`;
     }).join('');
-    $('.dphoto i').style.backgroundImage = pxURL(S.bg); $('.dphoto .dl').src = `art/${S.light}.webp`; $('.dphoto .dh').src = `art/${S.heavy}.webp`;
+    $('.dphoto i').style.backgroundImage = pxURL(S.bg);
     const last = Ls[Ls.length - 1];
     $('.sdiary').textContent = cleared(last) ? '“' + S.diary + '”' : '';
     let pick = this.sel && this.sel.st === stage ? this.sel : (Ls.filter(isOpen).find(L => b[L.id] === undefined) || Ls.filter(isOpen).pop() || Ls[0]);
@@ -166,12 +166,17 @@ const UI = {
     this.sel = L;
     $$('.cell').forEach(c => c.classList.toggle('sel', c.dataset.lv === L.id));
     const open = isOpen(L), bb = store.best[L.id], S = L.stage;
-    const prev = LEVELS[L.idx - 1];
+    const prev = LEVELS[L.idx - 1], d = dex.get();
+    // 이 장에서 나오는 유물: 얻은 건 그림, 아직이면 물음표
+    const rel = RELICS.filter(r => r.id === S.light || r.id === S.heavy).map(r => d[r.id]
+      ? `<div class="rel"><span><img src="art/${r.id}.webp" alt=""></span><b>${r.nm}</b></div>`
+      : '<div class="rel no"><span>?</span><b>???</b></div>').join('');
     $('.info').innerHTML = open ? `
       <div class="lid">${L.id} · ${S.season}</div><h3>${L.name}</h3>
       <div class="what">${L.what}</div>
       <div class="meta">빠르기 ${L.bpm} · 약 ${L.sec}초${L.st >= 3 ? ' · 체력 있음' : ' · 게임 오버 없음'}</div>
       <div class="best">${bb !== undefined ? `<span class="stamp big">${grade(bb)}</span> 최고 ${bb}%` : '아직 안 해 봤어요'}</div>
+      <div class="rels">${rel}</div>
       <div class="ibtns">
         <button class="pb small" data-act="practice">연습 0.75배</button>
         <button class="pb main" data-act="start">시작</button>
