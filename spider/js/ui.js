@@ -154,12 +154,12 @@ const UI = {
     }
     this.stage = stage;
     const S = STAGES[stage - 1]; setAcc(S.color);
-    $('.tabs').innerHTML = STAGES.map(s => { const open = isOpen(LEVELS.find(l => l.st === s.n)); return `${s.n === 6 ? '<span class="s2mark">시즌 2</span>' : ''}<button class="tab ${s.n === stage ? 'on' : ''} ${open ? '' : 'lock'}" data-st="${s.n}">${s.n}장</button>`; }).join('');
-    $('.sttl').textContent = `${S.s2 ? '시즌 2 · ' : ''}${S.n}장 · ${S.name}`; $('.splace').textContent = `${S.season}, ${S.place}`;
+    $('.tabs').innerHTML = STAGES.map(s => { const open = isOpen(LEVELS.find(l => l.st === s.n)); return `${s.n === 6 ? '<span class="s2mark">시즌 2</span>' : ''}<button class="tab ${s.n === stage ? 'on' : ''} ${open ? '' : 'lock'}" data-st="${s.n}"><b>${s.n}</b>장</button>`; }).join('');
+    $('.sttl').innerHTML = `<b>${S.n}장</b> ${S.name}`; $('.splace').textContent = `${S.s2 ? '시즌 2 · ' : ''}${S.season}, ${S.place}`;
     const Ls = LEVELS.filter(l => l.st === stage);
     $('.cells').innerHTML = Ls.map(L => {
       const open = isOpen(L), bb = b[L.id];
-      return `<button class="cell ${open ? '' : 'lock'}" data-lv="${L.id}"><span class="no">${L.id}${L.boss ? ' · 보스' : ''}</span><span class="nm">${open ? L.name : '……'}</span>${bb !== undefined ? `<span class="stamp">${grade(bb)}</span>` : ''}</button>`;
+      return `<button class="cell ${open ? '' : 'lock'}" data-lv="${L.id}"><span class="no">${L.id}</span><span class="nm">${open ? L.name : '잠김'}${L.boss && open ? '<i>보스</i>' : ''}</span>${!open ? icon('lock') : bb !== undefined ? `<span class="gr">${grade(bb)}</span>` : ''}</button>`;
     }).join('');
     $('.dphoto i').style.backgroundImage = pxURL(S.bg);
     const last = Ls[Ls.length - 1];
@@ -177,15 +177,16 @@ const UI = {
       ? `<div class="rel"><span><img src="art/${r.id}.webp" alt=""></span><b>${r.nm}</b></div>`
       : '<div class="rel no"><span>?</span><b>???</b></div>').join('');
     $('.info').innerHTML = open ? `
-      <div class="lid">${L.id} · ${S.season}</div><h3>${L.name}</h3>
-      <div class="what">${L.what}</div>
-      <div class="meta">빠르기 ${L.bpm} · 약 ${L.sec}초${L.st >= 3 ? ' · 체력 있음' : ' · 게임 오버 없음'}</div>
-      <div class="best">${bb !== undefined ? `<span class="stamp big">${grade(bb)}</span> 최고 ${bb}%` : '아직 안 해 봤어요'}</div>
+      <h3><span class="lid">${L.id}</span>${L.name}</h3>
+      <p class="what">${L.what}</p>
+      <p class="meta">빠르기 ${L.bpm} · 약 ${L.sec}초 · ${L.st >= 3 ? '체력 있음' : '게임 오버 없음'}</p>
+      <div class="best">${bb !== undefined ? `<span class="stamp big">${grade(bb)}</span><span>최고 기록<b>${bb}%</b></span>` : '아직 안 해 봤어요'}</div>
+      <h4 class="slab">나오는 유물</h4>
       <div class="rels">${rel}</div>
       <div class="ibtns">
         <button class="pb small" data-ic="snail" data-act="practice">연습 0.75배</button>
-        <button class="pb main" data-ic="play" data-act="start">시작</button>
-      </div>` : `<div class="lid">${L.id}</div><h3>아직 잠겨 있어요</h3><div class="what">${prev ? `${prev.id} ‘${prev.name}’을 ${prev.st <= 2 ? '끝까지 하면' : 'C 이상 받으면'} 열려요.` : ''}</div>`;
+        <button class="pb main" data-ic="play" data-act="start">시작하기</button>
+      </div>` : `<h3><span class="lid">${L.id}</span>아직 잠겨 있어요</h3><p class="what">${prev ? `${prev.id} ‘${prev.name}’을 ${prev.st <= 2 ? '끝까지 하면' : 'C 이상 받으면'} 열려요.` : ''}</p>`;
     paperAll($('.info'));
   },
   begin(L, opt = {}) {
