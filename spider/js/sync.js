@@ -1,8 +1,8 @@
-// 박자 맞추기: 똑 소리 4번을 듣고, 다음 12번은 소리에 맞춰 줄을 당겼다 놓음(전작 싱크 맞추기 방식).
+// 박자 맞추기: 1초에 한 번씩 나는 똑 소리 4번을 듣고, 다음 12번은 소리에 맞춰 줄을 당겼다 놓음(전작 싱크 맞추기 방식).
 // 누른 때와 소리의 차이를 모아 위아래 20%씩 버리고 평균을 내서 그만큼 자동으로 보정('sp-sync', ms)
 'use strict';
 const SYNC = (() => {
-  const INK = '#28242f', PLUM = '#412c60', PALE = '#a79fb2', BG = '#ddd5dc', SPB = 60 / 88, LISTEN = 4, TAPS = 12, ALL = LISTEN + TAPS, N = 40, SPAN = .15, $s = q => document.querySelector('#sync ' + q);
+  const INK = '#28242f', PLUM = '#412c60', PALE = '#a79fb2', BG = '#ddd5dc', SPB = 1, LISTEN = 4, TAPS = 12, ALL = LISTEN + TAPS, N = 40, SPAN = .15, $s = q => document.querySelector('#sync ' + q);
   let cv, c, W, H, run = null, raf = 0, last = 0, taps = [], shift = 0, goal = 0, u, v, w, z, held = null, ready = false;
   const px = (x, y, col, a = 1, b = 1) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), a, b); };
   const say = t => { $s('.symsg').innerHTML = `<span>${t}</span>`; }, ms = v => (v > 0 ? '+' : '') + v + 'ms', cur = () => +(localStorage.getItem('sp-sync') || 0);
