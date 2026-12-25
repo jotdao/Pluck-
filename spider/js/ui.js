@@ -45,7 +45,7 @@ function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
 const UI = {
   sel: null, stage: 1,
   // ---------- 타이틀 ----------
-  title() { ROT = false; resize(); show('title'); setAcc('#d98a3d'); G.on = false; SONG.stop(); $('#title').style.backgroundImage = innerWidth > innerHeight ? 'url(art/px_title_pc.webp)' : 'url(art/px_title_m.webp)'; document.documentElement.style.setProperty('--sph', (161 * GEO.R * .5 / 240).toFixed(1) + 'px'); },
+  title() { ROT = false; resize(); show('title'); TITLE.start(); setAcc('#d98a3d'); G.on = false; SONG.stop(); $('#title').style.backgroundImage = innerWidth > innerHeight ? 'url(art/px_title_pc.webp)' : 'url(art/px_title_m.webp)'; document.documentElement.style.setProperty('--sph', (161 * GEO.R * .5 / 240).toFixed(1) + 'px'); },
 
   // ---------- 도입부 9컷 ----------
   CUTS: [

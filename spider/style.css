@@ -262,3 +262,6 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 #hud .prog { background: rgba(255, 246, 228, .2); } #hud .prog i { background: rgba(255, 246, 228, .75); }
 #hud .prog b { filter: drop-shadow(1px 0 0 #fff2dc) drop-shadow(-1px 0 0 #fff2dc) drop-shadow(0 -1px 0 #fff2dc); }
 #count { color: #fff6e4; text-shadow: 4px 4px 0 #140a1e, -4px 4px 0 #140a1e, 4px -4px 0 #140a1e, -4px -4px 0 #140a1e; }
+/* 살아 있는 타이틀(js/title.js) */
+.tlive { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; pointer-events: none; }
+.tbtns { bottom: calc(6vh + var(--sab)); }
