@@ -157,6 +157,7 @@ const UI = {
       const open = isOpen(L), bb = b[L.id];
       return `<button class="cell ${open ? '' : 'lock'}" data-lv="${L.id}"><span class="no">${L.id}${L.boss ? ' · 보스' : ''}</span><span class="nm">${open ? L.name : '……'}</span>${bb !== undefined ? `<span class="stamp">${grade(bb)}</span>` : ''}</button>`;
     }).join('');
+    $('.dphoto i').style.backgroundImage = pxURL(S.bg); $('.dphoto .dl').src = `art/${S.light}.webp`; $('.dphoto .dh').src = `art/${S.heavy}.webp`;
     const last = Ls[Ls.length - 1];
     $('.sdiary').textContent = cleared(last) ? '“' + S.diary + '”' : '';
     let pick = this.sel && this.sel.st === stage ? this.sel : (Ls.filter(isOpen).find(L => b[L.id] === undefined) || Ls.filter(isOpen).pop() || Ls[0]);
@@ -241,10 +242,10 @@ const UI = {
     $('#dex .dcount').textContent = `${got} / ${RELICS.length}`;
     $('#dex .dgrid').innerHTML = RELICS.map(r => {
       const n = d[r.id], st = STAGES.find(s => s.light === r.id || s.heavy === r.id);
-      return n ? `<div class="dcard"><img src="art/${r.id}.webp" alt=""><b>${r.nm}</b><small>옛 이름: ${r.old}</small><p>${r.t}</p><em>${n}번 쳐냄</em></div>`
-        : `<div class="dcard lock"><img src="art/${r.id}.webp" alt=""><b>???</b><small>${st ? `${st.n}장 ${st.place}에서 떨어져요` : ''}</small></div>`;
+      return n ? `<div class="dcard"><span class="dpic"${st ? ` style="background-image:${pxURL(st.bg)}"` : ''}><img src="art/${r.id}.webp" alt=""></span><b>${r.nm}</b><small>옛 이름: ${r.old}</small><p>${r.t}</p><em>${n}번 쳐냄</em></div>`
+        : `<div class="dcard lock"><span class="dpic"><img src="art/${r.id}.webp" alt=""></span><b>???</b><small>${st ? `${st.n}장 ${st.place}에서 떨어져요` : ''}</small></div>`;
     }).join('');
-    show('dex'); paperAll($('#dex'));
+    $('#dex').style.setProperty('--dbg', pxURL('C3_room')); show('dex'); paperAll($('#dex'));
   },
   // ---------- 설정 ----------
   settings() {

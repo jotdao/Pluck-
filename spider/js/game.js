@@ -209,12 +209,33 @@ addEventListener('keydown', e => {
 function drawImg(n, x, y, w, rot = 0, a = 1, flip = false) {
   const i = img(n); if (!i.naturalWidth) return;
   const h = w * i.naturalHeight / i.naturalWidth;
+  if (i.naturalWidth <= 72 && !flip) { drawItem(i, n, x, y, w, rot, a); return; } // 새 물건(64칸 도트)
   const src = /^D[37]_/.test(n) ? i : (pixSprite(n, w) || i); // 낙서 거미는 원래 도트, 나머지는 같은 칸 크기로 낮춤
   g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= a; g.translate(x, y); if (rot) g.rotate(rot); if (flip) g.scale(-1, 1);
   g.drawImage(src, -w / 2, -h / 2, w, h); g.restore();
 }
+// 거미 낙서는 그대로 두고 바깥에 밝은 테만 한 줄(어두운 배경에서도 보이게)
+const RIM = new Map();
+function rimmed(i, n) {
+  if (!RIM.has(n)) {
+    const k = 5, w = i.naturalWidth, h = i.naturalHeight, m = document.createElement('canvas'), c = document.createElement('canvas'); m.width = w; m.height = h; c.width = w + k * 2; c.height = h + k * 2;
+    const q = m.getContext('2d'); q.drawImage(i, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff2dc'; q.fillRect(0, 0, w, h);
+    const p = c.getContext('2d'); p.imageSmoothingEnabled = false; for (const [x, y] of [[-k, 0], [k, 0], [0, -k], [0, k], [-3, -3], [3, -3], [-3, 3], [3, 3]]) p.drawImage(m, x + k, y + k); p.drawImage(i, k, k); c.k = k; RIM.set(n, c);
+  }
+  return RIM.get(n);
+}
+// 물건 도트: 칸이 기울지 않게 24방향으로 미리 돌려 둔 그림을 씀
+const ITC = new Map();
+function drawItem(i, n, x, y, w, rot, a) {
+  const st = ((Math.round(rot / (Math.PI / 12)) % 24) + 24) % 24, key = n + st, iw = i.naturalWidth, ih = i.naturalHeight, s = w / iw;
+  if (!ITC.has(key)) {
+    const N = Math.ceil(Math.hypot(iw, ih)) + 2, c = document.createElement('canvas'); c.width = c.height = N;
+    const q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.translate(N / 2, N / 2); q.rotate(st * Math.PI / 12); q.drawImage(i, -Math.round(iw / 2), -Math.round(ih / 2)); ITC.set(key, c);
+  }
+  const c = ITC.get(key), d = c.width * s; g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= a; g.drawImage(c, x - d / 2, y - d / 2, d, d); g.restore();
+}
 // 직접 그린 픽셀 배경(휴대폰 세로 / 컴퓨터 가로)
-const PXBG = new Set(['C1_home', 'A1_orchard', 'A3_shops', 'A5_rain_alley', 'A4_bridge', 'C2_eaves', 'C2b_slack', 'C2b_slack_dark', 'C3_room', 'C4b_doorcrack', 'C5_broadcast', 'C4_thread']);
+const PXBG = new Set(['C1_home', 'A1_orchard', 'A3_shops', 'A5_rain_alley', 'A4_bridge', 'C2_eaves', 'C2b_slack', 'C2b_slack_dark', 'C3_room', 'C4b_doorcrack', 'C5_broadcast', 'C4_thread', 'S7_snow', 'S8_deck', 'S9_stairs']);
 function pxURL(n) { const p = pxName(n); return p ? `url(art/${p}.webp)` : pixURL(n); }
 function pxName(n) { return PXBG.has(n) ? `px_${n}_${innerWidth > innerHeight ? 'pc' : 'm'}` : null; }
 function cover(n) {
@@ -413,18 +434,43 @@ function pxWeb(x, y, r, a0, a1, col) {
     pxSag(x + Math.cos(p) * r * f, y + Math.sin(p) * r * f, x + Math.cos(q) * r * f, y + Math.sin(q) * r * f, -r * 0.06 * f, 1, col);
   }
 }
+// 나무 기둥: 결·옹이·거미줄 감은 자리까지 점으로 찍어 한 번만 만들고 돌려 씀. (x1,y1)→(x2,y2), 줄은 가운데에 묶임
+const POST = new Map();
+function pxPost(x1, y1, x2, y2) {
+  const u = pxU(), n = Math.max(12, Math.round(Math.hypot(x2 - x1, y2 - y1) / u)), Wd = 13;
+  if (!POST.has(n)) {
+    const c = document.createElement('canvas'); c.width = Wd; c.height = n; const q = c.getContext('2d'), dot = (x, y, col, w = 1, h = 1) => { q.fillStyle = col; q.fillRect(x, y, w, h); };
+    const rim = 'rgba(255,246,226,.8)', ink = '#22142a', wood = ['#b87c5e', '#a0664f', '#a0664f', '#84504a', '#6a3e44', '#6a3e44', '#50303c', '#3c2434', '#3c2434'];
+    dot(1, 0, rim, Wd - 2, n); dot(0, 1, rim, Wd, n - 2); dot(1, 1, ink, Wd - 2, n - 2);
+    for (let x = 0; x < 9; x++) for (let y = 2; y < n - 2; y++) {
+      const r = hash(x * 3.7 + Math.floor((y + hash(x) * 17) / (5 + x % 3 * 3)) * 9.1), k = Math.max(0, Math.min(8, x + (r > .8 ? 2 : r < .16 ? -1 : 0))); dot(x + 2, y, wood[k]);
+    }
+    for (let y = 9; y < n - 12; y += 23) { if (Math.abs(y - n / 2) < 14) continue; const x = 4 + Math.floor(hash(y) * 3); dot(x, y, '#50303c', 3, 4); dot(x + 1, y + 1, '#2e1a2a', 1, 2); dot(x - 1, y - 1, '#b87c5e', 3, 1); }
+    dot(2, 2, '#d49a70', 7, 1); dot(2, 3, '#b87c5e', 8, 1); dot(2, n - 4, '#3c2434', 9, 2);
+    // 감긴 실: 가운데 매듭 자리는 촘촘히, 위아래 끝은 두 줄씩
+    const wrap = (y, m) => { for (let i = 0; i < m; i++) for (let x = 0; x < Wd; x++) { const yy = y + i * 2 + (x > 6 ? 1 : 0) - (i % 3 === 1 && x < 4 ? 1 : 0); dot(x, yy, x < 3 ? '#fffaf0' : x < 9 ? '#f0e2d2' : '#b89aa4'); dot(x, yy + 1, x < 9 ? '#8a6470' : '#4a2c3c'); } };
+    wrap(Math.round(n / 2) - 5, 5); wrap(8, 2); wrap(n - 13, 2);
+    POST.set(n, c);
+  }
+  const c = POST.get(n), a = Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2, L = Math.hypot(x2 - x1, y2 - y1);
+  g.save(); g.imageSmoothingEnabled = false; g.translate((x1 + x2) / 2, (y1 + y2) / 2); g.rotate(a); g.drawImage(c, -Wd * u / 2, -L / 2, Wd * u, L); g.restore();
+}
+// 꼰 거미줄: 먹 테 + 밝은 실 두 칸, 세 칸마다 꼬인 그늘
+function pxRope(x0, y0, x1, y1, ink) {
+  const u = pxU(), n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / u)), v = Math.abs(y1 - y0) > Math.abs(x1 - x0);
+  pxLine(x0, y0, x1, y1, 4, ink);
+  for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n, k = i % 4; pxDot(x, y, 2, '#fff6e4'); if (k < 2) pxDot(x + (v ? (k ? u : 0) : 0), y + (v ? 0 : (k ? u : 0)), 1, '#d8a8a8'); }
+}
 function drawTriString() { // 십자·세 갈래: 가닥마다 보통 줄과 같은 꾸밈(끝에 긴 기둥+밝은 테, 모서리 거미줄, 늘어진 자락, 매듭)
   const { cx, cy, R } = GEO, u = pxU(), a = TAX[S.ax || 0], px = cx - a.x * S.d, py = cy - a.y * S.d;
-  const ink = '#2b2030', inkL = '#5a4658', silk = '#f6eedb', silkD = 'rgba(246,238,219,.55)', rim = 'rgba(246,238,219,.7)', pw = 4;
+  const ink = '#2b2030', silk = '#f6eedb', silkD = 'rgba(246,238,219,.55)';
   const wink = WATER.wet > 0.3 ? '#1e2a44' : ink, L = Math.min(Math.min(W, H) * 0.46, R * 2.4);
   const ends = TAX.map(t => { const Lt = TAX === TAX4 ? Math.min(Math.abs(t.x) * W * 0.44 + Math.abs(t.y) * H * 0.37, R * 3.4) : L; return { t, x: cx - t.x * Lt, y: cy - t.y * Lt }; });
   // 기둥: 가닥 끝에 가닥과 직각으로 길게
   for (const e of ends) {
-    const nx = -e.t.y, ny = e.t.x, h = TAX === TAX4 && Math.abs(e.t.y) > .5 ? Math.min(R * 0.9, W * 0.15) : R * 1.75, ox = -e.t.x * u * 2, oy = -e.t.y * u * 2;
+    const nx = -e.t.y, ny = e.t.x, h = TAX === TAX4 && Math.abs(e.t.y) > .5 ? Math.min(R * 0.9, W * 0.15) : TAX === TAX4 ? R * 1.35 : R * 0.8, ox = -e.t.x * u * 2, oy = -e.t.y * u * 2;
     const x1 = e.x + ox + nx * h, y1 = e.y + oy + ny * h, x2 = e.x + ox - nx * h, y2 = e.y + oy - ny * h;
-    pxLine(x1, y1, x2, y2, pw + 2, rim); pxLine(x1, y1, x2, y2, pw, ink);
-    pxLine(x1 + e.t.x * u, y1 + e.t.y * u, x2 + e.t.x * u, y2 + e.t.y * u, 1, inkL);
-    for (const [qx, qy] of [[x1, y1], [x2, y2]]) { pxDot(qx, qy, pw + 2, rim); pxDot(qx, qy, pw, ink); }
+    pxPost(x1, y1, x2, y2);
   }
   // 모서리 거미줄: 기둥과 가닥 사이 한쪽 구석
   ends.forEach((e, i) => { const ang = Math.atan2(e.t.y, e.t.x), sd = i % 2 ? 1 : -1;
@@ -438,21 +484,18 @@ function drawTriString() { // 십자·세 갈래: 가닥마다 보통 줄과 같
     }
   }
   // 굵은 줄
-  for (const e of ends) { pxLine(e.x, e.y, px, py, 3, wink); pxLine(e.x, e.y - u * 0.5, px, py - u * 0.5, 1, silk); }
+  for (const e of ends) pxRope(e.x, e.y, px, py, wink);
   for (const e of ends) { pxDot(e.x, e.y, 5, ink); pxDot(e.x, e.y, 2, silk); }
 }
 function drawString() {
   if (TRI) return drawTriString();
   const { cx, cy, xL, xR, R, H: _ } = GEO, d = S.d, u = pxU();
-  const ink = '#2b2030', inkL = '#5a4658', silk = '#f6eedb', silkD = 'rgba(246,238,219,.55)';
-  const top = cy - R * 1.75, bot = cy + R * 1.75, pw = 4;
+  const ink = '#2b2030', silk = '#f6eedb', silkD = 'rgba(246,238,219,.55)';
+  const top = cy - R * 1.75, bot = cy + R * 1.75;
   // 기둥 두 개(위아래로 길게)
   for (const [x, s] of [[xL, -1], [xR, 1]]) {
     const px = x + s * u * 2;
-    pxLine(px, top, px, bot, pw + 2, 'rgba(246,238,219,.7)'); // 어떤 배경에서도 보이게 밝은 테
-    pxLine(px, top, px, bot, pw, ink);
-    pxLine(px - s * u, top, px - s * u, bot, 1, inkL);
-    pxDot(px, top, pw + 2, 'rgba(246,238,219,.7)'); pxDot(px, top, pw, ink);
+    pxPost(px, top, px, bot);
   }
   // 모서리 거미줄: 왼쪽은 줄 아래, 오른쪽은 줄 위
   pxWeb(xL + u * 2, cy, R * 0.42, 0.05, Math.PI / 2 - 0.05, silkD);
@@ -466,8 +509,7 @@ function drawString() {
   }
   // 굵은 줄: 거미 자리에서 V자로 꺾임
   const wink = WATER.wet > 0.3 ? '#1e2a44' : ink;
-  pxLine(xL, cy, cx, cy + d, 3, wink); pxLine(cx, cy + d, xR, cy, 3, wink);
-  pxLine(xL, cy - u * 0.5, cx, cy + d - u * 0.5, 1, silk); pxLine(cx, cy + d - u * 0.5, xR, cy - u * 0.5, 1, silk);
+  pxRope(xL, cy, cx, cy + d, wink); pxRope(cx, cy + d, xR, cy, wink);
   // 매듭
   pxDot(xL, cy, 5, ink); pxDot(xR, cy, 5, ink); pxDot(xL, cy, 2, silk); pxDot(xR, cy, 2, silk);
 }
@@ -495,7 +537,7 @@ function drawSpider(now) {
   const a = TRI ? TAX[S.ax || 0] : { x: 0, y: -1 };
   const [sx, sy] = spiderSquash(now), ay = cy - a.y * S.d + h * 0.1; // 줄 잡은 곳(배 아래)을 축으로
   g.save(); g.imageSmoothingEnabled = false; g.translate(cx - a.x * S.d, ay); g.scale(sx, sy);
-  g.drawImage(i, -w / 2, -h * 0.72, w, h);
+  const rc = rimmed(i, pose), e = rc.k * w / i.naturalWidth; g.drawImage(rc, -w / 2 - e, -h * 0.72 - e, w + 2 * e, h + 2 * e);
   g.restore();
 }
 
@@ -680,7 +722,7 @@ function drawRescue(n, b, now) { return drawFall(n, b, now); }
 // 떨어지는(아래 방향이면 솟아오르는) 장애물: 거미가 튀어 올라 들이받으면 포물선을 그리며 튕겨 나가 떨어짐
 function drawFallTri(n, b, now) { // 세 갈래: 물건이 자기 방향에서 곧게 다가와 가운데 옆 과녁에서 만남
   const { cx, cy, R } = GEO, tr = trOf(n), heavy = n.str === 's', u = TAX[n.ax || 0], item = n.item;
-  const w = R * (heavy ? 0.34 : 0.28), D = ampOf(n.str) + R * 0.12, tx = cx + u.x * D, ty = cy + u.y * D;
+  const w = R * (heavy ? 0.4 : 0.34), D = ampOf(n.str) + R * 0.12, tx = cx + u.x * D, ty = cy + u.y * D;
   const far = Math.max(W, H) * 0.75, isNext = n === G.nextFall;
   if (n.state === 1) {
     if (n.hitB === undefined) n.hitB = b + 0.09;
@@ -712,7 +754,7 @@ function drawFall(n, b, now) {
   const item = n.item || (n.item = any ? lf.any : hash(n.b * 1.7) < .5 ? lf.s : lf.w);
   const light = !heavy; // 무게: 가벼운 건(잎·클립) 팔랑팔랑 / 무거운 건(열쇠·병뚜껑) 흔들림 없이 뚝
   const ty = any ? cy - GEO.Aw - R * 0.1 : cy - dir * (ampOf(n.str) + R * 0.12);
-  const w = res ? R * (heavy ? 0.34 : 0.28) : any ? R * 0.5 : R * (heavy ? 0.34 : 0.28);
+  const w = res ? R * (heavy ? 0.4 : 0.34) : any ? R * 0.5 : R * (heavy ? 0.4 : 0.34);
   const side = hash(n.b) < .5 ? -1 : 1, RU = ROT ? Math.PI / 2 : 0; // RU: 옆줄에서도 물건이 화면에 똑바로 서 보이게
   const GA = R * 1.7; // 옆줄: 위쪽 높이에서 던져져 중력대로 떨어지며 들어옴(돌린 판 x 오프셋)
   if (n.state === 1) {
@@ -774,7 +816,7 @@ function drawBabies(b, now) {
     const w = GEO.R * 0.2, h = w * i.naturalHeight / i.naturalWidth;
     const hurt = bb.hurt ? Math.max(0, 1 - (now - bb.hurt) / 600) : 0;
     g.save(); g.imageSmoothingEnabled = false; g.translate(x, y); g.rotate(Math.sin(now / 500 + bb.x * 3) * 0.08 + Math.sin(now / 40) * 0.3 * hurt);
-    g.drawImage(i, -w / 2, -2, w, h); g.restore();
+    const rc = rimmed(i, bb.img), e = rc.k * w / i.naturalWidth; g.drawImage(rc, -w / 2 - e, -2 - e, w + 2 * e, h + 2 * e); g.restore();
   }
 }
 function drawImpacts(now) { // 들이받은 자리: 번쩍 + 퍼지는 고리 + 방사선 + '콩!'
@@ -816,13 +858,17 @@ function drawPops() {
     g.restore();
   });
 }
-function bubble(x, y, t) {
-  g.save(); g.font = `700 ${Math.max(12, Math.round(Math.max(17, GEO.R * 0.11) / 12) * 12)}px Galmuri11, sans-serif`; g.textAlign = 'center';
-  const w = g.measureText(t).width + 26, h = Math.max(30, GEO.R * 0.18);
-  g.translate(x, y); g.rotate(-0.02);
-  g.fillStyle = '#f6eedb'; g.strokeStyle = '#2b2520'; g.lineWidth = 2;
-  g.beginPath(); g.moveTo(-w / 2, -h / 2); g.lineTo(w / 2, -h / 2 + 2); g.lineTo(w / 2 - 2, h / 2); g.lineTo(8, h / 2); g.lineTo(0, h / 2 + 8); g.lineTo(-6, h / 2); g.lineTo(-w / 2 + 2, h / 2 - 1); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle = '#2b2520'; g.fillText(t, 0, h * 0.18); g.restore();
+function bubble(x, y, t) { // 찢은 종이 말풍선: 계단 모서리, 글자는 칸 가운데
+  const u = pxU(), fs = Math.max(12, Math.round(Math.max(17, GEO.R * 0.11) / 12) * 12);
+  g.save(); g.font = `700 ${fs}px Galmuri11, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const m = g.measureText(t), w = Math.round((m.width + fs * 1.5) / u / 2) * u, h = Math.round((fs + 18) / u / 2) * u;
+  x = Math.round(x); y = Math.round(y);
+  const plate = (e, col) => { g.fillStyle = col; g.fillRect(x - w - e, y - h - e + u, 2 * w + 2 * e, 2 * h + 2 * e - 2 * u); g.fillRect(x - w - e + u, y - h - e, 2 * w + 2 * e - 2 * u, 2 * h + 2 * e); };
+  plate(u, '#2b2520'); g.fillRect(x - 4 * u, y + h, 8 * u, 2 * u); g.fillRect(x - 3 * u, y + h + 2 * u, 6 * u, u); g.fillRect(x - 2 * u, y + h + 3 * u, 4 * u, u); g.fillRect(x - u, y + h + 4 * u, 2 * u, u);
+  plate(0, '#f6eedb'); g.fillRect(x - 3 * u, y + h, 6 * u, u); g.fillRect(x - 2 * u, y + h + u, 4 * u, u); g.fillRect(x - u, y + h + 2 * u, 2 * u, u);
+  g.fillStyle = '#dccdb0'; g.fillRect(x - w + u, y + h - u, 2 * w - 2 * u, u);
+  const up = m.actualBoundingBoxAscent || fs * .8, dn = m.actualBoundingBoxDescent || 0;
+  g.fillStyle = '#2b2520'; g.fillText(t, x, Math.round(y + (up - dn) / 2)); g.restore();
 }
 function drawCount(b) {
   if (b >= 0 || G.paused) return;
