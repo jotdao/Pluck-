@@ -214,7 +214,7 @@ const UI = {
   hudUpdate() {
     $('#hud .combo').innerHTML = G.combo >= 3 ? `${G.combo}<small>연속</small>` : '';
     const n = G.perf + G.good + G.miss;
-    $('#hud .acc').textContent = n ? (Math.round((G.perf + G.good * .7) / n * 1000) / 10) + '%' : '';
+    $('#hud .acc').textContent = n ? (Math.round((G.perf + G.good * BRUSH) / n * 1000) / 10) + '%' : '';
     $('#hud .hp i').style.width = `calc(${Math.max(0, G.hp)}% - 4px)`;
   },
   progress(f) { $('#hud .prog i').style.width = f * 100 + '%'; $('#hud .prog b').style.left = f * 100 + '%'; },

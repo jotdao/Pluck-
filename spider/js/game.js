@@ -40,6 +40,7 @@ function geo(GEO, W, H, rot) {
 addEventListener('resize', resize); resize();
 
 const PERF = 0.07, GOOD = 0.15; // 초
+const BRUSH = 0.85; // BRUSH 하나가 정확도에 더하는 몫(CRUSH = 1, MISS = 0, 사용자가 정함)
 const G = { on: false };
 const S = { get d() { return B.y; }, pose: 'stand', poseT: 0 };
 const PT = [], POPS = [], TM = [];
@@ -77,7 +78,7 @@ function endLevel(fail) {
   if (G.ended) return; G.ended = true;
   SONG.stop();
   const N = G.notes.length;
-  const acc = Math.round(((G.perf + G.good * 0.7) / N) * 1000) / 10;
+  const acc = Math.round(((G.perf + G.good * BRUSH) / N) * 1000) / 10;
   const done = () => { if (!G.on || G.dieDone) return; G.dieDone = 1; G.on = false; UI.hud(false); UI.result({ L: G.L, acc, fail, perf: G.perf, good: G.good, miss: G.miss, maxCombo: G.maxCombo, rescued: G.rescued, got: G.got, practice: G.practice, hp: G.hp }); };
   G.dieDone = 0; G.done = done; P.id = null; S.held = false; S.charge = 0; S.charged = false;
   if (!fail) { TM.length = 0; UI.hud(false); winStart(); return; } // 해냄: 기뻐서 뛰고 실을 타고 내려간 다음에 결과창(phys.js winStep)
