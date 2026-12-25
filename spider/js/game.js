@@ -100,10 +100,10 @@ function winFx(n) {
   if (n === 3) { AU.noise2(t, .25, .08, 1800); pop('클리어!', '#ffd84a'); POPS[POPS.length - 1].big = 1; }
   const gv = grav(); for (let i = 0; i < (n === 4 ? 7 : n === 3 ? 4 : 2); i++) { const a = (Math.random() - .5) * 2.2, v = 3 + Math.random() * 4; PT.push({ x, y, vx: -gv[0] * v * Math.cos(a) - gv[1] * v * Math.sin(a), vy: -gv[1] * v * Math.cos(a) + gv[0] * v * Math.sin(a), life: 1.5, kind: 'heart', col: i % 3 === 2 ? '#f0c45c' : '#c23039' }); }
 }
-const HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
+const HEART = ['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'];
 function drawHeart(x, y, col) { // 작은 도트 하트(먹색 테)
   const u = pxU(); g.save(); g.translate(Math.round(x / u) * u, Math.round(y / u) * u); if (ROT) g.rotate(Math.PI / 2);
-  for (const [c, o] of [['#100d16', 1], [col, 0]]) { g.fillStyle = c; HEART.forEach((r, j) => { for (let i = 0; i < 7; i++) if (r[i] === '#') g.fillRect((i - 3.5 - o) * u, (j - 3 - o) * u, u * (1 + 2 * o), u * (1 + 2 * o)); }); } g.restore();
+  for (const [c, o] of [['#100d16', 1], [col, 0]]) { g.fillStyle = c; HEART.forEach((r, j) => { for (let i = 0; i < 9; i++) if (r[i] === '#') g.fillRect((i - 4.5 - o) * u, (j - 4 - o) * u, u * (1 + 2 * o), u * (1 + 2 * o)); }); } g.restore();
 }
 function drawWin() { const D = PHY.win; if (D.end && D.t > D.end + .2 || D.t > 6) G.done(); }
 function deadTick() { AU.noise2(AU.now(), .07 + Math.random() * .08, .03, 3500 + Math.random() * 2500); }
