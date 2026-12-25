@@ -272,3 +272,5 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 /* 종이 위의 작은 버튼: 종이와 같은 색이라 테두리만 보이던 것 → 한 톤 진하게 */
 #result .pb.small > span { background: var(--noise), #dccfb4; }
 #result.scr.dim { background: rgba(20, 14, 26, .28); }
+/* 도감: 유물이 앞으로 나와 보이게 사진 배경만 조금 어둡게 */
+.dpic { position: relative; } .dpic[style]::before { content: ''; position: absolute; inset: 0; background: rgba(18, 11, 32, .42); } .dpic img { position: relative; }
