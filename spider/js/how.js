@@ -61,4 +61,4 @@ function torn(el, kind = '', seed = 1) {
   for (let i = m; i > 0; i--) { const x = j(); add(x, pc(i / m)); add(x, pc((i - 1) / m)); }
   b.style.clipPath = `polygon(${P.join(',')})`; }
 // 최고 기록 등급: 결과창과 똑같이 거미줄이 보이는 글자. 자리가 작아서 한 칸을 1px로 촘촘하게(작은 칸으로 줄이면 거미줄이 뭉개짐)
-function stampArt(ch) { const a = webLetter(ch, innerWidth <= 760 || innerHeight <= 680 ? 50 : 62, 'PS'.includes(ch) ? GRADE[ch].col : [65, 44, 96], { ...('PS'.includes(ch) ? GRADE[ch] : 0), rot: -.06, pad: 5 }); a.className = 'stamp big'; return a; }
+function stampArt(ch) { const a = webLetter(ch, innerWidth <= 760 || innerHeight <= 680 ? 50 : 62, 'PS'.includes(ch) ? GRADE[ch].col : [65, 44, 96], { ...('PS'.includes(ch) ? GRADE[ch] : 0), pad: 6, base: 'PS'.includes(ch) ? 1 : .42 }); a.className = 'stamp big'; return a; }

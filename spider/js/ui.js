@@ -162,7 +162,7 @@ const UI = {
       const open = isOpen(L), bb = b[L.id];
       return `<button class="cell ${open ? '' : 'lock'}" data-lv="${L.id}"><span class="no">${L.id}</span><span class="nm">${open ? L.name : '잠김'}${L.boss && open ? '<em>보스</em>' : ''}</span>${!open ? icon('lock') : bb !== undefined ? `<span class="gr">${grade(bb)}</span>` : ''}</button>`;
     }).join('');
-    $$('.cells .gr').forEach(e => { const w = webLetter(e.textContent, 14, [65, 44, 96], { pad: 1 }); w.style.width = w.width * 2 + 'px'; e.replaceChildren(w); }); // 등급도 거미줄 글자
+    $$('.cells .gr').forEach(e => { const w = webLetter(e.textContent, 28, [65, 44, 96], { pad: 1, base: 1 }); e.replaceChildren(w); }); // 등급도 거미줄 글자
     $('.dphoto .ph').style.backgroundImage = pxURL(S.bg);
     const last = Ls[Ls.length - 1];
     $('.sdiary').textContent = cleared(last) ? '“' + S.diary + '”' : '';

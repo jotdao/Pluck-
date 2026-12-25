@@ -1,49 +1,52 @@
-// 등급 글자(P S A B C D)를 폰트 없이 거미줄로 엮음: 글자 뼈대를 따라 두 가닥 겉줄 + 가운데 줄 + 휘어진 가로실, 끝은 벽에 붙잡아 맨 실
-// 겉줄은 매듭과 매듭 사이가 안쪽으로 살짝 당겨짐(진짜 거미줄 테두리처럼). 전부 도트 한 칸씩 찍음
+// 등급 글자(P S A B C D)를 폰트 없이 거미줄로 엮음. 붓으로 쓴 듯 굵은 획은 확실히 굵게, 가는 획은 실 한 올처럼(필압).
+// 획들을 한 덩어리로 합친 뒤 그 테두리에만 겉줄을 침(획이 만나는 자리에 줄이 겹쳐 뭉치지 않게). 안쪽에는 고르게 처진 가로실, 뾰족한 끝은 벽에 맨 실. 전부 도트 한 칸씩
 'use strict';
-const WEBL = {
-  // 획 = [x, y, 굵기의 반] 매듭들(글자 높이를 1로). hole = 뚫린 자리에 치는 옅은 거미줄의 가운데와 둘레
-  P: { s: [[[.2, .0, .08], [.225, .26, .075], [.2, .52, .08], [.215, .78, .075], [.17, 1, .1]], [[.2, .05, .035], [.46, .04, .05], [.7, .12, .085], [.76, .29, .09], [.64, .46, .075], [.42, .55, .045], [.22, .54, .03]]], hole: [[.45, .29], [[.29, .1], [.45, .1], [.6, .19], [.65, .3], [.55, .42], [.4, .5], [.29, .5], [.3, .28]]] },
-  S: { s: [[[.76, .25, .02], [.7, .1, .045], [.5, .02, .05], [.28, .07, .08], [.17, .22, .09], [.27, .38, .09], [.47, .49, .09], [.66, .6, .09], [.75, .77, .09], [.62, .93, .08], [.4, .99, .05], [.19, .91, .045], [.11, .74, .02]]] },
-  A: { s: [[[.46, .0, .03], [.36, .3, .035], [.25, .62, .035], [.08, 1, .06]], [[.46, .0, .05], [.55, .27, .08], [.66, .6, .085], [.82, 1, .1]], [[.25, .66, .025], [.45, .69, .03], [.66, .65, .025]]], hole: [[.45, .47], [[.46, .22], [.53, .42], [.58, .6], [.45, .65], [.32, .6], [.39, .4]]] },
-  B: { s: [[[.2, .0, .08], [.225, .24, .075], [.2, .48, .08], [.22, .74, .075], [.18, 1, .085]], [[.2, .045, .035], [.44, .03, .05], [.63, .1, .08], [.67, .24, .085], [.56, .38, .07], [.38, .46, .04], [.24, .47, .03]], [[.36, .46, .03], [.58, .5, .055], [.76, .62, .09], [.77, .79, .095], [.62, .93, .08], [.4, .975, .045], [.18, .96, .035]]], hole: [[.46, .72], [[.29, .52], [.48, .54], [.64, .64], [.67, .78], [.56, .88], [.4, .92], [.29, .92], [.3, .7]]] },
-  C: { s: [[[.8, .28, .02], [.74, .12, .05], [.54, .02, .05], [.33, .07, .075], [.18, .25, .09], [.13, .5, .095], [.18, .75, .09], [.34, .93, .075], [.55, .99, .05], [.74, .9, .04], [.83, .74, .02]]], hole: [[.52, .5], [[.62, .1], [.42, .13], [.28, .3], [.24, .5], [.28, .72], [.42, .88], [.62, .92]], 1] },
-  D: { s: [[[.2, .0, .08], [.225, .26, .075], [.2, .5, .08], [.22, .76, .075], [.18, 1, .085]], [[.2, .045, .035], [.45, .04, .05], [.67, .16, .08], [.78, .36, .095], [.78, .62, .095], [.66, .84, .08], [.44, .965, .05], [.18, .96, .035]]], hole: [[.46, .5], [[.29, .1], [.45, .1], [.6, .22], [.68, .38], [.68, .62], [.58, .79], [.42, .91], [.29, .92], [.3, .5]]] },
-};
-// H = 글자 높이(칸), col = [r, g, b], rot = 기울기. o.weave면 한 가닥씩 엮이는 모습을 보여 줌
+const WEBL = (() => {
+  // 획 = [x, y, 굵기의 반] 점들(글자 높이를 1로), 점 사이는 부드러운 곡선. foot = 획 끝을 양옆으로 뾰족하게 당겨 맨 발. hole = 뚫린 자리에 치는 옅은 거미줄의 가운데와 둘레
+  const foot = (x, y, a, b) => { const s = y < .5 ? 1 : -1; return [[x - a, y, .004], [x - a * .45, y + s * .012, .018], [x, y + s * .02, .03], [x + b * .45, y + s * .012, .018], [x + b, y, .004]]; };
+  const stem = [[.25, .01, .094], [.25, .5, .076], [.25, .99, .094]];
+  return {
+    P: { s: [stem, foot(.24, .012, .19, .12), foot(.25, .988, .2, .2), [[.26, .024, .016], [.46, .022, .02], [.65, .1, .06], [.725, .275, .1], [.65, .45, .06], [.46, .53, .02], [.27, .526, .014]]], hole: [[.47, .28], [[.34, .05], [.47, .05], [.58, .14], [.62, .28], [.58, .42], [.47, .5], [.34, .5], [.34, .28]]] },
+    S: { s: [[[.73, .3, .01], [.68, .12, .03], [.5, .018, .02], [.3, .075, .05], [.21, .23, .088], [.32, .39, .1], [.5, .5, .108], [.68, .63, .1], [.74, .79, .088], [.62, .935, .05], [.42, .985, .02], [.22, .89, .032], [.14, .69, .01]]] },
+    A: { s: [[[.47, .03, .016], [.31, .5, .017], [.14, .985, .02]], [[.43, .0, .012], [.51, .16, .07], [.63, .56, .088], [.77, .985, .092]], [[.27, .665, .015], [.45, .665, .015], [.66, .665, .015]], foot(.14, .988, .15, .14), foot(.77, .988, .2, .18)], hole: [[.44, .47], [[.44, .16], [.5, .34], [.56, .52], [.6, .64], [.44, .64], [.29, .64], [.35, .44]]] },
+    B: { s: [stem, foot(.24, .012, .19, .12), foot(.24, .988, .19, .12), [[.26, .024, .016], [.45, .022, .02], [.61, .085, .055], [.665, .23, .088], [.6, .38, .055], [.45, .455, .018], [.27, .46, .014]], [[.4, .46, .014], [.55, .478, .024], [.69, .56, .065], [.75, .725, .1], [.68, .895, .062], [.48, .977, .02], [.26, .976, .015]]], hole: [[.47, .72], [[.34, .49], [.48, .49], [.6, .58], [.64, .72], [.6, .86], [.48, .95], [.34, .95], [.34, .72]]] },
+    C: { s: [[[.8, .33, .01], [.76, .14, .032], [.57, .018, .02], [.36, .09, .058], [.22, .29, .096], [.19, .5, .104], [.22, .71, .096], [.36, .91, .058], [.57, .982, .02], [.74, .89, .026], [.83, .7, .01]]], hole: [[.55, .5], [[.66, .08], [.48, .09], [.36, .26], [.31, .5], [.36, .74], [.48, .91], [.66, .93]], 1] },
+    D: { s: [stem, foot(.24, .012, .19, .12), foot(.24, .988, .19, .12), [[.26, .024, .016], [.44, .024, .021], [.65, .13, .06], [.76, .32, .098], [.775, .5, .106], [.76, .68, .098], [.65, .87, .06], [.44, .976, .021], [.26, .976, .016]]], hole: [[.48, .5], [[.34, .05], [.47, .06], [.6, .2], [.65, .5], [.6, .8], [.47, .94], [.34, .95], [.34, .5]]] },
+  };
+})();
+// H = 글자 높이(칸), col = [r, g, b], rot = 기울기. o.weave면 획을 따라 엮이는 모습을 보여 줌
 function webLetter(ch, H, col, o = {}) {
-  const D = WEBL[ch], pad = o.pad ?? Math.round(H * .14), c = o.canvas || document.createElement('canvas'), W = Math.round(H * .92), big = H >= 48, mid = H >= 20;
+  const D = WEBL[ch], pad = o.pad ?? Math.round(H * .14), c = o.canvas || document.createElement('canvas'), W = Math.round(H * .94), big = H >= 44;
   if (!o.canvas) { c.width = W + pad * 2; c.height = H + pad * 2; c.setAttribute('aria-label', ch); c.setAttribute('role', 'img'); }
-  const g = c.getContext('2d'), r = rng(ch.charCodeAt(0) * 97 + 5), ox = c.width / 2, oy = c.height / 2, cs = Math.cos(o.rot || 0), sn = Math.sin(o.rot || 0), ops = [];
-  const T = (x, y) => { const X = (x - .46) * H, Y = (y - .5) * H; return [ox + X * cs - Y * sn, oy + X * sn + Y * cs]; };
-  const ink = (w, a) => ({ w, f: `rgba(${col},${a})` });
-  const line = (p, q, k) => { const n = Math.max(1, Math.ceil(Math.max(Math.abs(q[0] - p[0]), Math.abs(q[1] - p[1])))), d = []; let last = ''; for (let i = 0; i <= n; i++) { const x = Math.round(p[0] + (q[0] - p[0]) * i / n - k.w / 2), y = Math.round(p[1] + (q[1] - p[1]) * i / n - k.w / 2), id = x + ',' + y; if (id !== last) d.push([x, y]); last = id; } ops.push({ d, k }); };
-  const curve = (p, m, q, k) => { let a = p; for (let i = 1; i <= 6; i++) { const t = i / 6, b = [(1 - t) ** 2 * p[0] + 2 * t * (1 - t) * m[0] + t * t * q[0], (1 - t) ** 2 * p[1] + 2 * t * (1 - t) * m[1] + t * t * q[1]]; line(a, b, k); a = b; } };
-  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], RAIL = ink(big ? 2 : 1, 1), THR = ink(1, big ? .85 : 1), LIGHT = ink(1, .34), fills = [];
-  if (big && D.hole) { // 뚫린 자리: 옅은 둥근 거미줄
-    const [m, ring, open] = D.hole, M = T(...m), P = ring.map(p => T(...p)), n = P.length; P.forEach(p => line(M, p, LIGHT));
-    for (const f of [.3, .52, .76]) for (let i = 0; i < n - (open ? 1 : 0); i++) { const a = mix(M, P[i], f), b = mix(M, P[(i + 1) % n], f + .04), h = mix(mix(a, b, .5), M, .16); if (r() > .1) curve(a, h, b, LIGHT); }
-  }
-  for (const S of D.s) {
-    const K = S.map(([x, y, h], i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; return { c: [x, y], l: [x + nx * h, y + ny * h], r: [x - nx * h, y - ny * h], n: [nx, ny], h }; });
-    for (let i = 0; i < K.length - 1; i++) {
-      const A = K[i], Z = K[i + 1], sag = .3, mL = mix(mix(A.l, Z.l, .5), mix(A.c, Z.c, .5), sag), mR = mix(mix(A.r, Z.r, .5), mix(A.c, Z.c, .5), sag), q = (p, m, z, t) => mix(mix(p, m, t), mix(m, z, t), t);
-      { const f = []; for (let k = 0; k <= 6; k++) f.push(T(...q(A.l, mL, Z.l, k / 6))); for (let k = 6; k >= 0; k--) f.push(T(...q(A.r, mR, Z.r, k / 6))); fills.push(f); }
-      const len = Math.hypot(Z.c[0] - A.c[0], Z.c[1] - A.c[1]), m = Math.max(1, Math.round(len * H / (big ? 5 : 4)));
-      if (mid && (A.h + Z.h) * H > 4) { if (big) line(T(...A.c), T(...Z.c), THR); // 가운데 줄과 휘어진 가로실
-        for (let k = 0; k < m; k++) { const t = (k + .5 + (r() - .5) * .3) / m, C = mix(A.c, Z.c, Math.min(1, t + .5 / m * (big ? 1 : 0))), Lp = q(A.l, mL, Z.l, t), Rp = q(A.r, mR, Z.r, t); line(T(...Lp), T(...C), THR); line(T(...C), T(...Rp), THR); } }
-      curve(T(...A.l), T(...mL), T(...Z.l), RAIL); curve(T(...A.r), T(...mR), T(...Z.r), RAIL);
-    }
-    K.forEach((k, i) => { // 매듭: 겉줄 밖으로 조금 뻗은 실, 획 끝은 부챗살처럼 붙잡아 맴
-      line(T(...k.l), T(...k.r), big ? RAIL : THR); const end = i === 0 || i === K.length - 1;
-      if (end) { const z = K[i ? i - 1 : 1], dx = k.c[0] - z.c[0], dy = k.c[1] - z.c[1], l = Math.hypot(dx, dy) || 1, e = (big ? .07 : .06) + r() * .05; for (const [p, s] of [[k.l, .55], [k.r, -.55]]) line(T(...p), T(p[0] + (dx / l + k.n[0] * s) * e, p[1] + (dy / l + k.n[1] * s) * e), THR); }
-      else if (big) for (const [p, s] of [[k.l, 1], [k.r, -1]]) if (r() < .5) { const e = .02 + r() * .035; line(T(...p), T(p[0] + k.n[0] * s * e, p[1] + k.n[1] * s * e), THR); }
-      if (big) for (const p of [k.l, k.r]) line(T(...p), T(...p), ink(4, 1)); });
-  }
-  const paint = m => { g.clearRect(0, 0, c.width, c.height); g.fillStyle = o.fill ? `rgba(${o.fill},${m})` : `rgba(${col},${(big ? .27 : mid ? .45 : 1) * m})`; // 옅은 솜털 바탕: 멀리서도 글자로 읽히게
-    const I = document.createElement('canvas'); I.width = c.width; I.height = c.height; const q = I.getContext('2d'); q.fillStyle = '#000'; for (const f of fills) { q.beginPath(); f.forEach((p, i) => i ? q.lineTo(...p) : q.moveTo(...p)); q.fill(); }
-    const d = q.getImageData(0, 0, c.width, c.height).data; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 127) g.fillRect(x, y, 1, 1);
-    const N = Math.ceil(ops.length * m); for (let i = 0; i < N; i++) { const { d, k } = ops[i]; g.fillStyle = k.f; for (const [x, y] of d) { if (k.w === 1 && k.f !== LIGHT.f && !o.fill) g.clearRect(x, y, 1, 1); g.fillRect(x, y, k.w, k.w); } } };
+  const N = c.width, M = c.height, g = c.getContext('2d'), r = rng(ch.charCodeAt(0) * 97 + 5), cs = Math.cos(o.rot || 0), sn = Math.sin(o.rot || 0);
+  const T = (x, y) => { const X = (x - .47) * H, Y = (y - .5) * H; return [N / 2 + X * cs - Y * sn, M / 2 + X * sn + Y * cs]; };
+  const cat = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t), min = (big ? 1 : .7) / H;
+  // 1) 획마다 촘촘한 점을 뽑고, 양쪽 테두리를 따라 칠해 한 덩어리로 합침
+  const mask = () => { const k = document.createElement('canvas'); k.width = N; k.height = M; return k.getContext('2d', { willReadFrequently: true }); }, bits = q => { const d = q.getImageData(0, 0, N, M).data, b = new Uint8Array(N * M); for (let i = 0; i < b.length; i++) b[i] = d[i * 4 + 3] > 127; return b; };
+  let all = new Uint8Array(N * M), done = 0; const strokes = D.s.map(S => {
+    const P = []; for (let i = 0; i < S.length - 1; i++) { const a = S[Math.max(0, i - 1)], b = S[i], z = S[i + 1], e = S[Math.min(S.length - 1, i + 2)]; for (let k = 0; k < 16; k++) P.push([0, 1, 2].map(j => cat(a[j], b[j], z[j], e[j], k / 16))); } P.push(S[S.length - 1]);
+    let len = 0; const Q = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; if (i) len += Math.hypot(p[0] - a[0], p[1] - a[1]); const h = Math.max(min, p[2]), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; return { p, h, n, len, l: T(p[0] + n[0] * h, p[1] + n[1] * h), r: T(p[0] - n[0] * h, p[1] - n[1] * h), c: T(p[0], p[1]) }; });
+    const q = mask(); q.beginPath(); Q.forEach((k, i) => i ? q.lineTo(...k.l) : q.moveTo(...k.l)); for (let i = Q.length - 1; i >= 0; i--) q.lineTo(...Q[i].r); q.fill(); const own = bits(q), before = all.slice(); for (let i = 0; i < own.length; i++) all[i] |= own[i];
+    const R = { Q, len, own, before, at: done }; done += Math.max(.3, len); return R; });
+  // 2) 겉줄 = 덩어리의 테두리. 오른쪽·아래는 두 칸, 왼쪽·위는 한 칸: 펜촉을 눕혀 쓴 듯한 굵기
+  const on = (x, y) => x >= 0 && y >= 0 && x < N && y < M && all[y * N + x], px = new Map(), put = (x, y, a, t, f) => { const i = y * N + x; if (x < 0 || y < 0 || x >= N || y >= M || (px.has(i) && px.get(i)[0] >= a)) return; px.set(i, [a, t, f]); };
+  const when = (x, y) => { let b = 1e9, t = 0; for (const S of strokes) for (let i = 0; i < S.Q.length; i += 3) { const k = S.Q[i], d = (k.c[0] - x) ** 2 + (k.c[1] - y) ** 2; if (d < b) { b = d; t = (S.at + k.len) / done; } } return t; };
+  for (let y = 0; y < M; y++) for (let x = 0; x < N; x++) if (on(x, y)) { const edge = !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1) || (big && (!on(x + 2, y) || !on(x, y + 2))); put(x, y, edge ? 1 : 0, when(x, y), 1); }
+  const line = (a, b, al, t, ok) => { const m = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])))); for (let i = 0; i <= m; i++) { const x = Math.floor(a[0] + (b[0] - a[0]) * i / m), y = Math.floor(a[1] + (b[1] - a[1]) * i / m); if (ok(y * N + x)) put(x, y, al, t, 0); } };
+  const bow = (a, m, b, al, t, ok) => { let p = a; for (let i = 1; i <= 8; i++) { const u = i / 8, q = [0, 1].map(j => (1 - u) ** 2 * a[j] + 2 * u * (1 - u) * m[j] + u * u * b[j]); line(p, q, al, t, ok); p = q; } };
+  // 3) 안쪽 실: 획 가운데를 따라가는 줄 + 같은 간격으로 처진 가로실. 가는 획에는 넣지 않음
+  const gap = (big ? 6 : 5) / H; for (const S of strokes) { let next = gap * .6; const ok = i => S.own[i] && !S.before[i];
+    S.Q.forEach((k, i) => { const t = (S.at + k.len) / done, w = k.h * H; if (w < (big ? 3 : 2.2)) { next = Math.max(next, k.len + gap * .4); return; } const z = S.Q[i + 1]; if (big && z) line(k.c, z.c, .5, t, ok);
+      if (k.len >= next) { next = k.len + gap; const s = w * .6, tx = k.n[1], ty = -k.n[0]; const m = [k.c[0] + (tx * cs - ty * sn) * s * 2, k.c[1] + (tx * sn + ty * cs) * s * 2]; bow(k.l, m, k.r, big ? .72 : .6, t, ok); } }); }
+  const out = i => !all[i];
+  if (big && D.hole) { const [m, ring, open] = D.hole, C = T(...m), P = ring.map(p => T(...p)), n = P.length, mid = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    P.forEach(p => line(C, mid(C, p, 1.12), .3, .9, out)); for (const f of [.3, .55, .8]) for (let i = 0; i < n - (open ? 1 : 0); i++) { const a = mid(C, P[i], f), b = mid(C, P[(i + 1) % n], f); bow(a, mid(mid(a, b, .5), C, .3), b, .3, .9, out); } }
+  // 4) 뾰족한 획 끝에서 벽으로 뻗은 실 한 올
+  if (big) for (const S of strokes) for (const [k, z] of [[S.Q[0], S.Q[6]], [S.Q[S.Q.length - 1], S.Q[S.Q.length - 7]]]) if (k.p[2] < .012 && Math.abs(k.p[0] - .36) > .005) for (const w of S.Q[S.Q.length >> 1].p[2] < .035 ? [.15, .62] : [-.3, .3]) { const dx = k.c[0] - z.c[0], dy = k.c[1] - z.c[1], l = Math.hypot(dx, dy) || 1, e = H * (.06 + r() * .05); const v = w * (S.Q[0].p[1] < .5 || S.Q.length > 80 ? 1 : -1) * (k === S.Q[0] ? 1 : -1), u = [Math.cos(v), Math.sin(v)]; line(k.c, [k.c[0] + (dx * u[0] - dy * u[1]) / l * e, k.c[1] + (dx * u[1] + dy * u[0]) / l * e], .7, 1, out); }
+  // 5) 발과 굵은 획 사이 구석에 친 작은 거미줄
+  if (big) for (const F of D.s) if (F.length === 5 && F[0][2] < .005) { const [x, y] = F[2], s = y < .5 ? 1 : -1, w = F[4][0] > .9 || x < .3 && ch !== 'A' ? .09 : .02; for (const v of [-1, 1]) for (const d of [.045, .085]) { const X = x + v * w, a = T(X, y + s * d * 1.15), b = T(X + v * d, y); bow(a, T(X + v * d * .22, y + s * d * .3), b, .6, 1, out); } }
+  const fill = o.fill || col, base = o.base ?? (o.fill ? 1 : .25), list = [...px]; // 옅은 바탕: 멀리서도 글자로 읽히게
+  const paint = m => { g.clearRect(0, 0, N, M); for (const [i, [a, t, f]] of list) { if (t > m) continue; const x = i % N, y = i / N | 0; if (f || all[i]) { g.fillStyle = `rgba(${fill},${base})`; g.fillRect(x, y, 1, 1); } if (a) { g.fillStyle = `rgba(${col},${a})`; g.fillRect(x, y, 1, 1); } } };
   if (o.weave && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const t0 = performance.now(), step = () => { const m = Math.min(1, (performance.now() - t0) / 700); paint(m); if (m < 1 && c.isConnected !== false) requestAnimationFrame(step); }; paint(0); requestAnimationFrame(step); } else paint(1);
   return c;
 }
