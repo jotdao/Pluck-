@@ -47,7 +47,7 @@ function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
 const UI = {
   sel: null, stage: 1,
   // ---------- 타이틀 ----------
-  title() { ROT = false; resize(); show('title'); TITLE.start(); setAcc('#d98a3d'); G.on = false; SONG.stop(); $('#title').style.backgroundImage = innerWidth > innerHeight ? 'url(art/px_title_pc.webp)' : 'url(art/px_title_m.webp)'; document.documentElement.style.setProperty('--sph', (161 * GEO.R * .5 / 240).toFixed(1) + 'px'); },
+  title() { ROT = false; resize(); show('title'); TITLE.start(); setAcc('#b8303a'); G.on = false; SONG.stop(); $('#title').style.backgroundImage = innerWidth > innerHeight ? 'url(art/px_title_pc.webp)' : 'url(art/px_title_m.webp)'; document.documentElement.style.setProperty('--sph', (161 * GEO.R * .5 / 240).toFixed(1) + 'px'); },
 
   // ---------- 도입부 9컷 ----------
   CUTS: [
@@ -57,7 +57,7 @@ const UI = {
     { bg: 'C2b_slack_dark', a: '대답은 오지 않았다.', b: '그 줄은 그저, 다른 박자에 맞춰 흔들리고 있었다.', dark: true },
     { bg: 'C3_room', a: '그날 이후로 나는 문을 닫았다. 바깥의 어떤 떨림도 들어오지 않도록.', b: '계절이 두 번, 돌아왔다 갔다.' },
     { bg: 'C4b_doorcrack', a: '문틈 너머로 오늘도 줄들이 둘씩 짝을 지어 운다. 옆집도, 그 옆집도, 작년에 알을 깬 꼬맹이들까지.', b: '…이대로 가다간, 내 줄은 평생 혼자만 울다 끝나겠지. 으으…' },
-    { bg: 'C5_broadcast', hero: { set: 'heroph', big: [440, 470], n: 6, D: [300, 260, 260, 110, 260, 260], m: [190, 660], pc: [800, 575] }, a: '(거미스타그램 @떨리미) "남자들 다 꼬시는 에겐녀 줄튕기기♥1탄"', b: '…어차피 아무도 안 보니까, 딱 한 번만.' },
+    { bg: 'C5_broadcast', hero: { set: 'heroph', big: [440, 470], n: 6, D: [300, 260, 260, 110, 260, 260], m: [191, 660], pc: [784, 587] }, a: '(거미스타그램 @떨리미) "남자들 다 꼬시는 에겐녀 줄튕기기♥1탄"', b: '…어차피 아무도 안 보니까, 딱 한 번만.' },
     { bg: 'C4_thread', a: '', b: '', pluck: true },
     { diary: true },
   ],
@@ -74,17 +74,19 @@ const UI = {
     if (c.diary) {
       cap.style.display = 'none';
       const d = document.createElement('div'); d.className = 'diarycut'; d.innerHTML = '<div class="pg">다시, 1일째.<small>(@떨리미 게시물 따라 하기)</small></div>';
-      sec.insertBefore(d, $('.skip', sec)); AU.paper(); return;
+      CutFX.stop(); cut.style.backgroundImage = pxURL('C3_room'); sec.insertBefore(d, $('.skip', sec)); AU.paper(); return;
     }
     cut.classList.add('fade');
     setTimeout(() => {
-      cut.style.backgroundImage = pxURL(c.bg);
+      cut.style.backgroundImage = pxURL(c.bg); cut.style.backgroundPosition = c.hero ? 'bottom' : ''; // 주인공이 선 컷은 발이 안 잘리게 바닥에 맞춤
       cut.style.filter = '';
-      cut.classList.remove('fade');
+      cut.classList.remove('fade'); CutFX.set(c.bg); CutFX.el.classList.remove('fade');
     }, this.ci ? 350 : 0);
+    CutFX.el?.classList.add('fade');
+    cap.classList.toggle('side', !!c.hero);
     const [l1, l2] = $$('p', cap);
     l1.classList.remove('on'); l2.classList.remove('on');
-    if (c.pluck) { cap.style.display = ''; l1.textContent = ''; l2.textContent = ''; $('.tapnext', cap).textContent = '화면을 눌러 줄을 튕겨 보세요'; this.waitPluck = true; return; }
+    if (c.pluck) { cap.style.display = ''; l1.textContent = ''; l2.textContent = ''; $('.tapnext', cap).textContent = '줄을 잡아당겼다 놓아 보세요'; this.waitPluck = true; return; }
     cap.style.display = ''; $('.tapnext', cap).textContent = '눌러서 넘기기';
     l1.textContent = c.a; l2.textContent = c.b;
     setTimeout(() => l1.classList.add('on'), 500); setTimeout(() => l2.classList.add('on'), 1700);
@@ -96,7 +98,7 @@ const UI = {
     if (!h) { el.classList.remove('on'); return; }
     const pc = innerWidth > innerHeight, k = pc ? 'pc' : 'm', BW = pc ? 960 : 360, BH = pc ? 600 : 784;
     const IH = h.big ? h.big[pc ? 1 : 0] : (pc ? 240 : 300), IW = h.big ? IH * 182 / 480 : (pc ? 92 : 115), s = Math.max(innerWidth / BW, innerHeight / BH);
-    const ox = (innerWidth - BW * s) / 2, oy = (innerHeight - BH * s) / 2, [cx, fy] = h[k];
+    const ox = (innerWidth - BW * s) / 2, oy = innerHeight - BH * s, [cx, fy] = h[k];
     Object.assign(el.style, { width: IW * s + 'px', height: IH * s + 'px', left: ox + (cx - IW / 2) * s + 'px', top: oy + (fy - IH) * s + 'px' });
     const D = h.D || [500, 500, 450, 150, 500], N = h.n || 5, set = h.set || 'hero'; let f = 0;
     const step = () => { el.src = h.big ? `art/${set}_${f + 1}.png` : `art/${set}_${k}_${f + 1}.png`; this.heroT = setTimeout(() => { f = (f + 1) % N; step(); }, D[f]); };
@@ -104,18 +106,19 @@ const UI = {
   },
   cutTap() {
     if (performance.now() < (this.lock || 0)) return;
-    if (this.waitPluck) {
-      this.waitPluck = false; AU.ensure(); AU.pluck(62, AU.now(), 0.6, AU.sfx, 0.5); AU.pluck(74, AU.now() + 0.02, 0.25, AU.sfx, 0.6);
-      const sec = $('#intro'); sec.classList.remove('shake'); void sec.offsetWidth; sec.classList.add('shake');
-      const dust = $('.dust', sec); dust.innerHTML = '';
-      for (let i = 0; i < 26; i++) { const d = document.createElement('i'); d.style.left = (35 + Math.random() * 30) + '%'; d.style.top = (40 + Math.random() * 20) + '%'; d.style.setProperty('--dx', (Math.random() - .5) * 220 + 'px'); d.style.setProperty('--dy', -(Math.random() * 160 + 20) + 'px'); dust.appendChild(d); }
-      const [l1, l2] = $$('#intro .cap p'); l1.textContent = '(톡.)'; l2.textContent = '…한 번만 더 해 볼까.';
-      $('#intro .tapnext').textContent = '눌러서 넘기기';
-      setTimeout(() => l1.classList.add('on'), 300); setTimeout(() => l2.classList.add('on'), 1200);
-      this.lock = performance.now() + 1300; return;
-    }
+    if (this.waitPluck) return CutFX.tap(); // 자판으로 넘기는 사람: 엔터를 치면 살짝 튕김
     if (this.CUTS[this.ci]?.diary) { this.ci = this.CUTS.length - 1; }
     AU.paper(); this.cutNext();
+  },
+
+  // 마지막 컷에서 줄을 놓은 순간. 소리 크기와 높이는 당긴 만큼. 몇 번이고 다시 튕겨 볼 수 있고, 글 상자를 누르면 넘어감
+  onCutPluck(p) {
+    AU.ensure(); AU.pluck(p > .6 ? 62 : 67, AU.now(), .25 + .5 * p, AU.sfx, .35 + .5 * p); AU.pluck(74, AU.now() + 0.02, .3 * p, AU.sfx, .6);
+    if (!this.waitPluck) return; this.waitPluck = false;
+    const [l1, l2] = $$('#intro .cap p'); l1.textContent = '(톡.)'; l2.textContent = '…한 번만 더 해 볼까.';
+    $('#intro .tapnext').textContent = '여기를 눌러서 넘기기';
+    setTimeout(() => l1.classList.add('on'), 500); setTimeout(() => l2.classList.add('on'), 1500);
+    this.lock = performance.now() + 1300;
   },
 
   // ---------- 거미스타그램 설명 게시물 (게임 멈추고 보여 줌) ----------
@@ -151,7 +154,7 @@ const UI = {
     }
     this.stage = stage;
     const S = STAGES[stage - 1]; setAcc(S.color);
-    $('.tabs').innerHTML = STAGES.map(s => { const open = isOpen(LEVELS.find(l => l.st === s.n)); return `${s.n === 6 ? '<span class="s2mark">시즌 2</span>' : ''}<button class="tab ${s.n === stage ? 'on' : ''} ${open ? '' : 'lock'}" style="--c:${s.color}" data-st="${s.n}">${s.n}장</button>`; }).join('');
+    $('.tabs').innerHTML = STAGES.map(s => { const open = isOpen(LEVELS.find(l => l.st === s.n)); return `${s.n === 6 ? '<span class="s2mark">시즌 2</span>' : ''}<button class="tab ${s.n === stage ? 'on' : ''} ${open ? '' : 'lock'}" data-st="${s.n}">${s.n}장</button>`; }).join('');
     $('.sttl').textContent = `${S.s2 ? '시즌 2 · ' : ''}${S.n}장 · ${S.name}`; $('.splace').textContent = `${S.season}, ${S.place}`;
     const Ls = LEVELS.filter(l => l.st === stage);
     $('.cells').innerHTML = Ls.map(L => {
@@ -292,7 +295,8 @@ document.addEventListener('click', e => {
     wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; $('.lb', t).textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
   }[a] || (() => {}))();
 });
-$('#intro').addEventListener('click', e => { if (!e.target.closest('[data-act]')) UI.cutTap(); });
+CutFX.onPluck = p => UI.onCutPluck(p);
+$('#intro').addEventListener('click', e => { if (e.target.closest('[data-act]') || (UI.CUTS[UI.ci]?.pluck && (UI.waitPluck || !e.target.closest('.cap')))) return; UI.cutTap(); });
 $('#s-vol').addEventListener('input', e => AU.setVol(+e.target.value));
 $('#s-sync').addEventListener('input', e => { localStorage.setItem('sp-sync', e.target.value); $('#s-syncv').textContent = e.target.value + 'ms'; });
 $('#s-meter').addEventListener('change', e => localStorage.setItem('sp-meter', e.target.checked ? '1' : '0'));

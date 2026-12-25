@@ -39,26 +39,26 @@ const TITLE = (() => {
   function draw() {
     const S = im[`tl_sky_${key}.webp`], C = im[`tl_city_${key}.webp`]; if (!S.naturalWidth || !C.naturalWidth) return; const gust = .55 + .45 * Math.sin(t * .37) * Math.sin(t * .23 + 1);
     c.drawImage(S, 0, 0);
-    for (const s of stars) { const a = Math.sin(t * s.s + s.p); if (a > -.35) px(s.x, s.y, a > .55 ? (s.b ? '#fff6f2' : '#d8c0ec') : '#8f74b8'); if (s.b && a > .93) { px(s.x - 1, s.y, '#8f74b8'); px(s.x + 1, s.y, '#8f74b8'); px(s.x, s.y - 1, '#8f74b8'); px(s.x, s.y + 1, '#8f74b8'); } }
-    if (shoot) for (let i = 0; i < 16; i++) px(shoot.x - i * 1.6, shoot.y - i * .7, i < 3 ? '#fff6f2' : i < 8 ? '#d8c0ec' : '#8f74b8');
+    for (const s of stars) { const a = Math.sin(t * s.s + s.p); if (a > -.35) px(s.x, s.y, a > .55 ? (s.b ? '#fdf8ef' : '#d1c9ce') : '#877f90'); if (s.b && a > .93) { px(s.x - 1, s.y, '#877f90'); px(s.x + 1, s.y, '#877f90'); px(s.x, s.y - 1, '#877f90'); px(s.x, s.y + 1, '#877f90'); } }
+    if (shoot) for (let i = 0; i < 16; i++) px(shoot.x - i * 1.6, shoot.y - i * .7, i < 3 ? '#fdf8ef' : i < 8 ? '#d1c9ce' : '#877f90');
     clouds('c2', D.y2, D.W * .0035 + 1); clouds('c1', D.y1, D.W * .006 + 2.4);
     for (const f of fly) { // 실을 돛처럼 띄워 날아가는 새끼 거미
-      const x = f.x, y = f.y + Math.sin(t * .9 + f.p) * 3, L = f.L; let a = x, b = y; c.fillStyle = '#ffe9e0'; for (let i = 1; i <= L; i++) { const q = i / L; c.fillRect(Math.round(x + q * L * .55 + Math.sin(t * 1.6 + f.p + q * 4) * 2.4 * q), Math.round(y - i), 1, 1); }
-      const k = '#1a1028', w = Math.sin(t * 5 + f.p) > 0 ? 1 : 0; px(x - 1, y, k, 4, 3); px(x - 2, y + 1, k, 6, 1); px(x - 3, y + 2 + w, k); px(x + 4, y + 3 - w, k); px(x - 2, y + 3, k); px(x + 3, y + 3, k); px(x, y + 1, '#f6eedb'); px(x + 2, y + 1, '#f6eedb'); }
+      const x = f.x, y = f.y + Math.sin(t * .9 + f.p) * 3, L = f.L; let a = x, b = y; c.fillStyle = '#f4ede6'; for (let i = 1; i <= L; i++) { const q = i / L; c.fillRect(Math.round(x + q * L * .55 + Math.sin(t * 1.6 + f.p + q * 4) * 2.4 * q), Math.round(y - i), 1, 1); }
+      const k = '#17131f', w = Math.sin(t * 5 + f.p) > 0 ? 1 : 0; px(x - 1, y, k, 4, 3); px(x - 2, y + 1, k, 6, 1); px(x - 3, y + 2 + w, k); px(x + 4, y + 3 - w, k); px(x - 2, y + 3, k); px(x + 3, y + 3, k); px(x, y + 1, '#f3eee5'); px(x + 2, y + 1, '#f3eee5'); }
     c.drawImage(C, 0, 0);
-    for (const q of wins) if (q.a > 0) { const [x, y, w, h] = q.w; px(x, y, q.a > .6 ? '#ffd08a' : '#c98a86', w, h); if (q.a > .6 && w > 2) px(x, y, '#fff0b8', w - 1, 1); }
+    for (const q of wins) if (q.a > 0) { const [x, y, w, h] = q.w; px(x, y, q.a > .6 ? '#f0c45c' : '#a5989d', w, h); if (q.a > .6 && w > 2) px(x, y, '#fff0b4', w - 1, 1); }
     // 실과 거미줄
     const R = D.W * .12, near = D.H * .11, mid = (D.x0 + D.x1) / 2;
     const web = (x, y) => { const f = Math.min(1, Math.abs(x - (x < mid ? D.x0 : D.x1)) / R), s = Math.max(0, 1 - Math.abs(y - base(x)) / near); return [x + Math.sin(t * 1.3 + y * .05) * gust * 1.7 * f * (1 - s), y + U(x) * s + Math.sin(t * 1.7 + x * .08 + y * .05) * gust * 1.2 * f * (1 - s)]; };
-    D.L.forEach((l, i) => { if (l[0] === 3) line(l[1], (x, y, q) => [x + Math.sin(t * .7 + i) * gust * 2 * Math.sin(Math.PI * q), y + Math.sin(t * .9 + i * 2) * gust * 2.4 * Math.sin(Math.PI * q)], 'rgba(255,242,224,.8)'); else if (l[0] === 2) line(l[1], web, 'rgba(255,242,224,.88)'); });
-    for (const l of D.L) if (l[0] === 1) line(l[1], (x, y) => [x, y + U(x)], '#1d1636'); for (const l of D.L) if (l[0] === 0) line(l[1], (x, y) => [x, y + U(x)], '#fff2e0');
+    D.L.forEach((l, i) => { if (l[0] === 3) line(l[1], (x, y, q) => [x + Math.sin(t * .7 + i) * gust * 2 * Math.sin(Math.PI * q), y + Math.sin(t * .9 + i * 2) * gust * 2.4 * Math.sin(Math.PI * q)], 'rgba(249, 243, 234,.8)'); else if (l[0] === 2) line(l[1], web, 'rgba(249, 243, 234,.88)'); });
+    for (const l of D.L) if (l[0] === 1) line(l[1], (x, y) => [x, y + U(x)], '#1d1928'); for (const l of D.L) if (l[0] === 0) line(l[1], (x, y) => [x, y + U(x)], '#f9f3ea');
     // 거미
     const nm = sp.st === 'wave' ? (Math.sin(sp.T * 15) > 0 ? 'wave' : 'stand') : 'stand', g = im[`tl_${nm}_${key}.png`];
     if (g.naturalWidth) { let w = g.width, h = g.height; if (sp.st === 'crouch' || sp.st === 'land') { h -= 3; w += 4; } else if (sp.h > 0) { h += sp.vy > 0 ? 2 : 0; w -= sp.vy > 0 ? 2 : 0; } else if (sp.st === 'walk') { h -= sp.walk & 1; w += (sp.walk & 1) * 2; } else if (sp.st === 'pump') { const q = Math.sin(sp.T * 12.6) > 0; h -= q ? 2 : 0; w += q ? 2 : 0; } else if (Math.sin(t * 2.4) > .3) h -= 1;
       const x = Math.round(sp.x - w / 2), y = Math.round(base(sp.x) + U(sp.x) - sp.h - h + 3); c.save(); if (sp.dir < 0) { c.translate(x * 2 + w, 0); c.scale(-1, 1); }
       c.drawImage(sp.eye < 0 ? shut(nm, g) : g, x, y, w, h); c.restore(); }
-    for (const m of motes) { const a = Math.sin(t * .8 + m.p); if (a > -.2) px(m.x + Math.sin(t * .5 + m.p) * 6, m.y, a > .5 ? 'rgba(255,226,196,.8)' : 'rgba(255,200,190,.4)'); } }
-  function shut(n, g) { const k = 'x' + n + key; if (im[k]) return im[k]; const q = document.createElement('canvas'); q.width = g.width; q.height = g.height; const x = q.getContext('2d'); x.drawImage(g, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#120d18'; x.fillRect(0, 0, q.width, q.height); return im[k] = q; }
+    for (const m of motes) { const a = Math.sin(t * .8 + m.p); if (a > -.2) px(m.x + Math.sin(t * .5 + m.p) * 6, m.y, a > .5 ? 'rgba(238, 230, 221,.8)' : 'rgba(224, 212, 209,.4)'); } }
+  function shut(n, g) { const k = 'x' + n + key; if (im[k]) return im[k]; const q = document.createElement('canvas'); q.width = g.width; q.height = g.height; const x = q.getContext('2d'); x.drawImage(g, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#100e17'; x.fillRect(0, 0, q.width, q.height); return im[k] = q; }
   function step(h) {
     t += h; for (let r = h; r > 0; r -= DT) { spider(DT); wave(DT); }
     if ((nextWin -= h) < 0 && wins.length) { const w = wins[Math.random() * wins.length | 0]; w.on = !w.on; nextWin = rnd(.9, 3); } for (const w of wins) w.a = Math.max(0, Math.min(1, w.a + (w.on ? h * 5 : -h * 5)));

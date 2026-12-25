@@ -1,0 +1,149 @@
+// 도입부 컷 위에 겹쳐 그리는 살아 있는 그림: 줄(파동), 거미, 하트, 문틈의 주인공, 마지막 컷의 튕기는 줄
+// 배경 그림과 같은 칸(PC 960x600, 휴대폰 360x784)에 그려서 도트 크기가 똑같음. 자리는 cutdata.js
+'use strict';
+const CutFX = (() => {
+  const CREAM = '#efe6da', INK = '#0d0a12', RED = '#c23039', im = {};
+  let cv, c, W = 0, H = 0, k = '', name = '', D, S = null, raf = 0, last = 0, t = 0, onPluck = null;
+  const load = n => im[n] || (im[n] = Object.assign(new Image(), { src: `art/${n}` }));
+  const cvs = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const px = (x, y, col, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
+  function path(P, col, w = 1) { // 한 칸짜리 점으로 잇는 선
+    c.fillStyle = col;
+    for (let i = 1; i < P.length; i++) { const [x, y] = P[i - 1], [a, b] = P[i], m = Math.max(1, Math.ceil(Math.max(Math.abs(a - x), Math.abs(b - y)))); for (let j = 0; j <= m; j++) c.fillRect(Math.round(x + (a - x) * j / m), Math.round(y + (b - y) * j / m), w, w); } }
+
+  // ---------- 그림 조각 ----------
+  const spr = {}, HRT = {};
+  function spider(pose, w, eye) { // 낙서 거미를 배경 칸 크기에 맞춰 두 색으로 줄이고, 어두운 곳에서도 보이게 밝은 테를 두름
+    const key = pose + w + eye; if (spr[key]) return spr[key]; const g = load(`D7_${pose}.webp`); if (!g.naturalWidth) return null;
+    const h = Math.round(w * g.naturalHeight / g.naturalWidth), a = cvs(w + 2, h + 2), x = a.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(g, 1, 1, w, h);
+    const I = x.getImageData(0, 0, w + 2, h + 2), d = I.data, n = (w + 2) * (h + 2), v = new Uint8Array(n);
+    for (let i = 0; i < n; i++) v[i] = d[i * 4 + 3] < 105 ? 0 : d[i * 4] > 110 ? 2 : 1;
+    const put = (i, s) => { const q = parseInt(s.slice(1), 16); d[i * 4] = q >> 16; d[i * 4 + 1] = q >> 8 & 255; d[i * 4 + 2] = q & 255; d[i * 4 + 3] = 255; };
+    for (let i = 0; i < n; i++) { if (v[i] === 1) put(i, INK); else if (v[i] === 2) put(i, eye); else { const X = i % (w + 2); if ((X && v[i - 1]) || (X < w + 1 && v[i + 1]) || v[i - w - 2] || v[i + w + 2]) put(i, CREAM); else d[i * 4 + 3] = 0; } }
+    x.putImageData(I, 0, 0); let b = h + 1; while (b > 0) { let s = 0; for (let X = 0; X < w + 2; X++) s |= v[b * (w + 2) + X]; if (s) break; b--; } a.foot = b; return spr[key] = a; }
+  function heart(n, col = RED) { const key = n + col; if (HRT[key]) return HRT[key]; const a = cvs(n + 2, n + 1), x = a.getContext('2d'), on = (i, j) => { const u = (i + .5 - n / 2) / (n * .43), v = -(j + .5 - n * .44) / (n * .43), q = u * u + v * v - 1; return i >= 0 && j >= 0 && q * q * q - u * u * v * v * v < 0; };
+    for (let j = -1; j < n; j++) for (let i = -1; i <= n; i++) { const o = on(i, j); if (o) { x.fillStyle = col === RED ? (on(i + 1, j + 1) ? RED : '#8e1e2a') : col; x.fillRect(i + 1, j + 1, 1, 1); } else if (on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1)) { x.fillStyle = CREAM; x.fillRect(i + 1, j + 1, 1, 1); } }
+    if (col === RED) { x.fillStyle = '#f4b8b0'; x.fillRect(Math.round(n * .27) + 1, Math.round(n * .24) + 1, Math.max(1, n / 7 | 0), Math.max(1, n / 7 | 0)); }
+    return HRT[key] = a; }
+  const drawHeart = (x, y, n, a = 1, col) => { if (a <= 0) return; c.globalAlpha = a > .66 ? 1 : a > .33 ? .66 : .33; const g = heart(Math.max(5, Math.round(n)), col); c.drawImage(g, Math.round(x - g.width / 2), Math.round(y - g.height / 2)); c.globalAlpha = 1; };
+  function drawSpider(o, x, y) { const g = spider(o.pose || 'stand', o.w, o.eye || '#f6f1e6'); if (!g) return; const sq = o.sq || 0, w = g.width + Math.round(sq * 2), h = g.height - Math.round(sq * 2);
+    c.save(); c.translate(Math.round(x), Math.round(y - (o.h || 0))); if (o.dir < 0) c.scale(-1, 1); c.drawImage(g, -Math.round(w / 2), -Math.round(g.foot * h / g.height) - (o.up || 0), w, h); c.restore(); }
+
+  // ---------- 줄: 파동 방정식 ----------
+  // 가속 = (빠르기)^2 x 휘어진 정도 - 마찰. 잘게 떨리는 것일수록 빨리 잦아듦
+  class Silk {
+    constructor(a, b, o) { Object.assign(this, { a, b, sag: 8, c: 170, damp: .5, visc: 6, n: 72, sponge: 0 }, o); this.L = Math.hypot(b[0] - a[0], b[1] - a[1]); this.nx = -(b[1] - a[1]) / this.L; this.ny = (b[0] - a[0]) / this.L; if (this.ny < 0) { this.nx *= -1; this.ny *= -1; }
+      const n = this.n; this.u = new Float32Array(n + 1); this.v = new Float32Array(n + 1); this.dx = this.L / n; this.h = Math.min(1 / 240, .55 * this.dx / this.c, .3 * this.dx * this.dx / this.visc); this.acc = 0; this.drive = null; }
+    step(dt) { this.acc += dt; const { u, v, n, h, dx } = this, C = this.c * this.c / dx / dx, V = this.visc / dx / dx;
+      while (this.acc >= h) { this.acc -= h;
+        for (let i = 1; i < n; i++) { const e = Math.min(i, n - i) / n, g = this.damp + (e < this.sponge ? 26 * (1 - e / this.sponge) : 0); v[i] += (C * (u[i - 1] + u[i + 1] - 2 * u[i]) - g * v[i] + V * (v[i - 1] + v[i + 1] - 2 * v[i])) * h; }
+        for (let i = 1; i < n; i++) u[i] += v[i] * h;
+        const q = this.drive; if (q) { q.t += h; const e = q.t / q.T; if (e >= 1) this.drive = null; else { const i = Math.max(1, Math.min(n - 1, Math.round(q.s * n))); const y = q.amp * Math.sin(q.t * q.f * 6.283) * Math.sin(Math.PI * e); v[i] = (y - u[i]) / h * .3; u[i] = y; } } } }
+    at(s) { const f = Math.max(0, Math.min(1, s)) * this.n, i = Math.min(this.n - 1, f | 0), q = this.u[i] * (1 - f + i) + this.u[i + 1] * (f - i), g = this.sag * 4 * s * (1 - s); return [this.a[0] + (this.b[0] - this.a[0]) * s + this.nx * q, this.a[1] + (this.b[1] - this.a[1]) * s + this.ny * q + g]; }
+    kick(s, p, w = .02) { for (let i = 1; i < this.n; i++) v0(this, i, p * Math.exp(-((i / this.n - s) ** 2) / (2 * w * w))); }
+    draw(col = '#fff4e8', sh = 'rgba(13,10,18,.75)') { const P = []; for (let i = 0; i <= this.n; i++) P.push(this.at(i / this.n)); if (sh) path(P.map(([x, y]) => [x + (Math.abs(this.ny) < .5 ? 1 : 0), y + (Math.abs(this.ny) < .5 ? 0 : 1)]), sh); path(P, col); }
+  }
+  const v0 = (q, i, d) => { q.v[i] += d; };
+
+  // ---------- 마음을 주고받는 한 쌍 ----------
+  // 보내는 거미가 다리로 줄을 구르면 물결이 퍼지고, 하트가 그 물결과 같은 빠르기로 건너감
+  class Pair {
+    constructor(o) { Object.assign(this, { both: true, hs: 11, amp: 5, f: 5, rest: 1.1, w: 30 }, o); this.st = 'wait'; this.T = o.delay ?? .8; this.from = 0; this.pop = []; for (const p of this.P) Object.assign(p, { w: p.w || this.w, h: 0, vy: 0, sq: 0 }); }
+    pos(i) { const p = this.P[i], q = this.silk.at(p.s); return p.at ? p.at : [q[0], q[1] + 1]; }
+    top(i) { const [x, y] = this.pos(i), p = this.P[i]; return [x, y - p.w * .78 - this.hs * .8 - p.h]; }
+    step(dt) { const a = this.P[this.from], b = this.P[1 - this.from], q = this.silk, d = Math.sign(b.s - a.s); this.T -= dt; q.step(dt);
+      for (const p of this.P) { p.sq *= Math.exp(-dt * 9); if (p.h > 0 || p.vy > 0) { p.vy -= p.w * 13 * dt; p.h += p.vy * dt; if (p.h <= 0) { p.h = 0; p.vy = 0; p.sq = 1.6; if (!p.at) q.kick(p.s, this.amp * 9); } } }
+      for (const p of this.pop) p.t += dt; this.pop = this.pop.filter(p => p.t < 1.5);
+      if (this.T > 0) { if (this.st === 'pump') a.sq = 1.5 * Math.max(0, Math.sin((this.pumpT += dt) * this.f * 6.283)); return this.st === 'go' && (this.hx += q.c * d * dt / q.L); }
+      if (this.st === 'wait') { this.st = 'charge'; this.T = .75; }
+      else if (this.st === 'charge') { this.st = 'pump'; this.pumpT = 0; this.T = .35; q.drive = { t: 0, T: .85, f: this.f, amp: this.amp, s: Math.max(.03, Math.min(.97, a.s)) }; }
+      else if (this.st === 'pump') { this.st = 'go'; this.hx = a.s; this.T = Math.abs(b.s - a.s) * q.L / q.c; }
+      else if (this.st === 'go') { if (b.cold) { this.st = 'cold'; this.T = 2.2; } else { this.st = 'got'; this.T = .5; b.vy = b.w * 3.2; b.h = .01; } }
+      else if (this.st === 'got' || this.st === 'cold') { if (this.st === 'got') this.pop.push({ i: 1 - this.from, t: 0 }); this.st = 'wait'; this.T = this.rest; if (this.both) this.from = 1 - this.from; } }
+    draw() { this.silk.draw(this.col, this.sh); this.P.forEach((p, i) => { const [x, y] = this.pos(i); drawSpider(p, x, y); });
+      const a = this.from, b = 1 - a, ease = x => x * x * (3 - 2 * x), mix = (p, q, e, up = 0) => [p[0] + (q[0] - p[0]) * e, p[1] + (q[1] - p[1]) * e - up * 4 * e * (1 - e)];
+      if (this.st === 'charge') { const e = 1 - this.T / .75, [x, y] = this.top(a); drawHeart(x, y, this.hs * Math.min(1, .45 + e * .9), 1); }
+      else if (this.st === 'pump') { const e = ease(1 - Math.max(0, this.T) / .35), [x, y] = mix(this.top(a), this.silk.at(this.P[a].s), e); drawHeart(x, y - this.hs * .3 * e, this.hs); }
+      else if (this.st === 'go') { const [x, y] = this.silk.at(this.hx); drawHeart(x, y - this.hs * .3, this.hs); }
+      else if (this.st === 'got') { const e = ease(1 - Math.max(0, this.T) / .5), [x, y] = mix(this.silk.at(this.P[b].s), this.top(b), e, 4); drawHeart(x, y, this.hs * (1 + .35 * Math.sin(Math.PI * e))); }
+      else if (this.st === 'cold') { const e = 1 - this.T / 2.2, [x, y] = this.silk.at(this.P[b].s); drawHeart(x, y - this.hs * .3, this.hs, 1.4 - e * 1.4, e > .35 ? '#7e7884' : undefined); }
+      for (const p of this.pop) { const [x, y] = this.top(p.i); drawHeart(x + Math.sin(p.t * 6) * 2, y - p.t * this.hs * 1.1, this.hs * 1.1, 1.6 - p.t); } }
+  }
+
+  // ---------- 장면 ----------
+  const pc = () => k === 'pc';
+  const SCN = {
+    C2_eaves() { const w = pc() ? 74 : 48; const p = new Pair({ silk: new Silk(D.a, D.b, { sag: pc() ? 16 : 10, c: pc() ? 250 : 125, sponge: .1 }), P: [{ s: .2, dir: 1 }, { s: .8, dir: -1 }], w, hs: pc() ? 26 : 18, amp: pc() ? 13 : 8, f: pc() ? 4.6 : 4.6 }); return { step: d => p.step(d), draw: () => p.draw() }; },
+    C2b_slack() { const p = new Pair({ silk: new Silk(D.me, D.hisL, { sag: pc() ? 20 : 12, c: pc() ? 170 : 90, sponge: .08 }), P: [{ s: .2, dir: 1, eye: '#e23a44' }, { s: 1, at: D.his, dir: 1, cold: true, w: pc() ? 40 : 38 }], both: false, w: pc() ? 58 : 40, hs: pc() ? 23 : 17, amp: pc() ? 10 : 7, f: 4.6, rest: 1 }); return { step: d => p.step(d), draw: () => p.draw() }; },
+    C2b_slack_dark() { // 내 줄은 축 늘어져 가만히, 그의 다른 줄은 옆집과 바쁘게
+      const mine = new Silk(D.me, D.hisL, { sag: pc() ? 74 : 52 }), me = { pose: 'curl', w: pc() ? 40 : 30, eye: '#e23a44', dir: 1 };
+      const a = pc() ? D.hisR : D.hisR, b = pc() ? D.otherL : D.otherR, p = new Pair({ silk: new Silk(a, b, { sag: pc() ? 12 : 0, c: pc() ? 150 : 130, sponge: .04 }), P: [{ s: 0, at: D.his, dir: 1, w: pc() ? 40 : 38 }, { s: 1, at: D.other, dir: -1, w: pc() ? 32 : 26 }], hs: pc() ? 20 : 16, amp: pc() ? 8 : 7, f: 4.4, rest: .15, delay: .3 });
+      return { step: d => p.step(d), draw() { mine.draw('#b0aab0'); const [x, y] = mine.at(.17); drawSpider(me, x, y + 2); p.draw(); } }; },
+    C4b_doorcrack() { // 문틈으로 한쪽 눈만 내밀고 골목을 엿봄. 골목 줄마다 둘씩
+      const Z = pc() ? [[0, 40, 13], [2, 26, 11], [3, 19, 8]] : [[0, 26, 10], [2, 18, 8], [3, 13, 6]], P = Z.map(([i, w, hs], j) => { const a = D['l' + i], b = D['r' + i], v = Math.min(b[0], W - 6), e = (v - a[0]) / (b[0] - a[0]); return new Pair({ silk: new Silk(a, b, { sag: w * .3, c: (b[0] - a[0]) * .42, sponge: .06, n: 60 }), P: [{ s: e * .24, dir: 1 }, { s: e * .8, dir: -1 }], w, hs, amp: w * .13, f: 4.5, rest: .3 + j * .35, delay: .2 + j * .7, col: '#fff8ee', sh: 'rgba(24,20,32,.9)' }); }).reverse();
+      const gx = D.gapL[0], gw = D.gapR[0] - gx, fy = D.foot[1], top = Math.max(0, D.gapL[1]); for (let i = 1; i <= 5; i++) load(`heropk_${i}.png`); const fr = [], DUR = [.5, .5, .45, .15, .5];
+      const shade = i => { if (fr[i]) return fr[i]; const g = load(`heropk_${i + 1}.png`); if (!g.naturalWidth) return null; const a = cvs(g.width, g.height), x = a.getContext('2d'); x.drawImage(g, 0, 0); const I = x.getImageData(0, 0, a.width, a.height), d = I.data;
+        for (let q = 0; q < d.length; q += 4) { const y = (q >> 2) / a.width | 0; if (d[q] > 110 && d[q + 1] < 110 && d[q] - d[q + 1] > 60) { d[q] = Math.min(255, d[q] * 1.12); continue; } const f = y < 118 ? .86 : y < 220 ? .62 : .42; d[q] *= f; d[q + 1] *= f * .97; d[q + 2] *= f * 1.04; } x.putImageData(I, 0, 0); return fr[i] = a; };
+      let x = -92, v = 0, f = 0, ft = 0, hold = 0;
+      return { step(d) { P.forEach(p => p.step(d)); hold += d; const cyc = hold % 9, to = hold < .9 ? -92 : cyc > 7.4 && cyc < 8.5 ? -46 : 0; v += (26 * (to - x) - 10 * v) * d; x += v * d; ft += d; if (ft > DUR[f]) { ft = 0; f = (f + 1) % 5; } },
+        draw() { P.forEach(p => p.draw()); const g = shade(f); if (g) { c.save(); c.beginPath(); c.rect(gx, top, gw, fy - top + 2); c.clip(); c.drawImage(g, Math.round(gx + gw * .5 - 100 + x), fy - 480); c.restore(); }
+          const y = pc() ? 229 : 326; for (let i = -4; i <= gw; i += 5) { const q = (i + 4) / (gw + 4), yy = y + 10 * 4 * q * (1 - q) * .8; px(gx + i, yy, '#0d0a12', 5, 4); px(gx + i, yy, '#b0aab0', 4, 1); px(gx + i, yy + 2, '#7e7884', 4, 1); px(gx + i, yy + 1, '#b0aab0'); px(gx + i + 3, yy + 1, '#7e7884'); } } }; },
+    C4_thread: bigString,
+  };
+
+  // ---------- 마지막 컷: 손으로 당겼다 놓는 줄 ----------
+  // 잡은 자리를 손이 붙들면 줄이 V로 꺾이고, 놓으면 꺾인 모서리 둘이 양쪽으로 갈라져 달려가 기둥에서 되튐(진짜 줄이 튕기는 모양).
+  // 줄에 묶인 거미줄은 점과 실(베를레)로 따라오고, 쌓인 먼지는 줄이 빠르게 움직인 자리에서 떨어져 나와 바닥으로 내려앉음
+  function bigString() {
+    const [ax, ay] = D.a, [bx, by] = D.b, L = bx - ax, N = 96, dx = L / N, hz = pc() ? 5.2 : 5.6, C = 2 * L * hz, HH = .5 * dx / (C * 1.35), sag = pc() ? 10 : 6, U = pc() ? 1.35 : 1;
+    const u = new Float32Array(N + 1), v = new Float32Array(N + 1), w = new Float32Array(N + 1), z = new Float32Array(N + 1), pt = s => { const f = Math.max(0, Math.min(1, s)) * N, i = Math.min(N - 1, f | 0), e = f - i; return [ax + L * s + w[i] * (1 - e) + w[i + 1] * e, ay + (by - ay) * s + sag * 4 * s * (1 - s) + u[i] * (1 - e) + u[i + 1] * e]; };
+    let held = -1, tx = 0, ty = 0, hx = 0, hy = 0, acc = 0, wacc = 0; const dust = Array.from({ length: N + 1 }, (_, i) => i > 3 && i < N - 3 ? (Math.random() * 3.4 | 0) : 0), fly = [];
+    // 거미줄
+    const M = [], K = [], node = (x, y, pin) => M.push({ x, y, px: x, py: y, pin }) - 1, link = (a, b, m = 1) => K.push([a, b, Math.hypot(M[a].x - M[b].x, M[a].y - M[b].y) * m]);
+    for (const side of [0, 1]) { const S = side ? -1 : 1, ox = side ? bx : ax, RR = (side ? 78 : 96) * U, ns = 6, nr = 6, G = []; // 기둥과 줄 사이 구석 그물
+      for (let i = 0; i < ns; i++) { const an = i / (ns - 1) * 1.571, len = RR * (i === 0 ? 1.12 : i === ns - 1 ? 1 : .8 + .12 * Math.sin(i * 2.7 + side)); G.push([]); for (let r = 1; r <= nr; r++) { const q = len * Math.pow(r / nr, .85), x = ox + S * Math.cos(an) * q, y = ay + Math.sin(an) * q; G[i].push(i === 0 ? node(...pt((x - ax) / L), { s: (x - ax) / L }) : node(x, y, i === ns - 1 ? { x: ox, y } : null)); } }
+      const hub = node(ox, ay + 1, { x: ox, y: ay + 1 }); for (let i = 1; i < ns - 1; i++) { link(hub, G[i][0], 1.02); for (let r = 1; r < nr; r++) link(G[i][r - 1], G[i][r], 1.02); }
+      for (let i = 1; i < ns; i++) for (let r = 0; r < nr; r++) if ((i * 7 + r * 3 + side) % 11 !== 4) link(G[i - 1][r], G[i][r], 1.0 + .02 * (r % 2)); }
+    const hang = (s1, s2, m, sl) => { const a = pt(s1), b = pt(s2), ids = [node(...a, { s: s1 })]; for (let i = 1; i < m; i++) { const e = i / m; ids.push(node(a[0] + (b[0] - a[0]) * e, a[1] + 60 * U * e * (1 - e))); } ids.push(node(...b, { s: s2 })); const l = Math.hypot(b[0] - a[0], b[1] - a[1]) * sl / m; for (let i = 0; i < m; i++) K.push([ids[i], ids[i + 1], l]); return ids; };
+    const h1 = hang(.36, .55, 9, 1.16), h2 = hang(.43, .62, 8, 1.1), dang = (id, n, l) => { let p = id; for (let i = 1; i <= n; i++) { const q = node(M[id].x, M[id].y + l * i); K.push([p, q, l]); p = q; } return p; }, tail = [dang(h1[5], 5, 7 * U), dang(node(...pt(.7), { s: .7 }), 6, 7 * U)];
+    link(h1[6], h2[3], 1);
+    for (let i = 0; i < 300; i++) webStep(1 / 240);
+    function webStep(h) { for (const m of M) { if (m.pin) { const p = m.pin.s !== undefined ? pt(m.pin.s) : [m.pin.x, m.pin.y]; m.x = p[0]; m.y = p[1]; continue; } const d = Math.exp(-3.2 * h), x = m.x + (m.x - m.px) * d, y = m.y + (m.y - m.py) * d + 620 * U * h * h; m.px = m.x; m.py = m.y; m.x = x; m.y = y; }
+      for (let r = 0; r < 5; r++) for (const [a, b, l] of K) { const p = M[a], q = M[b], X = q.x - p.x, Y = q.y - p.y, d = Math.hypot(X, Y); if (d <= l || !d) continue; const e = (d - l) / d, wa = p.pin ? 0 : q.pin ? 1 : .5, wb = q.pin ? 0 : p.pin ? 1 : .5; p.x += X * e * wa; p.y += Y * e * wa; q.x -= X * e * wb; q.y -= Y * e * wb; } }
+    function strStep(h) { let st = 0; for (let i = 0; i < N; i++) st += (u[i + 1] - u[i]) ** 2; const T = 1 + Math.min(.8, 2.2 * st / dx / L), a = C * C * T / dx / dx, vis = (held >= 0 ? 2600 : 420) * U * U / dx / dx, g = held >= 0 ? 30 : 2.1; // 크게 당길수록 줄이 늘어나 팽팽해짐
+      for (let i = 1; i < N; i++) { v[i] += (a * (u[i - 1] + u[i + 1] - 2 * u[i]) - g * v[i] + vis * (v[i - 1] + v[i + 1] - 2 * v[i])) * h; z[i] += (a * (w[i - 1] + w[i + 1] - 2 * w[i]) - (g + 3) * z[i] + vis * (z[i - 1] + z[i + 1] - 2 * z[i])) * h; }
+      for (let i = 1; i < N; i++) { u[i] += v[i] * h; w[i] += z[i] * h; }
+      if (held >= 0) { const e = 1 - Math.exp(-h * 60); hx += (tx - hx) * e; hy += (ty - hy) * e; u[held] = hy; w[held] = hx; v[held] = z[held] = 0; } }
+    return {
+      step(d) { d = Math.min(d, .034); acc += d; while (acc >= HH) { acc -= HH; strStep(HH); }
+        wacc += d; while (wacc >= 1 / 240) { wacc -= 1 / 240; webStep(1 / 240); }
+        for (let i = 1; i < N; i++) if (dust[i] && held < 0 && Math.abs(v[i]) > 260 * U) { const [x, y] = pt(i / N); while (dust[i]) { dust[i]--; fly.push({ x: x + Math.random() * 3, y, vx: z[i] * .3 + (Math.random() - .5) * 60, vy: v[i] * (.1 + Math.random() * .22), s: Math.random() < .3 ? 2 : 1, g: Math.random() < .3 ? 1 : .35, t: 0 }); } }
+        for (const p of fly) { p.t += d; const dr = p.g === 1 ? 1.2 : 3.4; p.vy += (260 * U * p.g - p.vy * dr) * d; p.vx += (-p.vx * dr + Math.sin(p.t * 3 + p.x) * 14) * d; p.x += p.vx * d; p.y += p.vy * d; }
+        for (let i = fly.length - 1; i >= 0; i--) if (fly[i].t > 5 || fly[i].y > H * .82) fly.splice(i, 1);
+        },
+      draw() { for (const [a, b] of K) path([[M[a].x, M[a].y], [M[b].x, M[b].y]], '#8a8490'); for (const q of tail) px(M[q].x - 1, M[q].y - 1, '#b0aab0', 3, 2);
+        const P = []; for (let i = 0; i <= N; i++) P.push(pt(i / N)); path(P.map(([x, y]) => [x, y + 1]), '#8a8490'); path(P, '#fff4e8');
+        for (let i = 1; i < N; i++) if (dust[i]) px(P[i][0], P[i][1] - 1, i % 3 ? '#8a8490' : '#c8c2c4', 1 + (i % 2), 1);
+        for (const s of [.36, .43, .55, .62, .7]) { const [x, y] = pt(s); px(x - 1, y - 1, '#fff4e8', 3, 3); }
+        for (const p of fly) px(p.x, p.y, p.g === 1 ? '#c8c2c4' : '#8a8490', p.s, p.s); },
+      down(x, y) { held = Math.max(4, Math.min(N - 4, Math.round((x - ax) / L * N))); const p = pt(held / N); hx = w[held]; hy = u[held]; this.gx = x - hx; this.gy = y - hy; if (Math.abs(y - p[1]) > 40 * U) this.gy = y - hy; tx = hx; ty = hy; this.far = 0; },
+      move(x, y) { if (held < 0) return; const m = (pc() ? 150 : 130), X = x - this.gx, Y = y - this.gy, d = Math.hypot(X * 1.6, Y), q = d > m ? m * (1 + .25 * Math.log(d / m)) / d : 1; tx = X * q; ty = Y * q; this.far = Math.max(this.far, d); },
+      up() { if (held < 0) return; if (this.far < 6) { hy = u[held] = 30 * U; for (let i = 1; i < N; i++) u[i] = 30 * U * (i < held ? i / held : (N - i) / (N - held)); } // 살짝 누르기만 해도 조금 당겼다 놓은 만큼 튕김
+        const p = Math.min(1, Math.hypot(hx, hy) / (130 * U)); held = -1; if (p < .04) return; onPluck && onPluck(p); },
+      get dbg() { return { u, held, fly, M, HH }; } };
+  }
+
+  // ---------- 화면 ----------
+  function frame(now) {
+    if (!S || !cv.parentNode.classList.contains('on')) { raf = 0; return; } raf = requestAnimationFrame(frame); if (kk() !== k) return set(name); const d = Math.min(.05, (now - last) / 1000); last = now; run(d); }
+  function run(d) { t += d; S.step(d); c.clearRect(0, 0, W, H); S.draw(); }
+  const kk = () => innerWidth > innerHeight ? 'pc' : 'm';
+  const at = e => { const r = cv.getBoundingClientRect(), s = Math.max(r.width / W, r.height / H); return [(e.clientX - r.left - r.width / 2) / s + W / 2, (e.clientY - r.top - r.height / 2) / s + H / 2]; };
+  function set(n) {
+    name = n; if (!cv) { cv = cvs(1, 1); cv.className = 'fx'; const I = document.getElementById('intro'); I.insertBefore(cv, I.querySelector('.cut').nextSibling);
+      I.addEventListener('pointerdown', e => { if (S && S.down && !e.target.closest('button, .cap')) { S.down(...at(e)); e.preventDefault(); } });
+      addEventListener('pointermove', e => { if (S && S.move) S.move(...at(e)); }); for (const q of ['pointerup', 'pointercancel']) addEventListener(q, () => { if (S && S.up) S.up(); });
+      ['stand', 'curl'].forEach(p => load(`D7_${p}.webp`)); }
+    k = kk(); W = pc() ? 960 : 360; H = pc() ? 600 : 784; cv.width = W; cv.height = H; c = cv.getContext('2d'); c.imageSmoothingEnabled = false; D = (CUTD[n] || {})[k]; S = SCN[n] && D ? SCN[n]() : null; t = 0; last = performance.now(); if (S && !raf) raf = requestAnimationFrame(frame); }
+  return { set, stop() { S = null; name = ''; if (c) c.clearRect(0, 0, W, H); }, get el() { return cv; }, set onPluck(f) { onPluck = f; }, tap() { if (S && S.down) { S.down(W / 2, D.a[1]); S.up(); } }, get s() { return S; }, run: n => { for (let i = 0; i < n * 60; i++) S.step(1 / 60); c.clearRect(0, 0, W, H); S.draw(); } };
+})();

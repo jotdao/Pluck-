@@ -269,7 +269,7 @@ function layLine(x0, y0, x1, y1, w, col, col2) {
   if (dx - dy > 6000) return;
   for (;;) { layDot(x0, y0, w, col2 && ((x0 + y0) & 3) === 0 ? col2 : col); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
 }
-const WCOL = [[236, 228, 240, .13], [236, 228, 240, .3], [246, 238, 246, .55]].map(c => rgba(...c)), WDUST = rgba(250, 244, 250, .7), WFUZ = rgba(236, 228, 240, .22);
+const WCOL = [[236, 228, 240, .13], [236, 228, 240, .3], [246, 238, 246, .55]].map(c => rgba(...c)), WDUST = rgba(251, 246, 239, .7), WFUZ = rgba(236, 230, 227, .22);
 function drawWebs() {
   layBegin(); const gv = grav();
   for (const w of PHY.web) { // 잔실 → 가로실 → 큰 실 차례로 찍어 큰 실이 위에 남게
@@ -282,7 +282,7 @@ function drawWebs() {
   layEnd();
 }
 function drawRope(col, tw) { // 굵은 줄: 휘어진 모양 그대로
-  layBegin(); const ink = rgba(16, 10, 24, 1);
+  layBegin(); const ink = rgba(14, 12, 20, 1);
   for (const pass of [0, 1]) STR.forEach((q, k) => { let p = strPt(k, 0); for (let i = 1; i <= SN + 1; i++) { const n = strPt(k, i / (SN + 1)); if (PHY.dead && PHY.dead.ropes[k].cut === i) { p = n; continue; } pass ? layLine(p[0], p[1], n[0], n[1], 2, col, tw) : layLine(p[0], p[1], n[0], n[1], 4, ink); p = n; } });
   STR.forEach(q => { layDot(Math.round((q.ax + q.ox) / LAY.u), Math.round((q.ay + q.oy) / LAY.u), 6, ink); layDot(Math.round((q.ax + q.ox) / LAY.u), Math.round((q.ay + q.oy) / LAY.u), 4, col); });
   layEnd();
