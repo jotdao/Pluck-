@@ -159,9 +159,9 @@ const UI = {
     const Ls = LEVELS.filter(l => l.st === stage);
     $('.cells').innerHTML = Ls.map(L => {
       const open = isOpen(L), bb = b[L.id];
-      return `<button class="cell ${open ? '' : 'lock'}" data-lv="${L.id}"><span class="no">${L.id}</span><span class="nm">${open ? L.name : '잠김'}${L.boss && open ? '<i>보스</i>' : ''}</span>${!open ? icon('lock') : bb !== undefined ? `<span class="gr">${grade(bb)}</span>` : ''}</button>`;
+      return `<button class="cell ${open ? '' : 'lock'}" data-lv="${L.id}"><span class="no">${L.id}</span><span class="nm">${open ? L.name : '잠김'}${L.boss && open ? '<em>보스</em>' : ''}</span>${!open ? icon('lock') : bb !== undefined ? `<span class="gr">${grade(bb)}</span>` : ''}</button>`;
     }).join('');
-    $('.dphoto i').style.backgroundImage = pxURL(S.bg);
+    $('.dphoto .ph').style.backgroundImage = pxURL(S.bg);
     const last = Ls[Ls.length - 1];
     $('.sdiary').textContent = cleared(last) ? '“' + S.diary + '”' : '';
     let pick = this.sel && this.sel.st === stage ? this.sel : (Ls.filter(isOpen).find(L => b[L.id] === undefined) || Ls.filter(isOpen).pop() || Ls[0]);
@@ -176,18 +176,32 @@ const UI = {
     const rel = RELICS.filter(r => r.id === S.light || r.id === S.heavy).map(r => d[r.id]
       ? `<div class="rel"><span><img src="art/${r.id}.webp" alt=""></span><b>${r.nm}</b></div>`
       : '<div class="rel no"><span>?</span><b>???</b></div>').join('');
+    const lv = Math.max(1, Math.min(5, Math.ceil((L.bpm - 68) / 8))), chip = (ic, t) => `<span class="chip">${icon(ic)}${t}</span>`;
     $('.info').innerHTML = open ? `
       <h3><span class="lid">${L.id}</span>${L.name}</h3>
+      <div class="how box"><canvas aria-hidden="true"></canvas><div class="chips">${L.drops ? chip('drop', '흔들어 털기') : ''}${L.sp.includes(1) ? chip('beat', '1박 연타') : ''}</div></div>
       <p class="what">${L.what}</p>
-      <p class="meta">빠르기 ${L.bpm} · 약 ${L.sec}초 · ${L.st >= 3 ? '체력 있음' : '게임 오버 없음'}</p>
-      <div class="best">${bb !== undefined ? `<span class="stamp big">${grade(bb)}</span><span>최고 기록<b>${bb}%</b></span>` : '아직 안 해 봤어요'}</div>
-      <h4 class="slab">나오는 유물</h4>
-      <div class="rels">${rel}</div>
+      <div class="stats box">
+        <div title="빠르기 ${L.bpm}">${icon('speed')}<span>빠르기<b class="pips">${[1, 2, 3, 4, 5].map(q => `<i class="${q <= lv ? 'on' : ''}"></i>`).join('')}</b></span></div>
+        <div>${icon('clock')}<span>시간<b>${L.sec}초</b></span></div>
+        <div>${icon(L.st >= 3 ? 'heart' : 'noheart')}<span>체력<b>${L.st >= 3 ? '있음' : '없음'}</b></span></div>
+      </div>
+      <div class="two">
+        <div class="best box"><h4 class="slab">최고 기록</h4><div class="rec">${bb !== undefined ? `<b>${bb}%</b>` : '<b class="none">아직 없음</b>'}</div></div>
+        <div class="relbox box"><h4 class="slab">나오는 유물</h4><div class="rels">${rel}</div></div>
+      </div>
       <div class="ibtns">
         <button class="pb small" data-ic="snail" data-act="practice">연습 0.75배</button>
         <button class="pb main" data-ic="play" data-act="start">시작하기</button>
       </div>` : `<h3><span class="lid">${L.id}</span>아직 잠겨 있어요</h3><p class="what">${prev ? `${prev.id} ‘${prev.name}’을 ${prev.st <= 2 ? '끝까지 하면' : 'C 이상 받으면'} 열려요.` : ''}</p>`;
+    if (open && bb !== undefined) $('.rec').prepend(stampArt(grade(bb)));
+    this.dots(); if (open) HOW.set($('.how canvas'), L);
     paperAll($('.info'));
+  },
+  // 일기장의 모든 조각에 도트 가장자리를 입힘(창 크기가 바뀌면 다시)
+  dots() {
+    $$('.tab').forEach((e, i) => torn(e, 'tab', i + 1)); $$('.cell').forEach((e, i) => torn(e, e.classList.contains('sel') && innerWidth > innerHeight && innerWidth > 760 ? 'arrow' : '', i + 20));
+    $$('#diary .box').forEach((e, i) => torn(e, '', i + 40)); torn($('.dphoto'), '', 60); $$('.page').forEach((e, i) => torn(e, '', i + 70));
   },
   begin(L, opt = {}) {
     show(null); preload([pxName(L.stage.bg).replace('px_', 'pg_'), L.stage.anchor, ...Object.values(L.stage.leaf), 'D7_stand', 'D7_swing', 'D7_curl', 'D3_baby1', 'D3_baby3', ...LIGHT, ...HEAVY]).then(() => startLevel(L, opt));
@@ -310,3 +324,4 @@ addEventListener('keydown', e => {
 paperAll();
 UI.title();
 preload(['B_title', 'D7_hang', 'D7_stand', 'C3_room']);
+addEventListener('resize', () => { if ($('#diary').classList.contains('on')) { UI.dots(); HOW.size(); } });
