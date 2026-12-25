@@ -301,7 +301,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .pips { display: flex !important; gap: 2px; height: 23px; align-items: center; } .pips i { width: 8px; height: 12px; background: #c9c1ce; } .pips i.on { background: var(--plum); }
 .two { display: flex; gap: 8px; margin-top: 8px; } .two .best { flex: 0 0 36%; } .two .relbox { flex: 1; min-width: 0; }
 .rec { display: flex; align-items: center; gap: 10px; min-height: 64px; } .rec b { font-size: 19px; } .rec .none { font-size: 15px; color: #8b838f; }
-.stamp.big { flex: none; width: 68px; height: 68px; margin: -2px 0 -2px -6px; image-rendering: pixelated; }
+.stamp.big { flex: none; margin: -6px 0 -6px -4px; image-rendering: pixelated; }
 .rels { display: flex; gap: 8px; } .rel { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
 .rel span { position: relative; flex: none; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; } .rel span::before { width: 28px; height: 12px; margin-left: -14px; top: -4px; }
 .rel img { width: 64px; height: 64px; object-fit: contain; image-rendering: pixelated; } .rel b { font-size: 14px; font-weight: 400; line-height: 1.2; word-break: keep-all; }
@@ -311,7 +311,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .info .ibtns .main { flex: 1; } .info .ibtns .main > span { flex-direction: row; gap: 16px; min-height: 76px; padding: 8px 16px; } .info .ibtns .main .ic { width: 48px; height: 48px; } .info .ibtns .main .lb { font-size: 30px; }
 
 @media (min-width: 761px) and (orientation: landscape) and (max-height: 760px) { .page { padding-top: 22px; padding-bottom: 22px; } .dphoto { margin: 16px 0; } .cell { height: 48px; } .sdiary { display: none; } .info h3 { font-size: 32px; } .info .what { margin: 8px 0; font-size: 18px; } .info .ibtns .main > span { min-height: 60px; } .box { padding-top: 8px; padding-bottom: 8px; } .slab { margin-bottom: 4px; } .info .ibtns { margin-top: 12px; } }
-@media (min-width: 761px) and (orientation: landscape) and (max-height: 680px) { .cell { height: 44px; } .sttl { font-size: 30px; } .info .how { margin-top: 8px; } .info .what { display: none; } .stats { margin-top: 8px; } .rec { min-height: 52px; } .stamp.big { width: 51px; height: 51px; } .rel span, .rel img { width: 52px; height: 52px; } .info .ibtns { margin-top: 8px; } }
+@media (min-width: 761px) and (orientation: landscape) and (max-height: 680px) { .cell { height: 44px; } .sttl { font-size: 30px; } .info .how { margin-top: 8px; } .info .what { display: none; } .stats { margin-top: 8px; } .rec { min-height: 52px; } .rel span, .rel img { width: 52px; height: 52px; } .info .ibtns { margin-top: 8px; } }
 
 @media (max-width: 760px), (orientation: portrait) {
   .book { width: calc(100vw - 24px); max-width: 720px; top: calc(110px + var(--sat)); height: calc(100vh - 124px - var(--sat) - var(--sab)); transform: translateX(-50%); grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
@@ -327,7 +327,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
   .sdiary { display: none; }
   .info h3 { font-size: 24px; } .info .how { margin-top: 8px; max-height: 240px; } .info .what { font-size: 16.5px; margin: 8px 0; }
   .box { padding: 8px 10px; } .stats { gap: 4px; padding: 8px 10px; } .stats div { gap: 6px; } .stats span { font-size: 12.5px; } .stats b { font-size: 15px; } .pips { height: 19px; } .pips i { width: 6px; height: 10px; }
-  .two { gap: 6px; margin-top: 6px; } .two .best { flex-basis: 37%; } .rec { min-height: 48px; gap: 4px; } .rec b { font-size: 16px; } .rec .none { font-size: 13.5px; } .stamp.big { width: 51px; height: 51px; }
+  .two { gap: 6px; margin-top: 6px; } .two .best { flex-basis: 37%; } .rec { min-height: 48px; gap: 4px; } .rec b { font-size: 16px; } .rec .none { font-size: 13.5px; }
   .rels { gap: 4px; } .rel { gap: 4px; } .rel span, .rel img { width: 42px; height: 48px; } .rel b { font-size: 12.5px; } .rel.no span { font-size: 26px; }
   .info .ibtns { margin-top: 10px; gap: 12px; } .info .ibtns .main > span { min-height: 60px; } .info .ibtns .main .lb { font-size: 25px; } .info .ibtns .main .ic { width: 32px; height: 32px; } .info .pb.small > span { padding: 6px 10px; } .info .pb.small .lb { font-size: 14px; }
 }

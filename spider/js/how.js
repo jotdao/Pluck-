@@ -60,10 +60,5 @@ function torn(el, kind = '', seed = 1) {
   if (kind === 'tab') { add('100%', '100%'); add(0, '100%'); } else for (let i = n; i > 0; i--) { const y = `calc(100% - ${i === 1 || (!tip && i === n) ? 4 : j()}px)`; add(`calc(${pc(i / n)} - ${tip * i / n}px)`, y); add(`calc(${pc((i - 1) / n)} - ${tip * (i - 1) / n}px)`, y); }
   for (let i = m; i > 0; i--) { const x = j(); add(x, pc(i / m)); add(x, pc((i - 1) / m)); }
   b.style.clipPath = `polygon(${P.join(',')})`; }
-// 고무도장: 칸에 기울여 찍고 잉크가 군데군데 빠짐
-function stampArt(ch, n = 34, col = [65, 44, 96]) {
-  const a = document.createElement('canvas'); a.width = a.height = n; const x = a.getContext('2d', { willReadFrequently: true }), T = document.createElement('canvas'); T.width = T.height = n * 4; const y = T.getContext('2d', { willReadFrequently: true });
-  y.translate(n * 2, n * 2); y.rotate(-.14); y.fillStyle = y.strokeStyle = '#000'; y.lineWidth = 9; const q = n * 1.56; y.strokeRect(-q, -q, q * 2, q * 2); // 글자는 폰트가 아니라 거미줄로 엮은 것(webletter.js)
-  const D = y.getImageData(0, 0, n * 4, n * 4).data, I = x.createImageData(n, n), r = rng(ch.charCodeAt(0) * 31);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let s = 0; for (let v = 0; v < 4; v++) for (let u = 0; u < 4; u++) s += D[((j * 4 + v) * n * 4 + i * 4 + u) * 4 + 3] > 128; const k = (j * n + i) * 4, w = r(); if (s > 7 && w > .03) { I.data.set([...col, w < .12 ? 165 : 255], k); } }
-  x.putImageData(I, 0, 0); { const w = webLetter(ch, Math.round(n * .56), col, { rot: -.14 }); x.drawImage(w, Math.round((n - w.width) / 2), Math.round((n - w.height) / 2)); } a.className = 'stamp big'; a.setAttribute('aria-label', ch); return a; }
+// 최고 기록 등급: 결과창과 똑같이 거미줄이 보이는 글자. 자리가 작아서 한 칸을 1px로 촘촘하게(작은 칸으로 줄이면 거미줄이 뭉개짐)
+function stampArt(ch) { const a = webLetter(ch, innerWidth <= 760 || innerHeight <= 680 ? 50 : 62, [65, 44, 96], { rot: -.06, pad: 5 }); a.className = 'stamp big'; return a; }
