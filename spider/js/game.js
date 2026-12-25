@@ -97,7 +97,7 @@ function deadFx(x, y, tx, ty, last) {
 function winFx(n) {
   const t = AU.now(), k = G.st.key + 12, c = [0, G.st.minor ? 3 : 4, 7, 12], { cx, cy, R } = GEO, x = PHY.win.fly ? PHY.win.x : cx + B.x, y = PHY.win.fly ? PHY.win.y : cy + B.y;
   if (n < 4) AU.pluck(k + c[n - 1], t, .5, AU.sfx, .6); else c.forEach((q, i) => AU.pluck(k + q, t + i * .05, .42, AU.sfx, .6));
-  if (n === 3) { AU.noise2(t, .25, .08, 1800); pop('클리어!', '#ffd84a'); }
+  if (n === 3) { AU.noise2(t, .25, .08, 1800); pop('클리어!', '#ffd84a'); POPS[POPS.length - 1].big = 1; }
   const gv = grav(); for (let i = 0; i < (n === 4 ? 7 : n === 3 ? 4 : 2); i++) { const a = (Math.random() - .5) * 2.2, v = 3 + Math.random() * 4; PT.push({ x, y, vx: -gv[0] * v * Math.cos(a) - gv[1] * v * Math.sin(a), vy: -gv[1] * v * Math.cos(a) + gv[0] * v * Math.sin(a), life: 1.5, kind: 'heart', col: i % 3 === 2 ? '#f0c45c' : '#c23039' }); }
 }
 const HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
@@ -335,7 +335,7 @@ function loop(id) {
   if (!ROT && !PHY.dead && !PHY.win) drawTiming(now); // 타이밍 막대는 물건보다 뒤에(아래에서 오는 물건을 가리지 않게)
   if (ROT) { g.save(); g.translate(W / 2, H / 2); g.rotate(-Math.PI / 2); g.translate(-H / 2, -W / 2); [W, H] = [H, W]; }
   for (const n of G.notes) if (n.kind === 'stay') drawBand(n, b, now);
-  waterStep(b, now); blobStep(FR / 60);
+  waterStep(b, now); blobStep(FR / 60); ringStep(FR / 60);
   drawWebs();
   drawString();
   drawBeads(now);
@@ -509,16 +509,18 @@ function dotRing(x, y, r, th, col, from = 0, to = 1) { // 네모 점으로 찍�
   const u = pxU(), N = Math.max(12, Math.round(Math.PI * 2 * r / (u * th * .8))); g.fillStyle = col;
   for (let i = Math.round(N * from); i < N * to; i++) { const a = i / N * Math.PI * 2 - Math.PI / 2; g.fillRect(Math.round((x + Math.cos(a) * r) / u - th / 2) * u, Math.round((y + Math.sin(a) * r) / u - th / 2) * u, u * th, u * th); }
 }
-function drawGauge(R0) { const { cx, cy } = GEO; dotRing(cx, cy, R0, 4, 'rgba(16, 13, 22,.6)'); dotRing(cx, cy, R0, 2, '#ffd23f'); } // 과녁. 얼마나 모였는지는 거미 둘레의 물 덩이로 보임
+const RING = { x: 0, y: 0, vx: 0, vy: 0 }; // 판정 고리 두 개의 가운데: 줄에 이어진 듯 거미가 움직인 만큼의 1/5쯤만 용수철로 따라 흔들림(둘이 같이 움직여 겹치는 때는 그대로 읽힘)
+function ringStep(dt) { const n = Math.max(1, Math.ceil(dt / .004)), h = dt / n, w = 34, k = S.held ? .2 : 0; for (let i = 0; i < n; i++) { RING.vx += (w * w * (B.x * k - RING.x) - .5 * w * RING.vx) * h; RING.vy += (w * w * (B.y * k - RING.y) - .5 * w * RING.vy) * h; RING.x += RING.vx * h; RING.y += RING.vy * h; } }
+function drawGauge(R0) { const cx = GEO.cx + RING.x, cy = GEO.cy + RING.y; dotRing(cx, cy, R0, 4, 'rgba(16, 13, 22,.6)'); dotRing(cx, cy, R0, 2, '#ffd23f'); } // 과녁. 얼마나 모였는지는 거미 둘레의 물 덩이로 보임
 function drawDrop(n, b, now) {
-  const { cx, cy, R } = GEO;
+  const { cx, cy, R } = GEO, qx = cx + RING.x, qy = cy + RING.y;
   if (n.state || G.coach) return;
   const r = trOf(n) - b, sec = r * G.spb, go = sec <= CUE, R0 = R * .62;
   if (r > 4) return; // 마지막 한 마디
-  if (go) { g.save(); g.globalAlpha = .28; g.fillStyle = '#fefaf0'; g.beginPath(); g.arc(cx, cy, R0, 0, Math.PI * 2); g.fill(); g.restore(); }
+  if (go) { g.save(); g.globalAlpha = .28; g.fillStyle = '#fefaf0'; g.beginPath(); g.arc(qx, qy, R0, 0, Math.PI * 2); g.fill(); g.restore(); }
   drawGauge(R0);
-  if (go) dotRing(cx, cy, R0, 6, '#ffffff');
-  else { const rr = R0 + r * R * .25; dotRing(cx, cy, rr, 4, 'rgba(16, 13, 22,.6)'); dotRing(cx, cy, rr, 2, '#ffffff'); }
+  if (go) dotRing(qx, qy, R0, 6, '#ffffff');
+  else { const rr = R0 + r * R * .25; dotRing(qx, qy, rr, 4, 'rgba(16, 13, 22,.6)'); dotRing(qx, qy, rr, 2, '#ffffff'); }
   if (!go && r <= 3) { // 큰 숫자: 박자마다 톡 커졌다 자리 잡음
     const k = Math.ceil(r), t = String(k), age = (k - r) * G.spb, sc = 1 + Math.max(0, .3 - age * 2.4), y = Math.max(96, cy - R * 1.5);
     g.save(); g.translate(cx, y); g.scale(sc, sc); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.font = `700 72px WebCrush, Galmuri11, sans-serif`;
@@ -758,9 +760,9 @@ function drawPops() {
     p.a += FR; const life = p.a / 50; if (life > 1) return;
     const s = 1 + Math.max(0, 0.25 - p.a * 0.03);
     g.save(); g.translate(GEO.cx, Math.max(70, y) - (k === POPS.length - 1 ? 0 : 30) - life * 10); g.scale(s, s);
-    g.globalAlpha = 1 - life * life; g.font = `700 ${Math.max(36, Math.round(Math.min(60, GEO.R * 0.34) / 12) * 12)}px WebCrush, Galmuri11, sans-serif`; g.textAlign = 'center';
-    g.lineWidth = 8; g.lineJoin = 'round'; g.strokeStyle = '#100d16'; g.strokeText(p.t, 0, 0); g.fillStyle = p.c; g.fillText(p.t, 0, 0);
-    if (p.sub) { g.font = '700 18px WebCrush, Galmuri14, Galmuri11, sans-serif'; g.lineWidth = 5; g.strokeText(p.sub, 0, 28); g.fillStyle = '#fcf6ec'; g.fillText(p.sub, 0, 28); }
+    g.globalAlpha = 1 - life * life; g.font = `700 ${p.big ? Math.max(36, Math.round(Math.min(60, GEO.R * 0.34))) : Math.max(24, Math.round(Math.min(34, GEO.R * 0.18)))}px WebCrush, Galmuri11, sans-serif`; g.textAlign = 'center';
+    g.lineWidth = p.big ? 8 : 6; g.lineJoin = 'round'; g.strokeStyle = '#100d16'; g.strokeText(p.t, 0, 0); g.fillStyle = p.c; g.fillText(p.t, 0, 0);
+    if (p.sub) { g.font = '700 15px WebCrush, Galmuri14, Galmuri11, sans-serif'; g.lineWidth = 4; g.strokeText(p.sub, 0, 22); g.fillStyle = '#fcf6ec'; g.fillText(p.sub, 0, 22); }
     g.restore();
   });
 }

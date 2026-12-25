@@ -63,7 +63,7 @@ function torn(el, kind = '', seed = 1) {
 // 고무도장: 칸에 기울여 찍고 잉크가 군데군데 빠짐
 function stampArt(ch, n = 34, col = [65, 44, 96]) {
   const a = document.createElement('canvas'); a.width = a.height = n; const x = a.getContext('2d', { willReadFrequently: true }), T = document.createElement('canvas'); T.width = T.height = n * 4; const y = T.getContext('2d', { willReadFrequently: true });
-  y.translate(n * 2, n * 2); y.rotate(-.14); y.fillStyle = y.strokeStyle = '#000'; y.lineWidth = 9; const q = n * 1.56; y.strokeRect(-q, -q, q * 2, q * 2); y.font = `700 ${n * 2.7}px WebCrush, Galmuri11, serif`; y.textAlign = 'center'; const M = y.measureText(ch); y.fillText(ch, 0, (M.actualBoundingBoxAscent - M.actualBoundingBoxDescent) / 2);
+  y.translate(n * 2, n * 2); y.rotate(-.14); y.fillStyle = y.strokeStyle = '#000'; y.lineWidth = 9; const q = n * 1.56; y.strokeRect(-q, -q, q * 2, q * 2); // 글자는 폰트가 아니라 거미줄로 엮은 것(webletter.js)
   const D = y.getImageData(0, 0, n * 4, n * 4).data, I = x.createImageData(n, n), r = rng(ch.charCodeAt(0) * 31);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let s = 0; for (let v = 0; v < 4; v++) for (let u = 0; u < 4; u++) s += D[((j * 4 + v) * n * 4 + i * 4 + u) * 4 + 3] > 128; const k = (j * n + i) * 4, w = r(); if (s > 7 && w > .03) { I.data.set([...col, w < .12 ? 165 : 255], k); } }
-  x.putImageData(I, 0, 0); a.className = 'stamp big'; a.setAttribute('aria-label', ch); return a; }
+  x.putImageData(I, 0, 0); { const w = webLetter(ch, Math.round(n * .56), col, { rot: -.14 }); x.drawImage(w, Math.round((n - w.width) / 2), Math.round((n - w.height) / 2)); } a.className = 'stamp big'; a.setAttribute('aria-label', ch); return a; }

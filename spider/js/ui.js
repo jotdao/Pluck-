@@ -161,6 +161,7 @@ const UI = {
       const open = isOpen(L), bb = b[L.id];
       return `<button class="cell ${open ? '' : 'lock'}" data-lv="${L.id}"><span class="no">${L.id}</span><span class="nm">${open ? L.name : '잠김'}${L.boss && open ? '<em>보스</em>' : ''}</span>${!open ? icon('lock') : bb !== undefined ? `<span class="gr">${grade(bb)}</span>` : ''}</button>`;
     }).join('');
+    $$('.cells .gr').forEach(e => { const w = webLetter(e.textContent, 14, [65, 44, 96], { pad: 1 }); w.style.width = w.width * 2 + 'px'; e.replaceChildren(w); }); // 등급도 거미줄 글자
     $('.dphoto .ph').style.backgroundImage = pxURL(S.bg);
     const last = Ls[Ls.length - 1];
     $('.sdiary').textContent = cleared(last) ? '“' + S.diary + '”' : '';
@@ -243,7 +244,7 @@ const UI = {
     $('#result .card').innerHTML = `
       <div class="res-lv">${L.id} ${L.name}${r.practice ? ' (연습)' : ''}</div>
       <div class="res-hero${r.fail ? ' fail' : ''}">
-        ${r.fail ? '<h2>오늘은 여기까지…</h2>' : `<strong class="res-gr g${gr}">${gr}</strong>`}
+        ${r.fail ? '<h2>오늘은 여기까지…</h2>' : `<strong class="res-gr" aria-label="${gr}"></strong>`}
         <div class="res-acc">${r.acc}<small>%</small>${newBest && !r.fail ? '<em>새 기록</em>' : ''}</div>
       </div>
       <div class="res-hit">
@@ -258,6 +259,7 @@ const UI = {
         ${canNext ? '<button class="pb main" data-ic="next" data-act="next">다음</button>' : `<button class="pb main" data-ic="retry" data-act="retry">${r.fail ? '다시 하기' : '한 번 더'}</button>`}
         <div>${canNext ? '<button class="pb small" data-ic="retry" data-act="retry">한 번 더</button>' : ''}${r.fail ? '<button class="pb small" data-ic="snail" data-act="practice">느리게</button>' : ''}<button class="pb small" data-ic="diary" data-act="diary">일기장</button></div>
       </div>`;
+    if (!r.fail) { const w = webLetter(gr, innerHeight <= 680 ? 54 : 72, 'PS'.includes(gr) ? [184, 48, 58] : gr === 'A' ? [40, 36, 47] : gr === 'B' ? [92, 84, 100] : [65, 44, 96], { weave: true }); w.style.width = w.width * 2 + 'px'; $('#result .res-gr').append(w); }
     show('result'); paperAll($('#result')); this.last = r; const fc = $('#result'); fc.classList.remove('fell'); if (r.fail) { void fc.offsetWidth; fc.classList.add('fell'); }
   },
 

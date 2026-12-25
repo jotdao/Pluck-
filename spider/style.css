@@ -121,8 +121,7 @@ button { font: inherit; color: inherit; }
 .res-lv { text-align: center; font-size: 16px; opacity: .6; }
 .res-hero { display: flex; align-items: center; justify-content: center; gap: 24px; margin: -2px 0 2px; }
 .res-hero.fail { flex-direction: column; gap: 8px; } .res-hero.fail h2 { font-size: 28px; margin: 0; }
-.res-gr { font-size: 144px; line-height: .86; font-weight: 700; color: var(--ink); text-shadow: 0 6px 0 rgba(40, 36, 47, .18); }
-.res-gr.gP, .res-gr.gS { color: #c23039; } .res-gr.gA { color: #28242f; } .res-gr.gB { color: #6a646f; }
+.res-gr { display: block; line-height: 0; margin: -6px -6px -12px -20px; } .res-gr canvas { image-rendering: pixelated; }
 .res-acc { position: relative; font-size: 48px; font-weight: 700; line-height: 1; } .res-acc small { font-size: 24px; margin-left: 2px; }
 .res-acc em { position: absolute; left: 0; top: calc(100% + 8px); font-style: normal; font-size: 14px; color: #ffffff; background: #c23039; padding: 4px 8px 2px; white-space: nowrap; line-height: 1.2; }
 .res-hero.fail .res-acc { font-size: 72px; }
@@ -233,7 +232,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .dexb[data-ic] > span { flex-direction: row; gap: 9px; padding: 8px 14px 7px; } .dexb .ic { width: 32px; height: 32px; }
 @media (max-width: 760px) { .dexb { top: calc(4px + var(--sat)); } .home { top: calc(2px + var(--sat)); } .dexb[data-ic] > span { padding: 5px 12px; } .home[data-only] > span { padding: 6px 9px; } }
 /* 일기장 오른쪽은 위에서 아래로 차례로 쌓음. 버튼은 맨 아래로 밀리되 위 내용과 절대 겹치지 않음 */ 
-@media (min-width: 701px) and (max-height: 680px) { #result .card { padding: 18px 28px 16px; gap: 12px; } #result .pb.main .ic { width: 32px; height: 32px; } .res-gr { font-size: 108px; } }
+@media (min-width: 701px) and (max-height: 680px) { #result .card { padding: 18px 28px 16px; gap: 12px; } #result .pb.main .ic { width: 32px; height: 32px; } }
 /* 주인공이 서 있는 컷(가로 화면): 글 상자를 왼쪽으로 비켜 발까지 보이게 */
 @media (orientation: landscape) { #intro .cap.side { left: 3vw; width: min(60vw, 640px); transform: none; } #intro .cap.right { left: auto; right: 3vw; width: min(38vw, 560px); transform: none; } }
 @media (orientation: portrait) { #intro .cap.low { bottom: calc(2vh + var(--sab)); } }
@@ -343,3 +342,5 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .two .slab { font-size: 14px; }
 @media (max-width: 760px) { .two .slab { font-size: 12.5px; } }
 .rel b { text-wrap: balance; }
+.cell .gr canvas { display: block; image-rendering: pixelated; } .cell.sel .gr canvas { filter: brightness(0) invert(1); }
+.res-hero { align-items: center; }
