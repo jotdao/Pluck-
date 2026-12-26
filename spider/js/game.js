@@ -70,7 +70,7 @@ function startLevel(L, opt = {}) {
   ROT = !!L.stage.rot; TRI = !!L.stage.tri; TAX = L.stage.tri === 4 ? TAX4 : TAX3; S.ax = 0; resize();
   G.lat = latNow();
   Object.assign(S, { pose: 'stand', held: false, charge: 0, charged: false, lastT: 0, lv: 0 }); physReset();
-  PT.length = 0; POPS.length = 0; IMP.length = 0; TM.length = 0; WATER.beads.length = 0; WATER.wet = 0; WATER.rain.length = 0; G.coach = null;
+  PT.length = 0; POPS.length = 0; IMP.length = 0; TM.length = 0; WATER.beads.length = 0; WATER.wet = 0; WATER.rain.length = 0; G.coach = G.coachN = null;
   if (L.st === 5 || L.babies) G.babies = [{ x: 0.42, img: 'D3_baby1', hurt: 0 }, { x: -0.42, img: 'D3_baby3', hurt: 0 }];
   AU.ensure(); AU.music.gain.value = 0.75; SONG.hold = false;
   G.t0 = AU.now() + 0.5 + 4 * G.spb; // 4박 카운트인
@@ -122,6 +122,7 @@ function drawDead() { if (PHY.dead.t - (PHY.dead.end ?? 9) > .75) G.done(); } //
 const JN = { p: 'CRUSH', g: 'BRUSH', m: 'MISS' }; // 판정 이름(사용자: 영어로). BRUSH = 스침
 const falls = n => n.kind === 'rescue' || n.kind === 'band' || n.kind === 'any';
 function judge(n, ok, dt, why) {
+  if (n === G.coachN) { G.coachN = null; SONG.letGo(); } // 첫 물 털기를 스스로 제때 놓음: 붙잡아 둔 노래를 바로 이어 줌
   if (ok) TM.push({ dt, t: performance.now() }), TM.length > 14 && TM.shift();
   if (ok) {
     const p = Math.abs(dt) <= jw(n.kind === 'drop' ? 'dropP' : 'perf'); n.state = 1; n.res = p ? 'p' : 'g';
@@ -245,7 +246,7 @@ function onRev() {
   const nt = performance.now(), wet = wetNow(); // 흔들기는 물 털 때만 셈. 평소엔 세게 당기다 손이 되튀는 것까지 흔들기로 세서 세기 막대가 꺼지고, 놓으면 늘 힘껏이 됐음
   if (wet && P.rev >= 1 && !S.charged) {
     S.charge += Math.min(300, nt - P.lastRevT) / 1000 / (G.spb || 0.75);
-    if (S.charge >= 1) { S.charge = 1; S.charged = true; if (wet) { const bb = beatNow(); AU.pluck(SONG.tone(bb, 0, 79), AU.now(), 0.16, AU.sfx, 0.9); AU.pluck(SONG.tone(bb, 2, 79), AU.now() + 0.06, 0.16, AU.sfx, 0.9); } if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {} if (G.coach) coachGo(); }
+    if (S.charge >= 1) { S.charge = 1; S.charged = true; if (wet) { const bb = beatNow(); AU.pluck(SONG.tone(bb, 0, 79), AU.now(), 0.16, AU.sfx, 0.9); AU.pluck(SONG.tone(bb, 2, 79), AU.now() + 0.06, 0.16, AU.sfx, 0.9); } if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {} if (G.coach && !G.coach.now) coachGo(); }
   }
   if (wet && P.rev >= 1) { // 흔들 때마다 기가 한 단계씩: 소리가 한 음씩 올라가고 물 덩이가 불룩
     const e0 = S.en || 0; S.en = Math.min(G.coach ? .3 : 1, Math.max(e0, 0) + Math.min(300, nt - P.lastRevT) / 1000 / ((G.spb || .75) * 2.8)); WATER.pulse = 1;
@@ -257,7 +258,7 @@ function onRev() {
 function up(e) {
   if (e.pointerId !== P.id) return;
   P.id = null; S.held = false; WATER.last = S.en || 0; S.en = 0;
-  if (G.coach) return coachRelease();
+  if (G.coach) return G.coach.now && S.charged ? coachDrop() : coachRelease();
   if (!G.on || G.paused || G.ended) { S.charged = false; S.charge = 0; return; }
   const pull = Math.max(-GEO.PM, Math.min(GEO.PM, P.pull)), pn = pull / GEO.PM;
   if (S.charged) { // 가득 차서 놓음: 당긴 쪽의 정반대로 크게. 거의 안 당겼으면 손이 가던 쪽을 당긴 쪽으로 봄(전작과 같음)
@@ -400,7 +401,9 @@ function update(b, now) {
   }
   if (G.paused) return;
   // 물기 털기 첫 번: 놓을 때가 되면 멈추고 하나씩 따라 하게(전작 튜토리얼 멈춤처럼)
-  if (G.L.coach && !G.coachDone) { const n = G.notes.find(n => n.kind === 'drop' && !n.state); if (n && b >= trOf(n) - 4.1) { G.coach = { n, step: 0 }; G.coachDone = 1; holdOn(); return; } }
+  if (G.L.coach && !G.coachDone) { const n = G.notes.find(n => n.kind === 'drop' && !n.state); if (n && b >= trOf(n) - 4.1) { G.coach = { n }; G.coachDone = 1; holdOn(); return; } }
+  // 놓는 때: 노래가 터지는 첫 박에서 한 번 더 멈추고 '지금 놓으세요'. 손을 떼면 그 순간 노래가 터짐(coachDrop). 그 전에 스스로 잘 놓았으면 안 멈춤
+  if (G.coachN) { const n = G.coachN; if (b >= trOf(n)) { G.coachN = null; holdOn(); G.pb = trOf(n); G.coach = { n, now: 1 }; return; } }
   for (const n of G.notes) if (n.sud && !n.state && !n.cut && b >= n.b - n.sud) { n.cut = 1; AU.noise2(AU.now(), .1, .05, 3200); } // 매달린 실이 툭 끊김(늘 반 박 자리)
   // 놓침 처리
   for (const n of G.notes) {
@@ -594,7 +597,7 @@ function waterBurst(n, ux = 0, uy = -1) { // 제대로 털었을 때: 줄이 탁
   W2.beads.length = 0; W2.flash = now; W2.ring = now; SHAKE = 6 + 2 * e; W2.wet = 0; ZOOM = 0.045; PHY.stop = .04;
   AU.splash(SONG.tone(n.b, 0, 86)); AU.splash(SONG.tone(n.b, 1, 86)); AU.bump(); AU.pluck(SONG.tone(n.b, 0, 74), AU.now(), 0.35, AU.sfx, 0.9); AU.pluck(SONG.tone(n.b, 2, 79), AU.now() + 0.03, 0.25, AU.sfx, 0.9); // 터지는 소리도 후렴 첫 화음의 음으로
   if (navigator.vibrate) try { navigator.vibrate([20, 30, 40]); } catch (e) {}
-  IMP.push({ x: cx, y: cy, t: now, big: true, word: '탈탈!', col: '#dcdcdc' });
+  IMP.push({ x: cx, y: cy, t: now, big: true, word: '' });
   n.splashed = 1;
 }
 // 물 덩이: 흔드는 만큼 거미 둘레에 물이 모여 커짐. 거미를 용수철로 뒤따라가서 묵직하게 출렁임
@@ -671,17 +674,24 @@ function drawCoach(now) {
   const { cx, cy, R } = GEO;
   g.save(); g.fillStyle = 'rgba(19, 17, 26,.35)'; g.fillRect(0, 0, W, H); g.restore();
   const step = !S.held ? 0 : !S.charged ? 1 : 2;
-  const t = ['① 줄을 꾹 잡아요', '② 잡은 채로 마음껏 흔들흔들', '③ 놓지 말고 기다려요'][step];
+  const t = ['① 줄을 꾹 잡아요', '② 잡은 채로 마음껏 흔들흔들', c.now ? '지금 놓으세요!' : '③ 놓지 말고 기다려요'][step];
   drawGauge(R * .62);
+  if (c.now && step === 2) { const x = cx + RING.x, y = cy + RING.y, k = (now / 500) % 1; dotRing(x, y, R * .62, 6, '#ffffff'); g.save(); g.globalAlpha = 1 - k; dotRing(x, y, R * (.62 + .3 * k), 2, '#ffffff'); g.restore(); } // 고리가 딱 겹친 모습 그대로 멈춰서 바깥으로 퍼짐
   bubble(cx, cy - R * 1.35, t);
-  if (step === 0) bubble(cx, cy + R * 1.35, '젖은 줄은 무거워서 안 울려요');
+  if (step === 0 && !c.now) bubble(cx, cy + R * 1.35, '젖은 줄은 무거워서 안 울려요');
   // 손가락 그림 대신 화살표: 잡기 = 동그라미, 흔들기 = 위아래 화살표
   g.save(); g.strokeStyle = 'rgba(254, 250, 240,.9)'; g.lineWidth = 3;
   if (step === 1) { const o = Math.sin(now / 120) * R * 0.25, x = cx + R * 0.45; g.beginPath(); g.moveTo(x, cy - R * 0.35 + o * 0.3); g.lineTo(x, cy + R * 0.35 + o * 0.3); g.moveTo(x - 8, cy - R * 0.35 + 10 + o * 0.3); g.lineTo(x, cy - R * 0.35 + o * 0.3); g.lineTo(x + 8, cy - R * 0.35 + 10 + o * 0.3); g.moveTo(x - 8, cy + R * 0.35 - 10 + o * 0.3); g.lineTo(x, cy + R * 0.35 + o * 0.3); g.lineTo(x + 8, cy + R * 0.35 - 10 + o * 0.3); g.stroke(); }
   g.restore();
 }
 function coachRelease() { S.charge = 0; S.charged = false; pop('놓지 말고', '#c9cbd0', '동그라미가 다 찰 때까지 흔들어요'); }
-function coachGo() { G.coach = null; holdOff(); } // 다 찼으면 잡은 채로 박자가 다시 흐름: 놓는 연습은 진짜 3·2·1에 맞춰서
+function coachGo() { G.coachN = G.coach.n; SONG.stopAt = G.coach.n.b; G.coach = null; holdOff(); } // 다 찼으면 잡은 채로 박자가 다시 흐름: 놓는 연습은 진짜 3·2·1에 맞춰서
+// '지금 놓으세요'에서 손을 뗌: 노래를 터지는 박 앞에 붙잡아 두었다가(SONG.stopAt) 떼는 순간 그 박부터 이어 감
+function coachDrop() {
+  let px = B.tx, py = B.ty; if (Math.hypot(px, py) < GEO.R * .12) [px, py] = toBoard(P.vX, P.vY); const l = Math.hypot(px, py), ux = l ? -px / l : 0, uy = l ? -py / l : -1;
+  const n = G.coach.n; G.coach = null; S.charged = false; S.charge = 0; holdOff(); release(uy <= 0 ? 1 : -1, 'super', false, ux, uy);
+  G.t0 = SONG.t0 = AU.now() - n.b * G.spb; SONG.letGo();
+}
 function drawWater(x, y, r) {
   g.save(); g.translate(x, y);
   g.fillStyle = '#c3c4c8'; g.strokeStyle = 'rgba(63, 62, 79,.5)'; g.lineWidth = 2;

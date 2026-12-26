@@ -79,16 +79,21 @@ const INST = {
 const SONG = {
   on: false, t0: 0, bpm: 80, beats: 64, next: 0, timer: 0, key: 62, stage: 1, warm: [],
   start(cfg, t0) {
-    Object.assign(this, cfg); this.t0 = t0; this.hold = false; this.next = -4; this.on = true; this.compose();
+    Object.assign(this, cfg); this.t0 = t0; this.hold = false; this.stopAt = null; this.next = -4; this.on = true; this.compose();
     clearInterval(this.timer); this.timer = setInterval(() => this.pump(), 25); this.pump();
   },
   stop() { this.on = false; clearInterval(this.timer); },
   spb() { return 60 / this.bpm; },
+  letGo() { // 붙잡아 둔 박을 풂. 이미 지났으면 지금 바로 울림
+    const b = this.stopAt, t = AU.now(); this.stopAt = null; if (b == null) return;
+    if (this.next === b && this.t0 + b * this.spb() < t) { this.beat(b, t, this.spb()); this.next++; }
+    this.pump();
+  },
   pump() {
     if (!this.on || !AU.ctx || this.hold) return;
     for (let i = 0; i < 2 && this.warm.length; i++) { const e = this.warm.pop(); this.bufOf(e); } // 세는 동안 악기 소리를 조금씩 미리 계산
     const ahead = AU.now() + 0.18, spb = this.spb();
-    while (this.t0 + this.next * spb < ahead) {
+    while (this.t0 + this.next * spb < ahead && !(this.stopAt != null && this.next >= this.stopAt)) { // stopAt: 이 박부터는 신호가 있을 때까지 안 울림(물 털기 첫 연습)
       const b = this.next, t = this.t0 + b * spb;
       if (t >= AU.now() - 0.02 && b < this.beats + 4) this.beat(b, t, spb);
       this.next++;
