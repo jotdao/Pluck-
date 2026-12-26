@@ -725,22 +725,40 @@ function drawFall(n, b, now) {
     const h = b - (n.b - n.sud), y = h < 0 ? p.y - w * .4 : (hangY(n) - w * .4) * (1 - h / .4);
     if (y > 0) { g.save(); g.strokeStyle = '#fcf6ec'; g.globalAlpha = .8; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, 0); g.lineTo(h < 0 ? p.x : cx + Math.sin(h * 30) * R * .04, y); g.stroke(); g.restore(); }
   }
-  if (!isNext) { drawImg(itemOf(n), p.x, p.y, w * (n.sud ? 1 : .8), p.rot, n.sud ? .7 : .42); if (n.tw === 1) drawWrap(p.x, p.y, w * .8, p.rot, .5); return; }
+  if (!isNext) { if (n.tw === 1) drawWrap(itemOf(n), p.x, p.y, w * .85, p.rot, .6); else drawImg(itemOf(n), p.x, p.y, w * (n.sud ? 1 : .8), p.rot, n.sud ? .7 : .42); return; }
   const D = ampOf(n.str) + R * 0.12, u = TRI ? TAX[n.ax || 0] : { x: 0, y: -(n.dir || 1) }, tx = cx + u.x * D, ty = cy + u.y * D, left = trOf(n) - b, near = Math.max(0, 1 - Math.abs(left) * 2.5), col = colOf(n);
   // 과녁: 줄어드는 고리가 안쪽 고리에 겹칠 때 놓기
   g.save(); g.strokeStyle = col; g.globalAlpha = .55 + near * .45; g.lineWidth = 3 + near * 3; g.beginPath(); g.arc(tx, ty, w * 0.62, 0, Math.PI * 2); g.stroke();
   if (left > -.2) { g.globalAlpha = .9; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.arc(tx, ty, w * 0.62 + Math.max(0, left) * R * 0.2, 0, Math.PI * 2); g.stroke(); } g.restore();
   glow(p.x, p.y, w * (heavy ? 1.15 : 1.05), col, .8);
-  drawImg(itemOf(n), p.x, p.y, w, p.rot, 1); if (n.tw === 1) drawWrap(p.x, p.y, w, p.rot, 1);
+  if (n.tw === 1) drawWrap(itemOf(n), p.x, p.y, w, p.rot, 1); else drawImg(itemOf(n), p.x, p.y, w, p.rot, 1);
 }
-// 물건에 감긴 실: '두 번 쳐야 함' 표시. 물건과 같이 돎
-function drawWrap(x, y, w, rot, a) {
-  const r = w * .54; g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = a; g.lineCap = 'round';
-  for (const [ang, off] of [[.5, -.32], [.5, .02], [.5, .34], [-.62, -.22], [-.62, .16]]) { const h = Math.sqrt(1 - off * off) * r;
-    g.save(); g.rotate(ang); for (const [c, t] of [['#100d16', 6], ['#fcf6ec', 3]]) { g.strokeStyle = c; g.lineWidth = Math.max(t * .6, w * t / 90); g.beginPath(); g.moveTo(-h, off * r); g.quadraticCurveTo(0, off * r + r * .22, h, off * r); g.stroke(); } g.restore(); }
-  g.restore();
+// 실에 감긴 물건('두 번 쳐야 함'). 감긴 동안 물건은 어둡게 가라앉고 그 위로 흰 실이 굵게 감겨, 하얀 물건에서도 또렷함. 첫 박에 실이 풀리면 원래 색으로 돌아옴
+const WRAP = new Map();
+function wrapped(n) {
+  if (WRAP.has(n)) return WRAP.get(n); const i = img(n); if (!i.naturalWidth) return null;
+  const iw = i.naturalWidth, ih = i.naturalHeight, k = 12, w = iw + k * 2, h = ih + k * 2, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(i, k, k); const im = x.getImageData(0, 0, w, h), d = im.data, on = (X, Y) => X >= 0 && Y >= 0 && X < w && Y < h && src[Y * w + X], src = new Uint8Array(w * h), fat = new Uint8Array(w * h), silk = new Uint8Array(w * h);
+  for (let q = 0; q < w * h; q++) src[q] = d[q * 4 + 3] > 110 ? 1 : 0;
+  for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) for (let v = -3; v <= 3 && !fat[Y * w + X]; v++) for (let u = -3; u <= 3; u++) if (u * u + v * v < 11 && on(X + u, Y + v)) { fat[Y * w + X] = 1; break; } // 실은 물건보다 조금 바깥까지
+  const cx = w / 2, cy = h / 2, r = Math.max(iw, ih) / 2;
+  const dot = (X, Y, t, free) => { for (let v = 0; v < t; v++) for (let u = 0; u < t; u++) { const a = Math.round(X) + u, b = Math.round(Y) + v; if (a > 0 && b > 0 && a < w - 1 && b < h - 1 && (free || fat[b * w + a])) silk[b * w + a] = 1; } };
+  for (const [ang, off, t] of [[-.42, -.62, 3], [-.42, -.2, 4], [-.42, .2, 4], [-.42, .62, 3], [.62, -.38, 2], [.62, .4, 2]]) { // 비스듬히 배를 두른 실 네 줄 + 엇갈린 가는 실 두 줄
+    const ux = Math.cos(ang), uy = Math.sin(ang); for (let s = -r * 1.2; s <= r * 1.2; s += .4) { const o = off * r + (1 - (s / r) ** 2) * r * .16; dot(cx + ux * s - uy * o, cy + uy * s + ux * o, t); } }
+  let ty = 0; while (ty < h - 1 && !fat[ty * w + Math.round(cx)]) ty++; // 맨 위의 매듭: 고리 둘과 늘어진 끝
+  for (let a = 0; a < 6.3; a += .08) for (const q of [-1, 1]) dot(cx + q * (6 + Math.cos(a) * 5) - 1, Math.max(5, ty) - 1 + Math.sin(a) * 3.4 - q * Math.cos(a), 2, 1);
+  dot(cx - 2, Math.max(4, ty - 2), 4, 1);
+  for (let q = 0; q < w * h; q++) { const X = q % w, Y = q / w | 0, o = q * 4;
+    if (silk[q]) { const sh = Y < h - 1 && !silk[q + w]; d[o] = sh ? 205 : 255; d[o + 1] = sh ? 196 : 250; d[o + 2] = sh ? 214 : 242; d[o + 3] = 255; continue; }
+    const near = (X && silk[q - 1]) || (X < w - 1 && silk[q + 1]) || (Y && silk[q - w]) || (Y < h - 1 && silk[q + w]);
+    if (near) { d[o] = 20; d[o + 1] = 15; d[o + 2] = 28; d[o + 3] = 255; } else if (src[q]) { d[o] = d[o] * .5 + 14; d[o + 1] = d[o + 1] * .45 + 10; d[o + 2] = d[o + 2] * .5 + 24; } }
+  x.putImageData(im, 0, 0); c.k = k; WRAP.set(n, c); return c;
 }
-function drawBodies(now) { for (const b of PHY.bodies) { if (b.t > 90) continue; if (!b.hit) glow(b.x, b.y, b.w * 1.05, colOf(b.n), .7); drawImg(b.item, b.x, b.y, b.w * (b.hit && b.t < .12 ? 1.15 : 1) * (1 - .5 * (b.fade || 0)), b.rot, 1 - (b.fade || 0)); if (b.n.tw === 1 && !b.hit) drawWrap(b.x, b.y, b.w, b.rot, 1); } }
+function drawWrap(n, x, y, w, rot, a) {
+  const c = wrapped(n); if (!c) return; const z = w / (c.width - c.k * 2);
+  g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= a; g.translate(x, y); if (rot) g.rotate(rot); g.drawImage(c, -c.width * z / 2, -c.height * z / 2, c.width * z, c.height * z); g.restore();
+}
+function drawBodies(now) { for (const b of PHY.bodies) { if (b.t > 90) continue; if (!b.hit) glow(b.x, b.y, b.w * 1.05, colOf(b.n), .7); if (b.n.tw === 1 && !b.hit) { drawWrap(b.item, b.x, b.y, b.w, b.rot, 1); continue; } drawImg(b.item, b.x, b.y, b.w * (b.hit && b.t < .12 ? 1.15 : 1) * (1 - .5 * (b.fade || 0)), b.rot, 1 - (b.fade || 0)); } }
 function drawBabies(b, now) {
   if (!G.babies.length) return;
   for (const bb of G.babies) {

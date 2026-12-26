@@ -74,11 +74,11 @@ button { font: inherit; color: inherit; }
 
 /* ---------- 거미스타그램 게시물 ---------- */
 #tip.on { align-items: flex-end; padding-bottom: calc(10vh + var(--sab)); }
-.post { width: min(92vw, 520px); padding: 16px 18px 16px; display: flex; flex-direction: column; gap: 10px; transform: rotate(-.8deg); animation: postin .35s cubic-bezier(.3, 1.5, .5, 1); }
-#tip .phero { position: absolute; image-rendering: pixelated; pointer-events: none; z-index: 0; opacity: 0; transition: opacity .3s .15s; }
+.post { width: min(92vw, 520px); padding: 16px 18px 16px; display: flex; flex-direction: column; gap: 10px; transform: rotate(-.8deg); animation: postin .2s cubic-bezier(.3, 1.4, .5, 1); }
+#tip .phero { position: absolute; image-rendering: pixelated; pointer-events: none; z-index: 0; opacity: 0; transition: opacity .12s; }
 #tip .phero.on { opacity: 1; }
 #tip .post { position: relative; z-index: 1; }
-@keyframes postin { from { transform: translateY(60px) rotate(-3deg); opacity: 0; } }
+@keyframes postin { from { transform: translateY(24px); opacity: .4; } }
 .phead { display: flex; align-items: center; gap: 10px; }
 .av { position: relative; width: 46px; height: 46px; border-radius: 50%; background: #18151e; box-shadow: 0 0 0 3px #c23039; flex: none; }
 .av i { position: absolute; top: 18px; width: 8px; height: 8px; background: #ffffff; border-radius: 50%; } .av i:first-child { left: 13px; } .av i:nth-child(2) { left: 25px; }

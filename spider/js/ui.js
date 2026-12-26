@@ -44,6 +44,17 @@ function holdOff() {
 function show(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id)); }
 function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
 
+// 팝업·도감에 쓸 그림과 글꼴을 첫 화면이 뜬 뒤 미리 받아 풀어 둠(열 때 받으면 그만큼 늦게 뜸). 바로 필요한 것부터 네 개씩
+const HEROPH = [1, 2, 3, 4, 5, 6].map(k => Object.assign(new Image(), { src: `art/heroph_${k}.png` }));
+const WARM = [];
+async function warmUp() {
+  const st = STAGES.map(s => s.bg), list = [...RELICS.map(r => r.id + '.webp'), ...st.map(b => pxName(b)).filter(Boolean).map(p => p + '.webp'), 'D3_baby1.webp', 'D3_baby3.webp', 'D7_swing.webp', 'D7_curl.webp', 'D7_wave.webp'];
+  HEROPH.forEach(i => i.decode().catch(() => {}));
+  if (document.fonts) for (const [f, w] of [['WebCrush', 400], ['WebCrush', 700], ['WebCrushTitle', 700], ['WebCrushTitle', 400], ['Galmuri11', 400], ['Galmuri11', 700]]) document.fonts.load(`${w} 20px ${f}`, '가').catch(() => {});
+  const next = async () => { while (list.length) { const i = new Image(); i.src = 'art/' + list.shift(); WARM.push(i); await i.decode().catch(() => {}); } };
+  await Promise.all([next(), next(), next(), next()]);
+}
+
 const UI = {
   sel: null, stage: 1,
   // ---------- 타이틀 ----------
@@ -142,7 +153,7 @@ const UI = {
     if (side && L - w - 10 < 4) { w = L - 14; h = w * 480 / 182; }
     Object.assign(el.style, { width: w + 'px', height: h + 'px', left: (side ? L - w - 10 : L + 4) + 'px', top: (side ? B - h : T - h * .5) + 'px' });
     const D = [300, 260, 260, 110, 260, 260]; let f = 0;
-    const step = () => { el.src = `art/heroph_${f + 1}.png`; this.phT = setTimeout(() => { f = (f + 1) % 6; step(); }, D[f]); };
+    const step = () => { const im = HEROPH[f]; if (im.complete) el.src = im.src; else im.onload = () => { if (el.classList.contains('on')) el.src = im.src; }; this.phT = setTimeout(() => { f = (f + 1) % 6; step(); }, D[f]); };
     step(); el.classList.add('on');
   },
   // ---------- 연습 일기장 ----------
@@ -329,5 +340,5 @@ addEventListener('keydown', e => {
 
 paperAll();
 UI.title();
-preload(['B_title', 'D7_hang', 'D7_stand', 'C3_room']);
+preload(['B_title', 'D7_hang', 'D7_stand', 'C3_room']).then(warmUp);
 addEventListener('resize', () => { if ($('#diary').classList.contains('on')) { UI.dots(); HOW.size(); } });
