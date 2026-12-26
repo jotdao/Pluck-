@@ -5,18 +5,20 @@
 /* 게임 글꼴: 송명(OFL)을 도트로 찍은 낡은 활자. 만드는 법은 art/font/dotfont.py, 없는 글자만 갈무리 */
 @font-face { font-family: 'WebCrush'; src: url(fonts/WebCrush-Regular.woff2) format('woff2'); font-weight: 400; font-display: block; size-adjust: 109%; }
 @font-face { font-family: 'WebCrush'; src: url(fonts/WebCrush-Bold.woff2) format('woff2'); font-weight: 700; font-display: block; size-adjust: 109%; }
+/* 본문 글꼴: 스텔라체(동서대학교). 임의 수정·개작 재배포 금지라 파일은 원본 그대로 두고 크기·자간만 여기서 맞춤. 없는 글자는 WebCrush */
+@font-face { font-family: 'Stellar'; src: url(fonts/Stellar_Serif_Bold_Condensed.woff2) format('woff2'); font-weight: 400 700; font-display: block; size-adjust: 130%; ascent-override: 79%; descent-override: 23%; }
 /* 거미줄 세계: 종이 오리기 판 + 크레용 글씨. 버튼·창은 모두 찢은 종이를 테이프로 붙인 모양 */
 :root {
   --ink: #28242f; --cream: #f1ece3; --cream2: #e4dfd8; --kraft: #c4bbb7; --acc: #b8303a;
   --tape: rgba(231, 225, 217, .72);
-  --hand: 'WebCrush', 'Galmuri11', 'Apple SD Gothic Neo', sans-serif; --serif: 'WebCrush', 'Galmuri14', 'Galmuri11', sans-serif;
+  --hand: 'Stellar', 'WebCrush', 'Galmuri11', 'Apple SD Gothic Neo', sans-serif; --serif: 'Stellar', 'WebCrush', 'Galmuri14', 'Galmuri11', sans-serif;
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #28242f; color: var(--ink); font-family: var(--hand); user-select: none; -webkit-user-select: none; touch-action: none; overscroll-behavior: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #28242f; color: var(--ink); font-family: var(--hand); letter-spacing: .035em; word-spacing: .16em; user-select: none; -webkit-user-select: none; touch-action: none; overscroll-behavior: none; }
 #cv { position: fixed; inset: 0; display: block; }
-button { font: inherit; color: inherit; }
+button { font: inherit; color: inherit; letter-spacing: inherit; word-spacing: inherit; }
 
 .scr { position: fixed; inset: 0; display: none; z-index: 5; }
 .scr.on { display: block; }
