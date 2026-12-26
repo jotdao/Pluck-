@@ -18,7 +18,7 @@ const HOW = (() => {
     cv = canvas; L = level; const r = rng(7 + L.idx), S = L.stage; form = S.rot ? 'side' : S.tri === 3 ? 'tri' : S.tri === 4 ? 'cross' : 'flat';
     seq = []; const seen = new Set; let kids = !!L.babies; for (let q = 0; q < 60; q++) { const n = L.pick(q, r); if (n.kind === 'rescue') kids = true; const k = n.str === 's' ? 's' : 'w', id = (n.ax ?? n.dir) + k; if (!seen.has(id)) { seen.add(id); seq.push({ dir: n.dir, ax: n.ax, str: k, sud: !!L.sud && n.dir === 1, tw: (L.duo || L.twins) && n.dir === 1 && (!L.sud || k === 's') }); } }
     dirs = [...new Map(seq.map(n => { const u = from(n); return [u.map(v => v.toFixed(1)).join(), u]; })).values()]; L.kids = kids;
-    [S.light, S.heavy, 'D7_stand', 'D3_baby1'].forEach(load); i = -1; s = { x: 0, y: 0, vx: 0, vy: 0 }; next(); size(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+    [S.light, S.heavy, 'D7_stand', 'D3_baby1'].filter(Boolean).forEach(load); i = -1; s = { x: 0, y: 0, vx: 0, vy: 0 }; next(); size(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   function size() { if (!cv) return; W = Math.max(60, Math.floor(cv.offsetWidth / DOT)); H = Math.max(24, Math.floor(cv.offsetHeight / DOT)); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } c = cv.getContext('2d'); }
   const R = u => Math.abs(u[0]) < .1 ? H * .5 : Math.abs(u[1]) < .1 ? Math.min(W * .5, H * 1.1) : Math.min(W * .5, H * .78);
   function step(h) {

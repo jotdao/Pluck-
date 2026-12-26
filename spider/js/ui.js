@@ -7,8 +7,10 @@ const store = {
   flag(k, v) { if (v === undefined) return localStorage.getItem('sp-' + k) === '1'; localStorage.setItem('sp-' + k, v ? '1' : '0'); },
 };
 function grade(a) { return a >= 100 ? 'P' : a >= 95 ? 'S' : a >= 90 ? 'A' : a >= 80 ? 'B' : a >= 65 ? 'C' : 'D'; }
-function cleared(L) { const b = store.best[L.id]; if (b === undefined) return false; return L.st <= 2 ? true : b >= 65; }
-function isOpen(L) { return store.flag('all') || L.idx === 0 || cleared(LEVELS[L.idx - 1]) || store.best[L.id] !== undefined; }
+function cleared(L) { const b = store.best[L.id]; if (b === undefined) return false; return b >= needOf(L); }
+const needOf = L => L.st <= 2 ? 0 : L.st === 3 ? 50 : 65; // 다음 레벨이 열리는 정확도: 1·2장은 끝까지만, 3장은 절반, 그 뒤는 C
+const lastMain = () => LEVELS.filter(l => l.st <= 5).pop();
+function isOpen(L) { return store.flag('all') || L.idx === 0 || (L.st > 5 ? cleared(lastMain()) : false) || L.st <= 5 && cleared(LEVELS[L.idx - 1]) || store.best[L.id] !== undefined; }
 
 // 찢은 종이 가장자리 만들기
 function tear(el, seed = Math.random() * 1000) {
@@ -192,7 +194,7 @@ const UI = {
     const lv = Math.max(1, Math.min(5, Math.ceil((L.bpm - 68) / 8))), chip = (ic, t) => `<span class="chip">${icon(ic)}${t}</span>`;
     $('.info').innerHTML = open ? `
       <h3><span class="lid">${L.id}</span>${L.name}</h3>
-      <div class="how box"><canvas aria-hidden="true"></canvas><div class="chips">${L.drops ? chip('drop', '흔들어 털기') : ''}${L.duo || L.twins ? chip('duo', '두 번 딱딱') : ''}${L.sud ? chip('sud', '갑자기 뚝') : ''}${L.sp.includes(1) ? chip('beat', '1박 연타') : ''}</div></div>
+      <div class="how box"><canvas aria-hidden="true"></canvas><div class="chips">${L.drops ? chip('drop', '흔들어 털기') : ''}${L.twins ? chip('duo', '두 번 딱딱') : ''}${L.sud ? chip('sud', '갑자기 뚝') : ''}${L.meter ? chip('beat', L.meter) : ''}${L.off ? chip('beat', '엇박') : ''}${L.fast ? chip('beat', '1박 연타') : ''}</div></div>
       <p class="what">${L.what}</p>
       <div class="stats box">
         <div title="빠르기 ${L.bpm}">${icon('speed')}<span>빠르기<b class="pips">${[1, 2, 3, 4, 5].map(q => `<i class="${q <= lv ? 'on' : ''}"></i>`).join('')}</b></span></div>
@@ -201,12 +203,12 @@ const UI = {
       </div>
       <div class="two">
         <div class="best box"><h4 class="slab">최고 기록</h4><div class="rec">${bb !== undefined ? `<b>${bb}%</b>` : '<b class="none">아직 없음</b>'}</div></div>
-        <div class="relbox box"><h4 class="slab">나오는 유물</h4><div class="rels">${rel}</div></div>
+        <div class="relbox box"><h4 class="slab">나오는 유물</h4><div class="rels">${rel || '<b class="none">2장부터 나와요</b>'}</div></div>
       </div>
       <div class="ibtns">
         <button class="pb small" data-ic="snail" data-act="practice">연습 0.75배</button>
         <button class="pb main" data-ic="play" data-act="start">튕기기</button>
-      </div>` : `<h3><span class="lid">${L.id}</span>아직 잠겨 있어요</h3><p class="what">${prev ? `${prev.id} ‘${prev.name}’을 ${prev.st <= 2 ? '끝까지 하면' : 'C 이상 받으면'} 열려요.` : ''}</p>`;
+      </div>` : `<h3><span class="lid">${L.id}</span>아직 잠겨 있어요</h3><p class="what">${L.st > 5 ? `${lastMain().id} ‘${lastMain().name}’을 C 이상 받으면 EX가 전부 열려요.` : prev ? `${prev.id} ‘${prev.name}’을 ${!needOf(prev) ? '끝까지 하면' : `${needOf(prev)}% 이상 받으면`} 열려요.` : ''}</p>`;
     if (open && bb !== undefined) $('.rec').prepend(stampArt(grade(bb)));
     this.dots(); if (open) HOW.set($('.how canvas'), L);
     paperAll($('.info'));
@@ -230,12 +232,13 @@ const UI = {
   },
   progress(f) { $('#hud .prog i').style.width = f * 100 + '%'; $('#hud .prog b').style.left = f * 100 + '%'; },
   pause() {
-    if (!G.on || G.ended || G.paused) return;
-    holdOn(); show('pause'); paperAll($('#pause'));
+    if (!G.on || G.ended || (G.paused && !G.coach) || $('#pause').classList.contains('on')) return;
+    if (!G.coach) holdOn(); /* 물 털기 안내 중엔 이미 멈춰 있음 */ show('pause'); paperAll($('#pause'));
   },
   resume() {
     clearTimeout(this.phT); $('#tip .phero')?.classList.remove('on');
     if (AU.ctx && AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); // 누른 손길 안에서
+    if (G.coach) return show(null); // 안내로 돌아감
     show(null); let n = 3; const c = $('#count'); c.classList.add('on'); c.textContent = n;
     const t = setInterval(() => { n--; if (n > 0) { c.textContent = n; return; } clearInterval(t); c.classList.remove('on'); holdOff(); }, 450);
   },
@@ -266,7 +269,7 @@ const UI = {
       </div>
       ${fresh.length ? `<div class="res-relic">${fresh.map(i => `<span><img src="art/${i}.webp" alt=""><i>NEW</i><b>${RELICS.find(x => x.id === i).nm}</b></span>`).join('')}</div>` : ''}
       ${stageDone ? `<div class="res-diary">${L.stage.diary}</div>` : ''}
-      ${!r.fail && L.st >= 3 && r.acc < 65 && !r.practice ? '<div class="res-need">C(65%) 이상이면 다음 날이 열려요.</div>' : ''}
+      ${!r.fail && L.st <= 5 && r.acc < needOf(L) && !cleared(L) && !r.practice ? `<div class="res-need">${needOf(L)}% 이상이면 ${L === lastMain() ? 'EX가 전부' : '다음 레벨이'} 열려요.</div>` : ''}
       <div class="res-btns">
         ${canNext ? '<button class="pb main" data-ic="next" data-act="next">다음</button>' : `<button class="pb main" data-ic="retry" data-act="retry">${r.fail ? '다시 하기' : '한 번 더'}</button>`}
         <div>${canNext ? '<button class="pb small" data-ic="retry" data-act="retry">한 번 더</button>' : ''}${r.fail ? '<button class="pb small" data-ic="snail" data-act="practice">느리게</button>' : ''}<button class="pb small" data-ic="diary" data-act="diary">일기장</button></div>

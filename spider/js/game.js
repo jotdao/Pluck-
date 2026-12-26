@@ -74,20 +74,19 @@ function startLevel(L, opt = {}) {
   if (L.st === 5 || L.babies) G.babies = [{ x: 0.42, img: 'D3_baby1', hurt: 0 }, { x: -0.42, img: 'D3_baby3', hurt: 0 }];
   AU.ensure(); AU.music.gain.value = 0.75; SONG.hold = false;
   G.t0 = AU.now() + 0.5 + 4 * G.spb; // 4박 카운트인
-  SONG.pair = new Set(G.notes.filter(n => n.tw === 1).map(n => n.b));
-  SONG.hits = new Set(G.notes.filter(n => n.kind !== 'stay').map(n => n.b));
-  SONG.start({ bpm: G.bpm, beats: G.total, key: L.stage.key, minor: L.stage.minor, stage: L.st, drops: G.notes.filter(n => n.kind === 'drop').map(n => n.b) }, G.t0);
+  const qs = f => G.notes.filter(f).map(n => n.q); SONG.start({ bpm: G.bpm, L, pair: new Set(qs(n => n.tw === 1)), hits: new Set(qs(n => n.kind !== 'stay')), drops: qs(n => n.kind === 'drop') }, G.t0);
   UI.hud(true); UI.hudUpdate();
   const id = ++RUN; requestAnimationFrame(() => loop(id));
 }
 
 function endLevel(fail) {
-  if (G.ended) return; G.ended = true;
+  if (G.ended) return; G.ended = true; const none = !fail && !(G.perf + G.good); if (none) fail = true; // 하나도 못 쳤으면 기뻐하지 않고 기록도 안 남김
   SONG.stop();
   const N = G.notes.filter(n => n.state !== 3).length; // 3 = 첫 번째를 놓쳐서 사라진 두 번째
   const acc = Math.round(((G.perf + G.good * BRUSH) / N) * 1000) / 10;
   const done = () => { if (!G.on || G.dieDone) return; G.dieDone = 1; G.on = false; UI.hud(false); UI.result({ L: G.L, acc, fail, perf: G.perf, good: G.good, miss: G.miss, maxCombo: G.maxCombo, rescued: G.rescued, got: G.got, practice: G.practice, hp: G.hp }); };
   G.dieDone = 0; G.done = done; P.id = null; S.held = false; S.charge = 0; S.charged = false;
+  if (none) return done();
   if (!fail) { TM.length = 0; UI.hud(false); winStart(); return; } // 해냄: 실을 뽑으며 내려간 다음에 결과창(phys.js winStep)
   // 쓰러짐: 줄이 끊어지고 거미가 떨어진 다음에 결과창(phys.js deadStep)
   P.id = null; S.held = false; S.charge = 0; S.charged = false; S.pose = 'curl'; S.poseT = performance.now() + 9e5; TM.length = 0; UI.hud(false); deadStart(); AU.kick(AU.now(), .8);
@@ -153,7 +152,7 @@ function judge(n, ok, dt, why) {
   } else {
     if (n.tw === 1) n.mate.state = 3; // 첫 번을 놓치면 두 번째는 안 옴(벌은 한 번만)
     n.state = 2; G.miss++; G.combo = 0; if (!falls(n)) bump(n);
-    if (G.st.n >= 3 && !G.practice) G.hp -= n.kind === 'drop' ? 18 : 12;
+    if (G.st.n >= 3 && !G.practice) G.hp -= (n.kind === 'drop' ? 18 : 12) * Math.min(1, 34 / G.notes.length); // 칠 게 많은 레벨일수록 한 번 놓친 벌은 작게
     pop(JN.m, '#e85c58', why);
     if (G.hp <= 0) { G.hp = 0; endLevel(true); }
   }
@@ -293,11 +292,15 @@ function up(e) {
   release(pull > 0 ? 1 : -1, !G.strOn ? 'one' : Math.abs(pn) >= 0.58 ? 's' : 'w', false); // 아래로 당기면 위로
 }
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-// 키보드: ↑/↓ 살살, Shift+↑/↓ 힘껏, 스페이스 흔들고 놓기 대신 Esc 일시정지
+// 키보드: ↑/↓ 살살, Shift+↑/↓ 힘껏, 스페이스 연타 = 흔들기, Esc 일시정지
 addEventListener('keydown', e => {
   if (!G.on || G.ended) return;
   if (e.key === 'Escape' || e.key === 'p') { UI.pause(); return; }
-  if (G.paused || e.repeat) return;
+  if ((G.paused && !G.coach) || e.repeat || PHY.win) return;
+  if (e.key === ' ' && wetNow() && P.id === null) { e.preventDefault(); AU.unlock(); if (!S.held) { S.held = true; P.rev = 1; P.lastRevT = performance.now() - 200; } onRev(); B.tx = (P.rev % 2 ? 1 : -1) * GEO.R * .35; return; } // 물 털기: 스페이스를 연달아 = 흔들기
+  if (S.held && P.id === null && e.key.startsWith('Arrow')) { // 흔들다 방향키 = 놓기
+    e.preventDefault(); const full = S.charged; S.held = false; S.en = 0; B.tx = B.ty = 0; P.vX = 0; P.vY = 1; if (G.coach) return G.coach.now && full ? coachDrop() : coachRelease(); S.charged = false; S.charge = 0; return release(1, full ? 'super' : 'w', false); }
+  if (G.coach) return;
   if (TRI) { const k = (TAX === TAX4 ? { ArrowUp: 0, ArrowDown: 1, ArrowLeft: 2, ArrowRight: 3 } : { ArrowUp: 0, ArrowLeft: 1, ArrowRight: 2 })[e.key]; if (k !== undefined) { AU.unlock(); S.ax = k; release(1, e.shiftKey ? 's' : 'w', false); e.preventDefault(); } return; }
   const kU = ROT ? 'ArrowLeft' : 'ArrowUp', kD = ROT ? 'ArrowRight' : 'ArrowDown';
   if (e.key === kU || (e.key === kD && !G.upOnly)) { AU.unlock(); release(e.key === kU ? 1 : -1, !G.strOn ? 'one' : e.shiftKey ? 's' : 'w', false); e.preventDefault(); }
@@ -846,8 +849,8 @@ function bubble(x, y, t) { // 찢은 종이 말풍선: 계단 모서리, 글자�
   const m = g.measureText(t), w = Math.round((m.width + fs * 1.5) / u / 2) * u, h = Math.round((fs + 18) / u / 2) * u;
   x = Math.round(x); y = Math.round(y);
   const plate = (e, col) => { g.fillStyle = col; g.fillRect(x - w - e, y - h - e + u, 2 * w + 2 * e, 2 * h + 2 * e - 2 * u); g.fillRect(x - w - e + u, y - h - e, 2 * w + 2 * e - 2 * u, 2 * h + 2 * e); };
-  plate(u, '#28242f'); g.fillRect(x - 4 * u, y + h, 8 * u, 2 * u); g.fillRect(x - 3 * u, y + h + 2 * u, 6 * u, u); g.fillRect(x - 2 * u, y + h + 3 * u, 4 * u, u); g.fillRect(x - u, y + h + 4 * u, 2 * u, u);
-  plate(0, '#f3eee5'); g.fillRect(x - 3 * u, y + h, 6 * u, u); g.fillRect(x - 2 * u, y + h + u, 4 * u, u); g.fillRect(x - u, y + h + 2 * u, 2 * u, u);
+  plate(u, '#28242f'); const up1 = y > GEO.cy, tail = (hw, o, t) => g.fillRect(x - hw * u, up1 ? y - h - (o + t) * u : y + h + o * u, 2 * hw * u, t * u); tail(4, 0, 2); tail(3, 2, 1); tail(2, 3, 1); tail(1, 4, 1); // 꼬리는 늘 거미 쪽으로
+  plate(0, '#f3eee5'); tail(3, 0, 1); tail(2, 1, 1); tail(1, 2, 1);
   g.fillStyle = '#d3cdc8'; g.fillRect(x - w + u, y + h - u, 2 * w - 2 * u, u);
   const up = m.actualBoundingBoxAscent || fs * .8, dn = m.actualBoundingBoxDescent || 0;
   g.fillStyle = '#28242f'; g.fillText(t, x, Math.round(y + (up - dn) / 2)); g.restore();
