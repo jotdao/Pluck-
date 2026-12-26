@@ -88,7 +88,7 @@ function endLevel(fail) {
   const acc = Math.round(((G.perf + G.good * BRUSH) / N) * 1000) / 10;
   const done = () => { if (!G.on || G.dieDone) return; G.dieDone = 1; G.on = false; UI.hud(false); UI.result({ L: G.L, acc, fail, perf: G.perf, good: G.good, miss: G.miss, maxCombo: G.maxCombo, rescued: G.rescued, got: G.got, practice: G.practice, hp: G.hp }); };
   G.dieDone = 0; G.done = done; P.id = null; S.held = false; S.charge = 0; S.charged = false;
-  if (!fail) { TM.length = 0; UI.hud(false); winStart(); return; } // 해냄: 기뻐서 뛰고 실을 타고 내려간 다음에 결과창(phys.js winStep)
+  if (!fail) { TM.length = 0; UI.hud(false); winStart(); return; } // 해냄: 실을 뽑으며 내려간 다음에 결과창(phys.js winStep)
   // 쓰러짐: 줄이 끊어지고 거미가 떨어진 다음에 결과창(phys.js deadStep)
   P.id = null; S.held = false; S.charge = 0; S.charged = false; S.pose = 'curl'; S.poseT = performance.now() + 9e5; TM.length = 0; UI.hud(false); deadStart(); AU.kick(AU.now(), .8);
 }
@@ -101,19 +101,39 @@ function deadFx(x, y, tx, ty, last) {
   for (let k = 0; k < (last ? 26 : 16); k++) { const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 8; PT.push({ x, y, vx: Math.cos(a) * v + tx * 3, vy: Math.sin(a) * v + ty * 3, life: 1, kind: 'dust', col: '#fcf7ed' }); }
   if (navigator.vibrate) try { navigator.vibrate(last ? 60 : 25); } catch (e) {}
 }
-// 기뻐할 때 소리와 하트(phys.js가 부름): 1·2 = 통통, 3 = 크게 뛰기, 4 = 실에 매달림
+// 기뻐할 때 소리와 하트(phys.js가 부름): 1 들썩, 2 실 붙이기, 3 줄에서 내려섬, 4·5 멈칫, 6 멈춰서 손 흔들기, 8 마저 내려감
 function winFx(n) {
   const t = AU.now(), k = G.st.key + 12, c = [0, G.st.minor ? 3 : 4, 7, 12], { cx, cy, R } = GEO, x = PHY.win.fly ? PHY.win.x : cx + B.x, y = PHY.win.fly ? PHY.win.y : cy + B.y;
-  if (n < 4) AU.pluck(k + c[n - 1], t, .5, AU.sfx, .6); else c.forEach((q, i) => AU.pluck(k + q, t + i * .05, .42, AU.sfx, .6));
-  if (n === 3) { AU.noise2(t, .25, .08, 1800); }
-  const gv = grav(); for (let i = 0; i < (n === 4 ? 7 : n === 3 ? 4 : 2); i++) { const a = (Math.random() - .5) * 2.2, v = 3 + Math.random() * 4; PT.push({ x, y, vx: -gv[0] * v * Math.cos(a) - gv[1] * v * Math.sin(a), vy: -gv[1] * v * Math.cos(a) + gv[0] * v * Math.sin(a), life: 1.5, kind: 'heart', col: i % 3 === 2 ? '#f0c45c' : '#c23039' }); }
+  if (n === 1) AU.pluck(k, t, .45, AU.sfx, .6); else if (n === 2) AU.pluck(k - 12, t, .3, AU.sfx, .2);
+  else if (n === 4 || n === 5) AU.pluck(k + c[n - 3], t, .45, AU.sfx, .6); else if (n === 6) c.forEach((q, i) => AU.pluck(k + q, t + i * .06, .42, AU.sfx, .6));
+  if (n === 3 || n === 4 || n === 5 || n === 8) AU.noise2(t + (n === 4 || n === 5 ? .24 : 0), .05, .22, 2300); // 실이 풀리는 스르륵
+  const gv = grav(), m = { 1: 2, 4: 1, 5: 1, 6: 5 }[n] || 0; for (let i = 0; i < m; i++) { const a = (Math.random() - .5) * 2.2, v = 3 + Math.random() * 4; PT.push({ x, y, vx: -gv[0] * v * Math.cos(a) - gv[1] * v * Math.sin(a), vy: -gv[1] * v * Math.cos(a) + gv[0] * v * Math.sin(a), life: 1.5, kind: 'heart', col: i % 3 === 2 ? '#f0c45c' : '#c23039' }); }
+}
+// 실에 매달린 모습: 로고 거미(D7_hang)에서 그려진 실은 떼고 눈은 빨갛게(내 거미). 등 = 눈 없는 뒷모습
+const HANGC = {};
+function hangArt(back) {
+  const key = back ? 'back' : 'front'; if (HANGC[key]) return HANGC[key]; const i = img('D7_hang'); if (!i.naturalWidth) return null;
+  const w = i.naturalWidth, h = i.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); const im = x.getImageData(0, 0, w, h), d = im.data;
+  let top = 0; for (let y = 0; y < h && !top; y++) { let n = 0; for (let q = 0; q < w; q++) { const o = (y * w + q) * 4; if (d[o + 3] > 128 && d[o] < 90) n++; } if (n > 12) top = y; }
+  for (let y = 0; y < h; y++) for (let q = 0; q < w; q++) { const o = (y * w + q) * 4; if (y < top) d[o + 3] = 0; else if (d[o + 3] && d[o] > 60) { const e = d[o] / 255; d[o] = back ? 0 : 226 * e; d[o + 1] = back ? 0 : 54 * e; d[o + 2] = back ? 0 : 66 * e; } }
+  x.putImageData(im, 0, 0); const o = document.createElement('canvas'); o.width = w; o.height = h - top; o.getContext('2d').drawImage(c, 0, -top); o.naturalWidth = w; o.naturalHeight = h - top; return HANGC[key] = o;
+}
+function drawWinSpider() { // 실은 줄 가운데에서 거미 등까지
+  const D = PHY.win, { cx, cy, R } = GEO, gv = grav(), x0 = cx + B.x, y0 = cy + B.y, wave = D.k === WINS.stop.length && D.hold > 0 && !D.end && D.hold < WINS.rest[2] - .22 && Math.floor(D.hold / .19) % 2;
+  const z = 1 + 1.05 * Math.min(1, Math.max(0, (D.x - cx) * gv[0] + (D.y - cy) * gv[1]) / (D.room * .64)), turn = Math.cos(D.spin * Math.PI * 2 * (D.spin < 1 ? 1 : 0)), back = turn < 0, flat = Math.max(.42, Math.abs(turn));
+  const i = wave ? img('D7_wave') : hangArt(back); if (!i || !i.naturalWidth) return;
+  const px = R * .52 / 240 * z * (wave ? .9 : 1), rc = rimmed(i, wave ? 'D7_wave' : back ? 'hang_b' : 'hang_f'), k = rc.k, w = i.naturalWidth, h = i.naturalHeight, legs = !wave && D.Lv > 0 && Math.floor(D.t / .07) % 2; // 실을 푸는 동안 다리를 바삐 놀림
+  const slip = Math.min(1, (D.t - D.t0) / .16);
+  glow(D.x, D.y, R * .5 * z, '#ede7e6', .5);
+  if (slip >= 1) { pxLine(x0, y0, D.x, D.y, 3, '#100d16'); pxLine(x0, y0, D.x, D.y, 1, '#f6eef6'); }
+  g.translate(D.x, D.y); g.rotate((ROT ? Math.PI / 2 : 0) + D.rot); g.scale((legs ? -1 : 1) * flat * px, px); g.drawImage(rc, -w / 2 - k, -h * (wave ? .5 : .42) - k);
 }
 const HEART = ['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'];
 function drawHeart(x, y, col) { // 작은 도트 하트(먹색 테)
   const u = pxU(); g.save(); g.translate(Math.round(x / u) * u, Math.round(y / u) * u); if (ROT) g.rotate(Math.PI / 2);
   for (const [c, o] of [['#100d16', 1], [col, 0]]) { g.fillStyle = c; HEART.forEach((r, j) => { for (let i = 0; i < 9; i++) if (r[i] === '#') g.fillRect((i - 4.5 - o) * u, (j - 4 - o) * u, u * (1 + 2 * o), u * (1 + 2 * o)); }); } g.restore();
 }
-function drawWin() { const D = PHY.win; if (D.end && D.t > D.end + .2 || D.t > 6) G.done(); }
+function drawWin() { const D = PHY.win; if (D.end && D.t > D.end + .2 || D.t > 8) G.done(); }
 function deadTick() { AU.noise2(AU.now(), .07 + Math.random() * .08, .03, 3500 + Math.random() * 2500); }
 function deadBit(x, y) { PT.push({ x, y, vx: (Math.random() - .5) * 2, vy: -Math.random(), life: .8, kind: 'dust', col: '#d6d0d1' }); }
 function drawDead() { if (PHY.dead.t - (PHY.dead.end ?? 9) > .75) G.done(); } // 거미가 떨어진 뒤 결과창. 배경과 찢어진 거미줄은 결과창 뒤에 그대로 남아 흔들림
@@ -380,7 +400,7 @@ function update(b, now) {
   if (!TRI) for (const d of WATER.beads) if (d.fall <= 0) { const k = d.u < 0 ? 0 : 1, i = Math.round((1 - Math.abs(d.u)) * (SN + 1)); STR[k].load[Math.max(1, Math.min(SN, i))] += d.r / GEO.R * 260; } // 물방울 무게로 줄이 처짐
   physFrame(Math.min(.033, S.lastT ? (now - S.lastT) / 1000 : 0));
   if (S.pose === 'swing' && now - S.swT > 260) S.pose = 'stand';
-  if (PHY.win) S.pose = 'wave';
+  if (PHY.win) S.pose = PHY.win.n < 2 ? (Math.floor(PHY.win.t / .19) % 2 ? 'stand' : 'wave') : 'curl';
   S.lastT = now;
   // 흔들기 게이지: 멈추면 천천히 빠짐(전작)
   if (S.held && !S.charged && performance.now() - P.lastRevT > 300) S.charge = Math.max(0, (S.charge || 0) - FR / 60 / (G.spb * 2.5));
@@ -475,6 +495,7 @@ function drawString() {
 // 거미: 빠르기만큼 날아가는 쪽으로 늘어나고, 부딪히면 그 쪽으로 납작해짐
 function spiderSquash(now) { // [돌릴 각도, 늘이기, 줄이기]
   if (PHY.dead || PHY.win?.fly) return [0, 1, 1];
+  if (PHY.win?.n === 2) return [0, 1.14, .8]; // 납작 엎드려 실을 붙임
   const h = (now - PHY.hitT) / 1000;
   if (h < .1) return [PHY.hitA, .62, 1.36];
   if (h < .2) return [PHY.hitA, 1.16, .9];
@@ -493,14 +514,10 @@ function drawSpider(now) {
   const { cx, cy, R } = GEO;
   const pose = S.pose === 'curl' ? 'D7_curl' : S.pose === 'swing' ? 'D7_swing' : S.pose === 'wave' ? 'D7_wave' : 'D7_stand';
   const w = R * (pose === 'D7_swing' ? 0.46 : 0.52), i = img(pose); if (!i.naturalWidth) return;
-  const h = w * i.naturalHeight / i.naturalWidth, rc = rimmed(i, pose), e = rc.k * w / i.naturalWidth, up = (ROT ? Math.PI / 2 : 0) + (PHY.dead ? PHY.dead.rot : PHY.win ? PHY.win.rot : 0), fl = PHY.win && Math.floor(PHY.win.t / .2) % 2;
-  const put = (x, y, a) => { g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(up); if (fl) g.scale(-1, 1); g.drawImage(rc, -w / 2 - e, -h * 0.6 - e, w + 2 * e, h + 2 * e); g.restore(); };
+  const h = w * i.naturalHeight / i.naturalWidth, rc = rimmed(i, pose), e = rc.k * w / i.naturalWidth, up = (ROT ? Math.PI / 2 : 0) + (PHY.dead ? PHY.dead.rot : PHY.win ? PHY.win.rot : 0);
+  const put = (x, y, a) => { g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(up); g.drawImage(rc, -w / 2 - e, -h * 0.6 - e, w + 2 * e, h + 2 * e); g.restore(); };
   g.save(); g.imageSmoothingEnabled = false;
-  if (PHY.win?.fly) { // 실에 매달려 내려가는 중: 실은 줄 가운데에서 거미 등까지(느슨하면 살짝 늘어짐)
-    const D = PHY.win, x0 = cx + B.x, y0 = cy + B.y; if (D.taut) { pxLine(x0, y0, D.x, D.y, 3, '#100d16'); pxLine(x0, y0, D.x, D.y, 1, '#f6eef6'); } else { const gv = grav(), sl = Math.max(0, D.L - Math.hypot(D.x - x0, D.y - y0)) * .35; let a = [x0, y0]; for (let i = 1; i <= 8; i++) { const f = i / 8, q = 4 * f * (1 - f) * sl, b = [x0 + (D.x - x0) * f + gv[0] * q, y0 + (D.y - y0) * f + gv[1] * q]; pxLine(a[0], a[1], b[0], b[1], 1, '#f6eef6'); a = b; } }
-    const z = 1 + .7 * Math.min(1, (D.t - D.t0) / .7); g.translate(D.x, D.y); g.scale(z, z); glow(0, 0, R * .52, '#ede7e6', .5); put(0, 0, 1); // 기뻐하는 얼굴이 보이게 앞으로 다가오며 커짐
-    g.restore(); return;
-  }
+  if (PHY.win?.fly) { drawWinSpider(); g.restore(); return; }
   PHY.trail.forEach(([x, y, sp], k) => { if (sp > 1300 * U1()) put(cx + x, cy + y, .06 + k * .05); }); // 빠를 때 잔상
   const hot = S.held && (S.charge || 0);
   glow(cx + B.x, cy + B.y, R * (.52 + .1 * (hot || 0)), S.charged ? '#ffd84a' : '#ede7e6', .5);
