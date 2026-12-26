@@ -1,5 +1,6 @@
-Copyright 2026 Hajin Yoon (픽셀꽉찬체13, https://noonnu.cc/font_page/2061)
-WebCrushPixel-Regular.woff2, WebCrushPixel-Bold.woff2: 픽셀꽉찬체13의 뭉친 글자를 펴고 굵은 판을 만든 수정본, 같은 라이선스
+리디바탕의 저작권은 리디주식회사(RIDI Corporation)가 소유하고 있습니다.
+Copyright 2018 The Song Myung Project Authors (띄어쓰기처럼 원본에 없는 글자)
+WebCrushBody-*.woff2: 리디바탕(https://noonnu.cc/font_page/324)을 도트로 고친 글꼴, 같은 라이선스
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
