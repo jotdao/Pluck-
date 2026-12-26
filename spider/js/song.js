@@ -109,6 +109,8 @@ const INST = {
   },
 };
 
+// 노래 악기 이름 → 진짜 녹음(SND). 못 받은 악기만 위의 계산한 소리로 냄
+const REAL = { key: 'piano', box: 'vib', lead: 'violin', org: 'organ', bass: 'bass', bell: 'bell', pad: 'strings' };
 const SONG = {
   on: false, t0: 0, bpm: 80, next: 0, timer: 0, key: 62, warm: [],
   start(cfg, t0) { // cfg: { bpm, L(레벨), hits·pair·drops(칸 번호 q) }
@@ -195,7 +197,7 @@ const SONG = {
       if (!(q & 1) || k <= 8) { add('kick', 0, 0, .4 + .16 * x); add('bass', B, 0, .32 + .1 * x); }
       if (k > 8 && i % 4 === 2) add('snare', 0, 0, .2); const n = k > 8 ? 0 : k > 4 ? 1 : 2; for (let z = 0; z < n; z++) add('snare', 0, z / n / 2, .1 + .16 * x, { pan: z ? .15 : -.15 });
       add('hat', 0, 0, .09 + .08 * x); const lad = [0, 1, 2, 3].flatMap(o => this.voice(ch, 60).map(z => z + 12 * o)); for (const o of k > 8 ? [0] : [0, .25]) add('harp', lad[Math.min(lad.length - 1, (16 - k >> 1) + (o || q & 1 ? 1 : 0))], o, .07 + .12 * x, { br: .5, pan: o ? .3 : -.3 });
-      E.push({ n: 'riser', m: 0, o: 0, v: x });
+      E.push({ n: 'riser', m: 0, o: 0, v: x, k });
     } else {
       const bs = P.b[i]; if (bs !== '.' && (lv || i === 0)) add('bass', bs === 'R' ? B : bs === 'O' ? B + 12 : R5, 0, i ? .34 : .44);
       if (P.k[i] === 'x' && (lv || i === 0)) add('kick', 0, 0, C ? .6 : lv ? .46 : .36);
@@ -213,18 +215,22 @@ const SONG = {
   },
 
   // ---------- 예약 ----------
-  bufOf(e) { if (e.n === 'pad' || e.n === 'sub' || e.n === 'riser') return null; return e.n === 'harp' ? !SND.on.guitar && AU.pluckBuf(e.m, e.br) : INST.buf(e.n, e.m, (e.len || 0) * this.spb()); },
+  bufOf(e) { if (e.n === 'pad' || e.n === 'sub' || e.n === 'riser' || SND.on[REAL[e.n] || 'drum']) return null; return e.n === 'harp' ? !SND.on.guitar && AU.pluckBuf(e.m, e.br) : INST.buf(e.n, e.m, (e.len || 0) * this.spb()); },
   beat(q, t) {
     if (q < 0) { if (!(q & 1)) AU.pluck(this.tonic + (q === -8 ? 12 : 7), t, .12, AU.music, .6); return; } // 카운트인
     for (const e of this.events(q)) this.play(e, t + e.o * this.spb(), this.spb());
   },
   play(e, t, spb) {
     const m = AU.music;
+    if (e.n === 'riser' && SND.on.drum) { if (e.k === 10) SND.swell(t, spb * 4, .5, m); return; } // 마지막 네 박 동안 심벌이 차올라 숨 멎는 박 앞에서 꼭대기
     if (e.n === 'riser') return e.end ? AU.sweep(t, spb * .3, 3800, 5600, .12, .001) : AU.sweep(t, spb / 2, 420 * 9 ** e.v, 420 * 9 ** (e.v + .0625), .015 + .1 * e.v, .015 + .1 * (e.v + .0625));
     if (e.n === 'sub') return AU.sub(t, 440 * 2 ** ((e.m - 69) / 12));
+    const R = REAL[e.n], cl = x => Math.max(-1, Math.min(1, x));
+    if (e.n === 'pad' && SND.on.strings) return e.m.forEach((n, i) => SND.play(R, n, t, e.v, m, cl((i - 1) * .4), (e.cut || 900) * 3, e.len * spb));
+    if (R && R !== 'strings' && SND.on[R]) return SND.play(R, e.m, t, e.v * (e.n === 'key' ? 1.35 : 1), m, e.pan || 0, 0, e.n === 'lead' || e.n === 'org' ? Math.max(.12, (e.len || .4) * spb) : e.n === 'key' ? Math.max(.7, (e.len || 0) * spb) : 0);
     if (e.n === 'pad') return AU.pad(e.m, t, e.len * spb, e.v, e.cut || 900, 0);
     if (e.n === 'harp') return AU.pluck(e.m, t, e.v, m, e.br, e.pan);
-    AU.shot(this.bufOf(e), t, e.v, m, e.pan || 0);
+    if (R) AU.shot(this.bufOf(e), t, e.v, m, e.pan || 0); else SND.drum(e.n, t, e.v, m, e.pan || 0);
   },
 
   // ---------- 플레이어 소리도 노래의 한 부분 ----------

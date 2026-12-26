@@ -193,7 +193,7 @@ function release(dir, str, kb, ux, uy) {
     if (n.kind === 'drop') { if (!sup) return judge(n, false, bdt, '흔들어서 털기'); waterBurst(n, ux, uy); return judge(n, true, bdt); }
     const okDir = (n.dir || 1) === dir && (!TRI || (n.ax || 0) === S.ax), okStr = n.kind === 'any' || n.str === str || !G.strOn;
     judge(n, okDir && okStr, bdt, !okDir ? '반대쪽이에요' : n.str === 's' ? '더 세게' : '너무 셌어요');
-    if (n.tw && okDir && okStr) AU.shot(INST.buf('clap'), AU.now(), n.tw === 2 ? .7 : .55); // 딱딱: 손을 떼는 순간 손뼉(부딪힌 뒤에 내면 노래 손뼉과 겹쳐 지저분함)
+    if (n.tw && okDir && okStr) SND.drum('clap', AU.now(), n.tw === 2 ? .7 : .55); // 딱딱: 손을 떼는 순간 손뼉(부딪힌 뒤에 내면 노래 손뼉과 겹쳐 지저분함)
     // 물건은 이제부터 물리로 움직임: 제대로 = 만나서 튕김, 너무 세게 = 부서짐, 약하거나 반대쪽 = 그대로 떨어져 거미와 부딪힘
     const bd = addBody(n, itemAt(n, b), { st: !okDir || (!okStr && n.str === 's') ? 'free' : okStr ? 'meet' : 'crush' });
     if (bd.st !== 'free') meetBody(bd, ux, uy);

@@ -1,3 +1,5 @@
 piano_*.mp3  : Steinway B, Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL , CC0 1.0
 guitar_*.mp3 : FreePats Spanish classical guitar, https://github.com/freepats/spanish-classical-guitar , CC0 1.0
 상업적 사용 가능, 출처 표시 의무 없음. 앞뒤를 자르고 크기를 맞춰 mp3로 줄임. 파일 이름의 숫자 = 음 높이(MIDI)
+vib(비브라폰)·organ(파이프오르간)·bell(관종)·drum(큰북·작은북·손뼉·하이햇·심벌) : Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL , CC0 1.0
+violin(독주 바이올린)·strings(첼로·비올라 여럿)·bass(콘트라베이스 뜯기) : VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE , CC0 1.0

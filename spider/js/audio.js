@@ -9,7 +9,7 @@ const AU = {
       this.ctx = new C({ latencyHint: 'interactive' });
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
       this.master = this.ctx.createGain(); this.master.gain.value = this.vol; const lim = this.ctx.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .12; this.master.connect(lim); lim.connect(this.ctx.destination); // 크게 터질 때 찢어지지 않게
-      this.music = this.ctx.createGain(); this.music.gain.value = 0.75; const trim = this.ctx.createGain(); trim.gain.value = .72; const lo = this.ctx.createBiquadFilter(), hi = this.ctx.createBiquadFilter(); lo.type = 'lowshelf'; lo.frequency.value = 160; lo.gain.value = -2; hi.type = 'highshelf'; hi.frequency.value = 2000; hi.gain.value = 2; this.music.connect(lo); lo.connect(hi); hi.connect(trim); trim.connect(this.master); // 튕기는 소리가 노래 위로 들리게
+      this.music = this.ctx.createGain(); this.music.gain.value = 0.75; const trim = this.ctx.createGain(); trim.gain.value = .72; const lo = this.ctx.createBiquadFilter(), hi = this.ctx.createBiquadFilter(); lo.type = 'lowshelf'; lo.frequency.value = 160; lo.gain.value = -2; hi.type = 'highshelf'; hi.frequency.value = 2200; hi.gain.value = 6; this.music.connect(lo); lo.connect(hi); hi.connect(trim); trim.connect(this.master); // 튕기는 소리가 노래 위로 들리게
       this.sfx = this.ctx.createGain(); this.sfx.gain.value = 1; this.sfx.connect(this.master);
       // 같은 방에서 울리는 느낌: 노래와 튕기는 소리를 한 울림에 섞음
       const sr = this.ctx.sampleRate, ir = this.ctx.createBuffer(2, Math.floor(sr * 1.7), sr);
@@ -93,29 +93,48 @@ const AU = {
 
 // 진짜 악기 녹음(snd/, 모두 CC0): 몇 음만 받아 두고 사이 음은 가까운 녹음의 빠르기를 살짝 바꿔 냄. 숫자 = 음 높이: 녹음이 어긋난 정도(센트)
 const SND = {
-  on: {}, buf: { piano: {}, guitar: {} }, gain: { piano: 1.9, guitar: .95 },
+  on: {}, buf: {},
+  gain: { piano: 1.9, guitar: .95, vib: 1.8, organ: 1.9, violin: 2.4, bass: 2.1, bell: 1.7, strings: 4.6, kick: 2.5, snare: 1.1, rim: 1.2, clap: 1.2, hat: .42, open: .85, crash: 1.25, swell: 1 },
+  atk: { violin: .02, organ: .012, strings: .16 }, rel: { piano: .16, violin: .08, organ: .04, strings: .14 }, // 소리가 차오르는 시간, 손을 뗀 뒤 잦아드는 빠르기(초)
   set: {
     piano: { 36: -1, 40: -5, 44: 0, 48: 0, 52: -3, 56: -3, 60: -2, 64: -2, 68: 0, 72: 0, 76: 1, 80: 0, 84: 3 },
     guitar: { 40: -1, 43: 4, 47: 4, 50: 1, 53: 1, 56: 5, 59: 7, 62: 8, 65: 3, 67: 3, 71: 14, 74: 10, 77: -2, 80: -3, 83: 2 },
+    bass: { 36: -35, 38: 8, 40: 1, 42: -1, 44: 0, 45: 8, 49: 4, 52: 2, 56: -29, 59: -13 }, // 콘트라베이스 뜯기
+    drum: { kick: 0, snare: 0, rim: 0, clap: 0, hat: 0, open: 0, crash: 0, swell: 0 },
+    vib: { 64: 0, 67: 0, 71: 0, 74: 0, 77: 0, 81: 0, 84: 0, 88: 0 }, // 비브라폰
+    violin: { 60: 21, 64: 6, 67: -3, 72: -2, 76: 5, 79: 4, 84: -9, 88: 14 },
+    strings: { 53: 2, 57: -4, 62: -12, 65: -1 }, // 첼로 둘, 비올라 둘(여럿이 같이 켬)
+    organ: { 69: -3, 72: -4, 75: -3, 78: -1, 81: 0, 84: -3, 87: -9 },
+    bell: { 60: 5, 64: 6, 67: 4 },
   },
   async load() {
     const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, dec = new C(2, 1, 44100); // 소리 허락(첫 손길) 전에도 풀어 둘 수 있음
     const one = async (n, m) => {
       const d = await (await fetch(`snd/${n}_${m}.mp3`)).arrayBuffer(), b = await new Promise((y, x) => dec.decodeAudioData(d, y, x));
-      const y = b.getChannelData(0); let pk = 0, i = 0; for (const v of y) pk = Math.max(pk, Math.abs(v)); while (Math.abs(y[i]) < pk * (n === 'guitar' ? .12 : .04)) i++;
-      this.buf[n][m] = { b, at: Math.max(0, i / b.sampleRate - .001) }; // mp3 앞에 붙는 빈틈을 건너뛰어 박자가 안 밀리게
+      const y = b.getChannelData(0); let pk = 0, i = 0; for (const v of y) pk = Math.max(pk, Math.abs(v)); if (m !== 'swell') while (Math.abs(y[i]) < pk * (n === 'guitar' ? .12 : .04)) i++;
+      (this.buf[n] ||= {})[m] = { b, at: Math.max(0, i / b.sampleRate - .001) }; // mp3 앞에 붙는 빈틈을 건너뛰어 박자가 안 밀리게
     };
-    await Promise.all(['guitar', 'piano'].map(n => Promise.all(Object.keys(this.set[n]).map(m => one(n, m))).then(() => { this.on[n] = true; })));
+    const get = n => Promise.all(Object.keys(this.set[n]).map(m => one(n, m))).then(() => { this.on[n] = true; }).catch(() => {}); // 한 악기를 못 받아도 나머지는 씀
+    await Promise.all(['guitar', 'piano'].map(get)); await Promise.all(Object.keys(this.set).filter(n => !this.on[n]).map(get)); // 메뉴에서 바로 쓰는 것부터
   },
-  // len을 주면 그만큼 누르고 있다가 손을 뗌(피아노)
+  // len을 주면 그만큼 누르고 있다가 손을 뗌
   play(n, midi, t, vol, out, pan = 0, cut = 0, len = 0) {
     const c = AU.ctx, m = Object.keys(this.set[n]).reduce((a, b) => Math.abs(b - midi) < Math.abs(a - midi) ? b : a), { b, at } = this.buf[n][m];
-    const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = 2 ** ((midi - m - this.set[n][m] / 100) / 12); t = Math.max(t, c.currentTime);
-    g.gain.setValueAtTime(vol * this.gain[n], t); if (len) g.gain.setTargetAtTime(0, t + len, .16);
+    const s = c.createBufferSource(), g = c.createGain(), v = vol * this.gain[n], atk = this.atk[n], rel = this.rel[n] || .16; s.buffer = b; s.playbackRate.value = 2 ** ((midi - m - this.set[n][m] / 100) / 12); t = Math.max(t, c.currentTime);
+    if (atk) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + atk); } else g.gain.setValueAtTime(v, t); if (len) g.gain.setTargetAtTime(0, t + Math.max(len, atk || 0), rel);
     let node = s; const to = x => { node.connect(x); node = x; };
     if (cut && cut < 12000) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; f.Q.value = .3; to(f); }
     to(g); if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; to(p); }
-    node.connect(out); s.start(t, at); if (len) s.stop(t + len + 1.3);
+    node.connect(out); s.start(t, at); if (len) s.stop(t + len + rel * 8);
   },
+  // 북·손뼉·심벌. 못 받았으면 계산한 소리로
+  drum(n, t, vol, out, pan = 0) { this.on.drum ? this.cue(n, t, vol, out, pan) : AU.shot(INST.buf(n), t, vol, out, pan); },
+  cue(n, t, vol, out, pan = 0, skip = 0) {
+    const c = AU.ctx, { b, at } = this.buf.drum[n], s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = vol * this.gain[n]; s.connect(g);
+    let node = g; if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); node = p; }
+    node.connect(out || AU.sfx); s.start(Math.max(t, c.currentTime), at + skip);
+  },
+  // 심벌이 스르르 커져서 dur초 뒤에 꼭대기가 되게(녹음의 꼭대기는 3.8초)
+  swell(t, dur, vol, out) { this.cue('swell', t + Math.max(0, dur - 3.8), vol, out, 0, Math.max(0, 3.8 - dur)); },
 };
 SND.ready = SND.load().catch(() => {}); // 못 받으면 계산한 소리로 그대로 감
