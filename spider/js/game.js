@@ -39,7 +39,10 @@ function geo(GEO, W, H, rot) {
 }
 addEventListener('resize', resize); resize();
 
-const PERF = 0.07, GOOD = 0.15; // 초
+// 판정 폭: 정해진 초가 아니라 한 박 길이에 대한 비율(사용자: 느린 레벨은 넓게, 빠른 레벨은 좁게). 연습(느린 재생)도 그만큼 넓어짐
+// perf·good = CRUSH·BRUSH, dropP·dropG = 물 털기, early = 이만큼 앞서 놓으면 '너무 빨랐어요', stay = 가만히 있기
+const JW = { perf: .12, good: .25, dropP: .18, dropG: .38, early: .5, stay: .35 };
+const jw = k => JW[k] * G.spb; // 지금 노래 빠르기에서 몇 초인지
 const BRUSH = 0.85; // BRUSH 하나가 정확도에 더하는 몫(CRUSH = 1, MISS = 0, 사용자가 정함)
 const G = { on: false };
 const S = { get d() { return B.y; }, pose: 'stand', poseT: 0 };
@@ -120,7 +123,7 @@ const falls = n => n.kind === 'rescue' || n.kind === 'band' || n.kind === 'any';
 function judge(n, ok, dt, why) {
   if (ok) TM.push({ dt, t: performance.now() }), TM.length > 14 && TM.shift();
   if (ok) {
-    const p = Math.abs(dt) <= (n.kind === 'drop' ? 0.12 : PERF); n.state = 1; n.res = p ? 'p' : 'g';
+    const p = Math.abs(dt) <= jw(n.kind === 'drop' ? 'dropP' : 'perf'); n.state = 1; n.res = p ? 'p' : 'g';
     p ? G.perf++ : G.good++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
     if (G.st.n >= 3) G.hp = Math.min(100, G.hp + (p ? 3 : 2));
     pop(p ? JN.p : JN.g, p ? '#ffd84a' : '#cacfca', p ? '' : dt < 0 ? '조금 빨랐어요' : '조금 늦었어요');
@@ -140,7 +143,7 @@ function bump(n) {
 }
 
 function actionable(n) { return n.kind !== 'stay'; }
-function winOf(n) { return n.kind === 'drop' ? 0.26 : GOOD; } // 물 털기는 흔들다 놓는 거라 넉넉하게
+function winOf(n) { return jw(n.kind === 'drop' ? 'dropG' : 'good'); } // 물 털기는 흔들다 놓는 거라 넉넉하게
 function trOf(n) { return n.b; } // 손 떼는 순간 = 정박(귀에 들리는 박자). 거미가 닿는 건 줄이 되튀는 0.08초쯤 뒤
 const IMP = [];
 
@@ -164,7 +167,6 @@ function release(dir, str, kb, ux, uy) {
   }
   if (n) {
     if (n.kind === 'drop') { if (!sup) return judge(n, false, bdt, '흔들어서 털기'); waterBurst(n, ux, uy); return judge(n, true, bdt); }
-    if (n.kind === 'drip') { judge(n, str === 'w' && dir !== 0, bdt, str === 's' ? '너무 셌어요' : ''); return; }
     const okDir = (n.dir || 1) === dir && (!TRI || (n.ax || 0) === S.ax), okStr = n.kind === 'any' || n.str === str || !G.strOn;
     judge(n, okDir && okStr, bdt, !okDir ? '반대쪽이에요' : n.str === 's' ? '더 세게' : '너무 셌어요');
     // 물건은 이제부터 물리로 움직임: 제대로 = 만나서 튕김, 너무 세게 = 부서짐, 약하거나 반대쪽 = 그대로 떨어져 거미와 부딪힘
@@ -173,10 +175,10 @@ function release(dir, str, kb, ux, uy) {
     return;
   }
   // 맞힐 게 없는데 튕김: 곧 올 물건이 있으면 그걸 놓친 걸로, 아니면 아무 일 없음(헛손질 벌칙 없음, 사용자 요청)
-  const soon = G.notes.find(n => !n.state && actionable(n) && n.kind !== 'drop' && (trOf(n) - b) * G.spb > GOOD && (trOf(n) - b) * G.spb < 0.42);
+  const soon = G.notes.find(n => !n.state && actionable(n) && n.kind !== 'drop' && trOf(n) - b > JW.good && trOf(n) - b < JW.early);
   if (sup) { const d = G.notes.find(n => !n.state && n.kind === 'drop'); if (d && trOf(d) - b > 0 && trOf(d) - b < 4.3) return pop('아직!', '#c9cbd0', '고리가 딱 겹칠 때 손을 떼요'); }
   if (soon) { judge(soon, false, 0, '너무 빨랐어요'); if (falls(soon)) addBody(soon, itemAt(soon, b)); return; }
-  for (const n of G.notes) if (!n.state && n.kind === 'stay' && Math.abs((b - trOf(n)) * G.spb) <= 0.28) return judge(n, false, 0, '가만히 있기');
+  for (const n of G.notes) if (!n.state && n.kind === 'stay' && Math.abs(b - trOf(n)) <= JW.stay) return judge(n, false, 0, '가만히 있기');
 }
 // 가득 흔들어 놓았을 때: 던진 쪽으로 화면이 쏠리고 번쩍
 function superFx(ux, uy) {
@@ -349,7 +351,7 @@ function loop(id) {
   const isF = falls;
   G.nextFall = G.notes.find(n => !n.state && isF(n));
   const dA = PHY.dead ? Math.max(0, 1 - PHY.dead.t / .35) : 1; g.save(); g.globalAlpha = dA; // 쓰러지면 남은 물건은 사라짐
-  if (dA > 0) for (let i = G.notes.length - 1; i >= 0; i--) { const n = G.notes[i]; if (n.kind === 'drop') drawDrop(n, b, now); else if (n.kind === 'drip') drawDrip(n, b); else if (isF(n)) drawFall(n, b, now); }
+  if (dA > 0) for (let i = G.notes.length - 1; i >= 0; i--) { const n = G.notes[i]; if (n.kind === 'drop') drawDrop(n, b, now); else if (isF(n)) drawFall(n, b, now); }
   g.restore();
   drawImpacts(now);
   drawBodies(now);
@@ -638,10 +640,10 @@ function drawWet(now) {
     g.globalAlpha = w * (0.5 + hash(k) * 0.4); drawWater(x, y + sl, r); }
   g.restore();
 }
-function drawTiming(now) { // 타이밍 막대(아래 가운데): 가운데 노란 칸 = 딱 맞음, 왼쪽 파랑 = 빠름, 오른쪽 주황 = 느림
+function drawTiming(now) { // 타이밍 막대(아래 가운데): 가운데 노란 칸 = 딱 맞음, 왼쪽 = 빠름, 오른쪽 = 느림. 판정이 좁은 빠른 레벨일수록 막대도 짧아짐(1초 = 늘 같은 길이)
   if (!TM.length) return;
   const last = TM[TM.length - 1], age = now - last.t, a = Math.max(.5, Math.min(1, (3200 - age) / 600));
-  const bw = Math.round(Math.min(420, W * .66) / 2) * 2, x0 = Math.round(W / 2 - bw / 2), h = 16, y0 = Math.round(H - 62), mid = x0 + bw / 2, s = bw / 2 / GOOD, pw = Math.round(PERF * s);
+  const GOOD = jw('good'), bw = Math.round(Math.min(420, W * .66) * Math.min(1, GOOD / .215) / 2) * 2, x0 = Math.round(W / 2 - bw / 2), h = 16, y0 = Math.round(H - 62), mid = x0 + bw / 2, s = bw / 2 / GOOD, pw = Math.round(jw('perf') * s);
   const at = m => Math.round(mid + Math.max(-GOOD, Math.min(GOOD, m.dt)) * s);
   g.save(); g.globalAlpha = a;
   g.fillStyle = '#100d16'; g.fillRect(x0 - 4, y0 - 4, bw + 8, h + 8);
@@ -680,13 +682,6 @@ function drawWater(x, y, r) {
   g.beginPath(); g.moveTo(0, -r * 1.5); g.bezierCurveTo(r * 0.9, -r * 0.4, r, r * 0.9, 0, r); g.bezierCurveTo(-r, r * 0.9, -r * 0.9, -r * 0.4, 0, -r * 1.5); g.fill(); g.stroke();
   g.fillStyle = '#fcf9f2'; g.beginPath(); g.ellipse(-r * 0.32, r * 0.05, r * 0.16, r * 0.26, 0.3, 0, Math.PI * 2); g.fill();
   g.restore();
-}
-function drawDrip(n, b) {
-  const { cx, R } = GEO, x = cx + R * 0.42, tr = trOf(n);
-  if (n.state) { if (n.doneB === undefined) { n.doneB = b; plinkStr(1, .7, 0, 500); for (let k = 0; k < 5; k++) PT.push({ x, y: stringY(x), vx: (Math.random() - .5) * 4, vy: -Math.random() * 4 - (n.state === 1 ? 2 : 0), life: 0.7, kind: 'drop' }); } return; }
-  if (b < tr - 1.6 || b > tr + 0.4) return;
-  const f = Math.min(1, (b - (tr - 1.6)) / 1.6), y = -20 + (stringY(x) - 8 + 20) * f * f;
-  drawWater(x, y, R * 0.07);
 }
 // 아직 안 부딪힌 물건이 박자 b에 있어야 할 자리와 속도. 손 뗀 뒤 거미가 닿기까지 걸리는 0.08초를 더해 만날 자리에 옴
 const REACH = .08;
@@ -810,7 +805,6 @@ function drawHint(b) {
   } else if (n.kind === 'stay') t = '가만히… 아무것도 안 하기';
   else if (n.kind === 'any') t = left > 0.5 ? '살살이든 힘껏이든 둘 다 OK' : '지금 박치기!';
   else if (n.kind === 'rescue') t = left > 0.5 ? (n.str === 's' ? '무거워! 끝까지 당겨서' : '가벼워. 살짝 당겨서') : '지금 박치기!';
-  else if (n.kind === 'drip') t = left > 0.4 ? '살짝 당겨서' : '톡!';
   else return;
   bubble(x, Math.min(H - 110, y), t);
 }

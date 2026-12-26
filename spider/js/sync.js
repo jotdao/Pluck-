@@ -2,7 +2,7 @@
 // 누른 때와 소리의 차이를 모아 위아래 20%씩 버리고 평균을 내서 그만큼 자동으로 보정('sp-sync', ms)
 'use strict';
 const SYNC = (() => {
-  const INK = '#28242f', PLUM = '#412c60', PALE = '#a79fb2', BG = '#ddd5dc', SPB = 1, LISTEN = 4, TAPS = 12, ALL = LISTEN + TAPS, N = 40, SPAN = .15, $s = q => document.querySelector('#sync ' + q);
+  const INK = '#28242f', PLUM = '#412c60', PALE = '#a79fb2', BG = '#ddd5dc', SPB = 1, LISTEN = 4, TAPS = 12, ALL = LISTEN + TAPS, N = 40, SPAN = JW.good * SPB, $s = q => document.querySelector('#sync ' + q);
   let cv, c, W, H, run = null, raf = 0, last = 0, taps = [], shift = 0, goal = 0, u, v, w, z, held = null, ready = false;
   const px = (x, y, col, a = 1, b = 1) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), a, b); };
   const say = t => { $s('.symsg').innerHTML = `<span>${t}</span>`; }, ms = v => (v > 0 ? '+' : '') + v + 'ms', cur = () => +(localStorage.getItem('sp-sync') || 0);
@@ -45,7 +45,7 @@ const SYNC = (() => {
     for (const x of [a, b]) { px(x - 3, y0 - 2, PLUM, 6, 6); px(x - 2, y0 - 1, PALE, 2, 2); }
     const s = HOW.fit('D7_stand', Math.round(H * .24)); if (s) c.drawImage(s, Math.round(W / 2 + w[N / 2] - s.width / 2), Math.round(y0 + u[N / 2] - s.height * .72));
     // 타이밍 막대: 가운데 노랑 = CRUSH 자리. 다 재고 나면 내가 친 자리들이 평균만큼 가운데로 옮겨 옴
-    const bw = Math.round(W * .86 / 2), M = Math.round(W / 2), Y = H - 17, at = e => M + Math.max(-1, Math.min(1, e / SPAN)) * (bw - 2), pw = Math.round(PERF / SPAN * bw);
+    const bw = Math.round(W * .86 / 2), M = Math.round(W / 2), Y = H - 17, at = e => M + Math.max(-1, Math.min(1, e / SPAN)) * (bw - 2), pw = Math.round(JW.perf * SPB / SPAN * bw);
     px(M - bw - 2, Y - 2, INK, bw * 2 + 4, 12); px(M - bw, Y, '#8b8794', bw * 2, 8); px(M - pw, Y, '#f0c45c', pw * 2, 8); px(M - 1, Y, 'rgba(40,36,47,.55)', 2, 8);
     taps.forEach((t, i) => { const x = at(t.e - shift), k = Math.max(0, 1 - (now - t.at) / 260), l = i === taps.length - 1 && run ? 3 : 1; px(x - 1 - (l > 1 ? 1 : 0), Y - l - k * 4, INK, l > 1 ? 4 : 3, 8 + l * 2 + k * 4); px(x - (l > 1 ? 1 : 0), Y - l + 1 - k * 4, '#fefaf0', l > 1 ? 2 : 1, 6 + l * 2 + k * 4); }); }
   function frame(now) {

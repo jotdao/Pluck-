@@ -38,7 +38,6 @@ function kickBall(dx, dy) {
   for (const q of STR) { for (let i = 1; i <= SN; i++) { const s = i / (SN + 1); q.uv[i] -= dx * s * .55; q.wv[i] -= dy * s * .55; }
     const L = Math.hypot(q.ax - GEO.cx, q.ay - GEO.cy), nx = (q.ax - GEO.cx) / L, ny = (q.ay - GEO.cy) / L, p = Math.hypot(dx, dy) * .035; q.ovx -= nx * p; q.ovy -= ny * p; }
 }
-function plinkStr(k, s, dx, dy) { const q = STR[k]; if (!q) return; for (let i = 1; i <= SN; i++) { const d = (i / (SN + 1) - s) / .12, e = Math.exp(-d * d); q.uv[i] += dx * e; q.wv[i] += dy * e; } }
 
 // 놓기: 당긴 만큼 줄에 쌓인 힘으로 반대쪽으로 날아감. (ux, uy) = 날아갈 쪽, amp = 다다를 거리
 function launch(ux, uy, amp) {

@@ -31,7 +31,7 @@ const STAGES = [
     diary: '줄이 세 갈래로 갈라져도, 가운데의 나는 하나다. …꽤 멋있는 말 같은데, 일기장에만 적어 둬야지.' },
 ];
 
-// kind: band(잎 한 장이 위(dir 1)에서 떨어지거나 아래(-1)에서 솟음, 거미가 박치기로 쳐냄, str = 만나는 높이) | stay(솜털 띠, 가만히) | any(큰 잎 한 장) | drop(물방울, 흔들고 놓기) | drip(낙숫물, 살살) | rescue(날아오는 물건 쳐내기)
+// kind: band(잎 한 장이 위(dir 1)에서 떨어지거나 아래(-1)에서 솟음, 거미가 박치기로 쳐냄, str = 만나는 높이) | stay(솜털 띠, 가만히) | any(큰 잎 한 장) | drop(물방울, 흔들고 놓기) | rescue(날아오는 물건 쳐내기)
 // 세기: 'one' = 세기 조절 배우기 전(한 가지 세기), 'w' 살살, 's' 힘껏
 // tip: 그 레벨에서 새로 어려워지는 것을, 처음 나오는 순간 거미스타그램 게시물로 알려 줌
 const RD = r => r() < .5 ? 1 : -1, RS = r => r() < .5 ? 's' : 'w';
@@ -61,10 +61,9 @@ const LEVELS = [
   { id: '4-1', st: 4, coach: true, name: '첫 빗방울', what: '물방울이 떨어지면 흔들어 털기.', bpm: 80, sec: 45, sp: [4, 4, 4, 4], drops: [0.28, 0.52, 0.76], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
     tips: [{ at: n => n.kind === 'drop', early: 4.7, t: '[9강] 비 오는 날 줄 관리 어떻게 하냐고 많이들 물어보는데, 물방울 맺히면 줄 무거워져서 아예 안 울려요! 화면 젖어 보이면 바로 털기~ <b>① 줄 꾹 잡고</b> <b>② 잡은 채로 위아래 흔들흔들</b>(둘레 동그라미 채우기) ③ 노래가 차오르다 <b>빵 터질 때 손 떼기</b>! 물 촤악 털리는 거 은근 시원함. 첫 판은 같이 해 봐요♥', me: '으으, 축축해… 흔들흔들, 톡! …누가 보고 있진 않겠지?' }] },
   { id: '4-2', st: 4, name: '비 오는 골목', what: '물방울과 잎이 섞여요.', bpm: 84, sec: 55, sp: [2, 2, 2, 2], drops: [0.18, 0.34, 0.5, 0.66, 0.82], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: r() < .7 ? 'w' : 's' }) },
-  { id: '4-3', st: 4, name: '낙숫물', what: '톡톡 떨어지는 낙숫물은 박자마다 살짝.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], drops: [0.3, 0.73], drip: [[0.42, 0.51], [0.84, 0.97]], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
-    tips: [{ at: n => n.kind === 'drip', early: 2.2, t: '[10강] 아 근데 처마 낙숫물까지 굳이 흔들 필요는 없어요~ 가벼운 거라 <b>박자마다 살짝 톡</b>! 과하지 않게 쿨하게 넘기는 게 포인트예요.', me: '…톡, 톡. 이 정도면 꽤 차분하게 잘하고 있는 거 맞지?' }] },
+  { id: '4-3', st: 4, name: '쏟아지는 비', what: '물방울과 살살·힘껏이 쉬지 않고 이어져요.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], drops: [0.3, 0.73], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }) },
   { id: '5-1', st: 5, name: '첫 관객', what: '하늘에서 떨어지는 물건을 박치기로 쳐내요.', bpm: 84, sec: 50, sp: [2, 2, 2, 2], pick: (i, r) => i % 5 === 4 ? { kind: 'band', dir: RD(r), str: 'w' } : { kind: 'rescue', dir: 1, str: 'w' },
-    tips: [{ at: n => n.kind === 'rescue', early: 3.6, t: '[11강] 오늘 줄 위에 꼬마들 놀러 왔더라고요? 머리 위로 옛날 물건 떨어지면 <b>콩 쳐내 주기</b>! 가벼운 건 살짝만 쳐도 충분해요. 이런 데서 다정한 느낌 은근 잘 먹힘♥', me: '꼬, 꼬마들이 보고 있어…! 아, 안 돼, 도망치면 안 돼. …지켜 줄게!' }] },
+    tips: [{ at: n => n.kind === 'rescue', early: 3.6, t: '[10강] 오늘 줄 위에 꼬마들 놀러 왔더라고요? 머리 위로 옛날 물건 떨어지면 <b>콩 쳐내 주기</b>! 가벼운 건 살짝만 쳐도 충분해요. 이런 데서 다정한 느낌 은근 잘 먹힘♥', me: '꼬, 꼬마들이 보고 있어…! 아, 안 돼, 도망치면 안 돼. …지켜 줄게!' }] },
   { id: '5-2', st: 5, name: '등원 도우미', what: '무거운 물건도 떨어져요.', bpm: 88, sec: 60, sp: [2, 2, 2, 2], pick: (i, r) => r() < .6 ? { kind: 'rescue', dir: 1, str: i < 2 ? 's' : RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
     tips: [{ at: n => n.kind === 'rescue' && n.str === 's', early: 3.6, t: '열쇠나 병뚜껑 같은 무거운 건 살짝으론 절대 안 날아가요! 애들 맞기 전에 <b>끝까지 힘껏 콩</b>~ 이럴 땐 또 확 쳐내 줘야 멋있어 보이거든요.', me: '무거운 건, 힘껏…! 흐흥, 이 정도쯤이야 가볍게 쳐낼 수 있다고.' }] },
   { id: '5-3', st: 5, name: '가장 넓은 무대', what: '지금까지 전부. 마지막엔 1박 구간도.', bpm: 92, sec: 75, sp: [2, 2, 1, 2], boss: true, drops: [0.22, 0.5], pick: (i, r) => r() < .4 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
@@ -79,7 +78,7 @@ const LEVELS = [
   // ---------- EX · 7장: 빠르고 제각각(줄은 다시 가로) ----------
   { id: '7-1', st: 7, name: '첫눈 속도', what: '100 빠르기. 배운 것 전부.', bpm: 100, sec: 55, sp: [2, 2, 2, 2], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
     tips: [{ at: n => true, early: 3.4, t: '[EX · 3강] 여기서부턴 솔직히 좀 빡세요~ 노래 빨라져도 하는 건 똑같으니까 시선은 무조건 <b>다음 물건 하나에만 고정</b>! 뒤에 흐린 건 그냥 신경 끄세요.', me: '빠, 빡세대…! 어, 어떡해, 하나만 보자, 하나만…!' }] },
-  { id: '7-2', st: 7, name: '진눈깨비', what: '물방울·낙숫물이 빠르게 섞여요.', bpm: 104, sec: 60, sp: [2, 2, 2, 2], drops: [0.25, 0.55, 0.8], drip: [[0.38, 0.46]], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }) },
+  { id: '7-2', st: 7, name: '진눈깨비', what: '물방울이 빠르게 섞여요.', bpm: 104, sec: 60, sp: [2, 2, 2, 2], drops: [0.25, 0.55, 0.8], pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }) },
   { id: '7-3', st: 7, name: '제각각', what: 'EX 마지막. 전부, 빠르게, 1박까지.', bpm: 108, sec: 75, sp: [2, 1, 2, 1], boss: true, babies: true, drops: [0.2, 0.6], pick: (i, r) => r() < .35 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
     tips: [{ at: (n, p) => p && n.b - p.b === 1, t: '[EX · 마지막 강] 108 빠르기에 1박은 좀 심하긴 한데… 여기까지 온 거면 솔직히 이미 <b>누구 줄 하나는 제대로 울리고</b> 있을걸요?♥ 완강 인정!', me: '…그, 그랬으면 좋겠다. 내 줄도, 누군가에게 닿았으면…' }] },
   // ---------- EX · 8장: 십자 줄(전작 상하좌우 모드). 가로줄+세로줄이 가운데서 겹침, 물건이 위·아래·왼쪽·오른쪽 네 방향에서 옴. ax 0 위 1 아래 2 왼쪽 3 오른쪽 ----------
@@ -126,13 +125,10 @@ function buildChart(L) {
   const secOf = b => { const f = (b - start) / (end - start); return f < .3 ? 0 : f < .62 ? 1 : f < .88 ? 2 : 3; };
   // 물방울 자리 먼저 (앞 3박 떨어지고, 앞뒤 비움)
   const dropB = (L.drops || []).map(f => Math.round((start + f * (end - start)) / 16) * 16).filter((d, i, a) => d >= 16 && d <= end && a.indexOf(d) === i); // 물 털기는 늘 4마디 묶음의 첫 박 = 노래가 기를 모으다 터지는 자리(song.js)
-  const dripR = (L.drip || []).map(([a, b]) => [Math.round(start + a * (end - start)), Math.round(start + b * (end - start))]);
   const busy = b => dropB.some(d => b > d - 5 && b < d + 3);
   let b = start, i = 0, di = 0;
   while (b <= end) {
-    const inDrip = dripR.find(([a, z]) => b >= a && b <= z);
     if (di < dropB.length && b >= dropB[di] - 1) { notes.push({ b: dropB[di], kind: 'drop' }); b = dropB[di] + 4; di++; continue; }
-    if (inDrip) { notes.push({ b, kind: 'drip', dir: 0, str: 'w' }); b += 1; continue; }
     if (!busy(b)) {
       const n = L.pick(i, r); n.b = b;
       notes.push(n); i++;
