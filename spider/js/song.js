@@ -213,7 +213,7 @@ const SONG = {
   },
 
   // ---------- 예약 ----------
-  bufOf(e) { if (e.n === 'pad' || e.n === 'sub' || e.n === 'riser') return null; return e.n === 'harp' ? AU.pluckBuf(e.m, e.br) : INST.buf(e.n, e.m, (e.len || 0) * this.spb()); },
+  bufOf(e) { if (e.n === 'pad' || e.n === 'sub' || e.n === 'riser') return null; return e.n === 'harp' ? !SND.on.guitar && AU.pluckBuf(e.m, e.br) : INST.buf(e.n, e.m, (e.len || 0) * this.spb()); },
   beat(q, t) {
     if (q < 0) { if (!(q & 1)) AU.pluck(this.tonic + (q === -8 ? 12 : 7), t, .12, AU.music, .6); return; } // 카운트인
     for (const e of this.events(q)) this.play(e, t + e.o * this.spb(), this.spb());
@@ -223,6 +223,7 @@ const SONG = {
     if (e.n === 'riser') return e.end ? AU.sweep(t, spb * .3, 3800, 5600, .12, .001) : AU.sweep(t, spb / 2, 420 * 9 ** e.v, 420 * 9 ** (e.v + .0625), .015 + .1 * e.v, .015 + .1 * (e.v + .0625));
     if (e.n === 'sub') return AU.sub(t, 440 * 2 ** ((e.m - 69) / 12));
     if (e.n === 'pad') return AU.pad(e.m, t, e.len * spb, e.v, e.cut || 900, 0);
+    if (e.n === 'harp') return AU.pluck(e.m, t, e.v, m, e.br, e.pan);
     AU.shot(this.bufOf(e), t, e.v, m, e.pan || 0);
   },
 
@@ -248,14 +249,23 @@ const LULL = {
 const MENU = {
   KEY: 57, BPM: 80, on: false, q: 0, timer: 0, bus: null, lv: 0,
   bars: ['0', 'A', 'B', 'Z'].flatMap(s => LULL[s].map((b, i) => { const [c, m] = b.split(';'); return { s, i, ch: c.trim().split(' ').map(x => SONG.parse(x)), mel: m.trim().split(/\s+/) }; })),
+  // 메뉴 노래만의 길: 먹먹한 가운데를 덜고 손끝 소리를 살린 뒤, 넓은 방 울림(좌우가 다름)을 조금. 게임 노래의 어두운 울림은 안 거침
+  hall() {
+    if (this._h) return this._h; const c = AU.ctx, sr = c.sampleRate, L = Math.floor(sr * 2.4), ir = c.createBuffer(2, L, sr);
+    for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let lp = 0; for (let i = 0; i < L; i++) { const s = i / sr; lp += (Math.random() * 2 - 1 - lp) * (.15 + .75 * Math.exp(-s * 1.8)); d[i] = s < .022 ? 0 : lp * Math.exp(-s * 2.9) * Math.min(1, (s - .022) * 40); } }
+    const eq = (type, f, g) => { const n = c.createBiquadFilter(); n.type = type; n.frequency.value = f; n.gain.value = g; n.Q.value = .7; return n; };
+    const v = c.createConvolver(), g = c.createGain(), hp = eq('highpass', 260, 0), a = eq('peaking', 420, -4), b = eq('highshelf', 2200, 8), out = c.createGain(); v.buffer = ir; g.gain.value = .16; out.gain.value = .5;
+    a.connect(b); b.connect(out); b.connect(hp); hp.connect(g); g.connect(v); v.connect(out); out.connect(AU.master); return this._h = a;
+  },
   // 화면이 바뀔 때마다 불림. 메뉴끼리는 이어지고, 게임·도입부로 가면 스르르 사라짐
   screen(id) { this.lv = { title: 1.6, diary: 1, dex: 1, settings: 1 }[id] || 0; this.wake(); },
   wake() { // 브라우저는 한 번 누르기 전엔 소리를 못 냄 → 첫 손길에 시작
     const c = AU.ctx, lv = document.hidden ? 0 : this.lv; if (!c) return;
     if (!lv) return this.stop();
+    if (!SND.set0) { SND.set0 = 1; SND.ready.then(() => this.wake()); } if (!SND.on.piano && !SND.late) { setTimeout(() => { SND.late = 1; this.wake(); }, 6000); return; } // 피아노를 다 받으면 시작(6초 넘게 걸리면 그냥 시작)
     if (!this.on) {
       if (c.state !== 'running') return;
-      this.on = true; this.bus = c.createGain(); this.bus.gain.value = 0; this.bus.connect(AU.music); this.goal = 0;
+      this.on = true; this.bus = c.createGain(); this.bus.gain.value = 0; this.bus.connect(this.hall()); this.goal = 0;
       this.q = Math.ceil(this.q / 32) * 32 % (this.bars.length * 8); this.next = c.currentTime + .15; // 끊긴 다음 네 마디 묶음부터
       this.timer = setInterval(() => this.pump(), 60);
     }
@@ -272,19 +282,13 @@ const MENU = {
   step(q, t, h) { // h = 반 박(초)
     const b = this.bars[q >> 3], i = q & 7, ch = b.ch[b.ch.length > 1 && i > 3 ? 1 : 0], near = (pc, lo) => lo + ((this.KEY + pc - lo) % 12 + 12) % 12;
     const V = ch.pcs.map(p => near(p, 52)).sort((x, y) => x - y), head = i === 0 || (b.ch.length > 1 && i === 4), late = Math.random() * .012 + (i & 1 ? h * .1 : 0); // 사람 손처럼 조금 늦게, 살짝 흔들흔들
-    const play = (n, m, v, pan, len) => AU.shot(INST.buf(n, m, len), t + late, v * (.9 + Math.random() * .2), this.bus, pan), B = near(ch.bass, 36);
-    if (head) { play('bass', B, .24, 0); this.pad(V.slice(0, 3), t, (b.ch.length > 1 ? 4 : 8) * h, .035); } else if (i === 5 && b.s !== '0' && b.ch.length < 2) play('bass', B + 7, .13, 0);
+    const pno = (m, v, pan, len) => SND.on.piano ? SND.play('piano', m, t + late, v * (.88 + Math.random() * .24), this.bus, pan, 0, len) : AU.shot(INST.buf('key', m), t + late, v, this.bus, pan), B = near(ch.bass, 36), n8 = b.ch.length > 1 ? 4 : 8;
+    if (head) { pno(B, .2, -.12, n8 * h); if (b.s !== '0') pno(B + 12, .08, -.08, n8 * h); } else if (i === 5 && b.s !== '0' && n8 === 8) pno(B + 7, .1, -.1, 3 * h); // 왼손
     const H = [...V, V[0] + 12, V[1] + 12], k = [0, 2, 3, 1, 4, 2, 3, 2][i]; // 기타
-    AU.pluck(H[k % H.length], t + late, i & 1 ? .13 : .18, this.bus, .45, i & 1 ? .3 : -.3);
-    if (b.s !== '0') { if (!(i & 3)) play('kick', 0, .13, 0); if (i & 1) play('hat', 0, .035, .25); if (i % 4 === 2 && b.s !== 'A') play('rim', 0, .05, -.15); } // 아주 작은 북
+    AU.pluck(H[k % H.length], t + late, (i & 1 ? .25 : .34) * (.9 + Math.random() * .2), this.bus, 1, i & 1 ? .42 : .3);
     const tk = b.mel[i]; if (tk === '-' || tk === '.') return;
-    const m = SONG.deg.call({ tonic: this.KEY + 12 }, tk); play('key', m, .27, .08); if (b.s === 'B') play('mar', m, .1, -.2);
-    if (b.s === 'Z' && i === 0) { const l = V.map(n => n + 12).filter(n => n < m - 2).pop(); if (l) play('key', l, .13, -.1); } // 돌아올 땐 아래 음을 하나 받쳐 줌
-  },
-  pad(notes, t, dur, v) { // 숨 쉬듯 부풀었다 꺼지는 화음
-    const c = AU.ctx, f = c.createBiquadFilter(), g = c.createGain(); f.type = 'lowpass'; f.frequency.value = 1100;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + dur * .45); g.gain.linearRampToValueAtTime(v * .5, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + 1); f.connect(g); g.connect(this.bus);
-    for (const m of notes) for (const e of [-3, 3]) { const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = 440 * 2 ** ((m - 69) / 12); o.detune.value = e; o.connect(f); o.start(t); o.stop(t + dur + 1.05); }
+    const m = SONG.deg.call({ tonic: this.KEY + 12 }, tk); let n = 1; while (b.mel[i + n] === '-') n++; pno(m, i & 1 ? .24 : .28, .1, n * h + .12);
+    if (b.s !== 'A' && n > 1) { const l = V.map(x => x + 12).filter(x => x < m - 2).pop(); if (l) pno(l, .11, 0, n * h); } // 뒤로 갈수록 아래 음을 하나 받쳐 줌
   },
 };
 for (const ev of ['pointerdown', 'pointerup', 'keydown']) addEventListener(ev, () => { if (MENU.lv && !MENU.on) { AU.ensure(); AU.ctx.resume().then(() => MENU.wake()).catch(() => {}); } }, true);

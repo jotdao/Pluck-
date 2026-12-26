@@ -45,6 +45,7 @@ const AU = {
   },
   pluck(midi, t, vol = 0.5, out, bright = 0.5, pan = 0) {
     const c = this.ctx; if (!c) return;
+    if (SND.on.guitar) return SND.play('guitar', midi, t, vol, out || this.sfx, pan, 900 * 2 ** (bright * 4.2)); // 진짜 기타 녹음(다 받기 전에는 아래 계산한 소리)
     const s = c.createBufferSource(); s.buffer = this.pluckBuf(midi, bright);
     const g = c.createGain(); g.gain.value = vol;
     let node = g;
@@ -89,3 +90,32 @@ const AU = {
   tick() { const c = this.ensure(), t = c.currentTime; this.pluck(84, t, 0.18, this.sfx, 0.8); },
   paper() { const c = this.ensure(), t = c.currentTime; this.noise2(t, 0.12, 0.06, 3500); },
 };
+
+// 진짜 악기 녹음(snd/, 모두 CC0): 몇 음만 받아 두고 사이 음은 가까운 녹음의 빠르기를 살짝 바꿔 냄. 숫자 = 음 높이: 녹음이 어긋난 정도(센트)
+const SND = {
+  on: {}, buf: { piano: {}, guitar: {} }, gain: { piano: 1.9, guitar: .95 },
+  set: {
+    piano: { 36: -1, 40: -5, 44: 0, 48: 0, 52: -3, 56: -3, 60: -2, 64: -2, 68: 0, 72: 0, 76: 1, 80: 0, 84: 3 },
+    guitar: { 40: -1, 43: 4, 47: 4, 50: 1, 53: 1, 56: 5, 59: 7, 62: 8, 65: 3, 67: 3, 71: 14, 74: 10, 77: -2, 80: -3, 83: 2 },
+  },
+  async load() {
+    const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, dec = new C(2, 1, 44100); // 소리 허락(첫 손길) 전에도 풀어 둘 수 있음
+    const one = async (n, m) => {
+      const d = await (await fetch(`snd/${n}_${m}.mp3`)).arrayBuffer(), b = await new Promise((y, x) => dec.decodeAudioData(d, y, x));
+      const y = b.getChannelData(0); let pk = 0, i = 0; for (const v of y) pk = Math.max(pk, Math.abs(v)); while (Math.abs(y[i]) < pk * (n === 'guitar' ? .12 : .04)) i++;
+      this.buf[n][m] = { b, at: Math.max(0, i / b.sampleRate - .001) }; // mp3 앞에 붙는 빈틈을 건너뛰어 박자가 안 밀리게
+    };
+    await Promise.all(['guitar', 'piano'].map(n => Promise.all(Object.keys(this.set[n]).map(m => one(n, m))).then(() => { this.on[n] = true; })));
+  },
+  // len을 주면 그만큼 누르고 있다가 손을 뗌(피아노)
+  play(n, midi, t, vol, out, pan = 0, cut = 0, len = 0) {
+    const c = AU.ctx, m = Object.keys(this.set[n]).reduce((a, b) => Math.abs(b - midi) < Math.abs(a - midi) ? b : a), { b, at } = this.buf[n][m];
+    const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = 2 ** ((midi - m - this.set[n][m] / 100) / 12); t = Math.max(t, c.currentTime);
+    g.gain.setValueAtTime(vol * this.gain[n], t); if (len) g.gain.setTargetAtTime(0, t + len, .16);
+    let node = s; const to = x => { node.connect(x); node = x; };
+    if (cut && cut < 12000) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; f.Q.value = .3; to(f); }
+    to(g); if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; to(p); }
+    node.connect(out); s.start(t, at); if (len) s.stop(t + len + 1.3);
+  },
+};
+SND.ready = SND.load().catch(() => {}); // 못 받으면 계산한 소리로 그대로 감
