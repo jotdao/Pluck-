@@ -101,7 +101,7 @@ function deadFx(x, y, tx, ty, last) {
   for (let k = 0; k < (last ? 26 : 16); k++) { const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 8; PT.push({ x, y, vx: Math.cos(a) * v + tx * 3, vy: Math.sin(a) * v + ty * 3, life: 1, kind: 'dust', col: '#fcf7ed' }); }
   if (navigator.vibrate) try { navigator.vibrate(last ? 60 : 25); } catch (e) {}
 }
-// 기뻐할 때 소리와 하트(phys.js가 부름): 1 들썩, 2 실 붙이기, 3 줄에서 내려섬, 4·5 멈칫, 6 멈춰서 손 흔들기, 8 마저 내려감
+// 기뻐할 때 소리와 하트(phys.js가 부름): 1 들썩, 2 실 붙이기, 3 줄에서 내려섬, 4·5 멈칫, 6 멈춰서 웃기, 8 마저 내려감
 function winFx(n) {
   const t = AU.now(), k = G.st.key + 12, c = [0, G.st.minor ? 3 : 4, 7, 12], { cx, cy, R } = GEO, x = PHY.win.fly ? PHY.win.x : cx + B.x, y = PHY.win.fly ? PHY.win.y : cy + B.y;
   if (n === 1) AU.pluck(k, t, .45, AU.sfx, .6); else if (n === 2) AU.pluck(k - 12, t, .3, AU.sfx, .2);
@@ -110,15 +110,15 @@ function winFx(n) {
   const gv = grav(), m = { 1: 2, 4: 1, 5: 1, 6: 5 }[n] || 0; for (let i = 0; i < m; i++) { const a = (Math.random() - .5) * 2.2, v = 3 + Math.random() * 4; PT.push({ x, y, vx: -gv[0] * v * Math.cos(a) - gv[1] * v * Math.sin(a), vy: -gv[1] * v * Math.cos(a) + gv[0] * v * Math.sin(a), life: 1.5, kind: 'heart', col: i % 3 === 2 ? '#f0c45c' : '#c23039' }); }
 }
 // 내려오는 거미: 동작마다 한 장씩 그린 도트(redraw2026/winspider/draw.py → art/win_spider.webp). [첫 칸, 장수, 기운 모습 수], 한 장 128칸, 한 줄 20장
-const WS = { joy: [0, 4, 1], dab: [4, 3, 1], over: [7, 5, 1], reel: [12, 8, 7], stop: [68, 4, 7], turn: [96, 12, 7], idle: [180, 4, 7], wave: [208, 6, 7], bye: [250, 3, 7] };
+const WS = { joy: [0, 4, 1], dab: [4, 3, 1], over: [7, 5, 1], reel: [12, 8, 7], stop: [68, 4, 7], turn: [96, 12, 7], idle: [180, 4, 7], wave: [208, 7, 7], bye: [257, 9, 7] };
 function winFrame(D) { // 지금 어느 동작의 몇 번째 장인지
   const n = (t, d) => Math.floor(Math.max(0, t) / d);
   if (!D.fly) return D.n < 2 ? ['joy', n(D.t, .12)] : ['dab', Math.min(2, [0, 1, 1, 2][n(D.t - WINS.dab, .065)] ?? 2)];
   const f = D.t - D.t0; if (f < WINS.over) return ['over', Math.min(4, n(f, WINS.over / 5))];
   if (D.hold > 0) { const last = D.k === WINS.stop.length, e = WINS.rest[D.k - 1] - D.hold; // e = 멈춘 지 몇 초
     if (e < .32) return ['stop', Math.min(3, n(e, .08))]; if (D.k === 1) return e < 1.16 ? ['turn', Math.min(11, n(e - .32, .07))] : ['idle', 0];
-    return last ? D.hold < .14 ? ['bye', 0] : ['wave', n(e - .32, .1)] : ['idle', n(e - .32, .12)]; }
-  return D.k === WINS.stop.length ? ['bye', 1 + n(D.t, .08) % 2] : ['reel', n(f, .05)];
+    return last ? D.hold < .14 ? ['bye', 0] : ['wave', n(e - .32, .11)] : ['idle', n(e - .32, .12)]; }
+  return D.k === WINS.stop.length ? ['bye', 1 + n(f, .05) % 8] : ['reel', n(f, .05)];
 }
 function drawWinSpider() {
   const D = PHY.win, { cx, cy, R } = GEO, gv = grav(), i = img('win_spider'), x0 = cx + B.x, y0 = cy + B.y; if (!i.naturalWidth) return;

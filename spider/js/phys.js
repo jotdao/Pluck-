@@ -202,9 +202,9 @@ function physFrame(dt) { // 한 화면만큼 계산. 맞는 순간에도 멈추�
   const sp = Math.hypot(B.vx, B.vy); PHY.trail.push([B.x, B.y, sp]); if (PHY.trail.length > 6) PHY.trail.shift();
 }
 
-// ---------- 해냈을 때: 줄에 실을 꾹 붙이고, 엉덩이에서 실을 뽑으며 쑥- 멈칫, 쑥- 멈칫 내려오다가, 멈춰서 손을 흔들고 마저 내려감 ----------
+// ---------- 해냈을 때: 줄에 실을 꾹 붙이고, 엉덩이에서 실을 뽑으며 쑥- 멈칫, 쑥- 멈칫 내려오다가, 멈춰서 웃고 마저 내려감 ----------
 // 진짜 거미가 내려오는 방식: 실을 풀 땐 거의 떨어지고, 다리로 실을 잡으면 멈추며 실의 탄력으로 출렁임. 실을 얼마나 빨리 푸는지(Lv)만 정하고 출렁임·흔들림은 계산에 맡김
-const WINS = { hop: .06, dab: .6, go: .86, over: .4, stop: [.18, .36, .54], rest: [1.18, .34, 1.3] }; // stop = 줄에서 화면 아래까지의 몇 할에서 멈추는지, rest = 멈춰 있는 시간(첫째는 실이 꼬여 한 바퀴, 마지막은 손 흔들기), over = 줄을 넘어가는 시간
+const WINS = { hop: .06, dab: .6, go: .86, over: .4, stop: [.18, .36, .54], rest: [1.18, .34, 1.05] }; // stop = 줄에서 화면 아래까지의 몇 할에서 멈추는지, rest = 멈춰 있는 시간(첫째는 실이 꼬여 한 바퀴, 마지막은 가까이서 웃기), over = 줄을 넘어가는 시간
 function winStart() { PHY.win = { t: 0, n: 0, fly: 0, x: 0, y: 0, vx: 0, vy: 0, rot: 0, om: 0, L: 0, Lv: 0, k: 0, hold: 0, end: 0 }; B.held = 0; }
 function winStep(h) {
   const D = PHY.win, gv = grav(), R = GEO.R, U = U1(), G2 = 2500 * U, side = [-gv[1], gv[0]]; D.t += h;
