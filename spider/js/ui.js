@@ -43,7 +43,7 @@ function holdOff() {
   if (AU.music) AU.music.gain.setValueAtTime(0.75, AU.now());
   G.paused = false;
 }
-function show(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id)); }
+function show(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id)); MENU.screen(id); }
 function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
 
 // 팝업·도감에 쓸 그림과 글꼴을 첫 화면이 뜬 뒤 미리 받아 풀어 둠(열 때 받으면 그만큼 늦게 뜸). 바로 필요한 것부터 네 개씩

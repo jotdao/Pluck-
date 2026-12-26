@@ -237,3 +237,56 @@ const SONG = {
   // 지금 화음의 i번째 음(lo부터 위로)
   tone(beat, i, lo) { const v = this.voice(this.chordAt(Math.max(0, this.stepOf(beat))), lo); return v[i % v.length] + 12 * Math.floor(i / v.length); },
 };
+
+// 메뉴 노래(타이틀·일기장·도감·설정): 1장 오르골 가락을 북 없이 느리게 푼 자장가. 가단조라 타이틀 줄을 훑는 소리와도 어울림
+const LULL = {
+  0: ['Am; . . . . . . . .', 'Fmaj7; . . . . . . . .', 'Am; . . . . . . . .', 'E7; . . . . . . . .'], // 줄 뜯는 소리만
+  A: ['Am; 5 - - 3 2 - 1 -', 'Am/G; 1 - - - - - 2 3', 'Fmaj7; 3 - - 5 3 - 1 -', 'E7; 2 - - - 7#, - - -', 'Am; 5 - - 3 2 - 1 -', 'Dm7; 4 - - - 6 - 5 4', 'Fmaj7; 3 - - 1 3 - 5 -', 'E7; 2 - - - - - . .'],
+  B: ["Fmaj7; 1' - - 7 5 - 3 -", 'C/E; 5 - - - 3 - 2 -', 'Dm7; 4 - - 3 4 - 6 -', 'Am; 5 - - - - - . .', "Fmaj7; 1' - - 7 1' - 3' -", "Em7; 2' - - - 7 - 5 -", 'Bb; 4 - - 6 4 - 2b -', 'E7; 2 - - - 7#, - - -'],
+  Z: ['Am; 5 - - 3 2 - 1 -', 'Am/G; 1 - - - - - 2 3', 'Fmaj7; 3 - - 5 3 - 1 -', 'E7; 2 - - - 7#, - - -', 'Am; 5 - - 3 2 - 1 -', 'Dm7; 4 - - - 6 - 5 4', 'Bm7b5 E7; 4 - - 2 7#, - 2 -', 'Am; 1 - - - - - . .'],
+};
+const MENU = {
+  KEY: 57, BPM: 63, on: false, q: 0, timer: 0, bus: null, lv: 0,
+  bars: ['0', 'A', 'B', 'Z'].flatMap(s => LULL[s].map((b, i) => { const [c, m] = b.split(';'); return { s, i, ch: c.trim().split(' ').map(x => SONG.parse(x)), mel: m.trim().split(/\s+/) }; })),
+  // 화면이 바뀔 때마다 불림. 메뉴끼리는 이어지고, 게임·도입부로 가면 스르르 사라짐
+  screen(id) { this.lv = { title: 1.6, diary: 1, dex: 1, settings: 1 }[id] || 0; this.wake(); },
+  wake() { // 브라우저는 한 번 누르기 전엔 소리를 못 냄 → 첫 손길에 시작
+    const c = AU.ctx, lv = document.hidden ? 0 : this.lv; if (!c) return;
+    if (!lv) return this.stop();
+    if (!this.on) {
+      if (c.state !== 'running') return;
+      this.on = true; this.bus = c.createGain(); this.bus.gain.value = 0; this.bus.connect(AU.music); this.goal = 0;
+      this.q = Math.ceil(this.q / 32) * 32 % (this.bars.length * 8); this.next = c.currentTime + .15; // 끊긴 다음 네 마디 묶음부터
+      this.timer = setInterval(() => this.pump(), 60);
+    }
+    if (this.goal !== lv) { this.goal = lv; const g = this.bus.gain, t = c.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(lv, t, .5); }
+  },
+  stop() {
+    if (!this.on) return; this.on = false; clearInterval(this.timer);
+    const b = this.bus, t = AU.now(); b.gain.cancelScheduledValues(t); b.gain.setTargetAtTime(0, t, .22); setTimeout(() => b.disconnect(), 1800);
+  },
+  pump() {
+    const now = AU.now(), h = 30 / this.BPM; if (this.next < now - .3) this.next = now + .1; // 탭이 잠들었다 깨면 몰아 치지 않게
+    while (this.next < now + .4) { this.step(this.q, this.next, h); this.q = (this.q + 1) % (this.bars.length * 8); this.next += h; }
+  },
+  step(q, t, h) { // h = 반 박(초)
+    const b = this.bars[q >> 3], i = q & 7, ch = b.ch[b.ch.length > 1 && i > 3 ? 1 : 0], near = (pc, lo) => lo + ((this.KEY + pc - lo) % 12 + 12) % 12;
+    const V = ch.pcs.map(p => near(p, 52)).sort((x, y) => x - y), head = i === 0 || (b.ch.length > 1 && i === 4), late = Math.random() * .014; // 사람 손처럼 아주 조금 늦게
+    const play = (n, m, v, pan, len, o = 0) => AU.shot(INST.buf(n, m, len), t + o + late, v * (.92 + Math.random() * .16), this.bus, pan);
+    if (head) { const n = b.ch.length > 1 ? 4 : 8; play('bass', near(ch.bass, 33), .2, 0); this.pad(V.slice(0, 3), t, n * h, .03); }
+    const H = [...V, V[0] + 12, V[1] + 12], k = [0, 2, 3, 1, 4, 2, 3, 1][i]; // 낮은 데서 올라갔다 내려오는 줄 뜯기
+    if (b.s !== '0' || !(i & 1) || b.i > 1) AU.pluck(H[k % H.length], t + late, i & 1 ? .1 : .14, this.bus, .3, i & 1 ? .3 : -.3);
+    if (i === 0 && b.i === 0) play('bell', near(0, 57), .1, .25);
+    const tk = b.mel[i]; if (tk === '-' || tk === '.') return;
+    const m = SONG.deg.call({ tonic: this.KEY + 12 }, tk); let n = 1; while (b.mel[i + n] === '-') n++;
+    if (b.s === 'B') { play('key', m, .24, .08); if (n > 2) play('lead', near(ch.pcs[0], m - 12), .035, -.3, n * h); } // 가운데는 먹먹한 피아노
+    else { play('box', m + 12, b.s === 'Z' ? .13 : .16, .12); if (b.s === 'Z') { play('key', m, .15, -.1); if (n > 5) play('box', m + 24, .035, -.4, 0, h * 3); } } // 돌아올 땐 둘이 겹치고 멀리서 메아리
+  },
+  pad(notes, t, dur, v) { // 숨 쉬듯 부풀었다 꺼지는 화음
+    const c = AU.ctx, f = c.createBiquadFilter(), g = c.createGain(); f.type = 'lowpass'; f.frequency.value = 620;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + dur * .45); g.gain.linearRampToValueAtTime(v * .5, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + 1); f.connect(g); g.connect(this.bus);
+    for (const m of notes) for (const e of [-6, 5]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 440 * 2 ** ((m - 69) / 12); o.detune.value = e; o.connect(f); o.start(t); o.stop(t + dur + 1.05); }
+  },
+};
+for (const ev of ['pointerdown', 'pointerup', 'keydown']) addEventListener(ev, () => { if (MENU.lv && !MENU.on) { AU.ensure(); AU.ctx.resume().then(() => MENU.wake()).catch(() => {}); } }, true);
+document.addEventListener('visibilitychange', () => MENU.wake());
