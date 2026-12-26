@@ -72,7 +72,7 @@ function startLevel(L, opt = {}) {
   AU.ensure(); AU.music.gain.value = 0.75; SONG.hold = false;
   G.t0 = AU.now() + 0.5 + 4 * G.spb; // 4박 카운트인
   SONG.hits = new Set(G.notes.filter(n => n.kind !== 'stay').map(n => n.b));
-  SONG.start({ bpm: G.bpm, beats: G.total, key: L.stage.key, minor: L.stage.minor, prog: L.stage.prog, stage: L.st, drops: G.notes.filter(n => n.kind === 'drop').map(n => n.b) }, G.t0);
+  SONG.start({ bpm: G.bpm, beats: G.total, key: L.stage.key, minor: L.stage.minor, stage: L.st, drops: G.notes.filter(n => n.kind === 'drop').map(n => n.b) }, G.t0);
   UI.hud(true); UI.hudUpdate();
   const id = ++RUN; requestAnimationFrame(() => loop(id));
 }
@@ -181,7 +181,7 @@ function release(dir, str, kb, ux, uy) {
 // 가득 흔들어 놓았을 때: 던진 쪽으로 화면이 쏠리고 번쩍
 function superFx(ux, uy) {
   const t = AU.now(), now = performance.now(); PHY.stop = .03; CAM.vx += ux * 700; CAM.vy += uy * 700; ZOOM = 0.04; WATER.flash = now;
-  AU.pluck(43, t, 0.6, AU.sfx, 0.3); AU.pluck(91, t, 0.14, AU.sfx, 0.9); AU.kick(t, 0.9); AU.noise2(t, 0.35, 0.22, 900);
+  const db = Math.round(beatNow()); AU.pluck(SONG.tone(db, 0, 38), t, 0.6, AU.sfx, 0.3); AU.pluck(SONG.tone(db, 1, 86), t, 0.14, AU.sfx, 0.9); AU.kick(t, 0.9); AU.noise2(t, 0.35, 0.22, 900);
   IMP.push({ x: GEO.cx + B.x, y: GEO.cy + B.y, t: now, big: true, word: '' });
   for (let k = 0; k < 26; k++) { const a = Math.atan2(uy, ux) + (Math.random() - .5) * 1.1, v = 10 + Math.random() * 22; PT.push({ x: GEO.cx + B.x, y: GEO.cy + B.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .8, kind: 'dust' }); }
   if (navigator.vibrate) try { navigator.vibrate([30, 20, 60]); } catch (e) {}
@@ -238,11 +238,11 @@ function onRev() {
   const nt = performance.now(), wet = G.coach || G.notes.some(n => n.kind === 'drop' && !n.state && Math.abs(beatNow() - trOf(n)) < 4.4); // 물 터는 중일 때만 소리가 남
   if (P.rev >= 1 && !S.charged) {
     S.charge += Math.min(300, nt - P.lastRevT) / 1000 / (G.spb || 0.75);
-    if (S.charge >= 1) { S.charge = 1; S.charged = true; if (wet) { AU.pluck(81, AU.now(), 0.16, AU.sfx, 0.9); AU.pluck(88, AU.now() + 0.06, 0.16, AU.sfx, 0.9); } if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {} if (G.coach) coachGo(); }
+    if (S.charge >= 1) { S.charge = 1; S.charged = true; if (wet) { const bb = beatNow(); AU.pluck(SONG.tone(bb, 0, 79), AU.now(), 0.16, AU.sfx, 0.9); AU.pluck(SONG.tone(bb, 2, 79), AU.now() + 0.06, 0.16, AU.sfx, 0.9); } if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {} if (G.coach) coachGo(); }
   }
   if (wet && P.rev >= 1) { // 흔들 때마다 기가 한 단계씩: 소리가 한 음씩 올라가고 물 덩이가 불룩
     const e0 = S.en || 0; S.en = Math.min(G.coach ? .3 : 1, Math.max(e0, 0) + Math.min(300, nt - P.lastRevT) / 1000 / ((G.spb || .75) * 2.8)); WATER.pulse = 1;
-    const sc = G.st.minor ? [0, 2, 3, 5, 7, 8, 10, 12, 14, 15] : [0, 2, 4, 5, 7, 9, 11, 12, 14, 16], a = Math.floor(e0 * 9.99), z = Math.floor(S.en * 9.99); if (z > a) AU.pluck(G.st.key + 12 + sc[z], AU.now(), .08 + .07 * S.en, AU.sfx, .5);
+    const a = Math.floor(e0 * 9.99), z = Math.floor(S.en * 9.99); if (z > a) AU.pluck(SONG.tone(beatNow(), z, 64), AU.now(), .08 + .07 * S.en, AU.sfx, .5);
   }
   if (wet && nt - (P.swT || 0) > 70) { P.swT = nt; const v = Math.min(1, Math.hypot(P.vX, P.vY) / 45); AU.noise2(AU.now(), .05 + .12 * v, .09, 500 + 900 * v + 900 * (S.charge || 0)); }
   P.rev++; P.lastRevT = nt;
@@ -543,7 +543,7 @@ function waterStep(b, now) {
   for (const n of G.notes) {
     if (n.kind !== 'drop' || n.state || b < n.b - 4.4) continue;
     n.sp = n.sp || 0;
-    if (!n.cue && b > n.b - 3.15) { n.cue = 1; const t0 = G.t0; for (const k of [3, 2, 1]) { const t = t0 + (n.b - k) * G.spb; AU.noise2(t, 0.12, 0.09, 5000); AU.pluck(G.st.key + 24, t, .26, AU.sfx, .35); } }
+    if (!n.cue && b > n.b - 3.15) { n.cue = 1; const t0 = G.t0; for (const k of [3, 2, 1]) { const t = t0 + (n.b - k) * G.spb; AU.noise2(t, 0.12, 0.09, 5000); AU.pluck(SONG.tone(n.b - k, 0, 76), t, .22, AU.sfx, .35); } }
     while (n.sp < 7 && b > n.b - 4.4 + n.sp * 0.28) { const k = n.sp++; const u = (hash(n.b * 9.1 + k) * 2 - 1) * 0.85;
       W2.beads.push({ u, v: 0, r: R * (0.045 + hash(n.b + k * 3.3) * 0.03), fall: 1, n, wob: 0 }); }
   }
@@ -552,7 +552,7 @@ function waterStep(b, now) {
   let mass = 0;
   for (let i = W2.beads.length - 1; i >= 0; i--) {
     const d = W2.beads[i];
-    if (d.fall > 0) { d.fall -= 0.09 * dt; if (d.fall <= 0) { d.wob = 1; AU.ctx && AU.pluck(96 + Math.floor(hash(d.u) * 5), AU.now(), 0.05, AU.sfx, 0.9); } continue; }
+    if (d.fall > 0) { d.fall -= 0.09 * dt; if (d.fall <= 0) { d.wob = 1; AU.ctx && AU.pluck(SONG.tone(b, Math.floor(hash(d.u) * 4), 91), AU.now(), 0.05, AU.sfx, 0.9); } continue; }
     // 줄 기울기를 따라 낮은 쪽(가운데)으로 미끄러짐 + 마찰
     const slope = Math.sign(-d.u) * (S.d / half) ; d.v += slope * 0.0016 * dt * (S.d > 0 ? 1 : -0.3) - d.v * 0.06 * dt; d.u += d.v * dt;
     d.u = Math.max(-0.95, Math.min(0.95, d.u)); d.wob *= 0.9;
@@ -584,7 +584,7 @@ function waterBurst(n, ux = 0, uy = -1) { // 제대로 털었을 때: 줄이 탁
   // 큰 물덩이 몇 개는 포물선으로 멀리
   for (let k = 0; k < 8; k++) { const a = th + (Math.random() - .5) * 1.4, v = 16 + Math.random() * 8; PT.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 2, kind: 'blob', r: GEO.R * (0.04 + Math.random() * 0.04) }); }
   W2.beads.length = 0; W2.flash = now; W2.ring = now; SHAKE = 6 + 2 * e; W2.wet = 0; ZOOM = 0.045; PHY.stop = .04;
-  AU.splash(); AU.splash(); AU.bump(); AU.pluck(79, AU.now(), 0.35, AU.sfx, 0.9); AU.pluck(86, AU.now() + 0.03, 0.25, AU.sfx, 0.9);
+  AU.splash(SONG.tone(n.b, 0, 86)); AU.splash(SONG.tone(n.b, 1, 86)); AU.bump(); AU.pluck(SONG.tone(n.b, 0, 74), AU.now(), 0.35, AU.sfx, 0.9); AU.pluck(SONG.tone(n.b, 2, 79), AU.now() + 0.03, 0.25, AU.sfx, 0.9); // 터지는 소리도 후렴 첫 화음의 음으로
   if (navigator.vibrate) try { navigator.vibrate([20, 30, 40]); } catch (e) {}
   IMP.push({ x: cx, y: cy, t: now, big: true, word: '탈탈!', col: '#dcdcdc' });
   n.splashed = 1;

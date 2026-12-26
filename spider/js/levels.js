@@ -2,32 +2,32 @@
 'use strict';
 const STAGES = [
   { n: 1, light: 'D1_ginkgo', heavy: 'D9_bottlecap', name: '당기기', season: '늦가을', place: '방 앞 처마', bg: 'C1_home', anchor: 'D2_twig', color: '#b8303a',
-    leaf: { w: 'D1_ginkgo', s: 'D1_maple', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 62, minor: false, prog: [0, 4, 5, 3],
+    leaf: { w: 'D1_ginkgo', s: 'D1_maple', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 62, minor: false,
     diary: '줄이 아직 기억하고 있었다. 당기면, 울린다. …조금 떨렸지만, 생각보다 괜찮은 소리였어.' },
   { n: 2, light: 'D8w_snowflake', heavy: 'D9_key', name: '힘 조절', season: '초겨울', place: '서리 내린 과수원', bg: 'A1_orchard', anchor: 'D2_bolt', color: '#b8303a',
-    leaf: { w: 'D8w_snowflake', s: 'D8w_berries', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 57, minor: true, prog: [0, 5, 2, 6],
+    leaf: { w: 'D8w_snowflake', s: 'D8w_berries', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 57, minor: true,
     diary: '살살과 힘껏. 몇 번이나 삐끗했지만, 그 사이 어딘가에 내 박자가 있는 것 같아.' },
   { n: 3, light: 'D8sp_petal_pink', heavy: 'D9_bottlecap', name: '연달아', season: '봄', place: '옛 상가 처마', bg: 'A3_shops', anchor: 'D2_clothespin', color: '#b8303a',
-    leaf: { w: 'D8sp_petal_pink', s: 'D8sp_camellia', stay: 'D8sp_dandelion', any: 'D8sp_petal_white' }, key: 65, minor: false, prog: [0, 3, 4, 0],
+    leaf: { w: 'D8sp_petal_pink', s: 'D8sp_camellia', stay: 'D8sp_dandelion', any: 'D8sp_petal_white' }, key: 65, minor: false,
     diary: '쉬지 않고 울려도, 줄은 끊어지지 않았다. 나, 생각보다 꽤 튼튼할지도…?' },
   { n: 4, light: 'D8su_leaf', heavy: 'D4_battery', name: '빗방울 털기', season: '여름 장마', place: '비 오는 골목', bg: 'A5_rain_alley', anchor: 'D2_wire', color: '#b8303a',
-    leaf: { w: 'D8su_leaf', s: 'D8su_flower', stay: 'D8su_fluff', any: 'D8su_lotus' }, key: 64, minor: true, prog: [0, 3, 5, 4],
+    leaf: { w: 'D8su_leaf', s: 'D8su_flower', stay: 'D8su_fluff', any: 'D8su_lotus' }, key: 64, minor: true,
     diary: '젖은 줄은 무겁고 찝찝하다. 그래도 탈탈 털어 내면, 다시 가볍게 울어서 다행이야.' },
   { n: 5, light: 'D9_paperclip', heavy: 'D9_key', name: '아기들 지키기', season: '가을', place: '큰 강 다리 밑', bg: 'A4_bridge', anchor: 'D2_rebar', color: '#b8303a',
-    leaf: { w: 'D1_ginkgo', s: 'D1_maple', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 67, minor: false, prog: [0, 5, 3, 4],
+    leaf: { w: 'D1_ginkgo', s: 'D1_maple', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 67, minor: false,
     diary: '내 줄 옆에서 꼬마들이 웃었다. 쳐다봐서 조금 부끄러웠지만… 오랜만에, 나도 따라 웃었다.' },
   // ---------- EX: 정규(5장)를 깨면 열림 ----------
   { n: 6, s2: true, rot: true, light: 'D9_button', heavy: 'D5_spoon', name: '옆으로 누운 줄', season: '다시, 늦가을', place: '내 방 문틀', bg: 'C3_room', anchor: 'D2_clothespin', color: '#b8303a',
-    leaf: { w: 'D1_ginkgo', s: 'D1_maple', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 60, minor: true, prog: [0, 5, 3, 4],
+    leaf: { w: 'D1_ginkgo', s: 'D1_maple', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 60, minor: true,
     diary: '줄이 옆으로 누워서 처음엔 좀 어지러웠다. 그래도 떨림은 똑같이 건너가네.' },
   { n: 7, s2: true, rain: true, light: 'D9_eraser', heavy: 'D9_herbarium', name: '제각각', season: '첫눈', place: '눈 덮인 과수원', bg: 'S7_snow', anchor: 'D2_wire', color: '#b8303a',
-    leaf: { w: 'D8w_snowflake', s: 'D8w_berries', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 63, minor: false, prog: [0, 3, 4, 5],
+    leaf: { w: 'D8w_snowflake', s: 'D8w_berries', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 63, minor: false,
     diary: '눈이 와도 줄은 운다. 조금씩이지만… 이제는 내가 먼저 울려 봐도 될 것 같아.' },
   { n: 8, s2: true, tri: 4, light: 'D5_answersheet', heavy: 'D2_rebar', name: '십자 줄', season: '늦겨울', place: '바람 부는 다리', bg: 'S8_deck', anchor: 'D2_bolt', color: '#b8303a',
-    leaf: { w: 'D5_answersheet', s: 'D2_rebar', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 57, minor: true, prog: [0, 4, 3, 5],
+    leaf: { w: 'D5_answersheet', s: 'D2_rebar', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 57, minor: true,
     diary: '가로줄과 세로줄이 겹친 한가운데. 아우, 정신없었지만… 어느 쪽에서 와도 받아칠 수 있었다!' },
   { n: 9, s2: true, tri: 3, light: 'D5_plane', heavy: 'D9_yarn', name: '세 갈래 줄', season: '다시, 봄', place: '옛 상가 골목', bg: 'S9_stairs', anchor: 'D2_ring', color: '#b8303a',
-    leaf: { w: 'D5_plane', s: 'D9_yarn', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 62, minor: false, prog: [0, 3, 5, 4],
+    leaf: { w: 'D5_plane', s: 'D9_yarn', stay: 'D8a_fluff', any: 'D1_sycamore' }, key: 62, minor: false,
     diary: '줄이 세 갈래로 갈라져도, 가운데의 나는 하나다. …꽤 멋있는 말 같은데, 일기장에만 적어 둬야지.' },
 ];
 
@@ -125,7 +125,7 @@ function buildChart(L) {
   const notes = [], start = 8, end = total - 4;
   const secOf = b => { const f = (b - start) / (end - start); return f < .3 ? 0 : f < .62 ? 1 : f < .88 ? 2 : 3; };
   // 물방울 자리 먼저 (앞 3박 떨어지고, 앞뒤 비움)
-  const dropB = (L.drops || []).map(f => Math.round((start + f * (end - start)) / 16) * 16).filter((d, i, a) => d >= 16 && d <= end && a.indexOf(d) === i); // 물 털기는 늘 4마디 묶음의 첫 박 = 노래가 기를 모으다 터지는 자리(audio.js SONG.build)
+  const dropB = (L.drops || []).map(f => Math.round((start + f * (end - start)) / 16) * 16).filter((d, i, a) => d >= 16 && d <= end && a.indexOf(d) === i); // 물 털기는 늘 4마디 묶음의 첫 박 = 노래가 기를 모으다 터지는 자리(song.js)
   const dripR = (L.drip || []).map(([a, b]) => [Math.round(start + a * (end - start)), Math.round(start + b * (end - start))]);
   const busy = b => dropB.some(d => b > d - 5 && b < d + 3);
   let b = start, i = 0, di = 0;
