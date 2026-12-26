@@ -109,24 +109,25 @@ function winFx(n) {
   if (n === 3 || n === 4 || n === 5 || n === 8) AU.noise2(t + (n === 4 || n === 5 ? .24 : 0), .05, .22, 2300); // 실이 풀리는 스르륵
   const gv = grav(), m = { 1: 2, 4: 1, 5: 1, 6: 5 }[n] || 0; for (let i = 0; i < m; i++) { const a = (Math.random() - .5) * 2.2, v = 3 + Math.random() * 4; PT.push({ x, y, vx: -gv[0] * v * Math.cos(a) - gv[1] * v * Math.sin(a), vy: -gv[1] * v * Math.cos(a) + gv[0] * v * Math.sin(a), life: 1.5, kind: 'heart', col: i % 3 === 2 ? '#f0c45c' : '#c23039' }); }
 }
-// 실에 매달린 모습: 로고 거미(D7_hang)에서 그려진 실은 떼고 눈은 빨갛게(내 거미). 등 = 눈 없는 뒷모습
-const HANGC = {};
-function hangArt(back) {
-  const key = back ? 'back' : 'front'; if (HANGC[key]) return HANGC[key]; const i = img('D7_hang'); if (!i.naturalWidth) return null;
-  const w = i.naturalWidth, h = i.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); const im = x.getImageData(0, 0, w, h), d = im.data;
-  let top = 0; for (let y = 0; y < h && !top; y++) { let n = 0; for (let q = 0; q < w; q++) { const o = (y * w + q) * 4; if (d[o + 3] > 128 && d[o] < 90) n++; } if (n > 12) top = y; }
-  for (let y = 0; y < h; y++) for (let q = 0; q < w; q++) { const o = (y * w + q) * 4; if (y < top) d[o + 3] = 0; else if (d[o + 3] && d[o] > 60) { const e = d[o] / 255; d[o] = back ? 0 : 226 * e; d[o + 1] = back ? 0 : 54 * e; d[o + 2] = back ? 0 : 66 * e; } }
-  x.putImageData(im, 0, 0); const o = document.createElement('canvas'); o.width = w; o.height = h - top; o.getContext('2d').drawImage(c, 0, -top); o.naturalWidth = w; o.naturalHeight = h - top; return HANGC[key] = o;
+// 내려오는 거미: 동작마다 한 장씩 그린 도트(redraw2026/winspider/draw.py → art/win_spider.webp). [첫 칸, 장수, 기운 모습 수], 한 장 128칸, 한 줄 20장
+const WS = { joy: [0, 4, 1], dab: [4, 3, 1], over: [7, 5, 1], reel: [12, 8, 7], stop: [68, 4, 7], turn: [96, 12, 7], idle: [180, 4, 7], wave: [208, 6, 7], bye: [250, 3, 7] };
+function winFrame(D) { // 지금 어느 동작의 몇 번째 장인지
+  const n = (t, d) => Math.floor(Math.max(0, t) / d);
+  if (!D.fly) return D.n < 2 ? ['joy', n(D.t, .12)] : ['dab', Math.min(2, [0, 1, 1, 2][n(D.t - WINS.dab, .065)] ?? 2)];
+  const f = D.t - D.t0; if (f < WINS.over) return ['over', Math.min(4, n(f, WINS.over / 5))];
+  if (D.hold > 0) { const last = D.k === WINS.stop.length, e = WINS.rest[D.k - 1] - D.hold; // e = 멈춘 지 몇 초
+    if (e < .32) return ['stop', Math.min(3, n(e, .08))]; if (D.k === 1) return e < 1.16 ? ['turn', Math.min(11, n(e - .32, .07))] : ['idle', 0];
+    return last ? D.hold < .14 ? ['bye', 0] : ['wave', n(e - .32, .1)] : ['idle', n(e - .32, .12)]; }
+  return D.k === WINS.stop.length ? ['bye', 1 + n(D.t, .08) % 2] : ['reel', n(f, .05)];
 }
-function drawWinSpider() { // 실은 줄 가운데에서 거미 등까지
-  const D = PHY.win, { cx, cy, R } = GEO, gv = grav(), x0 = cx + B.x, y0 = cy + B.y, wave = D.k === WINS.stop.length && D.hold > 0 && !D.end && D.hold < WINS.rest[2] - .22 && Math.floor(D.hold / .19) % 2;
-  const z = 1 + 1.05 * Math.min(1, Math.max(0, (D.x - cx) * gv[0] + (D.y - cy) * gv[1]) / (D.room * .64)), turn = Math.cos(D.spin * Math.PI * 2 * (D.spin < 1 ? 1 : 0)), back = turn < 0, flat = Math.max(.42, Math.abs(turn));
-  const i = wave ? img('D7_wave') : hangArt(back); if (!i || !i.naturalWidth) return;
-  const px = R * .52 / 240 * z * (wave ? .9 : 1), rc = rimmed(i, wave ? 'D7_wave' : back ? 'hang_b' : 'hang_f'), k = rc.k, w = i.naturalWidth, h = i.naturalHeight, legs = !wave && D.Lv > 0 && Math.floor(D.t / .07) % 2; // 실을 푸는 동안 다리를 바삐 놀림
-  const slip = Math.min(1, (D.t - D.t0) / .16);
-  glow(D.x, D.y, R * .5 * z, '#ede7e6', .5);
-  if (slip >= 1) { pxLine(x0, y0, D.x, D.y, 3, '#100d16'); pxLine(x0, y0, D.x, D.y, 1, '#f6eef6'); }
-  g.translate(D.x, D.y); g.rotate((ROT ? Math.PI / 2 : 0) + D.rot); g.scale((legs ? -1 : 1) * flat * px, px); g.drawImage(rc, -w / 2 - k, -h * (wave ? .5 : .42) - k);
+function drawWinSpider() {
+  const D = PHY.win, { cx, cy, R } = GEO, gv = grav(), i = img('win_spider'), x0 = cx + B.x, y0 = cy + B.y; if (!i.naturalWidth) return;
+  const [name, k] = winFrame(D), [s, len, tilts] = WS[name], ti = tilts > 1 ? Math.max(0, Math.min(6, Math.round(D.rot * 180 / Math.PI / 8) + 3)) : 0, q = s + ti * len + k % len;
+  const z = D.fly ? 1 + 1.05 * Math.min(1, Math.max(0, (D.x - cx) * gv[0] + (D.y - cy) * gv[1]) / (D.room * WINS.stop[2])) : 1, u = R * .0054 * z, slip = D.fly ? Math.min(1, (D.t - D.t0) / WINS.over) : 0;
+  const px = D.fly ? D.x : x0, py = D.fly ? D.y : y0, off = -16 + 36 * slip * slip * (3 - 2 * slip); // off = 매달린 자리에서 몸 가운데까지(줄 위 → 줄 아래)
+  glow(px + gv[0] * off * u, py + gv[1] * off * u, R * .52 * z, '#ede7e6', .5);
+  if (D.fly) { pxLine(x0, y0, px, py, 3, '#100d16'); pxLine(x0, y0, px, py, 1, '#f6eef6'); }
+  g.translate(px, py); if (ROT) g.rotate(Math.PI / 2); g.drawImage(i, q % 20 * 128, Math.floor(q / 20) * 128, 128, 128, -64 * u, (off - 62) * u, 128 * u, 128 * u);
 }
 const HEART = ['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'];
 function drawHeart(x, y, col) { // 작은 도트 하트(먹색 테)
@@ -400,7 +401,6 @@ function update(b, now) {
   if (!TRI) for (const d of WATER.beads) if (d.fall <= 0) { const k = d.u < 0 ? 0 : 1, i = Math.round((1 - Math.abs(d.u)) * (SN + 1)); STR[k].load[Math.max(1, Math.min(SN, i))] += d.r / GEO.R * 260; } // 물방울 무게로 줄이 처짐
   physFrame(Math.min(.033, S.lastT ? (now - S.lastT) / 1000 : 0));
   if (S.pose === 'swing' && now - S.swT > 260) S.pose = 'stand';
-  if (PHY.win) S.pose = PHY.win.n < 2 ? (Math.floor(PHY.win.t / .19) % 2 ? 'stand' : 'wave') : 'curl';
   S.lastT = now;
   // 흔들기 게이지: 멈추면 천천히 빠짐(전작)
   if (S.held && !S.charged && performance.now() - P.lastRevT > 300) S.charge = Math.max(0, (S.charge || 0) - FR / 60 / (G.spb * 2.5));
@@ -494,8 +494,7 @@ function drawString() {
 
 // 거미: 빠르기만큼 날아가는 쪽으로 늘어나고, 부딪히면 그 쪽으로 납작해짐
 function spiderSquash(now) { // [돌릴 각도, 늘이기, 줄이기]
-  if (PHY.dead || PHY.win?.fly) return [0, 1, 1];
-  if (PHY.win?.n === 2) return [0, 1.14, .8]; // 납작 엎드려 실을 붙임
+  if (PHY.dead) return [0, 1, 1];
   const h = (now - PHY.hitT) / 1000;
   if (h < .1) return [PHY.hitA, .62, 1.36];
   if (h < .2) return [PHY.hitA, 1.16, .9];
@@ -514,10 +513,10 @@ function drawSpider(now) {
   const { cx, cy, R } = GEO;
   const pose = S.pose === 'curl' ? 'D7_curl' : S.pose === 'swing' ? 'D7_swing' : S.pose === 'wave' ? 'D7_wave' : 'D7_stand';
   const w = R * (pose === 'D7_swing' ? 0.46 : 0.52), i = img(pose); if (!i.naturalWidth) return;
-  const h = w * i.naturalHeight / i.naturalWidth, rc = rimmed(i, pose), e = rc.k * w / i.naturalWidth, up = (ROT ? Math.PI / 2 : 0) + (PHY.dead ? PHY.dead.rot : PHY.win ? PHY.win.rot : 0);
+  const h = w * i.naturalHeight / i.naturalWidth, rc = rimmed(i, pose), e = rc.k * w / i.naturalWidth, up = (ROT ? Math.PI / 2 : 0) + (PHY.dead ? PHY.dead.rot : 0);
   const put = (x, y, a) => { g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(up); g.drawImage(rc, -w / 2 - e, -h * 0.6 - e, w + 2 * e, h + 2 * e); g.restore(); };
   g.save(); g.imageSmoothingEnabled = false;
-  if (PHY.win?.fly) { drawWinSpider(); g.restore(); return; }
+  if (PHY.win) { drawWinSpider(); g.restore(); return; }
   PHY.trail.forEach(([x, y, sp], k) => { if (sp > 1300 * U1()) put(cx + x, cy + y, .06 + k * .05); }); // 빠를 때 잔상
   const hot = S.held && (S.charge || 0);
   glow(cx + B.x, cy + B.y, R * (.52 + .1 * (hot || 0)), S.charged ? '#ffd84a' : '#ede7e6', .5);
