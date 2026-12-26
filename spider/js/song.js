@@ -238,15 +238,15 @@ const SONG = {
   tone(beat, i, lo) { const v = this.voice(this.chordAt(Math.max(0, this.stepOf(beat))), lo); return v[i % v.length] + 12 * Math.floor(i / v.length); },
 };
 
-// 메뉴 노래(타이틀·일기장·도감·설정): 1장 오르골 가락을 북 없이 느리게 푼 자장가. 가단조라 타이틀 줄을 훑는 소리와도 어울림
+// 메뉴 노래(타이틀·일기장·도감·설정): 방에서 편하게 치는 기타와 피아노. 다장조라 타이틀 줄을 훑는 소리와도 어울림. 으스스한 음(반음·종·어긋난 오르골)은 쓰지 않음
 const LULL = {
-  0: ['Am; . . . . . . . .', 'Fmaj7; . . . . . . . .', 'Am; . . . . . . . .', 'E7; . . . . . . . .'], // 줄 뜯는 소리만
-  A: ['Am; 5 - - 3 2 - 1 -', 'Am/G; 1 - - - - - 2 3', 'Fmaj7; 3 - - 5 3 - 1 -', 'E7; 2 - - - 7#, - - -', 'Am; 5 - - 3 2 - 1 -', 'Dm7; 4 - - - 6 - 5 4', 'Fmaj7; 3 - - 1 3 - 5 -', 'E7; 2 - - - - - . .'],
-  B: ["Fmaj7; 1' - - 7 5 - 3 -", 'C/E; 5 - - - 3 - 2 -', 'Dm7; 4 - - 3 4 - 6 -', 'Am; 5 - - - - - . .', "Fmaj7; 1' - - 7 1' - 3' -", "Em7; 2' - - - 7 - 5 -", 'Bb; 4 - - 6 4 - 2b -', 'E7; 2 - - - 7#, - - -'],
-  Z: ['Am; 5 - - 3 2 - 1 -', 'Am/G; 1 - - - - - 2 3', 'Fmaj7; 3 - - 5 3 - 1 -', 'E7; 2 - - - 7#, - - -', 'Am; 5 - - 3 2 - 1 -', 'Dm7; 4 - - - 6 - 5 4', 'Bm7b5 E7; 4 - - 2 7#, - 2 -', 'Am; 1 - - - - - . .'],
+  0: ['Cmaj7; . . . . . . . .', 'Am7; . . . . . . . .', 'Fmaj7; . . . . . . . .', 'G; . . . . . . . .'], // 기타만
+  A: ['Cmaj7; 5 - - 7 5 - 4 -', 'Am7; 3 - - - - - 3 4', "Fmaj7; 5 - - 1' 7 - 5 -", 'G; 4 - - - - - 7, -', 'Cmaj7; 5 - - 7 5 - 4 -', "Am7; 3 - - 5 1' - 7 -", 'Dm7; 6 - - 5 4 - 3 -', 'G; 4 - - - - - . .'],
+  B: ["Fmaj7; 1' - - 3' 1' - 7 -", 'Em7; 7 - - - 5 - 4 -', "Dm7; 6 - - 1' 6 - 5 -", 'Am7; 5 - - - 3 - - -', "Fmaj7; 1' - - 3' 1' - 7 -", "Em7; 7 - - 2' 7 - 5 -", 'Dm7; 6 - 5 - 4 - 6 -', 'G; 7 - - - 4 - - -'],
+  Z: ['Cmaj7; 5 - - 7 5 - 4 -', 'Am7; 3 - - - - - 3 4', "Fmaj7; 5 - - 1' 7 - 5 -", 'G; 4 - - - - - 7, -', 'Cmaj7; 5 - - 7 5 - 4 -', "Am7; 3 - - 5 1' - 7 -", 'Dm7 G; 6 - 5 - 4 - 2 -', 'C; 3 - - - - - . .'],
 };
 const MENU = {
-  KEY: 57, BPM: 63, on: false, q: 0, timer: 0, bus: null, lv: 0,
+  KEY: 57, BPM: 80, on: false, q: 0, timer: 0, bus: null, lv: 0,
   bars: ['0', 'A', 'B', 'Z'].flatMap(s => LULL[s].map((b, i) => { const [c, m] = b.split(';'); return { s, i, ch: c.trim().split(' ').map(x => SONG.parse(x)), mel: m.trim().split(/\s+/) }; })),
   // 화면이 바뀔 때마다 불림. 메뉴끼리는 이어지고, 게임·도입부로 가면 스르르 사라짐
   screen(id) { this.lv = { title: 1.6, diary: 1, dex: 1, settings: 1 }[id] || 0; this.wake(); },
@@ -271,21 +271,20 @@ const MENU = {
   },
   step(q, t, h) { // h = 반 박(초)
     const b = this.bars[q >> 3], i = q & 7, ch = b.ch[b.ch.length > 1 && i > 3 ? 1 : 0], near = (pc, lo) => lo + ((this.KEY + pc - lo) % 12 + 12) % 12;
-    const V = ch.pcs.map(p => near(p, 52)).sort((x, y) => x - y), head = i === 0 || (b.ch.length > 1 && i === 4), late = Math.random() * .014; // 사람 손처럼 아주 조금 늦게
-    const play = (n, m, v, pan, len, o = 0) => AU.shot(INST.buf(n, m, len), t + o + late, v * (.92 + Math.random() * .16), this.bus, pan);
-    if (head) { const n = b.ch.length > 1 ? 4 : 8; play('bass', near(ch.bass, 33), .2, 0); this.pad(V.slice(0, 3), t, n * h, .03); }
-    const H = [...V, V[0] + 12, V[1] + 12], k = [0, 2, 3, 1, 4, 2, 3, 1][i]; // 낮은 데서 올라갔다 내려오는 줄 뜯기
-    if (b.s !== '0' || !(i & 1) || b.i > 1) AU.pluck(H[k % H.length], t + late, i & 1 ? .1 : .14, this.bus, .3, i & 1 ? .3 : -.3);
-    if (i === 0 && b.i === 0) play('bell', near(0, 57), .1, .25);
+    const V = ch.pcs.map(p => near(p, 52)).sort((x, y) => x - y), head = i === 0 || (b.ch.length > 1 && i === 4), late = Math.random() * .012 + (i & 1 ? h * .1 : 0); // 사람 손처럼 조금 늦게, 살짝 흔들흔들
+    const play = (n, m, v, pan, len) => AU.shot(INST.buf(n, m, len), t + late, v * (.9 + Math.random() * .2), this.bus, pan), B = near(ch.bass, 36);
+    if (head) { play('bass', B, .24, 0); this.pad(V.slice(0, 3), t, (b.ch.length > 1 ? 4 : 8) * h, .035); } else if (i === 5 && b.s !== '0' && b.ch.length < 2) play('bass', B + 7, .13, 0);
+    const H = [...V, V[0] + 12, V[1] + 12], k = [0, 2, 3, 1, 4, 2, 3, 2][i]; // 기타
+    AU.pluck(H[k % H.length], t + late, i & 1 ? .13 : .18, this.bus, .45, i & 1 ? .3 : -.3);
+    if (b.s !== '0') { if (!(i & 3)) play('kick', 0, .13, 0); if (i & 1) play('hat', 0, .035, .25); if (i % 4 === 2 && b.s !== 'A') play('rim', 0, .05, -.15); } // 아주 작은 북
     const tk = b.mel[i]; if (tk === '-' || tk === '.') return;
-    const m = SONG.deg.call({ tonic: this.KEY + 12 }, tk); let n = 1; while (b.mel[i + n] === '-') n++;
-    if (b.s === 'B') { play('key', m, .24, .08); if (n > 2) play('lead', near(ch.pcs[0], m - 12), .035, -.3, n * h); } // 가운데는 먹먹한 피아노
-    else { play('box', m + 12, b.s === 'Z' ? .13 : .16, .12); if (b.s === 'Z') { play('key', m, .15, -.1); if (n > 5) play('box', m + 24, .035, -.4, 0, h * 3); } } // 돌아올 땐 둘이 겹치고 멀리서 메아리
+    const m = SONG.deg.call({ tonic: this.KEY + 12 }, tk); play('key', m, .27, .08); if (b.s === 'B') play('mar', m, .1, -.2);
+    if (b.s === 'Z' && i === 0) { const l = V.map(n => n + 12).filter(n => n < m - 2).pop(); if (l) play('key', l, .13, -.1); } // 돌아올 땐 아래 음을 하나 받쳐 줌
   },
   pad(notes, t, dur, v) { // 숨 쉬듯 부풀었다 꺼지는 화음
-    const c = AU.ctx, f = c.createBiquadFilter(), g = c.createGain(); f.type = 'lowpass'; f.frequency.value = 620;
+    const c = AU.ctx, f = c.createBiquadFilter(), g = c.createGain(); f.type = 'lowpass'; f.frequency.value = 1100;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + dur * .45); g.gain.linearRampToValueAtTime(v * .5, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + 1); f.connect(g); g.connect(this.bus);
-    for (const m of notes) for (const e of [-6, 5]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 440 * 2 ** ((m - 69) / 12); o.detune.value = e; o.connect(f); o.start(t); o.stop(t + dur + 1.05); }
+    for (const m of notes) for (const e of [-3, 3]) { const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = 440 * 2 ** ((m - 69) / 12); o.detune.value = e; o.connect(f); o.start(t); o.stop(t + dur + 1.05); }
   },
 };
 for (const ev of ['pointerdown', 'pointerup', 'keydown']) addEventListener(ev, () => { if (MENU.lv && !MENU.on) { AU.ensure(); AU.ctx.resume().then(() => MENU.wake()).catch(() => {}); } }, true);
