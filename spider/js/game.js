@@ -105,7 +105,7 @@ function deadFx(x, y, tx, ty, last) {
 function winFx(n) {
   const t = AU.now(), k = G.st.key + 12, c = [0, G.st.minor ? 3 : 4, 7, 12], { cx, cy, R } = GEO, x = PHY.win.fly ? PHY.win.x : cx + B.x, y = PHY.win.fly ? PHY.win.y : cy + B.y;
   if (n < 4) AU.pluck(k + c[n - 1], t, .5, AU.sfx, .6); else c.forEach((q, i) => AU.pluck(k + q, t + i * .05, .42, AU.sfx, .6));
-  if (n === 3) { AU.noise2(t, .25, .08, 1800); pop('클리어!', '#ffd84a'); POPS[POPS.length - 1].big = 1; }
+  if (n === 3) { AU.noise2(t, .25, .08, 1800); }
   const gv = grav(); for (let i = 0; i < (n === 4 ? 7 : n === 3 ? 4 : 2); i++) { const a = (Math.random() - .5) * 2.2, v = 3 + Math.random() * 4; PT.push({ x, y, vx: -gv[0] * v * Math.cos(a) - gv[1] * v * Math.sin(a), vy: -gv[1] * v * Math.cos(a) + gv[0] * v * Math.sin(a), life: 1.5, kind: 'heart', col: i % 3 === 2 ? '#f0c45c' : '#c23039' }); }
 }
 const HEART = ['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'];
