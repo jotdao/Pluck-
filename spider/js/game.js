@@ -240,9 +240,10 @@ cv.addEventListener('pointermove', e => {
   const pn = Math.abs(P.pull) / GEO.PM, lv = pn < .07 ? 0 : !G.strOn ? 1 : pn >= .58 ? 2 : 1;
   S.lv = lv;
 });
+const wetNow = () => !!G.coach || G.notes.some(n => n.kind === 'drop' && !n.state && Math.abs(beatNow() - trOf(n)) < 4.4); // 물 털 때인지
 function onRev() {
-  const nt = performance.now(), wet = G.coach || G.notes.some(n => n.kind === 'drop' && !n.state && Math.abs(beatNow() - trOf(n)) < 4.4); // 물 터는 중일 때만 소리가 남
-  if (P.rev >= 1 && !S.charged) {
+  const nt = performance.now(), wet = wetNow(); // 흔들기는 물 털 때만 셈. 평소엔 세게 당기다 손이 되튀는 것까지 흔들기로 세서 세기 막대가 꺼지고, 놓으면 늘 힘껏이 됐음
+  if (wet && P.rev >= 1 && !S.charged) {
     S.charge += Math.min(300, nt - P.lastRevT) / 1000 / (G.spb || 0.75);
     if (S.charge >= 1) { S.charge = 1; S.charged = true; if (wet) { const bb = beatNow(); AU.pluck(SONG.tone(bb, 0, 79), AU.now(), 0.16, AU.sfx, 0.9); AU.pluck(SONG.tone(bb, 2, 79), AU.now() + 0.06, 0.16, AU.sfx, 0.9); } if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {} if (G.coach) coachGo(); }
   }
@@ -506,7 +507,7 @@ function drawSpider(now) {
 }
 
 function drawMeter() { // 세기 막대: 가운데 줄에서 당긴 쪽으로. 노랑 = 살살, 빨강 = 힘껏
-  const on = S.held && G.strOn && !G.coach && !TRI && !S.charge && !G.notes.some(n => n.kind === 'drop' && !n.state && beatNow() > n.b - 4.2);
+  const on = S.held && G.strOn && !G.coach && !TRI && !wetNow();
   if (!on) return;
   const pull = Math.max(-GEO.PM, Math.min(GEO.PM, P.pull)), x = GEO.cx + GEO.R * 0.72, { cy, PM } = GEO, s = pull >= 0 ? 1 : -1, bar = (a, b, w, c) => { g.fillStyle = c; g.fillRect(x - w / 2, Math.min(cy + s * a, cy + s * b), w, Math.abs(b - a)); };
   g.save(); bar(0, PM, 14, 'rgba(12, 10, 17,.8)'); bar(3, PM * .58 - 1, 8, '#7a6420'); bar(PM * .58 + 1, PM - 3, 8, '#6e2029');
