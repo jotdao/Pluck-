@@ -12,10 +12,11 @@ const TUNES = {
     B: ['Am|Fmaj7|Cmaj7|G E7', "5 - - 4 3 - 1 - | 1 - 3 - 6 - 5 3 | 5 - - 3 7 - 5 - | 4 - 2 - 7#, - 2 -"],
     C: ['Fmaj7|G|Am7|Dm7 E7', "6 - 5 3 - 1 3 - | 4 - 2 4 - 4 7 - | 1' - 7 5 - 3 5 - | 6 - 4 - 5 - 2 -"],
     D: "3 - 1 3 - 5 6 - | 7 - 4 2 - 4 7 - | 5 - 3 1 - 3 5 - | 6 - 1' - 7# - 5 -" },
-  3: { lead: 'mar', A: ['C|F|Em7 Am7|Dm7 G', "5 . 5 3 5 - 1' - | 6 . 6 4 6 - 1' - | 7 - 5 3 6 - 5 3 | 4 - 6 4 5 - 2 -"],
-    B: ['C|F|Em7 Am7|Dm7 G', "3 . 5 . 1' 7 5 - | 6 - 4 1 4 - 6 - | 5 - 7 5 1' - 6 - | 6 5 4 3 2 - 5 -"],
-    C: ['F|G|Em7 Am7|Dm7 G', "1' - 6 1' - 6 4 6 | 2' - 7 2' - 7 5 7 | 3' - 2' 7 1' - 6 5 | 6 - 4 6 5 - 7 -"],
-    D: "4 - 6 1' - 6 4 - | 5 - 7 2' - 7 5 - | 7 - 5 3 1' - 6 - | 4 6 1' 6 5 - 2' -" },
+  // 3장 '연달아' = 딱딱 노래. 통통 튀는 박자(swing), 둘째·넷째 마디는 '딱 딱' 두 박 + 노래가 받아치는 두 박. 후렴은 마디마다
+  3: { lead: 'mar', swing: .61, A: ['C|Am7|Dm7|G7', "5 - 3 5 6 5 3 - | 1' . 1' . 6 5 3 1 | 4 - 2 4 6 4 2 - | 5 . 7 . 6 5 4 2"],
+    B: ['Em7|Am7|Dm7|G7', "7 - 5 3 5 - 3 2 | 3 . 5 . 6 1' 6 5 | 6 - 4 2 4 - 2 1 | 2 . 5 . 7 6 5 4"],
+    C: ['Fmaj7|G7|Em7 A7|Dm7 G7', "6 . 1' . 6 5 4 6 | 7 . 2' . 7 6 5 7 | 3' . 3' . 1#' 7 6 5 | 4 . 6 . 7 - 5 -"],
+    D: "1' . 1' . 6 - 4 5 | 2' . 2' . 7 - 5 6 | 7 . 5 . 6 - 1#' 3' | 4' . 2' . 7 5 2 5" },
   4: { lead: 'mar', A: ['Am|Dm|Fmaj7|E7', "1 - . 3 - . 5 - | 4 - . 6 - . 4 - | 3 - . 5 - . 6 - | 5 - 4 - 2 - 7#, -"],
     B: ['Am|Dm|Fmaj7|E7', "5 - 3 1 5 - 3 1 | 6 - 4 1 6 - 4 - | 1' - 6 3 1' - 6 - | 7# - 5 - 4 - 2 -"],
     C: ['Am|Fmaj7|Dm7|Esus E7', "1' - 1' 7 5 - 7 1' | 1' - 6 5 3 - 5 6 | 4' - 3' 1' 6 - 1' - | 2' - 1' - 7# - 5 -"],
@@ -70,6 +71,7 @@ const INST = {
     if (n === 'kick') return this.make(k, .3, (d, L, sr) => { let p = 0; for (let i = 0; i < L; i++) { const s = i / sr; p += 2 * Math.PI * (48 + 110 * Math.exp(-s * 38)) / sr; d[i] = Math.tanh(1.6 * Math.sin(p)) * Math.exp(-s * 13) + (s < .006 ? (Math.random() - .5) * .35 : 0); } });
     if (n === 'snare') return this.make(k, .24, (d, L, sr) => { let lp = 0; for (let i = 0; i < L; i++) { const s = i / sr, r = Math.random() * 2 - 1; lp += (r - lp) * .25; d[i] = (r - lp) * .5 * Math.exp(-s * 22) + .4 * Math.sin(2 * Math.PI * 190 * s) * Math.exp(-s * 34); } });
     if (n === 'rim') return this.make(k, .09, (d, L, sr) => { for (let i = 0; i < L; i++) { const s = i / sr; d[i] = (.6 * Math.sin(2 * Math.PI * 820 * s) + .4 * Math.sin(2 * Math.PI * 1730 * s)) * Math.exp(-s * 70) + (Math.random() - .5) * .3 * Math.exp(-s * 160); } });
+    if (n === 'clap') return this.make(k, .26, (d, L, sr) => { let a = 0, lp = 0; for (let i = 0; i < L; i++) { const s = i / sr, r = Math.random() * 2 - 1; lp += (r - lp) * .55; const h = lp - a; a += (lp - a) * .12; let e = 0; for (const o of [0, .011, .021]) if (s >= o) e = Math.max(e, Math.exp(-(s - o) * (o === .021 ? 26 : 190))); d[i] = h * e * 1.1; } }); // 손뼉: 셋이 살짝 어긋나게 겹침
     if (n === 'hat' || n === 'open' || n === 'crash') return this.make(k, n === 'crash' ? 1.8 : n === 'open' ? .22 : .07, (d, L, sr) => { const q = n === 'crash' ? 2.6 : n === 'open' ? 15 : 60; let a = 0, b = 0; for (let i = 0; i < L; i++) { const r = Math.random() * 2 - 1, h = r - a; a = r; d[i] = (h - b * .4) * .4 * Math.exp(-i / sr * q); b = h; } });
   },
 };
@@ -107,7 +109,7 @@ const SONG = {
     }
     this.P = {}; for (const s of 'ABC') this.P[s] = { ch: T[s][0].split('|').map(m => m.split(' ').map(c => this.parse(c))), mel: T[s][1].split('|').map(m => m.trim().split(/\s+/)) };
     this.P.D = { ch: this.P.C.ch, mel: T.D.split('|').map(m => m.trim().split(/\s+/)) };
-    this.lead = T.lead;
+    this.lead = T.lead; this.sw = T.swing || .5;
     // 끝맺음 한 마디: 돌아가려는 화음 → 으뜸화음
     this.P.E = { ch: [(this.minor ? ['Dm7', 'E7'] : ['F', 'G']).map(c => this.parse(c))], mel: [(this.minor ? '4 - 1 - 2 - 7#, -' : '4 - 6 - 5 - 7, -').split(' ')] };
     const seen = new Set; this.warm = []; for (let b = 0; b < this.beats; b++) for (const e of this.events(b)) { const k = e.n + e.m + ':' + (e.len || 0) + (e.br || ''); if (e.n !== 'pad' && !seen.has(k)) { seen.add(k); this.warm.unshift(e); } }
@@ -147,6 +149,16 @@ const SONG = {
       const dn = j => { const q = i - j; return w - pc + L[(q + 7) % 7] - (q < 0 ? 12 : 0); };
       E.push({ n: 'riser', m: 0, o: 0, v: 0, end: 1 }); add('harp', dn(2), .5, .2, { br: .7 }); add('harp', dn(1), .75, .26, { br: .7 }); return E;
     }
+    // 딱딱: 두 박은 북과 반주를 다 멈추고 모두가 같이 짧게 두 번, 이어지는 두 박은 노래가 통통 받아침
+    const pr = this.pair || new Set, tw = pr.has(b) ? 1 : pr.has(b - 1) ? 2 : 0;
+    if (tw && !build) {
+      const tk = this.melAt(b), m = this.deg(tk === '-' || tk === '.' ? '1' : tk), v = tw === 2 ? 1.12 : 1;
+      add('clap', 0, 0, .5 * v); add('snare', 0, 0, .3 * v); add('kick', 0, 0, .55); add('bass', B + (tw === 2 ? 12 : 0), 0, .46);
+      V.forEach((q, i) => add('harp', q + 12, i * .012, .17 * v, { br: .75, pan: (i - 1.5) * .25 }));
+      add('mar', m, 0, .24 * v, { pan: -.1 }); add('mar', m + 12, 0, .1 * v, { pan: .2 }); if (C) add('lead', m, 0, .17 * v, { len: .3, pan: .08 });
+      if (C && b % 16 === 0 && !this.isC(blk - 1)) add('crash', 0, 0, .2);
+      if (tw === 2) { add('snare', 0, .5, .13); add('hat', 0, .75, .1); } return E;
+    }
     // 멜로디: 플레이어가 치는 박은 조금 비켜 줌(튕기는 소리가 그 음을 채움)
     const line = this.closing(b) ? this.P.E.mel[0] : this.P[s].mel[Math.floor(b / 4) % 4];
     for (let i = 0; i < 2; i++) {
@@ -183,7 +195,8 @@ const SONG = {
       if (C && pos === 1) add('kick', 0, .5, .36); if (C && pos === 3) add('kick', 0, .75, .3); if (lv === 2 && pos === 2) add('kick', 0, .5, .26);
       if (pos % 2 && lv) add(C || lv === 2 ? 'snare' : 'rim', 0, 0, C ? .42 : lv === 2 ? .26 : .22);
       if (lv) { add('hat', 0, 0, C ? .16 : .09); add(C && pos === 3 ? 'open' : 'hat', 0, .5, C ? .2 : .13); if (C || lv === 2) for (const o of [.25, .75]) add('hat', 0, o, .045); } else add('hat', 0, .5, .07);
-      if (toC) for (let i = 0; i < 4; i++) add('snare', 0, i / 4, .14 + .07 * i);
+      if (pr.has(b + 1)) { add('snare', 0, .5, .2); add('snare', 0, .75, .28); add('kick', 0, .5, .3); } // 딱딱 바로 앞 '따닥'으로 예고
+      else if (toC) for (let i = 0; i < 4; i++) add('snare', 0, i / 4, .14 + .07 * i);
       else if (blk && b % 16 === 15) { add('snare', 0, .5, .16); add('snare', 0, .75, .2); }
     }
     if (hit && p) add('rim', 0, 0, .3); // 쳐야 할 박자엔 딱 소리(손 떼는 박자가 귀로 들리게)
@@ -194,10 +207,11 @@ const SONG = {
   inKey(m) { return (this.minor ? [0, 2, 3, 5, 7, 8, 10, 11] : [0, 2, 4, 5, 7, 9, 11]).includes(((m - this.key) % 12 + 12) % 12); },
 
   // ---------- 예약 ----------
+  sway(o) { const s = this.sw; return s === .5 || o < .05 ? o : o < .5 ? o * s / .5 : s + (o - .5) * (1 - s) / .5; }, // 통통 튀게: 반 박을 조금 뒤로. 정박은 그대로
   bufOf(e) { if (e.n === 'pad' || e.n === 'sub' || e.n === 'riser') return null; return e.n === 'harp' ? AU.pluckBuf(e.m, e.br) : INST.buf(e.n, e.m, (e.len || 0) * this.spb()); },
   beat(b, t, spb) {
     if (b < 0) { if (b >= -4) AU.pluck(this.tonic + (b === -4 ? 12 : 7), t, .12, AU.music, .9); return; } // 카운트인
-    for (const e of this.events(b)) this.play(e, t + e.o * spb, spb);
+    for (const e of this.events(b)) this.play(e, t + this.sway(e.o) * spb, spb);
   },
   play(e, t, spb) {
     const c = AU.ctx, m = AU.music;

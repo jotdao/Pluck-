@@ -4,7 +4,7 @@
 const HOW = (() => {
   const INK = '#28242f', PLUM = '#412c60', PALE = '#a79fb2', im = {}, DOT = 2, S3 = Math.sin(Math.PI / 6), C3 = Math.cos(Math.PI / 6);
   const load = n => im[n] || (im[n] = Object.assign(new Image(), { src: `art/${n}.webp` }));
-  let cv, c, W, H, L, seq, dirs, form, raf = 0, last = 0, t, i, s, ob, st, small = {};
+  let cv, c, W, H, L, seq, dirs, form, raf = 0, last = 0, t, i, s, ob, st, again = 0, small = {};
   // 물건이 오는 쪽(가운데에서 본 방향)
   const from = n => form === 'tri' ? [[0, -1], [-C3, S3], [C3, S3]][n.ax] : form === 'cross' ? [[0, -1], [0, 1], [-1, 0], [1, 0]][n.ax] : form === 'side' ? [-n.dir, 0] : [0, -n.dir];
   function fit(name, h) { const k = name + h; if (small[k]) return small[k]; const g = load(name); if (!g.naturalWidth) return null; // 그림을 도트 칸 크기로 줄임
@@ -13,21 +13,21 @@ const HOW = (() => {
   const px = (x, y, col, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
   function line(x0, y0, x1, y1, col, th = 1, gap = 0) { const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); for (let q = 0; q <= n; q++) if (!gap || q % (gap * 2) < gap) px(x0 + (x1 - x0) * q / n, y0 + (y1 - y0) * q / n, col, th, th); }
   function head(x, y, dx, dy, n, col) { const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m; for (let v = -n - 1; v <= n + 1; v++) for (let u = -n - 1; u <= n + 1; u++) { const a = -(u * dx + v * dy), e = Math.abs(u * dy - v * dx); if (a >= -.5 && a <= n && e <= a + .3) px(x + u, y + v, col); } } // 화살촉(뾰족한 끝이 x, y)
-  function next() { i = (i + 1) % seq.length; t = 0; st = 'come'; ob = null; }
+  function next() { i = (i + 1) % seq.length; t = 0; again = 0; st = 'come'; ob = null; }
   function set(canvas, level) {
     cv = canvas; L = level; const r = rng(7 + L.idx), S = L.stage; form = S.rot ? 'side' : S.tri === 3 ? 'tri' : S.tri === 4 ? 'cross' : 'flat';
-    seq = []; const seen = new Set; let kids = !!L.babies; for (let q = 0; q < 60; q++) { const n = L.pick(q, r); if (n.kind === 'rescue') kids = true; const k = n.str === 's' ? 's' : 'w', id = (n.ax ?? n.dir) + k; if (!seen.has(id)) { seen.add(id); seq.push({ dir: n.dir, ax: n.ax, str: k }); } }
+    seq = []; const seen = new Set; let kids = !!L.babies; for (let q = 0; q < 60; q++) { const n = L.pick(q, r); if (n.kind === 'rescue') kids = true; const k = n.str === 's' ? 's' : 'w', id = (n.ax ?? n.dir) + k; if (!seen.has(id)) { seen.add(id); seq.push({ dir: n.dir, ax: n.ax, str: k, sud: !!L.sud && n.dir === 1, tw: (L.duo || L.twins) && n.dir === 1 && (!L.sud || k === 's') }); } }
     dirs = [...new Map(seq.map(n => { const u = from(n); return [u.map(v => v.toFixed(1)).join(), u]; })).values()]; L.kids = kids;
     [S.light, S.heavy, 'D7_stand', 'D3_baby1'].forEach(load); i = -1; s = { x: 0, y: 0, vx: 0, vy: 0 }; next(); size(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   function size() { if (!cv) return; W = Math.max(60, Math.floor(cv.offsetWidth / DOT)); H = Math.max(24, Math.floor(cv.offsetHeight / DOT)); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } c = cv.getContext('2d'); }
   const R = u => Math.abs(u[0]) < .1 ? H * .5 : Math.abs(u[1]) < .1 ? Math.min(W * .5, H * 1.1) : Math.min(W * .5, H * .78);
   function step(h) {
     const n = seq[i], u = from(n), beat = 60 / L.bpm, ti = beat * 2.2, w = 15, tr = ti - 1.45 / w, A = H * (n.str === 's' ? .24 : .11), rc = H * .2; t += h;
-    const pull = st === 'come' && t > ti * .25 && t < tr; s.pull = pull ? A : 0;
+    const pull = st === 'come' && t > (again ? ti - beat * .7 : ti * .25) && t < tr; s.pull = pull ? A : 0;
     if (pull) { const k = 1 - Math.exp(-h * 9); s.x += (-u[0] * A - s.x) * k; s.y += (-u[1] * A - s.y) * k; s.vx = s.vy = 0; }
     else { s.vx += (-w * w * s.x - 5 * s.vx) * h; s.vy += (-w * w * s.y - 5 * s.vy) * h; s.x += s.vx * h; s.y += s.vy * h; }
-    if (st === 'come') { const d = rc + (R(u) + H * .12 - rc) * Math.max(0, 1 - t / ti) - Math.max(0, t - ti) * H; ob = { x: u[0] * d, y: u[1] * d };
-      if (t > tr && Math.hypot(ob.x - s.x, ob.y - s.y) < rc) { const v = Math.max(H * 1.6, (s.vx * u[0] + s.vy * u[1]) * .9); ob.vx = u[0] * v + H * .35 * (i % 2 ? 1 : -1) * Math.abs(u[1]); ob.vy = u[1] * v - H * .3 * Math.abs(u[0]); s.vx *= .35; s.vy *= .35; s.hit = .16; st = 'fly'; } }
+    if (st === 'come') { const q2 = (t - ti + beat) / beat, d = rc + (again ? H * .9 * q2 * Math.max(0, 1 - q2) : n.sud && !n.tw ? (H * .4 - rc) * (1 - Math.max(0, t / ti * 2 - 1) ** 2) : (R(u) + H * .12 - rc) * Math.max(0, 1 - t / ti)) - Math.max(0, t - ti) * H; ob = { x: u[0] * d, y: u[1] * d };
+      if (t > tr && Math.hypot(ob.x - s.x, ob.y - s.y) < rc) { const v = Math.max(H * 1.6, (s.vx * u[0] + s.vy * u[1]) * .9); ob.vx = u[0] * v + H * .35 * (i % 2 ? 1 : -1) * Math.abs(u[1]); ob.vy = u[1] * v - H * .3 * Math.abs(u[0]); s.vx *= .35; s.vy *= .35; s.hit = .16; if (n.tw && !again) { again = 1; t = ti - beat; } else st = 'fly'; } }
     else { ob.vy += H * 2.2 * h; ob.x += ob.vx * h; ob.y += ob.vy * h; if (t > ti + beat * 1.3) next(); }
     s.hit = Math.max(0, (s.hit || 0) - h); }
   function draw() {
@@ -41,7 +41,7 @@ const HOW = (() => {
     // 당기는 쪽: 거미 옆의 굵은 보라 화살표. 줄이 쉬는 자리에서 시작하고 길이가 곧 당기는 세기
     if (s.pull) { const l = s.pull + H * .1, o = H * .3, ax = X + u[1] * o, ay = Y - u[0] * o, bx = ax - u[0] * l, by = ay - u[1] * l; line(ax - 1, ay - 1, bx - 1, by - 1, PLUM, 3); head(bx - u[0] * 5, by - u[1] * 5, -u[0], -u[1], 6, PLUM); }
     const g = fit('D7_stand', Math.round(H * .3)); if (g) { const sq = s.hit > 0 ? 2 : 0; c.drawImage(g, Math.round(x - g.width / 2 - sq), Math.round(y - g.height * .62 + sq), g.width + sq * 2, g.height - sq); }
-    const o = ob && fit(n.str === 's' ? L.stage.heavy : L.stage.light, Math.round(H * (n.str === 's' ? .28 : .23))); if (o) c.drawImage(o, Math.round(X + ob.x - o.width / 2), Math.round(Y + ob.y - o.height / 2));
+    const o = ob && fit(n.str === 's' ? L.stage.heavy : L.stage.light, Math.round(H * (n.str === 's' ? .28 : .23))); if (o) { const ox = Math.round(X + ob.x - o.width / 2), oy = Math.round(Y + ob.y - o.height / 2); c.drawImage(o, ox, oy); if (n.tw && !again && st === 'come') for (const q of [.2, .5, .8]) { line(ox - 2, oy + o.height * q + 2, ox + o.width + 1, oy + o.height * q - 2, INK, 2); line(ox - 2, oy + o.height * q + 2, ox + o.width + 1, oy + o.height * q - 2, '#fcf6ec', 1); } }
     if (s.hit > 0) for (let q = 0; q < 6; q++) { const a = q * 1.05, r = H * .2 + (.16 - s.hit) * 90; px(x + u[0] * H * .12 + Math.cos(a) * r, y + u[1] * H * .12 + Math.sin(a) * r, INK, 2, 2); }
   }
   function frame(now) { if (!cv || !cv.isConnected || !cv.offsetParent) { raf = 0; return; } raf = requestAnimationFrame(frame); const d = Math.min(.05, (now - last) / 1000); if (d < .015) return; last = now; for (let q = 0; q < 8; q++) step(d / 8); size(); draw(); }

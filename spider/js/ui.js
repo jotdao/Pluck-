@@ -181,7 +181,7 @@ const UI = {
     const lv = Math.max(1, Math.min(5, Math.ceil((L.bpm - 68) / 8))), chip = (ic, t) => `<span class="chip">${icon(ic)}${t}</span>`;
     $('.info').innerHTML = open ? `
       <h3><span class="lid">${L.id}</span>${L.name}</h3>
-      <div class="how box"><canvas aria-hidden="true"></canvas><div class="chips">${L.drops ? chip('drop', '흔들어 털기') : ''}${L.sp.includes(1) ? chip('beat', '1박 연타') : ''}</div></div>
+      <div class="how box"><canvas aria-hidden="true"></canvas><div class="chips">${L.drops ? chip('drop', '흔들어 털기') : ''}${L.duo || L.twins ? chip('duo', '두 번 딱딱') : ''}${L.sud ? chip('sud', '갑자기 뚝') : ''}${L.sp.includes(1) ? chip('beat', '1박 연타') : ''}</div></div>
       <p class="what">${L.what}</p>
       <div class="stats box">
         <div title="빠르기 ${L.bpm}">${icon('speed')}<span>빠르기<b class="pips">${[1, 2, 3, 4, 5].map(q => `<i class="${q <= lv ? 'on' : ''}"></i>`).join('')}</b></span></div>

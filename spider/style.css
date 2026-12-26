@@ -299,7 +299,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .info h3 { margin: 0; font-size: 36px; line-height: 1.1; word-break: keep-all; } .info .lid { margin-right: 12px; color: var(--plum); }
 .box { --bg: var(--pale); padding: 12px 16px; }
 .info .how { --bg: #ddd5df; flex: 1 1 0; min-height: 64px; max-height: 208px; margin-top: 12px; padding: 0; } .how canvas { position: absolute; inset: 6px 8px; width: calc(100% - 16px); height: calc(100% - 12px); image-rendering: pixelated; }
-.chips { position: absolute; left: 12px; top: 12px; display: flex; flex-direction: column; gap: 4px; } .chip { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; color: var(--plum); } .chip .ic { width: 16px; height: 16px; fill: currentColor; }
+.chips { position: absolute; left: 12px; right: 12px; top: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; } .chip:nth-child(3) { position: absolute; right: 0; top: 0; } .chip { display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; color: var(--plum); } .chip .ic { width: 16px; height: 16px; fill: currentColor; }
 .info .what { margin: 10px 0; font-size: 20px; line-height: 1.3; word-break: keep-all; }
 .stats { display: flex; gap: 8px; padding: 10px 16px; } .stats div { flex: 1; display: flex; align-items: center; gap: 10px; } .stats .ic { flex: none; width: 32px; height: 32px; fill: var(--plum); }
 .stats span { font-size: 14px; line-height: 1.2; color: #6b6370; white-space: nowrap; } .stats b { display: block; font-size: 17px; color: var(--ink); }
