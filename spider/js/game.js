@@ -278,7 +278,7 @@ function catchKid() {
   else { if (G.paused) return; const b = beatNow(); n = G.notes.find(n => n.kind === 'kid' && !n.state && Math.abs(b - n.b) * G.spb <= winOf(n)); if (!n) return; dt = (b - n.b) * G.spb; }
   const p = kidPos(n, beatNow()), t = AU.now(), now = performance.now(); judge(n, true, dt);
   G.babies.push({ i: G.babies.length, img: kidImg(n), x: null, fly: { x: p.x, y: p.y, t: now } });
-  AU.pluck(SONG.tone(n.b, 0, 79), t, .4, AU.sfx, .8); AU.pluck(SONG.tone(n.b, 2, 84), t + .05, .3, AU.sfx, .7); ZOOM = Math.max(ZOOM, .02); const gv = grav(); if (!S.held) { B.vx += gv[0] * GEO.R * 5; B.vy += gv[1] * GEO.R * 5; } // 머리에 폴짝 앉은 무게로 줄이 살짝 출렁
+  AU.pluck(n.vo ? SONG.playerNote(n.b, true) : SONG.tone(n.b, 0, 79), t, .4, AU.sfx, .8); AU.pluck(SONG.tone(n.b, 2, 84), t + .05, .3, AU.sfx, .7); ZOOM = Math.max(ZOOM, .02); const gv = grav(); if (!S.held) { B.vx += gv[0] * GEO.R * 5; B.vy += gv[1] * GEO.R * 5; } // 머리에 폴짝 앉은 무게로 줄이 살짝 출렁
   for (let i = 0; i < 4; i++) { const a = (i / 3 - .5) * 2, v = 5; PT.push({ x: p.x, y: p.y, vx: -gv[0] * v * Math.cos(a) - gv[1] * v * Math.sin(a), vy: -gv[1] * v * Math.cos(a) + gv[0] * v * Math.sin(a), life: 1.1, kind: 'heart', col: i % 2 ? '#f0c45c' : '#c23039' }); }
   if (navigator.vibrate) try { navigator.vibrate(18); } catch (er) {}
 }

@@ -257,7 +257,7 @@ const SONG = {
   // ---------- 플레이어 소리도 노래의 한 부분 ----------
   // 튕긴 소리 = 그 자리의 가락. 세게 = 높게, 살살 = 한 옥타브 낮게
   // 폴리리듬(9장): 두 리듬이 치는 음. b = 낮은 기타(세 칸마다), a = 높은 비브라폰(두 칸 또는 네 칸마다)
-  perOf(bar) { const L = this.L, s = this.secs[bar.sec]; if (s.end) return 2; const p = (L.hit[s.name] || L.hit.A).split('|'), m = p[bar.i % p.length]; return /[aA]/.test(m) ? ([...m].some((c, i) => 'aA'.includes(c) && i % 4) ? 2 : 4) : L.per || 2; }, // 채보에 적힌 a의 자리에서 읽음
+  perOf(bar) { const L = this.L, s = this.secs[bar.sec]; if (s.end) return 2; const p = (L.hit[s.name] || L.hit.A).split('|'), m = p[bar.i % p.length]; return /[aAk]/.test(m) ? ([...m].some((c, i) => 'aAk'.includes(c) && i % 4) ? 2 : 4) : L.per || 2; }, // 채보에 적힌 a의 자리에서 읽음
   polyTone(q, v) { const ch = this.chordAt(q), i = q - this.barAt(q).q0; if (v === 'b') { const V = this.voice(ch, 45); return V[[0, 2, 1, 2][i / 3 & 3] % V.length]; }
     const U = this.voice(ch, 66), k = i / this.perOf(this.barAt(q)), H = [...U, U[0] + 12]; return H[[2, 1, 0, 1, 2, 3][k % 6 | 0] % H.length]; },
   playerNote(beat, strong) {
