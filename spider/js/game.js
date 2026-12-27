@@ -851,7 +851,9 @@ function drawFall(n, b, now) {
   }
   // 폴리리듬: 다음다음 것의 과녁도 미리 옅게(방향이 반 박 만에 바뀌어서)
   if (!isNext && G.L.per && n.tw !== 2 && G.nextFall && n === G.notes.find(m => !m.state && m !== G.nextFall && falls(m))) { const u = TAX[n.ax || 0], D = ampOf(n.str) + R * .12, left = trOf(n) - b; g.save(); g.globalAlpha = .38; g.strokeStyle = colOf(n); g.lineWidth = 3; g.beginPath(); g.arc(cx + u.x * D, cy + u.y * D, w * .62, 0, Math.PI * 2); g.stroke(); g.setLineDash([9, 7]); g.beginPath(); g.arc(cx + u.x * D, cy + u.y * D, w * .62 + Math.max(0, left) * R * .2, 0, Math.PI * 2); g.stroke(); g.restore(); }
-  if (!isNext) { if (n.tw === 1) drawWrap(itemOf(n), p.x, p.y, w * .85, p.rot, .6); else drawImg(itemOf(n), p.x, p.y, w * (n.sud ? 1 : .8), p.rot, n.sud ? .7 : .42); return; }
+  if (!isNext) { // 아직 칠 차례가 아닌 것도 살살/힘껏 색은 은은하게 미리 보임(사용자 요청). 과녁·점선 원은 칠 차례에만
+    glow(p.x, p.y, w * 1.1, colOf(n), .6);
+    if (n.tw === 1) drawWrap(itemOf(n), p.x, p.y, w * .85, p.rot, .7); else drawImg(itemOf(n), p.x, p.y, w * (n.sud ? 1 : .8), p.rot, n.sud ? .75 : .6); return; }
   const D = ampOf(n.str) + R * 0.12, u = TRI ? TAX[n.ax || 0] : { x: 0, y: -(n.dir || 1) }, tx = cx + u.x * D, ty = cy + u.y * D, left = trOf(n) - b, near = Math.max(0, 1 - Math.abs(left) * 2.5), col = colOf(n);
   // 과녁: 줄어드는 고리가 안쪽 고리에 겹칠 때 놓기
   g.save(); g.strokeStyle = col; g.globalAlpha = .55 + near * .45; g.lineWidth = 3 + near * 3; g.beginPath(); g.arc(tx, ty, w * 0.62, 0, Math.PI * 2); g.stroke();
