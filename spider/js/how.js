@@ -22,7 +22,7 @@ const HOW = (() => {
   function size() { if (!cv) return; W = Math.max(60, Math.floor(cv.offsetWidth / DOT)); H = Math.max(24, Math.floor(cv.offsetHeight / DOT)); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } c = cv.getContext('2d'); }
   const R = u => Math.abs(u[0]) < .1 ? H * .5 : Math.abs(u[1]) < .1 ? Math.min(W * .5, H * 1.1) : Math.min(W * .5, H * .78);
   function step(h) {
-    const n = seq[i], u = from(n), beat = 60 / L.bpm, ti = beat * 2.2, w = 15, tr = ti - 1.45 / w, A = H * (n.str === 's' ? .24 : .11), rc = H * .2; t += h;
+    const n = seq[i], u = from(n), beat = 60 / L.bpm, ti = beat * 2.2, w = 15, tr = ti - 1.45 / w, A = H * (again ? .16 : n.str === 's' ? .24 : .11), rc = H * .2; t += h;
     const pull = st === 'come' && t > (again ? ti - beat * .7 : ti * .25) && t < tr; s.pull = pull ? A : 0;
     if (pull) { const k = 1 - Math.exp(-h * 9); s.x += (-u[0] * A - s.x) * k; s.y += (-u[1] * A - s.y) * k; s.vx = s.vy = 0; }
     else { s.vx += (-w * w * s.x - 5 * s.vx) * h; s.vy += (-w * w * s.y - 5 * s.vy) * h; s.x += s.vx * h; s.y += s.vy * h; }

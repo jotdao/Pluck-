@@ -191,11 +191,12 @@ function release(dir, str, kb, ux, uy) {
   }
   if (n) {
     if (n.kind === 'drop') { if (!sup) return judge(n, false, bdt, '흔들어서 털기'); waterBurst(n, ux, uy); return judge(n, true, bdt); }
-    const okDir = (n.dir || 1) === dir && (!TRI || (n.ax || 0) === S.ax), okStr = n.kind === 'any' || n.str === str || !G.strOn;
+    const okDir = (n.dir || 1) === dir && (!TRI || (n.ax || 0) === S.ax), okStr = n.kind === 'any' || n.tw === 2 || n.str === str || !G.strOn; // 딱딱의 두 번째는 세기를 안 봄(사용자 요청)
     judge(n, okDir && okStr, bdt, !okDir ? '반대쪽이에요' : n.str === 's' ? '더 세게' : '너무 셌어요');
     if (n.tw && okDir && okStr) SND.drum('clap', AU.now(), n.tw === 2 ? .7 : .55); // 딱딱: 손을 떼는 순간 손뼉(부딪힌 뒤에 내면 노래 손뼉과 겹쳐 지저분함)
     // 물건은 이제부터 물리로 움직임: 제대로 = 만나서 튕김, 너무 세게 = 부서짐, 약하거나 반대쪽 = 그대로 떨어져 거미와 부딪힘
     const bd = addBody(n, itemAt(n, b), { st: !okDir || (!okStr && n.str === 's') ? 'free' : okStr ? 'meet' : 'crush' });
+    if (n.tw === 2 && okDir && n.str === 's' && str === 'w') bd.m = MASS.one; // 실이 풀린 뒤라 살살 쳐도 시원하게 날아감
     if (bd.st !== 'free') meetBody(bd, ux, uy);
     return;
   }
@@ -748,7 +749,7 @@ function itemAt(n, b) {
   const e = .01, p = itemPos(n, b), a = itemPos(n, b - e), c = itemPos(n, b + e), k = 1 / (2 * e * G.spb);
   return { x: p.x, y: p.y, rot: p.rot, vx: (c.x - a.x) * k, vy: (c.y - a.y) * k, w: itemW(n), item: itemOf(n) };
 }
-const colOf = n => n.str === 's' ? '#c23039' : '#ffd84a'; // 빨강 = 힘껏, 노랑 = 살살
+const colOf = n => n.tw === 2 ? '#fcf6ec' : n.str === 's' ? '#c23039' : '#ffd84a'; // 빨강 = 힘껏, 노랑 = 살살, 흰색 = 아무 세기나(딱딱의 두 번째)
 function drawFall(n, b, now) {
   if (n.state) return; // 부딪힌 뒤는 drawBodies
   const { cx, cy, R } = GEO, p = itemPos(n, b), w = itemW(n), isNext = n === G.nextFall, heavy = n.str === 's';
