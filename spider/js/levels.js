@@ -31,7 +31,7 @@ const STAGES = [
     diary: '줄이 세 갈래로 갈라져도, 가운데의 나는 하나다. …꽤 멋있는 말 같은데, 일기장에만 적어 둬야지.' },
 ];
 
-// kind: band(잎 한 장이 위(dir 1)에서 떨어지거나 아래(-1)에서 솟음, 거미가 박치기로 쳐냄, str = 만나는 높이) | stay(솜털 띠, 가만히) | any(큰 잎 한 장) | drop(물방울, 흔들고 놓기) | rescue(날아오는 물건 쳐내기)
+// kind: band(잎 한 장이 위(dir 1)에서 떨어지거나 아래(-1)에서 솟음, 거미가 박치기로 쳐냄, str = 만나는 높이) | stay(솜털 띠, 가만히) | any(큰 잎 한 장) | drop(물방울, 흔들고 놓기) | rescue(날아오는 물건 쳐내기) | kid(하늘에서 떨어지는 꼬마 거미: 내 거미에 닿는 박에 화면을 눌러 받음. 전작의 '오브 클릭')
 // 세기: 'one' = 세기 조절 배우기 전(한 가지 세기), 'w' 살살, 's' 힘껏
 // tip: 그 레벨에서 새로 어려워지는 것을, 처음 나오는 순간 거미스타그램 게시물로 알려 줌
 const RD = r => r() < .5 ? 1 : -1, RS = r => r() < .5 ? 's' : 'w';
@@ -65,11 +65,12 @@ const LEVELS = [
     tips: [{ at: n => n.kind === 'drop', early: 4.7, t: '[9강] 비 오는 날 줄 관리 어떻게 하냐고 많이들 물어보는데, 물방울 맺히면 줄 무거워져서 아예 안 울려요! 화면 젖어 보이면 바로 털기~ <b>① 줄 꾹 잡고</b> <b>② 잡은 채로 위아래 흔들흔들</b>(둘레 동그라미 채우기) ③ 노래가 차오르다 <b>빵 터질 때 손 떼기</b>! 물 촤악 털리는 거 은근 시원함. 첫 판은 같이 해 봐요♥', me: '으으, 축축해… 흔들흔들, 톡! …누가 보고 있진 않겠지?' }] },
   { id: '4-2', st: 4, name: '비 오는 골목', what: '셋, 셋, 둘. 엇박 사이로 딱딱도 돌아와요.', bpm: 82, form: 'A C* B C* D*', hit: { A: 'x..x....|x.......|T.......|x.......', C: 'x..x....|x..x....|T....x..|x..x....' }, pick: (i, r) => ({ kind: 'band', dir: RD(r), str: r() < .7 ? 'w' : 's' }) },
   { id: '4-3', st: 4, name: '쏟아지는 비', what: '물방울도 엇박도 쏟아져요.', bpm: 86, form: 'A C* D* B C* D*', hit: { A: 'x..x....|x...x...|T.....x.|..x.....', C: 'x..x..x.|..x..x..|T....x..|x..x....' }, pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }) },
-  { id: '5-1', st: 5, name: '첫 관객', what: '네 박, 세 박, 네 박, 세 박. 하늘에서 물건이 떨어져요.', bpm: 84, form: 'A B C', hit: { A: 'x.......|x.....', C: 'x...x...|x.....' }, pick: (i, r) => i % 5 === 4 ? { kind: 'band', dir: RD(r), str: 'w' } : { kind: 'rescue', dir: 1, str: 'w' },
-    tips: [{ at: n => n.kind === 'rescue', early: 3.6, t: '[10강] 오늘 줄 위에 꼬마들 놀러 왔더라고요? 머리 위로 옛날 물건 떨어지면 <b>콩 쳐내 주기</b>! 가벼운 건 살짝만 쳐도 충분해요. 그리고 이 노래 <b>네 박, 세 박이 번갈아</b> 와서 자꾸 한 발 먼저 넘어가요. 종소리 말고 <b>쿵 소리</b>를 따라가기♥', me: '꼬, 꼬마들이 보고 있어…! 아, 안 돼, 도망치면 안 돼. …지켜 줄게!' }] },
-  { id: '5-2', st: 5, name: '등원 도우미', what: '무거운 물건도, 갑자기 떨어지는 물건도 와요.', bpm: 88, form: 'A B C', hit: { A: 'x...x...|x.....', C: 'x...x...|x..x..' }, sud: { p: .4, fall: [1.5, 1] }, pick: (i, r) => r() < .6 ? { kind: 'rescue', dir: 1, str: i < 2 ? 's' : RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
+  { id: '5-1', st: 5, name: '첫 관객', what: '네 박, 세 박, 네 박, 세 박. 꼬마가 떨어지면 눌러서 받아요.', bpm: 84, form: 'A B C', hit: { A: 'x...k...|x.....', C: 'x...x...|x..k..' }, pick: (i, r) => i % 5 === 4 ? { kind: 'band', dir: RD(r), str: 'w' } : { kind: 'rescue', dir: 1, str: 'w' },
+    tips: [{ at: n => n.kind === 'rescue', early: 3.6, t: '[10강] 오늘 노래는 <b>네 박, 세 박이 번갈아</b> 와서 자꾸 한 발 먼저 넘어가요. 종소리 말고 <b>쿵 소리</b>를 따라가기! 떨어지는 물건은 가벼우니까 살짝만 쳐도 충분해요~', me: '네 박, 세 박… 발이 여덟 개인데도 헷갈려…!' },
+      { at: n => n.kind === 'kid', early: 3.4, t: '어머, 하늘에서 <b>꼬마들이 떨어져요</b>! 이건 치면 안 되고 받아 줘야 해요. 꼬마가 내 거미한테 <b>쏙 닿는 순간 화면을 톡 누르기</b>! 당길 필요 없이 누르기만 하면 돼요(자판은 스페이스). 받아 준 꼬마는 줄에 조르르 매달린답니다♥', me: '꼬, 꼬마가 떨어진다…! 아, 안 돼, 도망치면 안 돼. …내가 받아 줄게!' }] },
+  { id: '5-2', st: 5, name: '등원 도우미', what: '무거운 물건 사이로 꼬마들이 연달아 떨어져요.', bpm: 88, form: 'A B C', hit: { A: 'x...x...|x..k..', C: 'x...k.k.|x..x..' }, sud: { p: .4, fall: [1.5, 1] }, pick: (i, r) => r() < .6 ? { kind: 'rescue', dir: 1, str: i < 2 ? 's' : RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
     tips: [{ at: n => n.kind === 'rescue' && n.str === 's', early: 3.6, t: '열쇠나 병뚜껑 같은 무거운 건 살짝으론 절대 안 날아가요! 애들 맞기 전에 <b>끝까지 힘껏 콩</b>~ 이럴 땐 또 확 쳐내 줘야 멋있어 보이거든요.', me: '무거운 건, 힘껏…! 흐흥, 이 정도쯤이야 가볍게 쳐낼 수 있다고.' }] },
-  { id: '5-3', st: 5, name: '가장 넓은 무대', what: '지금까지 배운 것 전부. 박자도 계속 바뀌어요.', bpm: 92, form: 'A C* B D*', hit: { A: 'x...x...|x..x..|x...T...|x.....', C: 'x..x..x.|..x...|x...T...|x..x..' }, boss: true, pic: true, sud: { p: .6, fall: [1.5, 1, 1] }, pick: (i, r) => r() < .4 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
+  { id: '5-3', st: 5, name: '가장 넓은 무대', what: '지금까지 배운 것 전부. 박자도 계속 바뀌어요.', bpm: 92, form: 'A C* B D*', hit: { A: 'x...x...|x..x..|x...T...|x..k..', C: 'x..x..x.|..k.k.|x...T...|x..x..' }, boss: true, pic: true, sud: { p: .6, fall: [1.5, 1, 1] }, pick: (i, r) => r() < .4 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
     tips: [{ at: n => n.sud, early: 2.9, t: '[마지막 강] 오늘은 <b>갑자기 뚝 떨어지는 애들</b>이 엄청 많아요! 지금까지 배운 거 다 꺼낼 타이밍~ 솔직히 여기까지 따라왔으면 당신 줄 이미 꽤 잘 울리는 편이에요♥ 자신감 갖고 가 봐요.', me: '…하, 할 수 있어. 나, 이제 예전처럼 숨기만 하는 거미가 아니니까…!' }] },
   // ---------- EX · 6장: 줄이 옆으로 누움(물건이 왼쪽·오른쪽에서 날아옴) ----------
   { id: '6-1', st: 6, name: '옆으로 누운 줄', what: '다섯 박자. 줄이 세로로 섰어요. 물건이 옆에서 날아와요.', bpm: 84, form: 'A B C', hit: { A: 'x.....x...', B: 'x.....x...|x.....x...|x.....x...|x.....T...', C: 'x.....x...|x.....T...' }, pick: (i, r) => ({ kind: 'band', dir: 1, str: RS(r) }),
@@ -77,14 +78,14 @@ const LEVELS = [
   { id: '6-2', st: 6, name: '양옆에서', what: '다섯 박자, 끝은 딱딱. 왼쪽에서도 오른쪽에서도 날아와요.', bpm: 88, form: 'A B C D', hit: { A: 'x.....x...|x.....T...', C: 'x..x..x...|x.....T...' }, pick: (i, r) => ({ kind: 'band', dir: i < 2 ? -1 : RD(r), str: RS(r) }),
     tips: [{ at: n => n.dir < 0, early: 3.4, t: '[EX · 2강] 이제 오른쪽에서도 와요! 그땐 <b>왼쪽으로 당겼다가 놓기</b>~ 그냥 <b>오는 쪽 반대로 당긴다</b>, 이것만 기억하면 끝이에요. 생각보다 금방 감 잡힘.', me: '오는 쪽의 반대로… 좋아, 이번엔 진짜 완벽하게 이해했어!' }] },
   { id: '6-3', st: 6, name: '문틀 장터', what: '살살·힘껏이 양옆에서 섞여요.', bpm: 92, form: 'A B C D', hit: { A: 'x..x..x...|x..x..T...', C: 'x...x..x..|x..x..T...' }, pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }) },
-  { id: '6-4', st: 6, name: '옆줄 꼬마들', what: '옆줄에도 꼬마들이 놀러 왔어요. 1박 구간 있음.', bpm: 96, form: 'A C B D', hit: { A: 'x..x..x...|x.....T...', C: 'x.x.x.x...|x..x..T...' }, boss: true, babies: true, pick: (i, r) => r() < .4 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
-    tips: [{ at: (n, p, x) => x && x.b - n.b === 1 && !n.tw, t: '여기부턴 EX답게 <b>1박씩 몰아쳐요</b>! 하나 치고 구경할 시간 없으니까, 콩 하자마자 <b>바로 다음 거 당기기</b>~', me: '하, 한 박자마다…?! 숨은 언제 쉬는데…!' }] },
+  { id: '6-4', st: 6, name: '옆줄 꼬마들', what: '옆줄에도 꼬마들이 떨어져요. 1박 구간 있음.', bpm: 96, form: 'A C B D', hit: { A: 'x..x..k...|x..k..T...', C: 'x.x.x.x...|x..k..T...' }, boss: true, pick: (i, r) => r() < .4 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
+    tips: [{ at: (n, p, x) => x && x.b - n.b === 1 && !n.tw && n.kind !== 'kid', t: '여기부턴 EX답게 <b>1박씩 몰아쳐요</b>! 하나 치고 구경할 시간 없으니까, 콩 하자마자 <b>바로 다음 거 당기기</b>~', me: '하, 한 박자마다…?! 숨은 언제 쉬는데…!' }] },
   // ---------- EX · 7장: 빠르고 제각각(줄은 다시 가로) ----------
   { id: '7-1', st: 7, name: '첫눈 속도', what: '100 빠르기. 엇박이 쉬지 않고 이어져요.', bpm: 100, form: 'A B C D C', hit: { A: 'x...x...|x...T...', C: 'x..x..x.|....T...' }, pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
     tips: [{ at: n => true, early: 3.4, t: '[EX · 3강] 여기서부턴 솔직히 좀 빡세요~ 노래 빨라져도 하는 건 똑같으니까 시선은 무조건 <b>다음 물건 하나에만 고정</b>! 뒤에 흐린 건 그냥 신경 끄세요.', me: '빠, 빡세대…! 어, 어떡해, 하나만 보자, 하나만…!' }] },
   { id: '7-2', st: 7, name: '진눈깨비', what: '빠른 엇박 사이로 물방울이 섞여요.', bpm: 104, form: 'A C* B C* D*', hit: { A: 'x..x..x.|..x.T...', C: 'x..x..x.|x...T...' }, pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }) },
-  { id: '7-3', st: 7, name: '제각각', what: '전부, 빠르게, 1박에 엇박까지.', bpm: 108, form: 'A C* B D* A C D', hit: { A: 'x..x..x.|x...T...', C: 'x.x.x.x.|x.x.T...' }, boss: true, babies: true, pick: (i, r) => r() < .35 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
-    tips: [{ at: (n, p) => p && n.b - p.b === 1 && !n.tw, t: '[EX · 마지막 강] 108 빠르기에 1박은 좀 심하긴 한데… 여기까지 온 거면 솔직히 이미 <b>누구 줄 하나는 제대로 울리고</b> 있을걸요?♥ 완강 인정!', me: '…그, 그랬으면 좋겠다. 내 줄도, 누군가에게 닿았으면…' }] },
+  { id: '7-3', st: 7, name: '제각각', what: '전부, 빠르게, 1박에 엇박까지.', bpm: 108, form: 'A C* B D* A C D', hit: { A: 'x..x..k.|x...T...', C: 'x.x.x.k.|x.x.T...' }, boss: true, pick: (i, r) => r() < .35 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) },
+    tips: [{ at: (n, p) => p && n.b - p.b === 1 && !n.tw && n.kind !== 'kid' && p.kind !== 'kid', t: '[EX · 마지막 강] 108 빠르기에 1박은 좀 심하긴 한데… 여기까지 온 거면 솔직히 이미 <b>누구 줄 하나는 제대로 울리고</b> 있을걸요?♥ 완강 인정!', me: '…그, 그랬으면 좋겠다. 내 줄도, 누군가에게 닿았으면…' }] },
   // ---------- EX · 8장: 십자 줄(전작 상하좌우 모드). 가로줄+세로줄이 가운데서 겹침, 물건이 위·아래·왼쪽·오른쪽 네 방향에서 옴. ax 0 위 1 아래 2 왼쪽 3 오른쪽 ----------
   { id: '8-1', st: 8, name: '십자', what: '7박자 반. 가로줄 위에 세로줄이 겹쳤어요.', bpm: 84, form: 'A C', hit: { A: 'x......|x......|x......|x......|x......|x......|x......|T......', C: 'x...x..|x......|x...x..|T......' }, pick: (i, r) => ({ kind: 'band', dir: 1, ax: i < 4 ? i % 2 : i < 8 ? 2 + i % 2 : Math.floor(r() * 4), str: RS(r) }),
     tips: [{ at: n => n.ax >= 2, early: 3.4, t: '[EX · 4강] 십자 줄 궁금해하는 분들 많아서 가져왔어요~ <b>왼쪽에서 오면 오른쪽, 오른쪽에서 오면 왼쪽</b>! 위아래랑 원리 똑같으니까 쫄지 말고 당겨 봐요.', me: '오는 쪽의 반대로, 가로든 세로든… 으으, 팔다리가 여덟 개라 다행이야.' }] },
@@ -139,7 +140,7 @@ function suddenly(notes, L) {
 // 두 번 쳐야 하는 물건(tw 1·2): 실에 감겨 와서 첫 박에 실이 풀리며 살짝 떴다가, 다음 박에 다시 내려와 날아감. 가로줄에서는 위에서 온 것만(dir 1). 옆줄·십자·세 갈래는 어느 쪽이든: 풀린 실이 줄에 이어져 있어 되당겨짐
 const twin = n => { const m = { ...n, b: n.b + 1, tw: 2, sud: 0 }; n.tw = 1; n.mate = m; m.from = null; return [n, m]; };
 
-// 채보 만들기: 레벨의 hit(절마다 마디 모양)를 노래 마디 위에 그대로 얹음. x = 하나, T = 두 번 딱딱(두 박), . = 쉼. 칸 하나 = 반 박
+// 채보 만들기: 레벨의 hit(절마다 마디 모양)를 노래 마디 위에 그대로 얹음. x = 하나, T = 두 번 딱딱(두 박), k = 꼬마 받기(눌러서), . = 쉼. 칸 하나 = 반 박
 function buildChart(L) {
   const r = rng(L.id.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7)), M = layout(L), sw = TUNES[L.st].swing || .5, notes = []; let i = 0;
   const put = (q, T, v) => { const n = L.pick(i++, r, v); n.q = q; n.b = SONG.beatOf(q, sw); if (T) { if (!L.stage.rot) n.dir = 1; const [a, z] = twin(n); z.q = q + 2; notes.push(a, z); } else notes.push(n); };
@@ -148,7 +149,7 @@ function buildChart(L) {
     if (drops.includes(b.q0)) notes.push({ kind: 'drop', q: b.q0, b: b.q0 / 2 });
     const s = M.secs[b.sec], h = L.hit, pat = (s.end ? h.A : h[s.name] || (s.C ? h.C : 0) || h.A).split('|'), p = s.end ? pat[0] : pat[b.i % pat.length];
     if (!s.end && p.length !== b.len) throw new Error(`${L.id} ${s.name}${b.i} ${p.length}/${b.len}`);
-    for (let k = 0; k < Math.min(p.length, b.len); k++) if (p[k] !== '.' && b.q0 + k >= 8 && !busy(b.q0 + k) && M.fin - b.q0 - k >= (L.st < 3 ? 4 : 3)) put(b.q0 + k, p[k] === 'T' || p[k] === 'A', p[k] === 'x' || p[k] === 'T' ? undefined : p[k].toLowerCase());
+    for (let k = 0; k < Math.min(p.length, b.len); k++) if (p[k] !== '.' && b.q0 + k >= 8 && !busy(b.q0 + k) && M.fin - b.q0 - k >= (L.st < 3 ? 4 : 3)) if (p[k] === 'k') notes.push({ kind: 'kid', q: b.q0 + k, b: SONG.beatOf(b.q0 + k, sw) }); else put(b.q0 + k, p[k] === 'T' || p[k] === 'A', p[k] === 'x' || p[k] === 'T' ? undefined : p[k].toLowerCase());
   }
   put(M.fin, 0, 'c'); // 마지막 화음도 내가 울림
   if (L.sud) suddenly(notes, L);
@@ -160,5 +161,5 @@ function buildChart(L) {
   return { notes, total: M.fin / 2 + 1 };
 }
 // 레벨 정보 칸에 쓸 것: 걸리는 시간, 엇박이 있는지, 딱딱·물방울이 있는지
-LEVELS.forEach(L => { const M = layout(L), all = Object.values(L.hit).join('|'), bar = M.bars.map(b => b.len); L.sec = Math.round((M.fin / 2 + 2) * 60 / L.bpm / 5) * 5; L.twins = /[TA]/.test(all); L.drops = L.form.includes('*');
+LEVELS.forEach(L => { const M = layout(L), all = Object.values(L.hit).join('|'), bar = M.bars.map(b => b.len); L.sec = Math.round((M.fin / 2 + 2) * 60 / L.bpm / 5) * 5; L.twins = /[TA]/.test(all); L.drops = L.form.includes('*'); L.kids = buildChart(L).notes.filter(n => n.kind === 'kid').length;
   L.off = buildChart(L).notes.some(n => n.q & 1); L.fast = /x\.x\.x/.test(all); L.meter = new Set(bar.slice(0, -1)).size > 1 ? '변박' : { 6: '3박자', 10: '5박자', 7: '7박자', 12: '폴리리듬' }[bar[0]] || ''; });

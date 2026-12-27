@@ -390,3 +390,10 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .fc { align-self: center; justify-self: center; width: max-content; margin: 14px auto 2px; padding: 5px 16px 6px; border: 3px solid #28242f; background: #b9b3b8; color: #28242f; font-style: normal; font-weight: 700; font-size: 26px; line-height: 1; box-shadow: 0 0 0 3px #b9b3b8; }
 .fc.cr { background: #f0c45c; box-shadow: 0 0 0 3px #f0c45c; }
 .rec .fc { margin: 0 0 0 auto; padding: 3px 6px 4px; font-size: 15px; border-width: 2px; box-shadow: none; white-space: nowrap; }
+
+/* 결과창: 받아 준 꼬마 거미 수(다 받으면 노란 칸) */
+.res-kid { display: flex; align-items: center; justify-content: center; gap: 6px; width: max-content; margin: 12px auto 0; padding: 4px 12px 4px 8px; background: #d5ceca; color: #28242f; font-size: 17px; } .res-kid .ic { width: 32px; height: 32px; fill: currentColor; } .res-kid b { font-size: 22px; } .res-kid.all { background: #f0c45c; }
+@media (max-height: 480px) { .res-kid { margin-top: 4px; font-size: 14px; padding: 0 8px; } .res-kid .ic { width: 24px; height: 24px; } .res-kid b { font-size: 17px; } }
+.res-tags { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; margin-top: 12px; } .res-tags:empty { display: none; } .res-tags > * { margin: 0; } .res-tags .fc { font-size: 22px; padding: 4px 10px 5px; }
+@media (max-height: 760px) and (min-height: 481px) { /* 낮은 창: 꼬마·유물·일기까지 다 뜨면 단추가 밀려나서 단추를 한 줄로 */
+  #result .card:has(.res-kid) .res-btns { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 10px; } #result .card:has(.res-kid) { gap: 8px; padding-top: 12px; padding-bottom: 12px; } #result .card:has(.res-kid) .res-diary { font-size: 15px; line-height: 1.4; margin: 0; } #result .card:has(.res-kid) .res-relic img { width: 40px; height: 40px; } #result .card:has(.res-kid) .res-btns .pb.main { width: auto; } }

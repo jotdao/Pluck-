@@ -4,7 +4,7 @@
 const HOW = (() => {
   const INK = '#28242f', PLUM = '#412c60', PALE = '#a79fb2', im = {}, DOT = 2, S3 = Math.sin(Math.PI / 6), C3 = Math.cos(Math.PI / 6);
   const load = n => im[n] || (im[n] = Object.assign(new Image(), { src: `art/${n}.webp` }));
-  let cv, c, W, H, L, seq, dirs, form, raf = 0, last = 0, t, i, s, ob, st, again = 0, small = {};
+  let cv, c, W, H, L, seq, dirs, form, raf = 0, last = 0, t, i, s, ob, st, again = 0, hang = false, small = {};
   // 물건이 오는 쪽(가운데에서 본 방향)
   const from = n => form === 'tri' ? [[0, -1], [-C3, S3], [C3, S3]][n.ax] : form === 'cross' ? [[0, -1], [0, 1], [-1, 0], [1, 0]][n.ax] : form === 'side' ? [-n.dir, 0] : [0, -n.dir];
   function fit(name, h) { const k = name + h; if (small[k]) return small[k]; const g = load(name); if (!g.naturalWidth) return null; // 그림을 도트 칸 크기로 줄임
@@ -16,8 +16,8 @@ const HOW = (() => {
   function next() { i = (i + 1) % seq.length; t = 0; again = 0; st = 'come'; ob = null; }
   function set(canvas, level) {
     cv = canvas; L = level; const r = rng(7 + L.idx), S = L.stage; form = S.rot ? 'side' : S.tri === 3 ? 'tri' : S.tri === 4 ? 'cross' : 'flat';
-    seq = []; const seen = new Set; let kids = !!L.babies; for (let q = 0; q < 60; q++) { const n = L.pick(q, r); if (n.kind === 'rescue') kids = true; const k = n.str === 's' ? 's' : 'w', id = (n.ax ?? n.dir) + k; if (!seen.has(id)) { seen.add(id); seq.push({ dir: n.dir, ax: n.ax, str: k, sud: !!L.sud && n.dir === 1, tw: (L.duo || L.twins) && (n.dir === 1 || !!L.stage.rot) && (!L.sud || k === 's') }); } }
-    dirs = [...new Map(seq.map(n => { const u = from(n); return [u.map(v => v.toFixed(1)).join(), u]; })).values()]; L.kids = kids;
+    seq = []; const seen = new Set; const kids = !!L.kids; for (let q = 0; q < 60; q++) { const n = L.pick(q, r); const k = n.str === 's' ? 's' : 'w', id = (n.ax ?? n.dir) + k; if (!seen.has(id)) { seen.add(id); seq.push({ dir: n.dir, ax: n.ax, str: k, sud: !!L.sud && n.dir === 1, tw: (L.duo || L.twins) && (n.dir === 1 || !!L.stage.rot) && (!L.sud || k === 's') }); } }
+    dirs = [...new Map(seq.map(n => { const u = from(n); return [u.map(v => v.toFixed(1)).join(), u]; })).values()]; hang = kids;
     [S.light, S.heavy, 'D7_stand', 'D3_baby1'].filter(Boolean).forEach(load); i = -1; s = { x: 0, y: 0, vx: 0, vy: 0 }; next(); size(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   function size() { if (!cv) return; W = Math.max(60, Math.floor(cv.offsetWidth / DOT)); H = Math.max(24, Math.floor(cv.offsetHeight / DOT)); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } c = cv.getContext('2d'); }
   const R = u => Math.abs(u[0]) < .1 ? H * .5 : Math.abs(u[1]) < .1 ? Math.min(W * .5, H * 1.1) : Math.min(W * .5, H * .78);
@@ -37,7 +37,7 @@ const HOW = (() => {
     for (const [a, b] of ends) { line(X + a, Y + b, x, y, INK, 2); px(X + a - 2, Y + b - 2, PLUM, 6, 6); px(X + a - 1, Y + b - 1, PALE, 2, 2); }
     // 물건이 올 수 있는 쪽: 옅은 점선과 화살촉, 지금 오는 쪽은 진하게
     for (const d of dirs) { const on = st === 'come' && d[0].toFixed(1) === u[0].toFixed(1) && d[1].toFixed(1) === u[1].toFixed(1), q = H * .25, r = R(d) - 3, o = form === 'flat' || form === 'side' || Math.abs(d[0] * d[1]) > .1 ? 0 : 0; if (!on) { line(X + d[0] * r + o, Y + d[1] * r, X + d[0] * (q + 3), Y + d[1] * (q + 3), PALE, 1, 2); head(X + d[0] * q, Y + d[1] * q, -d[0], -d[1], 4, PALE); } }
-    if (L.kids) for (const k of form === 'side' ? [[0, -v * .85], [0, v * .45]] : [[-e * .62, 0], [e * .62, 0]]) { const g = fit('D3_baby1', Math.round(H * .19)); if (!g) continue; const o = form === 'side' ? Math.round(g.width * .7) : 0, q = form === 'side' ? 1 - Math.abs(k[1]) / v : .38, bx = Math.round(X + k[0] + s.x * q + o), by = Math.round(Y + k[1] + s.y * q); if (o) line(bx - o, by - 2, bx, by + 2, INK, 1); c.drawImage(g, Math.round(bx - g.width / 2), by + (o ? 2 : 0)); } // 실에 매달려 아래로
+    if (hang) for (const k of form === 'side' ? [[0, -v * .85], [0, v * .45]] : [[-e * .62, 0], [e * .62, 0]]) { const g = fit('D3_baby1', Math.round(H * .19)); if (!g) continue; const o = form === 'side' ? Math.round(g.width * .7) : 0, q = form === 'side' ? 1 - Math.abs(k[1]) / v : .38, bx = Math.round(X + k[0] + s.x * q + o), by = Math.round(Y + k[1] + s.y * q); if (o) line(bx - o, by - 2, bx, by + 2, INK, 1); c.drawImage(g, Math.round(bx - g.width / 2), by + (o ? 2 : 0)); } // 실에 매달려 아래로
     // 당기는 쪽: 거미 옆의 굵은 보라 화살표. 줄이 쉬는 자리에서 시작하고 길이가 곧 당기는 세기
     if (s.pull) { const l = s.pull + H * .1, o = H * .3, ax = X + u[1] * o, ay = Y - u[0] * o, bx = ax - u[0] * l, by = ay - u[1] * l; line(ax - 1, ay - 1, bx - 1, by - 1, PLUM, 3); head(bx - u[0] * 5, by - u[1] * 5, -u[0], -u[1], 6, PLUM); }
     const g = fit('D7_stand', Math.round(H * .3)); if (g) { const sq = s.hit > 0 ? 2 : 0; c.drawImage(g, Math.round(x - g.width / 2 - sq), Math.round(y - g.height * .62 + sq), g.width + sq * 2, g.height - sq); }
