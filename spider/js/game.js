@@ -48,6 +48,8 @@ addEventListener('resize', resize); resize();
 const JW = { perf: .12, good: .25, dropP: .18, dropG: .38, early: .5, stay: .35 };
 const jw = k => JW[k] * G.spb; // 지금 노래 빠르기에서 몇 초인지
 const BRUSH = 0.85; // BRUSH 하나가 정확도에 더하는 몫(CRUSH = 1, MISS = 0, 사용자가 정함)
+const SOFT = 0.7; // 방향·박자는 맞고 세기만 틀렸을 때(BRUSH로 셈, G.soft = 그 수)
+const accSum = () => G.perf + G.good * BRUSH - G.soft * (BRUSH - SOFT);
 const G = { on: false };
 const HARD = .66; // 막대의 이만큼을 넘겨 당기면 힘껏(그 아래는 전부 살살). 화면이 크면 약 138px
 const S = { get d() { return B.y; }, pose: 'stand', poseT: 0 };
@@ -68,7 +70,7 @@ function startLevel(L, opt = {}) {
   const rate = opt.practice ? 0.75 : 1;
   Object.assign(G, {
     on: true, L, st: L.stage, notes: ch.notes, total: ch.total, practice: !!opt.practice,
-    bpm: L.bpm * rate, perf: 0, good: 0, miss: 0, combo: 0, maxCombo: 0, hp: 100, ended: false, paused: false,
+    bpm: L.bpm * rate, perf: 0, good: 0, soft: 0, miss: 0, combo: 0, maxCombo: 0, hp: 100, ended: false, paused: false,
     rescued: [], got: [], guide: L.st === 1 || L.id === '2-1' || L.id === '2-2', babies: [], strOn: L.idx >= LEVELS.findIndex(x => x.id === '2-2'), upOnly: L.st === 1, tipDone: {},
   });
   G.spb = 60 / G.bpm;
@@ -88,7 +90,7 @@ function endLevel(fail) {
   if (G.ended) return; G.ended = true; const none = !fail && !(G.perf + G.good); if (none) fail = true; // 하나도 못 쳤으면 기뻐하지 않고 기록도 안 남김
   SONG.stop();
   const N = G.notes.filter(n => n.state !== 3).length; // 3 = 첫 번째를 놓쳐서 사라진 두 번째
-  const acc = Math.round(((G.perf + G.good * BRUSH) / N) * 1000) / 10;
+  const acc = Math.round((accSum() / N) * 1000) / 10;
   const done = () => { if (!G.on || G.dieDone) return; G.dieDone = 1; G.on = false; UI.hud(false); UI.result({ L: G.L, acc, fail, perf: G.perf, good: G.good, miss: G.miss, maxCombo: G.maxCombo, rescued: G.rescued, got: G.got, practice: G.practice, hp: G.hp }); };
   G.dieDone = 0; G.done = done; P.id = null; S.held = false; S.charge = 0; S.charged = false;
   if (none) return done();
@@ -146,20 +148,20 @@ function drawDead() { if (PHY.dead.t - (PHY.dead.end ?? 9) > .75) G.done(); } //
 // ---------- 판정 ----------
 const JN = { p: 'CRUSH', g: 'BRUSH', m: 'MISS' }; // 판정 이름(사용자: 영어로). BRUSH = 스침
 const falls = n => n.kind === 'rescue' || n.kind === 'band' || n.kind === 'any';
-function judge(n, ok, dt, why) {
+function judge(n, ok, dt, why, soft) { // soft: 맞혔지만 세기가 틀림(그 이유)
   if (G.lead && n === G.lead.n) leadDone(n, ok);
   if (n === G.coachN) { G.coachN = null; SONG.letGo(); } // 첫 물 털기를 스스로 제때 놓음: 붙잡아 둔 노래를 바로 이어 줌
   if (ok) TM.push({ dt, t: performance.now() }), TM.length > 14 && TM.shift();
   if (ok) {
-    const p = Math.abs(dt) <= jw(n.kind === 'drop' ? 'dropP' : 'perf'); n.state = 1; n.res = p ? 'p' : 'g';
+    const p = !soft && Math.abs(dt) <= jw(n.kind === 'drop' ? 'dropP' : 'perf'); if (soft) G.soft++; n.state = 1; n.res = p ? 'p' : 'g';
     p ? G.perf++ : G.good++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
     if (G.st.n >= 3) G.hp = Math.min(100, G.hp + (p ? 3 : 2));
-    pop(p ? JN.p : JN.g, p ? '#ffd84a' : '#cacfca', p ? '' : dt < 0 ? '조금 빨랐어요' : '조금 늦었어요');
+    pop(p ? JN.p : JN.g, p ? '#ffd84a' : '#e85c58', p ? '' : soft ? soft : dt < 0 ? '조금 빨랐어요' : '조금 늦었어요');
   } else {
     if (n.tw === 1) n.mate.state = 3; // 첫 번을 놓치면 두 번째는 안 옴(벌은 한 번만)
     n.state = 2; G.miss++; G.combo = 0; if (!falls(n)) bump(n);
     if (G.st.n >= 3 && !G.practice) G.hp -= (n.kind === 'drop' ? 18 : 12) * Math.min(1, 34 / G.notes.length); // 칠 게 많은 레벨일수록 한 번 놓친 벌은 작게
-    pop(JN.m, '#e85c58', why);
+    pop(JN.m, '#cacfca', why);
     if (G.hp <= 0) { G.hp = 0; endLevel(true); }
   }
   UI.hudUpdate();
@@ -197,10 +199,11 @@ function release(dir, str, kb, ux, uy) {
   if (n) {
     if (n.kind === 'drop') { if (!sup) return judge(n, false, bdt, '흔들어서 털기'); waterBurst(n, ux, uy); return judge(n, true, bdt); }
     const okDir = (n.dir || 1) === dir && (!TRI || (n.ax || 0) === S.ax), okStr = n.kind === 'any' || n.tw === 2 || n.str === str || !G.strOn; // 딱딱의 두 번째는 세기를 안 봄(사용자 요청)
-    judge(n, okDir && okStr, bdt, !okDir ? '반대쪽이에요' : n.str === 's' ? '더 세게' : '너무 셌어요');
-    if (n.tw && okDir && okStr) SND.drum('clap', AU.now(), n.tw === 2 ? .7 : .55); // 딱딱: 손을 떼는 순간 손뼉(부딪힌 뒤에 내면 노래 손뼉과 겹쳐 지저분함)
-    // 물건은 이제부터 물리로 움직임: 제대로 = 만나서 튕김, 너무 세게 = 부서짐, 약하거나 반대쪽 = 그대로 떨어져 거미와 부딪힘
-    const bd = addBody(n, itemAt(n, b), { st: !okDir || (!okStr && n.str === 's') ? 'free' : okStr ? 'meet' : 'crush' });
+    judge(n, okDir, bdt, '반대쪽이에요', okStr ? '' : n.str === 's' ? '더 세게' : '너무 셌어요'); // 세기만 틀리면 놓침이 아니라 SOFT만큼(사용자 요청)
+    if (n.tw && okDir) SND.drum('clap', AU.now(), n.tw === 2 ? .7 : .55); // 딱딱: 손을 떼는 순간 손뼉(부딪힌 뒤에 내면 노래 손뼉과 겹쳐 지저분함)
+    // 물건은 이제부터 물리로 움직임: 제대로 = 만나서 튕김, 반대쪽 = 그대로 떨어져 거미와 부딪힘
+    const bd = addBody(n, itemAt(n, b), { st: okDir ? 'meet' : 'free' });
+    if (!okStr && n.str === 's') bd.m = .8; // 살살 쳤어도 밀려나긴 하게(제 무게 1.5면 거미만 튕김)
     if (n.tw === 2 && okDir && n.str === 's' && str === 'w') bd.m = MASS.one; // 실이 풀린 뒤라 살살 쳐도 시원하게 날아감
     if (bd.st !== 'free') meetBody(bd, ux, uy);
     return;
@@ -231,9 +234,6 @@ function onHit(b, good, x, y, nx, ny) {
     if (n.tw === 1) { n.mate.from = { b: beatNow(), x: b.x, y: b.y, rot: b.rot }; b.t = 99; for (let k = 0; k < 14; k++) { const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 7; PT.push({ x: b.x, y: b.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: .8, kind: 'dust', col: '#fcf6ec' }); } } // 감긴 실이 풀려 흩어짐
     else { G.got.push(b.item); if (res) G.rescued.push(b.item); }
     IMP.push({ x, y, t: now, big: heavy }); dust(heavy ? 18 : 10, heavy ? 11 : 8);
-  } else if (b.st === 'crush') { // 가벼운 걸 너무 세게: 산산조각
-    b.t = 99; AU.noise2(AU.now(), .25, .14, 2600); CAM.vy += ny * 200;
-    for (let k = 0; k < 26; k++) { const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 12; PT.push({ x: b.x, y: b.y, vx: Math.cos(a) * v + nx * 4, vy: Math.sin(a) * v + ny * 4, life: 1, kind: 'dust', col: '#e9e2d2' }); }
   } else { bump(n); if (res) G.babies.forEach(q => { q.hurt = now; }); dust(6, 5); }
 }
 

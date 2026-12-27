@@ -124,6 +124,16 @@ const SONG = {
   // 칸 번호 ↔ 박자. 절뚝이는 곡(swing)은 반 박이 조금 뒤로 밀림. 채보도 이걸 써서 노래와 딱 맞음
   beatOf(q, sw = .5) { return Math.floor(q / 2) + (q & 1 ? sw : 0); },
   stepOf(b) { return Math.floor(b + .001) * 2 + (b - Math.floor(b + .001) > .3 ? 1 : 0); },
+  beatNowAt(t) { return (t - this.t0) / this.spb(); },
+  back() { // 멈췄다 이어짐: 예약만 되고 못 울린 소리부터 다시 예약하고, 한창 울리던 긴 소리(화음·우는 현·차오르는 심벌)는 남은 길이만큼 다시 이어 냄
+    this.hold = false; if (!this.on || !AU.ctx) return; const t = AU.now(), b = this.beatNowAt(t), s = this.spb(), end = this.stopAt == null ? 1e9 : this.stepOf(this.stopAt);
+    let q = Math.min(this.next, end); while (q > -8 && q - 1 < end && this.at(q - 1) >= t - .02) q--; this.next = q;
+    for (let p = Math.max(0, q - 16); p < q; p++) for (const e of this.events(p)) {
+      const swell = e.n === 'riser' && e.k === 10, left = this.beatOf(p, this.sw) + e.o + (swell ? 4 : e.len || 0) - b; if (left < .3) continue;
+      if (swell) { if (SND.on.drum) SND.swell(t, left * s, .5, AU.music); } else if (e.n === 'pad' || e.n === 'lead' || e.n === 'org') this.play({ ...e, len: left }, t, s);
+    }
+    this.pump();
+  },
   letGo() { // 붙잡아 둔 박을 풂. 이미 지났으면 지금 바로 울림
     const b = this.stopAt, t = AU.now(); this.stopAt = null; if (b == null) return;
     const q = this.stepOf(b); if (this.next === q && this.at(q) < t) { this.beat(q, t); this.next++; }

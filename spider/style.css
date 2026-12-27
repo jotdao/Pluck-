@@ -129,10 +129,10 @@ button { font: inherit; color: inherit; }
 .res-acc em { position: absolute; left: 0; top: calc(100% + 8px); font-style: normal; font-size: 14px; color: #ffffff; background: #c23039; padding: 4px 8px 2px; white-space: nowrap; line-height: 1.2; }
 .res-hero.fail .res-acc { font-size: 72px; }
 .res-bar { display: flex; height: 16px; border: 2px solid var(--ink); background: #d3cdc9; } .res-bar i { min-width: 4px; }
-.res-bar .p { background: #e8b52c; } .res-bar .g { background: #8a848e; } .res-bar .m { background: #c23039; }
+.res-bar .p { background: #e8b52c; } .res-bar .g { background: #c23039; } .res-bar .m { background: #8a848e; }
 .res-leg { display: flex; justify-content: space-between; margin-top: 10px; font-size: 15px; } .res-leg span { display: flex; align-items: baseline; gap: 6px; } .res-leg b { font-size: 26px; }
 .res-leg span::before { content: ''; width: 10px; height: 10px; border: 2px solid var(--ink); align-self: center; }
-.res-leg .p::before { background: #e8b52c; } .res-leg .g::before { background: #8a848e; } .res-leg .m::before { background: #c23039; }
+.res-leg .p::before { background: #e8b52c; } .res-leg .g::before { background: #c23039; } .res-leg .m::before { background: #8a848e; }
 .res-max { margin-top: 10px; font-size: 14px; opacity: .65; text-align: center; }
 .res-diary { font-size: 16px; line-height: 1.7; text-align: center; color: #59525b; } .res-need { text-align: center; font-size: 15px; color: #b8303a; }
 .res-btns { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 2px; } .res-btns > div { display: flex; gap: 12px; }

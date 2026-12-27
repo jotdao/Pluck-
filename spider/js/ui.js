@@ -34,14 +34,11 @@ function paperAll(root = document) { $$('.pb', root).forEach(paperBtn); $$('.pap
 // 멈춤: 소리 장치는 끄지 않고(아이폰은 다시 켜기를 거절할 수 있음) 게임 시계만 붙잡음.
 // 풀 때 멈춰 있던 시간만큼 게임·노래 시작 시각을 뒤로 밀어서, 멈춘 동안 장애물이 지나가 버리지 않게 함
 function holdOn() {
-  G.pb = beatNow(); G.paused = true; G.hold = AU.now(); SONG.hold = true;
-  if (AU.music) AU.music.gain.setValueAtTime(0, AU.now());
+  if (G.paused) return; G.pb = beatNow(); G.paused = true; G.hold = AU.now(); SONG.hold = true; AU.hush();
 }
-function holdOff() {
-  const dt = AU.now() - (G.hold ?? AU.now());
-  G.t0 += dt; SONG.t0 += dt; SONG.hold = false;
-  if (AU.music) AU.music.gain.setValueAtTime(0.75, AU.now());
-  G.paused = false;
+function holdOff(at = AU.now()) { // at: 다시 흐르기 시작한 시각(박자에 맞춰 풀 때)
+  if (!G.paused) return; // 두 번 풀면 노래가 멈춘 시간만큼 또 밀림
+  const dt = at - (G.hold ?? at); G.t0 += dt; SONG.t0 += dt; G.paused = false; SONG.back();
 }
 function show(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id)); MENU.screen(id); }
 function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
@@ -229,7 +226,7 @@ const UI = {
   hudUpdate() {
     $('#hud .combo').innerHTML = G.combo >= 3 ? `${G.combo}<small>연속</small>` : '';
     const n = G.perf + G.good + G.miss;
-    $('#hud .acc').textContent = n ? (Math.round((G.perf + G.good * BRUSH) / n * 1000) / 10) + '%' : '';
+    $('#hud .acc').textContent = n ? (Math.round(accSum() / n * 1000) / 10) + '%' : '';
     $('#hud .hp i').style.width = `calc(${Math.max(0, G.hp)}% - 4px)`;
   },
   progress(f) { $('#hud .prog i').style.width = f * 100 + '%'; $('#hud .prog b').style.left = f * 100 + '%'; },
@@ -241,10 +238,14 @@ const UI = {
     clearTimeout(this.phT); $('#tip .phero')?.classList.remove('on');
     if (AU.ctx && AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); // 누른 손길 안에서
     if (guiding()) return show(null); // 안내로 돌아감
-    show(null); let n = 3; const c = $('#count'); c.classList.add('on'); c.textContent = n;
-    const t = setInterval(() => { n--; if (n > 0) { c.textContent = n; return; } clearInterval(t); c.classList.remove('on'); holdOff(); }, 450);
+    show(null); if (!G.paused || this.cntT) return;
+    // 3·2·1을 노래 박자에 맞춰 셈: 마지막 '1'이 멈춘 자리 바로 앞의 정박이라, 세던 박자 그대로 노래가 이어짐
+    const c = $('#count'), N = G.spb > .75 ? 2 : 3, fr = SONG.beatNowAt(G.hold), run = N - 1 + fr - Math.floor(fr), t0 = AU.now(), p0 = performance.now(), end = t0 + run * G.spb; let k = -1; c.classList.add('on');
+    const step = () => { const i = Math.min(N - 1, Math.floor((AU.now() - t0) / G.spb)); if (i > k) { k = i; c.textContent = N - k; AU.pluck(SONG.tonic + (k ? 7 : 12), AU.now(), .12, AU.sfx, .6); }
+      const late = performance.now() - p0 > (run * G.spb + 1.5) * 1000; if (!G.on || AU.now() >= end || late) { clearInterval(this.cntT); this.cntT = 0; c.classList.remove('on'); if (G.on) holdOff(late ? AU.now() : end); } }; // late: 소리 시계가 멈춰 있어도 게임은 이어짐
+    this.cntT = setInterval(step, 20); step();
   },
-  quit() { G.on = false; G.ended = true; SONG.stop(); SONG.hold = false; if (AU.music) AU.music.gain.value = 0.75; AU.ctx && AU.ctx.state === 'suspended' && AU.ctx.resume(); this.hud(false); },
+  quit() { clearInterval(this.cntT); this.cntT = 0; $('#count').classList.remove('on'); G.on = false; G.ended = true; SONG.stop(); SONG.hold = false; if (AU.music) AU.music.gain.value = 0.75; AU.ctx && AU.ctx.state === 'suspended' && AU.ctx.resume(); this.hud(false); },
 
   // ---------- 결과 ----------
   result(r) {
