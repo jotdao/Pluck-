@@ -70,14 +70,14 @@ function startLevel(L, opt = {}) {
   const rate = opt.practice ? 0.75 : 1;
   Object.assign(G, {
     on: true, L, st: L.stage, notes: ch.notes, total: ch.total, practice: !!opt.practice,
-    bpm: L.bpm * rate, perf: 0, good: 0, soft: 0, miss: 0, combo: 0, maxCombo: 0, hp: 100, ended: false, paused: false,
+    bpm: L.bpm * rate, perf: 0, good: 0, soft: 0, miss: 0, combo: 0, brk: 0, maxCombo: 0, hp: 100, ended: false, paused: false,
     rescued: [], got: [], guide: L.st === 1 || L.id === '2-1' || L.id === '2-2', babies: [], strOn: L.idx >= LEVELS.findIndex(x => x.id === '2-2'), upOnly: L.st === 1, tipDone: {},
   });
   G.spb = 60 / G.bpm;
   ROT = !!L.stage.rot; TRI = !!L.stage.tri; TAX = L.stage.tri === 4 ? TAX4 : TAX3; S.ax = 0; resize();
   G.lat = latNow();
   Object.assign(S, { pose: 'stand', held: false, charge: 0, charged: false, lastT: 0, lv: 0 }); physReset();
-  PT.length = 0; POPS.length = 0; IMP.length = 0; TM.length = 0; WATER.beads.length = 0; WATER.wet = 0; WATER.rain.length = 0; G.coach = G.coachN = G.lead = null; G.rate = 1; P.kb = 0;
+  PT.length = 0; POPS.length = 0; IMP.length = 0; TM.length = 0; WATER.beads.length = 0; WATER.wet = 0; WATER.rain.length = 0; G.coach = G.coachN = G.lead = G.tipq = null; G.rate = 1; P.kb = 0;
   if (L.st === 5 || L.babies) G.babies = [{ i: 0, img: 'D3_baby1', hurt: 0 }, { i: 1, img: 'D3_baby3', hurt: 0 }];
   AU.ensure(); AU.music.gain.value = 0.75; SONG.hold = false;
   G.t0 = AU.now() + 0.5 + 4 * G.spb; // 4박 카운트인
@@ -150,16 +150,16 @@ const JN = { p: 'CRUSH', g: 'BRUSH', m: 'MISS' }; // 판정 이름(사용자: �
 const falls = n => n.kind === 'rescue' || n.kind === 'band' || n.kind === 'any';
 function judge(n, ok, dt, why, soft) { // soft: 맞혔지만 세기가 틀림(그 이유)
   if (G.lead && n === G.lead.n) leadDone(n, ok);
-  if (n === G.coachN) { G.coachN = null; SONG.letGo(); } // 첫 물 털기를 스스로 제때 놓음: 붙잡아 둔 노래를 바로 이어 줌
+  if (n === G.coachN) { G.coachN = null; wake(1); SONG.letGo(); } // 첫 물 털기를 스스로 제때 놓음: 붙잡아 둔 노래를 바로 이어 줌
   if (ok) TM.push({ dt, t: performance.now() }), TM.length > 14 && TM.shift();
   if (ok) {
     const p = !soft && Math.abs(dt) <= jw(n.kind === 'drop' ? 'dropP' : 'perf'); if (soft) G.soft++; n.state = 1; n.res = p ? 'p' : 'g';
-    p ? G.perf++ : G.good++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
+    p ? G.perf++ : (G.good++, G.brk = 1); G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
     if (G.st.n >= 3) G.hp = Math.min(100, G.hp + (p ? 3 : 2));
     pop(p ? JN.p : JN.g, p ? '#ffd84a' : '#e85c58', p ? '' : soft ? soft : dt < 0 ? '조금 빨랐어요' : '조금 늦었어요');
   } else {
     if (n.tw === 1) n.mate.state = 3; // 첫 번을 놓치면 두 번째는 안 옴(벌은 한 번만)
-    n.state = 2; G.miss++; G.combo = 0; if (!falls(n)) bump(n);
+    n.state = 2; G.miss++; G.combo = G.brk = 0; if (!falls(n)) bump(n);
     if (G.st.n >= 3 && !G.practice) G.hp -= (n.kind === 'drop' ? 18 : 12) * Math.min(1, 34 / G.notes.length); // 칠 게 많은 레벨일수록 한 번 놓친 벌은 작게
     pop(JN.m, '#cacfca', why);
     if (G.hp <= 0) { G.hp = 0; endLevel(true); }
@@ -430,16 +430,16 @@ function update(b, now) {
       G.L.tips.forEach((tp, k) => {
         const key = 'sp-tip3-' + G.L.id + '-' + k;
         if (G.tipDone[k] || localStorage.getItem(key) === '1') return;
-        if (n.b - b < (tp.early || 3.6) && tp.at(n, p, x)) { G.tipDone[k] = 1; localStorage.setItem(key, '1'); UI.tip(tp); }
+        if (n.b - b < (tp.early || 3.6) && tp.at(n, p, x)) { G.tipDone[k] = 1; localStorage.setItem(key, '1'); G.tipq = tp; }
       });
-      if (!G.paused && !G.lead && n.kind !== 'drop' && n.b - b < 3.2) G.L.tips.forEach((tp, k) => { if (!G.lead && localStorage.getItem(leadKeyOf(k)) !== '1' && tp.at(n, p, x)) leadGo(n, k); });
+      if (!G.paused && !G.lead && !G.tipq && n.kind !== 'drop' && n.b - b < 3.2) G.L.tips.forEach((tp, k) => { if (!G.lead && localStorage.getItem(leadKeyOf(k)) !== '1' && tp.at(n, p, x)) leadGo(n, k); });
     }
   }
   if (G.paused) return;
   // 물기 털기 첫 번: 놓을 때가 되면 멈추고 하나씩 따라 하게(전작 튜토리얼 멈춤처럼)
-  if (G.L.coach && !G.coachDone) { const n = G.notes.find(n => n.kind === 'drop' && !n.state); if (n && b >= trOf(n) - 4.1) { G.coach = { n }; G.coachDone = 1; holdOn(); return; } }
+  if (G.L.coach && !G.coachDone) { const n = G.notes.find(n => n.kind === 'drop' && !n.state); if (n && (near0() || b >= trOf(n) - 4.1)) { G.coach = { n }; G.coachDone = 1; holdOn(); return; } }
   // 놓는 때: 노래가 터지는 첫 박에서 한 번 더 멈추고 '지금 놓으세요'. 손을 떼면 그 순간 노래가 터짐(coachDrop). 그 전에 스스로 잘 놓았으면 안 멈춤
-  if (G.coachN) { const n = G.coachN; if (b >= trOf(n)) { G.coachN = null; holdOn(); G.pb = trOf(n); G.coach = { n, now: 1 }; return; } }
+  if (G.coachN) { const n = G.coachN; if (near0() || b >= trOf(n)) { G.coachN = null; holdOn(); G.pb = trOf(n); G.coach = { n, now: 1 }; return; } }
   for (const n of G.notes) if (n.sud && !n.state && !n.cut && b >= n.b - n.sud) { n.cut = 1; AU.noise2(AU.now(), .1, .05, 3200); } // 매달린 실이 툭 끊김(늘 반 박 자리)
   // 놓침 처리
   for (const n of G.notes) {
@@ -681,7 +681,8 @@ function drawWet(now) {
     g.globalAlpha = w * (0.5 + hash(k) * 0.4); drawWater(x, y + sl, r); }
   g.restore();
 }
-function drawTiming(now) { // 타이밍 막대(아래 가운데): 가운데 노란 칸 = 딱 맞음, 왼쪽 = 빠름, 오른쪽 = 느림. 판정이 좁은 빠른 레벨일수록 막대도 짧아짐(1초 = 늘 같은 길이)
+function drawTiming(now) {
+  if (G.lead) return; // 따라 하기 중엔 설명 자리를 비움 // 타이밍 막대(아래 가운데): 가운데 노란 칸 = 딱 맞음, 왼쪽 = 빠름, 오른쪽 = 느림. 판정이 좁은 빠른 레벨일수록 막대도 짧아짐(1초 = 늘 같은 길이)
   if (!TM.length) return;
   const last = TM[TM.length - 1], age = now - last.t, a = Math.max(.5, Math.min(1, (3200 - age) / 600));
   const GOOD = jw('good'), bw = Math.round(Math.min(420, W * .66) * Math.min(1, GOOD / .215) / 2) * 2, x0 = Math.round(W / 2 - bw / 2), h = 16, y0 = Math.round(H - 62), mid = x0 + bw / 2, s = bw / 2 / GOOD, pw = Math.round(jw('perf') * s);
@@ -721,16 +722,16 @@ function coachGo() { G.coachN = G.coach.n; SONG.stopAt = G.coach.n.b; G.coach = 
 // '지금 놓으세요'에서 손을 뗌: 노래를 터지는 박 앞에 붙잡아 두었다가(SONG.stopAt) 떼는 순간 그 박부터 이어 감
 function coachDrop() {
   let px = B.tx, py = B.ty; if (Math.hypot(px, py) < GEO.R * .12) [px, py] = toBoard(P.vX, P.vY); const l = Math.hypot(px, py), ux = l ? -px / l : 0, uy = l ? -py / l : -1;
-  const n = G.coach.n; G.coach = null; S.charged = false; S.charge = 0; holdOff(); release(uy <= 0 ? 1 : -1, 'super', false, ux, uy);
+  const n = G.coach.n; G.coach = null; S.charged = false; S.charge = 0; holdOff(); wake(1); release(uy <= 0 ? 1 : -1, 'super', false, ux, uy);
   G.t0 = SONG.t0 = AU.now() - n.b * G.spb; SONG.letGo();
 }
 // ---------- 처음 배우는 물건 따라 하기: 게시물을 안 읽어도 되게, 노래째로 느려지면서 '당기기 → 기다리기 → 놓기'를 한 줄씩 ----------
-// 안 당기면 물건이 닿기 전에 멈춰서 기다리고, 점선 원이 딱 겹치면 한 번 더 멈춰 '지금 놓으세요'. 해내면 다시 안 나옴
+// 안 당기면 물건이 닿기 전에 스르르 멎어 기다리고, 점선 원이 딱 겹칠 때 한 번 더 스르르 멎어 '지금 놓으세요'. 해내면 다시 안 나옴
 const SLOW = .5;
 const leadKeyOf = k => 'sp-tip4-' + G.L.id + '-' + k;
 const guiding = () => !!(G.coach || (G.lead && G.lead.fz)); // 안내 때문에 멈춘 상태인지(손은 받아야 함). lead.fz: 1 당길 때까지, 2 놓을 때, 3 놓을 때인데 아직 잘못 당김
 function leadGo(n, k) { G.lead = { n, k, fz: 0 }; SONG.stopAt = n.b; } // 노래는 이 박 앞에서 기다렸다가 놓는 순간 이어짐
-function leadDone(n, ok) { const L = G.lead; G.lead = null; SONG.letGo(); if (!ok) return; if (n.tw === 1) return leadGo(n.mate, L.k); localStorage.setItem(leadKeyOf(L.k), '1'); }
+function leadDone(n, ok) { const L = G.lead; G.lead = null; wake(SLOW); SONG.letGo(); if (!ok) return; if (n.tw === 1) return leadGo(n.mate, L.k); localStorage.setItem(leadKeyOf(L.k), '1'); }
 function setRate(r) { // 노래와 게임을 같이 늦춤. 지금 박은 그대로 두고 한 박 길이만 바꿈
   const t = AU.now(), b = (t - SONG.t0) / SONG.spb(); G.rate = r; SONG.bpm = G.bpm * r; G.spb = 60 / SONG.bpm; G.t0 = SONG.t0 = t - b * G.spb;
 }
@@ -740,15 +741,23 @@ function leadPull() { // 지금 당긴 게 맞는지: 'ok' | 'none' 아직 | 'wa
   if (TRI ? S.ax !== (n.ax || 0) : (P.pull > 0) !== ((n.dir || 1) === 1)) return 'way';
   return leadAny(n) ? (pn < .2 ? 'more' : 'ok') : n.str === 's' ? (pn < HARD ? 'more' : 'ok') : pn >= HARD ? 'less' : 'ok';
 }
+// 슬로우 모션: 멈출 자리가 가까울수록 느려져서 뚝 끊기지 않고 스르르 멎음. 거의 멎으면(CRAWL) 그때 시계를 붙잡음(holdOn). 노래도 같이 느려지며 작아짐
+const CRAWL = .03, stopAhead = left => Math.max(0, Math.min(1, left * .9));
+const near0 = () => G.rate <= CRAWL;
+function wake(r) { if (G.rate < r) setRate(r); if (AU.music) AU.music.gain.value = .75; } // 손을 놓은 순간: 노래가 제 크기로 돌아오고, 빠르기는 부드럽게 되돌아감
 function leadStep(b) {
   if (G.ended || (G.paused && !(G.lead && G.lead.fz)) || document.getElementById('pause').classList.contains('on')) return;
-  const L = G.lead, to = L ? SLOW : 1; if (!G.paused && G.rate !== to) setRate(Math.abs(G.rate - to) < .02 ? to : G.rate + (to - G.rate) * Math.min(1, FR * .1));
-  if (!L) return;
-  const ok = (S.held || P.kb) && leadPull() === 'ok', left = L.n.b - b;
-  if (L.fz === 1) { if (ok) { L.fz = 0; holdOff(); } } // 당겼으니 다시 흐름
-  else if (L.fz) L.fz = ok ? 2 : 3; // 겹친 채로 멈춘 뒤에 손을 바꿔 잡아도 됨
-  else if (left <= 0) { holdOn(); G.pb = L.n.b; L.fz = ok ? 2 : 3; }
-  else if (!ok && left < .8) { holdOn(); L.fz = 1; }
+  const L = G.lead, q = L ? leadPull() : '', ok = L && (S.held || P.kb) && q === 'ok', left = L ? L.n.b - b : 0;
+  if (L && G.paused) { if (L.fz === 1) { if (ok) { L.fz = 0; holdOff(); } } else L.fz = ok ? 2 : 3; return; } // 당겼으면 다시 흐름 / 겹친 채로 멎은 뒤에 손을 바꿔 잡아도 됨
+  let to = 1;
+  if (G.tipq) to = 0; // 게시물이 뜨기 전에도 스르르
+  else if (L) to = Math.min(SLOW, stopAhead(ok || left < .3 ? left : left - .55)); // 안 당겼으면 닿기 반 박 전에, 당겼으면 딱 겹칠 때 멎게
+  else if (G.L.coach) { const n = G.coachN || (!G.coachDone && G.notes.find(n => n.kind === 'drop' && !n.state)); if (n) to = stopAhead((trOf(n) - (G.coachN ? 0 : 4.1) - b) * 1.6); }
+  const d = to - G.rate, r = Math.abs(d) < .01 ? to : G.rate + d * Math.min(1, FR * (d > 0 ? .05 : G.tipq ? .14 : .12));
+  if (r !== G.rate) { setRate(Math.max(CRAWL * .9, r)); if (AU.music) AU.music.gain.value = .75 * Math.min(1, G.rate / .35); }
+  if (!near0()) return;
+  if (G.tipq) { const tp = G.tipq; G.tipq = null; setRate(1); UI.tip(tp); }
+  else if (L) { holdOn(); if (ok || left < .3) { G.pb = L.n.b; L.fz = ok ? 2 : 3; } else L.fz = 1; }
 }
 // 손을 뗐을 때: 놓을 때가 아니거나 잘못 당겼으면 벌 없이 다시. 맞으면 true(그대로 튕김)
 function leadLet() {
@@ -767,15 +776,27 @@ function leadKey(e) { // 자판: 당기는 동작이 없으니 겹칠 때 누르
 }
 function leadText(q) {
   const n = G.lead.n, any = leadAny(n); if (q === 'more') return !any && n.str === 's' ? '더! 끝까지 당기세요' : '조금 더 당기세요'; if (q === 'less') return '너무 세요. 조금만 풀어요';
-  return (n.tw === 2 ? '한 번 더! 바로 ' : '') + leadWay()[2] + (any ? '' : n.str === 's' ? ' 끝까지' : ' 살짝만') + ' 당기세요';
+  return (n.tw === 2 ? '한 번 더! ' : '') + leadWay()[2] + (any ? '' : n.str === 's' ? ' 끝까지' : ' 살짝만') + ' 당기세요';
+}
+function leadSub(q) { // 말풍선 아래 작은 설명
+  const n = G.lead.n; if (P.kb) return ''; if (q === 'ok') return G.lead.n.b - (G.paused ? G.pb : beatNow()) < .12 ? '' : '좋아요, 그대로 잡고 있어요';
+  if (q === 'more' || q === 'less') return '흰 점선 자리에 거미를 맞춰요'; if (q === 'way') return '반대쪽이에요';
+  if (n.tw === 1) return '실에 감긴 건 두 번 쳐야 해요. 먼저 한 번!'; if (n.tw === 2) return '바로 또 와요. 두 번째는 세기가 상관없어요';
+  return leadAny(n) ? '흰 점선 자리까지 거미를 끌어요' : n.str === 's' ? '빨간 고리는 무거운 물건. 흰 점선 자리까지 쭉!' : '노란 고리는 가벼운 물건. 흰 점선 자리까지만';
+}
+function leadGhost(ux, uy) { // 거미를 끌어다 놓을 자리(놀이판 기준). 손으로 당긴 길이 → 거미가 실제로 가는 길이는 pointermove와 같은 식
+  const L = G.lead, n = L.n; if (P.kb || ((S.held) && leadPull() === 'ok')) return;
+  const R = GEO.R, d = GEO.PM * (leadAny(n) ? .5 : n.str === 's' ? .86 : .4), f = d < R * .7 ? d : R * .7 + R * .3 * (1 - Math.exp(-(d - R * .7) / (R * .3)));
+  g.save(); g.globalAlpha = .65 + .35 * Math.sin(performance.now() / 180); dotRing(GEO.cx - ux * f, GEO.cy - uy * f, R * .23, 2, '#fcf6ec', 0, 1); g.restore();
+  if (S.held && leadPull() === 'less') return; // 당길 쪽 화살표
+  const wx = -ux, wy = -uy, o = R * (.3 + .12 * Math.sin(performance.now() / 160)), x0 = GEO.cx + wx * o, y0 = GEO.cy + wy * o, x1 = x0 + wx * R * .5, y1 = y0 + wy * R * .5, s = R * .14;
+  g.save(); g.setLineDash([]); g.lineCap = 'square'; for (const [c, l] of [['#28242f', 12], ['#fcf6ec', 6]]) { g.strokeStyle = c; g.lineWidth = l; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.moveTo(x1 - wx * s - wy * s, y1 - wy * s + wx * s); g.lineTo(x1, y1); g.lineTo(x1 - wx * s + wy * s, y1 - wy * s - wx * s); g.stroke(); } g.restore();
 }
 function drawLead(now) {
   const L = G.lead; if (!L || (G.paused && !L.fz)) return;
-  const { cx, cy, R } = GEO, n = L.n, w = leadWay(), q = S.held || P.kb ? leadPull() : 'none', y = w[1] < 0 ? Math.max(120, cy - R * 1.6) : Math.min(H - 110, cy + R * 1.75);
-  bubble(cx, y, q !== 'ok' ? leadText(q) : L.fz === 2 ? (P.kb ? `지금 ${leadKeyName()}!` : '지금 놓으세요!') : P.kb ? `점선 원이 안쪽 원에 닿으면 ${leadKeyName()}` : '점선 원이 안쪽 원에 닿으면 놓으세요');
-  if (q === 'ok' || q === 'less') return; // 당길 쪽 화살표
-  const o = R * (.3 + .12 * Math.sin(now / 160)), x0 = cx + w[0] * o, y0 = cy + w[1] * o, x1 = x0 + w[0] * R * .5, y1 = y0 + w[1] * R * .5, s = R * .14;
-  g.save(); g.lineCap = 'square'; for (const [c, l] of [['#28242f', 12], ['#fcf6ec', 6]]) { g.strokeStyle = c; g.lineWidth = l; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.moveTo(x1 - w[0] * s - w[1] * s, y1 - w[1] * s + w[0] * s); g.lineTo(x1, y1); g.lineTo(x1 - w[0] * s + w[1] * s, y1 - w[1] * s - w[0] * s); g.stroke(); } g.restore();
+  const { cx, cy, R } = GEO, n = L.n, w = leadWay(), q = S.held || P.kb ? leadPull() : 'none', y = w[1] < 0 ? Math.max(120, cy - R * 1.6) : Math.min(H - 110, cy + R * 1.75), touch = n.b - (G.paused ? G.pb : beatNow()) < .12;
+  bubble(cx, y, q !== 'ok' ? leadText(q) : touch ? (P.kb ? `지금 ${leadKeyName()}!` : '지금 놓으세요!') : P.kb ? `점선 원이 안쪽 원에 닿으면 ${leadKeyName()}` : '점선 원이 안쪽 원에 닿으면 놓으세요');
+  const sub = leadSub(q); if (sub) { const fs = Math.min(18, W / 24); g.save(); g.font = `700 ${fs}px WebCrush, Galmuri11, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#100d16'; g.strokeText(sub, cx, y + 48); g.fillStyle = '#fcf6ec'; g.fillText(sub, cx, y + 48); g.restore(); }
 }
 function drawWater(x, y, r) {
   g.save(); g.translate(x, y);
@@ -830,6 +851,7 @@ function drawFall(n, b, now) {
   const D = ampOf(n.str) + R * 0.12, u = TRI ? TAX[n.ax || 0] : { x: 0, y: -(n.dir || 1) }, tx = cx + u.x * D, ty = cy + u.y * D, left = trOf(n) - b, near = Math.max(0, 1 - Math.abs(left) * 2.5), col = colOf(n);
   // 과녁: 줄어드는 고리가 안쪽 고리에 겹칠 때 놓기
   g.save(); g.strokeStyle = col; g.globalAlpha = .55 + near * .45; g.lineWidth = 3 + near * 3; g.beginPath(); g.arc(tx, ty, w * 0.62, 0, Math.PI * 2); g.stroke();
+  if (G.lead && G.lead.n === n) leadGhost(u.x, u.y);
   if (G.lead && G.lead.n === n && G.lead.fz === 2) { const k = (now / 500) % 1; g.save(); g.globalAlpha = 1 - k; dotRing(tx, ty, w * .62 * (1 + .6 * k), 2, '#ffffff'); g.restore(); } // 따라 하기: 겹친 채로 멈춰 바깥으로 퍼짐
   if (left > -.2) { g.globalAlpha = .9; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.arc(tx, ty, w * 0.62 + Math.max(0, left) * R * 0.2, 0, Math.PI * 2); g.stroke(); } g.restore();
   glow(p.x, p.y, w * (heavy ? 1.15 : 1.05), col, .8);
@@ -923,7 +945,7 @@ function drawPops() {
     p.a += FR; const life = p.a / 50; if (life > 1) return;
     const s = 1 + Math.max(0, 0.25 - p.a * 0.03);
     g.save(); g.translate(GEO.cx, Math.max(70, y) - (k === POPS.length - 1 ? 0 : 30) - life * 10); g.scale(s, s);
-    g.globalAlpha = 1 - life * life; g.font = `700 ${p.big ? Math.max(36, Math.round(Math.min(60, GEO.R * 0.34))) : Math.max(24, Math.round(Math.min(34, GEO.R * 0.18)))}px WebCrushTitle, WebCrush, Galmuri11, sans-serif`; g.textAlign = 'center';
+    g.globalAlpha = (1 - life * life) * (k === POPS.length - 1 ? 1 : .35); g.font = `700 ${p.big ? Math.max(36, Math.round(Math.min(60, GEO.R * 0.34))) : Math.max(24, Math.round(Math.min(34, GEO.R * 0.18)))}px WebCrushTitle, WebCrush, Galmuri11, sans-serif`; g.textAlign = 'center';
     g.lineWidth = p.big ? 8 : 6; g.lineJoin = 'round'; g.strokeStyle = '#100d16'; g.strokeText(p.t, 0, 0); g.fillStyle = p.c; g.fillText(p.t, 0, 0);
     if (p.sub) { g.font = '700 15px WebCrush, Galmuri14, Galmuri11, sans-serif'; g.lineWidth = 4; g.strokeText(p.sub, 0, 22); g.fillStyle = '#fcf6ec'; g.fillText(p.sub, 0, 22); }
     g.restore();

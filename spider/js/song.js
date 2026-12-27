@@ -120,13 +120,14 @@ const SONG = {
   },
   stop() { this.on = false; clearInterval(this.timer); },
   spb() { return 60 / this.bpm; },
+  vs() { return Math.min(this.spb(), 120 / G.bpm); }, // 소리 하나하나의 길이를 정하는 한 박(슬로우 모션에서도 끝없이 늘어지지 않게)
   at(q) { return this.t0 + SONG.beatOf(q, this.sw) * this.spb(); },
   // 칸 번호 ↔ 박자. 절뚝이는 곡(swing)은 반 박이 조금 뒤로 밀림. 채보도 이걸 써서 노래와 딱 맞음
   beatOf(q, sw = .5) { return Math.floor(q / 2) + (q & 1 ? sw : 0); },
   stepOf(b) { return Math.floor(b + .001) * 2 + (b - Math.floor(b + .001) > .3 ? 1 : 0); },
   beatNowAt(t) { return (t - this.t0) / this.spb(); },
   back() { // 멈췄다 이어짐: 예약만 되고 못 울린 소리부터 다시 예약하고, 한창 울리던 긴 소리(화음·우는 현·차오르는 심벌)는 남은 길이만큼 다시 이어 냄
-    this.hold = false; if (!this.on || !AU.ctx) return; const t = AU.now(), b = this.beatNowAt(t), s = this.spb(), end = this.stopAt == null ? 1e9 : this.stepOf(this.stopAt);
+    this.hold = false; if (!this.on || !AU.ctx) return; const t = AU.now(), b = this.beatNowAt(t), s = this.vs(), end = this.stopAt == null ? 1e9 : this.stepOf(this.stopAt);
     let q = Math.min(this.next, end); while (q > -8 && q - 1 < end && this.at(q - 1) >= t - .02) q--; this.next = q;
     for (let p = Math.max(0, q - 16); p < q; p++) for (const e of this.events(p)) {
       const swell = e.n === 'riser' && e.k === 10, left = this.beatOf(p, this.sw) + e.o + (swell ? 4 : e.len || 0) - b; if (left < .3) continue;
@@ -226,10 +227,10 @@ const SONG = {
   },
 
   // ---------- 예약 ----------
-  bufOf(e) { if (e.n === 'pad' || e.n === 'sub' || e.n === 'riser' || SND.on[REAL[e.n] || 'drum']) return null; return e.n === 'harp' ? !SND.on.guitar && AU.pluckBuf(e.m, e.br) : INST.buf(e.n, e.m, (e.len || 0) * this.spb()); },
+  bufOf(e) { if (e.n === 'pad' || e.n === 'sub' || e.n === 'riser' || SND.on[REAL[e.n] || 'drum']) return null; return e.n === 'harp' ? !SND.on.guitar && AU.pluckBuf(e.m, e.br) : INST.buf(e.n, e.m, (e.len || 0) * this.vs()); },
   beat(q, t) {
     if (q < 0) { if (!(q & 1)) AU.pluck(this.tonic + (q === -8 ? 12 : 7), t, .12, AU.music, .6); return; } // 카운트인
-    for (const e of this.events(q)) this.play(e, t + e.o * this.spb(), this.spb());
+    for (const e of this.events(q)) this.play(e, t + e.o * this.vs(), this.vs());
   },
   play(e, t, spb) {
     const m = AU.music;

@@ -101,7 +101,8 @@ button { font: inherit; color: inherit; }
 #hud.on { display: block; }
 #hud .pz { position: absolute; left: 12px; top: calc(12px + var(--sat)); pointer-events: auto; }
 #hud .combo { position: absolute; left: 0; right: 0; top: calc(16px + var(--sat)); text-align: center; font-size: 34px; font-weight: 700; text-shadow: 2px 2px 0 var(--cream), -2px 2px 0 var(--cream), 2px -2px 0 var(--cream), -2px -2px 0 var(--cream); }
-#hud .combo small { font-size: 18px; margin-left: 4px; }
+#hud .combo small { font-size: 18px; margin-left: 7px; }
+#hud .combo b { display: inline-block; animation: combo .16s steps(4); } @keyframes combo { from { transform: scale(1.35); } }
 #hud .acc { position: absolute; right: 16px; top: calc(16px + var(--sat)); font-size: 30px; font-weight: 700; text-shadow: 2px 2px 0 var(--cream), -2px 2px 0 var(--cream), 2px -2px 0 var(--cream), -2px -2px 0 var(--cream); }
 #hud .hp { position: absolute; left: 14px; top: calc(66px + var(--sat)); width: 120px; height: 14px; background: var(--noise), var(--cream); transform: rotate(-1deg); display: none; box-shadow: 0 2px 0 rgba(40, 36, 47, .3); }
 #hud .hp.on { display: block; }
@@ -199,6 +200,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 #dex .dcard.lock .dpic { background: #d3cdc9; border-bottom-style: dashed; }
 /* 게임 중 글자: 어두운 판 위라 밝은 글자 + 먹 테두리, 필요한 것만 */
 #hud .combo, #hud .acc { color: #fcf6ec; text-shadow: 3px 0 0 #100d16, -3px 0 0 #100d16, 0 3px 0 #100d16, 0 -3px 0 #100d16, 2px 2px 0 #100d16, -2px 2px 0 #100d16, 2px -2px 0 #100d16, -2px -2px 0 #100d16; }
+#hud .combo { color: #b7b3bd; } #hud .combo.cr { color: #ffd84a; }
 #hud .acc { font-size: 20px; opacity: .75; }
 #hud .pz { opacity: .7; }
 #hud .hp { background: #100d16; box-shadow: 0 0 0 2px rgba(252, 246, 236, .35); height: 10px; }
