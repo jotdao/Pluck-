@@ -2,7 +2,7 @@
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const store = {
-  get best() { try { return JSON.parse(localStorage.getItem('sp-best') || '{}'); } catch (e) { return {}; } },
+  get best() { try { return JSON.parse(localStorage.getItem('sp-best')) || {}; } catch (e) { return {}; } },
   setBest(id, acc) { const b = this.best; if (!(id in b) || acc > b[id]) { b[id] = acc; localStorage.setItem('sp-best', JSON.stringify(b)); return true; } return false; },
   flag(k, v) { if (v === undefined) return localStorage.getItem('sp-' + k) === '1'; localStorage.setItem('sp-' + k, v ? '1' : '0'); },
 };
@@ -97,13 +97,16 @@ const UI = {
     }, this.ci ? 350 : 0);
     CutFX.el?.classList.add('fade');
     cap.classList.toggle('side', !!c.hero); cap.classList.toggle('right', c.side === 'right'); cap.classList.toggle('low', c.side === 'right');
-    const [l1, l2] = $$('p', cap);
-    l1.classList.remove('on'); l2.classList.remove('on');
-    if (c.pluck) { cap.style.display = ''; l1.textContent = ''; l2.textContent = ''; $('.tapnext', cap).textContent = '줄을 잡아당겼다 놓아 보세요'; this.waitPluck = true; return; }
+    if (c.pluck) { cap.style.display = ''; this.capText('', '', 0, 0); $('.tapnext', cap).textContent = '줄을 잡아당겼다 놓아 보세요'; this.waitPluck = true; return; }
     cap.style.display = ''; $('.tapnext', cap).textContent = '눌러서 넘기기';
-    l1.textContent = c.a; l2.textContent = c.b;
-    setTimeout(() => l1.classList.add('on'), 500); setTimeout(() => l2.classList.add('on'), 1700);
+    this.capText(c.a, c.b, 500, 1700);
     this.lock = performance.now() + 900;
+  },
+  // 글 상자의 두 줄: 앞 컷 글이 다 사라진 뒤에 새 글로 바꾸고 한 줄씩 띄움(먼저 바꾸면 새 글 두 줄이 사라지는 동안 잠깐 다 보임). 빨리 넘기면 앞 컷의 예약은 지움
+  capText(a, b, d1, d2) {
+    const [l1, l2] = $$('#intro .cap p'), wait = l1.textContent || l2.textContent ? 350 : 0; (this.capT || []).forEach(clearTimeout);
+    l1.classList.remove('on'); l2.classList.remove('on');
+    this.capT = [setTimeout(() => { l1.textContent = a; l2.textContent = b; }, wait), setTimeout(() => a && l1.classList.add('on'), Math.max(d1, wait + 30)), setTimeout(() => b && l2.classList.add('on'), Math.max(d2, wait + 30))];
   },
   // 주인공 대기 동작(도트 5장, 배경 픽셀과 같은 배율로 그 자리에 세움)
   heroShow(h) {
@@ -128,9 +131,8 @@ const UI = {
   onCutPluck(p) {
     AU.ensure(); AU.pluck(p > .6 ? 62 : 67, AU.now(), .25 + .5 * p, AU.sfx, .35 + .5 * p); AU.pluck(74, AU.now() + 0.02, .3 * p, AU.sfx, .6);
     if (!this.waitPluck) return; this.waitPluck = false;
-    const [l1, l2] = $$('#intro .cap p'); l1.textContent = '(톡.)'; l2.textContent = '…한 번만 더 해 볼까.';
+    this.capText('(톡.)', '…한 번만 더 해 볼까.', 500, 1500);
     $('#intro .tapnext').textContent = '여기를 눌러서 넘기기';
-    setTimeout(() => l1.classList.add('on'), 500); setTimeout(() => l2.classList.add('on'), 1500);
     this.lock = performance.now() + 1300;
   },
 
@@ -232,13 +234,13 @@ const UI = {
   },
   progress(f) { $('#hud .prog i').style.width = f * 100 + '%'; $('#hud .prog b').style.left = f * 100 + '%'; },
   pause() {
-    if (!G.on || G.ended || (G.paused && !G.coach) || $('#pause').classList.contains('on')) return;
-    if (!G.coach) holdOn(); /* 물 털기 안내 중엔 이미 멈춰 있음 */ show('pause'); paperAll($('#pause'));
+    if (!G.on || G.ended || (G.paused && !guiding()) || $('#pause').classList.contains('on')) return;
+    if (!guiding()) holdOn(); /* 따라 하기 안내로 이미 멈춰 있으면 그대로 */ show('pause'); paperAll($('#pause'));
   },
   resume() {
     clearTimeout(this.phT); $('#tip .phero')?.classList.remove('on');
     if (AU.ctx && AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); // 누른 손길 안에서
-    if (G.coach) return show(null); // 안내로 돌아감
+    if (guiding()) return show(null); // 안내로 돌아감
     show(null); let n = 3; const c = $('#count'); c.classList.add('on'); c.textContent = n;
     const t = setInterval(() => { n--; if (n > 0) { c.textContent = n; return; } clearInterval(t); c.classList.remove('on'); holdOff(); }, 450);
   },
@@ -274,8 +276,9 @@ const UI = {
         ${canNext ? '<button class="pb main" data-ic="next" data-act="next">다음</button>' : `<button class="pb main" data-ic="retry" data-act="retry">${r.fail ? '다시 하기' : '한 번 더'}</button>`}
         <div>${canNext ? '<button class="pb small" data-ic="retry" data-act="retry">한 번 더</button>' : ''}${r.fail ? '<button class="pb small" data-ic="snail" data-act="practice">느리게</button>' : ''}<button class="pb small" data-ic="diary" data-act="diary">일기장</button></div>
       </div>`;
+    show('result'); // 창부터 띄우고 꾸밈은 그다음(꾸미다 탈이 나도 화면이 멈추지 않게)
     if (!r.fail) gradeArt($('#result .res-gr'), gr);
-    show('result'); paperAll($('#result')); this.last = r; const fc = $('#result'); fc.classList.remove('fell'); if (r.fail) { void fc.offsetWidth; fc.classList.add('fell'); }
+    paperAll($('#result')); this.last = r; const fc = $('#result'); fc.classList.remove('fell'); if (r.fail) { void fc.offsetWidth; fc.classList.add('fell'); }
   },
 
   // ---------- 유물 도감 ----------
