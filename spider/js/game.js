@@ -77,7 +77,7 @@ function startLevel(L, opt = {}) {
   ROT = !!L.stage.rot; TRI = !!L.stage.tri; TAX = L.stage.tri === 4 ? TAX4 : TAX3; S.ax = 0; resize();
   G.lat = latNow();
   Object.assign(S, { pose: 'stand', held: false, charge: 0, charged: false, lastT: 0, lv: 0 }); physReset();
-  PT.length = 0; POPS.length = 0; IMP.length = 0; TM.length = 0; WATER.beads.length = 0; WATER.wet = 0; WATER.rain.length = 0; G.coach = G.coachN = G.lead = G.tipq = null; G.rate = 1; P.kb = 0;
+  PT.length = 0; POPS.length = 0; IMP.length = 0; TM.length = 0; WATER.beads.length = 0; WATER.wet = 0; WATER.rain.length = 0; G.coach = G.coachN = G.lead = G.tipq = null; G.rate = G.rr = 1; P.kb = 0;
   if (L.st === 5 || L.babies) G.babies = [{ i: 0, img: 'D3_baby1', hurt: 0 }, { i: 1, img: 'D3_baby3', hurt: 0 }];
   AU.ensure(); AU.music.gain.value = 0.75; SONG.hold = false;
   G.t0 = AU.now() + 0.5 + 4 * G.spb; // 4박 카운트인
@@ -372,6 +372,7 @@ function loop(id) {
   if (!G.paused && (AU.now() - G.t0) / G.spb < -1) G.lat = latNow(); // 소리 장치가 막 켜졌을 땐 늦는 값이 아직 0일 수 있어 세는 동안 다시 잼
   const b = G.paused ? G.pb : beatNow(), now = performance.now();
   FR = S.lastT ? Math.min(3, (now - S.lastT) / 16.667) : 1; // 60분의 1초를 1로 본 지난 시간(144Hz 화면에서도 같은 빠르기)
+  G.rr += (G.rate - G.rr) * Math.min(1, FR * .1); // 느려진 만큼 '거미가 닿기까지'도 짧게 침(itemPos)
   update(b, now);
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (ZOOM > 0.002) { const zx = ROT ? GEO.cy : GEO.cx, zy = ROT ? H - GEO.cx : GEO.cy; g.translate(zx, zy); g.scale(1 + ZOOM, 1 + ZOOM); g.translate(-zx, -zy); ZOOM *= Math.pow(.88, FR); }
@@ -542,10 +543,11 @@ function drawSpider(now) {
 }
 
 function drawMeter() { // 세기 막대: 가운데 줄에서 당긴 쪽으로. 노랑 = 살살, 빨강 = 힘껏
-  const on = S.held && G.strOn && !G.coach && !TRI && !wetNow();
+  const on = S.held && G.strOn && !G.coach && !wetNow();
   if (!on) return;
-  const pull = Math.max(-GEO.PM, Math.min(GEO.PM, P.pull)), x = GEO.cx + GEO.R * 0.72, { cy, PM } = GEO, s = pull >= 0 ? 1 : -1, bar = (a, b, w, c) => { g.fillStyle = c; g.fillRect(x - w / 2, Math.min(cy + s * a, cy + s * b), w, Math.abs(b - a)); };
-  g.save(); bar(0, PM, 14, 'rgba(12, 10, 17,.8)'); bar(3, PM * HARD - 1, 8, '#7a6420'); bar(PM * HARD + 1, PM - 3, 8, '#6e2029');
+  const pull = Math.max(-GEO.PM, Math.min(GEO.PM, P.pull)), x = GEO.R * 0.72, cy = 0, { PM } = GEO, s = pull >= 0 ? 1 : -1, bar = (a, b, w, c) => { g.fillStyle = c; g.fillRect(x - w / 2, Math.min(cy + s * a, cy + s * b), w, Math.abs(b - a)); };
+  g.save(); g.translate(GEO.cx, GEO.cy); if (TRI) { const u = TAX[S.ax]; g.rotate(Math.atan2(u.x, -u.y)); } // 세 갈래·십자 줄은 당긴 쪽으로 돌려서
+  bar(0, PM, 14, 'rgba(12, 10, 17,.8)'); bar(3, PM * HARD - 1, 8, '#7a6420'); bar(PM * HARD + 1, PM - 3, 8, '#6e2029');
   const p = Math.abs(pull); bar(3, Math.min(p, PM * HARD - 1), 8, '#ffd84a'); if (p > PM * HARD) bar(PM * HARD + 1, Math.min(p, PM - 3), 8, '#c23039');
   g.fillStyle = '#ffffff'; g.fillRect(x - 11, cy + s * p - 2, 22, 4); g.restore();
 }
@@ -563,14 +565,14 @@ function drawGauge(R0) { const cx = GEO.cx + RING.x, cy = GEO.cy + RING.y; dotRi
 function drawDrop(n, b, now) {
   const { cx, cy, R } = GEO, qx = cx + RING.x, qy = cy + RING.y;
   if (n.state || G.coach) return;
-  const r = trOf(n) - b, sec = r * G.spb, go = sec <= CUE, R0 = R * .62;
+  const r = trOf(n) - b, SP = 60 / G.bpm, sec = r * SP, go = sec <= CUE, R0 = R * .62;
   if (r > 4) return; // 마지막 한 마디
   if (go) { g.save(); g.globalAlpha = .28; g.fillStyle = '#fefaf0'; g.beginPath(); g.arc(qx, qy, R0, 0, Math.PI * 2); g.fill(); g.restore(); }
   drawGauge(R0);
   if (go) dotRing(qx, qy, R0, 6, '#ffffff');
   else { const rr = R0 + r * R * .25; dotRing(qx, qy, rr, 4, 'rgba(16, 13, 22,.6)'); dotRing(qx, qy, rr, 2, '#ffffff'); }
   if (!go && r <= 3) { // 큰 숫자: 박자마다 톡 커졌다 자리 잡음
-    const k = Math.ceil(r), t = String(k), age = (k - r) * G.spb, sc = 1 + Math.max(0, .3 - age * 2.4), y = Math.max(96, cy - R * 1.5);
+    const k = Math.ceil(r), t = String(k), age = (k - r) * SP, sc = 1 + Math.max(0, .3 - age * 2.4), y = Math.max(96, cy - R * 1.5);
     g.save(); g.translate(cx, y); g.scale(sc, sc); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.font = `700 72px WebCrushTitle, WebCrush, Galmuri11, sans-serif`;
     g.lineWidth = 12; g.strokeStyle = '#100d16'; g.strokeText(t, 0, 0); g.fillStyle = '#fefaf0'; g.fillText(t, 0, 0); g.restore();
   }
@@ -722,18 +724,16 @@ function coachGo() { G.coachN = G.coach.n; SONG.stopAt = G.coach.n.b; G.coach = 
 // '지금 놓으세요'에서 손을 뗌: 노래를 터지는 박 앞에 붙잡아 두었다가(SONG.stopAt) 떼는 순간 그 박부터 이어 감
 function coachDrop() {
   let px = B.tx, py = B.ty; if (Math.hypot(px, py) < GEO.R * .12) [px, py] = toBoard(P.vX, P.vY); const l = Math.hypot(px, py), ux = l ? -px / l : 0, uy = l ? -py / l : -1;
-  const n = G.coach.n; G.coach = null; S.charged = false; S.charge = 0; holdOff(); wake(1); release(uy <= 0 ? 1 : -1, 'super', false, ux, uy);
-  G.t0 = SONG.t0 = AU.now() - n.b * G.spb; SONG.letGo();
+  const n = G.coach.n; G.coach = null; S.charged = false; S.charge = 0; holdOff(); wake(1); snapTo(n.b); release(uy <= 0 ? 1 : -1, 'super', false, ux, uy); SONG.letGo();
 }
 // ---------- 처음 배우는 물건 따라 하기: 게시물을 안 읽어도 되게, 노래째로 느려지면서 '당기기 → 기다리기 → 놓기'를 한 줄씩 ----------
 // 안 당기면 물건이 닿기 전에 스르르 멎어 기다리고, 점선 원이 딱 겹칠 때 한 번 더 스르르 멎어 '지금 놓으세요'. 해내면 다시 안 나옴
-const SLOW = .5;
 const leadKeyOf = k => 'sp-tip4-' + G.L.id + '-' + k;
 const guiding = () => !!(G.coach || (G.lead && G.lead.fz)); // 안내 때문에 멈춘 상태인지(손은 받아야 함). lead.fz: 1 당길 때까지, 2 놓을 때, 3 놓을 때인데 아직 잘못 당김
 function leadGo(n, k) { G.lead = { n, k, fz: 0 }; SONG.stopAt = n.b; } // 노래는 이 박 앞에서 기다렸다가 놓는 순간 이어짐
-function leadDone(n, ok) { const L = G.lead; G.lead = null; wake(SLOW); SONG.letGo(); if (!ok) return; if (n.tw === 1) return leadGo(n.mate, L.k); localStorage.setItem(leadKeyOf(L.k), '1'); }
+function leadDone(n, ok) { const L = G.lead; G.lead = null; wake(1); SONG.letGo(); if (!ok) return; if (n.tw === 1) return leadGo(n.mate, L.k); localStorage.setItem(leadKeyOf(L.k), '1'); }
 function setRate(r) { // 노래와 게임을 같이 늦춤. 지금 박은 그대로 두고 한 박 길이만 바꿈
-  const t = AU.now(), b = (t - SONG.t0) / SONG.spb(); G.rate = r; SONG.bpm = G.bpm * r; G.spb = 60 / SONG.bpm; G.t0 = SONG.t0 = t - b * G.spb;
+  const t = clock() - G.lat, b = (t - SONG.t0) / SONG.spb(); G.rate = r; SONG.bpm = G.bpm * r; G.spb = 60 / SONG.bpm; G.t0 = SONG.t0 = t - b * G.spb;
 }
 const leadAny = n => !G.strOn || n.tw === 2 || n.kind === 'any'; // 세기를 안 보는 물건
 function leadPull() { // 지금 당긴 게 맞는지: 'ok' | 'none' 아직 | 'way' 다른 쪽 | 'more' 더 | 'less' 덜
@@ -742,8 +742,10 @@ function leadPull() { // 지금 당긴 게 맞는지: 'ok' | 'none' 아직 | 'wa
   return leadAny(n) ? (pn < .2 ? 'more' : 'ok') : n.str === 's' ? (pn < HARD ? 'more' : 'ok') : pn >= HARD ? 'less' : 'ok';
 }
 // 슬로우 모션: 멈출 자리가 가까울수록 느려져서 뚝 끊기지 않고 스르르 멎음. 거의 멎으면(CRAWL) 그때 시계를 붙잡음(holdOn). 노래도 같이 느려지며 작아짐
-const CRAWL = .03, stopAhead = left => Math.max(0, Math.min(1, left * .9));
+// 사용자: 느려지는 건 '지금 놓으세요' 때만. 그 전엔 제 빠르기, 멈출 자리 BRAKE박 앞에서부터 고르게 줄어듦
+const CRAWL = .03, BRAKE = .45, stopAhead = left => Math.min(1, Math.sqrt(Math.max(0, left) / BRAKE)), NOWAT = .2;
 const near0 = () => G.rate <= CRAWL;
+function snapTo(b) { setRate(1); G.t0 = SONG.t0 = clock() - G.lat - b * G.spb; } // 귀에 들리는 박을 b로 맞춤
 function wake(r) { if (G.rate < r) setRate(r); if (AU.music) AU.music.gain.value = .75; } // 손을 놓은 순간: 노래가 제 크기로 돌아오고, 빠르기는 부드럽게 되돌아감
 function leadStep(b) {
   if (G.ended || (G.paused && !(G.lead && G.lead.fz)) || document.getElementById('pause').classList.contains('on')) return;
@@ -751,9 +753,9 @@ function leadStep(b) {
   if (L && G.paused) { if (L.fz === 1) { if (ok) { L.fz = 0; holdOff(); } } else L.fz = ok ? 2 : 3; return; } // 당겼으면 다시 흐름 / 겹친 채로 멎은 뒤에 손을 바꿔 잡아도 됨
   let to = 1;
   if (G.tipq) to = 0; // 게시물이 뜨기 전에도 스르르
-  else if (L) to = Math.min(SLOW, stopAhead(ok || left < .3 ? left : left - .55)); // 안 당겼으면 닿기 반 박 전에, 당겼으면 딱 겹칠 때 멎게
-  else if (G.L.coach) { const n = G.coachN || (!G.coachDone && G.notes.find(n => n.kind === 'drop' && !n.state)); if (n) to = stopAhead((trOf(n) - (G.coachN ? 0 : 4.1) - b) * 1.6); }
-  const d = to - G.rate, r = Math.abs(d) < .01 ? to : G.rate + d * Math.min(1, FR * (d > 0 ? .05 : G.tipq ? .14 : .12));
+  else if (L) to = stopAhead(ok || left < .3 ? left : left - .55); // 안 당겼으면 닿기 반 박 전에, 당겼으면 딱 겹칠 때 멎게
+  else if (G.L.coach) { const n = G.coachN || (!G.coachDone && G.notes.find(n => n.kind === 'drop' && !n.state)); if (n) to = stopAhead((trOf(n) - (G.coachN ? 0 : 4.1) - b)); }
+  const d = to - G.rate, r = G.tipq ? (Math.abs(d) < .01 ? to : G.rate + d * Math.min(1, FR * .14)) : G.rate + Math.max(-.14 * FR, Math.min(.08 * FR, d));
   if (r !== G.rate) { setRate(Math.max(CRAWL * .9, r)); if (AU.music) AU.music.gain.value = .75 * Math.min(1, G.rate / .35); }
   if (!near0()) return;
   if (G.tipq) { const tp = G.tipq; G.tipq = null; setRate(1); UI.tip(tp); }
@@ -764,7 +766,7 @@ function leadLet() {
   const L = G.lead, q = leadPull(), b = G.paused ? G.pb : beatNow(); if (q === 'none' || (G.paused && !L.fz)) return false;
   if (q !== 'ok') { pop('다시', '#c9cbd0', leadText(q)); return false; }
   if (L.n.b - b > JW.good) { pop('아직!', '#c9cbd0', P.kb ? '점선 원이 딱 겹칠 때 눌러요' : '점선 원이 딱 겹칠 때 손을 떼요'); return false; }
-  if (L.fz) { L.fz = 0; holdOff(); } return true;
+  if (L.fz) { L.fz = 0; holdOff(); } snapTo(L.n.b); return true; // '지금 놓으세요'를 보고 놓았으면 늘 딱 맞은 것으로(느려진 동안의 어긋남을 '빠름'으로 세지 않음)
 }
 // 당길 쪽(화면 기준) [가로, 세로, 말]
 const leadWay = () => { const n = G.lead.n; return TRI ? (TAX === TAX4 ? [[0, 1, '아래로'], [0, -1, '위로'], [1, 0, '오른쪽으로'], [-1, 0, '왼쪽으로']] : [[0, 1, '아래로'], [.87, -.5, '오른쪽 위로'], [-.87, -.5, '왼쪽 위로']])[n.ax || 0] : ROT ? (n.dir === -1 ? [-1, 0, '왼쪽으로'] : [1, 0, '오른쪽으로']) : n.dir === -1 ? [0, -1, '위로'] : [0, 1, '아래로']; };
@@ -779,7 +781,7 @@ function leadText(q) {
   return (n.tw === 2 ? '한 번 더! ' : '') + leadWay()[2] + (any ? '' : n.str === 's' ? ' 끝까지' : ' 살짝만') + ' 당기세요';
 }
 function leadSub(q) { // 말풍선 아래 작은 설명
-  const n = G.lead.n; if (P.kb) return ''; if (q === 'ok') return G.lead.n.b - (G.paused ? G.pb : beatNow()) < .12 ? '' : '좋아요, 그대로 잡고 있어요';
+  const n = G.lead.n; if (P.kb) return ''; if (q === 'ok') return G.lead.n.b - (G.paused ? G.pb : beatNow()) < NOWAT ? '' : '좋아요, 그대로 잡고 있어요';
   if (q === 'more' || q === 'less') return '흰 점선 자리에 거미를 맞춰요'; if (q === 'way') return '반대쪽이에요';
   if (n.tw === 1) return '실에 감긴 건 두 번 쳐야 해요. 먼저 한 번!'; if (n.tw === 2) return '바로 또 와요. 두 번째는 세기가 상관없어요';
   return leadAny(n) ? '흰 점선 자리까지 거미를 끌어요' : n.str === 's' ? '빨간 고리는 무거운 물건. 흰 점선 자리까지 쭉!' : '노란 고리는 가벼운 물건. 흰 점선 자리까지만';
@@ -794,7 +796,7 @@ function leadGhost(ux, uy) { // 거미를 끌어다 놓을 자리(놀이판 기�
 }
 function drawLead(now) {
   const L = G.lead; if (!L || (G.paused && !L.fz)) return;
-  const { cx, cy, R } = GEO, n = L.n, w = leadWay(), q = S.held || P.kb ? leadPull() : 'none', y = w[1] < 0 && !(TRI && w[0]) ? Math.max(120, cy - R * 1.6) : Math.min(H - 110, cy + R * 1.75), touch = n.b - (G.paused ? G.pb : beatNow()) < .12;
+  const { cx, cy, R } = GEO, n = L.n, w = leadWay(), q = S.held || P.kb ? leadPull() : 'none', y = w[1] < 0 && !(TRI && w[0]) ? Math.max(120, cy - R * 1.6) : Math.min(H - 110, cy + R * 1.75), touch = n.b - (G.paused ? G.pb : beatNow()) < NOWAT;
   bubble(cx, y, q !== 'ok' ? leadText(q) : touch ? (P.kb ? `지금 ${leadKeyName()}!` : '지금 놓으세요!') : P.kb ? `점선 원이 안쪽 원에 닿으면 ${leadKeyName()}` : '점선 원이 안쪽 원에 닿으면 놓으세요');
   const sub = leadSub(q); if (sub) { const fs = Math.min(18, W / 24); g.save(); g.font = `700 ${fs}px WebCrush, Galmuri11, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#100d16'; g.strokeText(sub, cx, y + 48); g.fillStyle = '#fcf6ec'; g.fillText(sub, cx, y + 48); g.restore(); }
 }
@@ -807,19 +809,19 @@ function drawWater(x, y, r) {
 }
 // 아직 안 부딪힌 물건이 박자 b에 있어야 할 자리와 속도. 손 뗀 뒤 거미가 닿기까지 걸리는 0.08초를 더해 만날 자리에 옴
 const REACH = .08;
-function itemPos(n, b) {
-  const { cx, cy, R } = GEO, heavy = n.str === 's', T = Math.max(2 * G.spb, 1.5), f = 1 - ((n.b - b) * G.spb + REACH) / T, ph = b * G.spb;
+function itemPos(n, b) { // 자리는 박자 b만으로 정해짐: 한 박 길이는 늘 원래 빠르기(SP)로. G.spb는 슬로우 모션 때 수십 배로 늘어나서, 곱하면 흔들림 위상이 널뛰어 물건이 발작함
+  const { cx, cy, R } = GEO, heavy = n.str === 's', SP = 60 / G.bpm, RE = REACH * G.rr, T = Math.max(2 * SP, 1.5), f = 1 - ((n.b - b) * SP + RE) / T, ph = b * SP;
   const sway = heavy || TRI ? 0 : Math.sin(ph * 3.3 + n.b) * R * 0.1 * Math.max(0, 1 - f * .7), rot = heavy ? 0 : Math.sin(ph * 4.5 + n.b) * 0.45, D = ampOf(n.str) + R * 0.12;
   const dir = n.dir || 1, ty = cy - dir * D;
   if (n.tw === 2) { // 한 번 맞고 살짝 떴다가 다음 박에 다시 내려옴(던져 올린 물건처럼 포물선)
     const o = n.from; if (!o) return { x: cx, y: ty, rot: 0, f: -1 };
-    const u = (b - o.b) * G.spb / ((n.b - o.b) * G.spb + REACH);
+    const u = (b - o.b) * SP / ((n.b - o.b) * SP + RE);
     const A = TRI ? TAX[n.ax || 0] : { x: 0, y: -dir }, room = Math.min(cx / (Math.abs(A.x) || 1e-9), cy / (Math.abs(A.y) || 1e-9)) - D - R * .25, hop = Math.min(R * 2.6, Math.max(R * .8, room * 4)) * u * (1 - u); // A = 온 쪽. 그쪽으로 튀었다가 되돌아옴(좁은 화면에서는 화면 안에서만)
     return { x: o.x + (cx + A.x * D - o.x) * u + A.x * hop, y: o.y + (cy + A.y * D - o.y) * u + A.y * hop, rot: o.rot + (heavy ? .8 : 2.4) * Math.sin(u * Math.PI / 2), f: Math.max(0, u) };
   }
   if (TRI) { const u = TAX[n.ax || 0], far = Math.max(W, H) * 0.75, k = 1 - f; return { x: cx + u.x * (D + far * k), y: cy + u.y * (D + far * k) + k * Math.abs(k) * R * 2.2, rot, f }; } // 던져진 듯 포물선
   if (n.sud) { // 갑자기 떨어지는 것: 위에 매달려 흔들리다, 떨어지기 직전 부르르 떨고 뚝
-    const y0 = hangY(n), h = b - (n.b - n.sud), u = h * G.spb / (n.sud * G.spb + REACH), inn = Math.min(1, (h + n.hang) / .35);
+    const y0 = hangY(n), h = b - (n.b - n.sud), u = h * SP / (n.sud * SP + RE), inn = Math.min(1, (h + n.hang) / .35);
     if (h < 0) { const k = Math.max(0, 1 + h / .6); return { x: cx + Math.sin(ph * 55) * R * .035 * k, y: y0 - (1 - inn) * (1 - inn) * R * 1.2, rot: Math.sin(ph * 4) * .12 * (1 - k) + Math.sin(ph * 48) * .1 * k, f: inn < 0 ? -1 : 0 }; }
     return { x: cx, y: y0 + (ty - y0) * (.2 * u + .8 * u * u), rot: heavy ? 0 : u * .5, f: u };
   }

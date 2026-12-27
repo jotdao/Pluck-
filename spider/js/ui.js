@@ -4,6 +4,8 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const store = {
   get best() { try { return JSON.parse(localStorage.getItem('sp-best')) || {}; } catch (e) { return {}; } },
   setBest(id, acc) { const b = this.best; if (!(id in b) || acc > b[id]) { b[id] = acc; localStorage.setItem('sp-best', JSON.stringify(b)); return true; } return false; },
+  get full() { try { return JSON.parse(localStorage.getItem('sp-full')) || {}; } catch (e) { return {}; } }, // 풀콤보: 1 = 놓침 없음, 2 = 전부 CRUSH
+  setFull(id, v) { const f = this.full; if (!(f[id] >= v)) { f[id] = v; localStorage.setItem('sp-full', JSON.stringify(f)); } },
   flag(k, v) { if (v === undefined) return localStorage.getItem('sp-' + k) === '1'; localStorage.setItem('sp-' + k, v ? '1' : '0'); },
 };
 function grade(a) { return a >= 100 ? 'P' : a >= 95 ? 'S' : a >= 90 ? 'A' : a >= 80 ? 'B' : a >= 65 ? 'C' : 'D'; }
@@ -201,7 +203,7 @@ const UI = {
         <div>${icon(L.st >= 3 ? 'heart' : 'noheart')}<span>체력<b>${L.st >= 3 ? '있음' : '없음'}</b></span></div>
       </div>
       <div class="two">
-        <div class="best box"><h4 class="slab">최고 기록</h4><div class="rec">${bb !== undefined ? `<b>${bb}%</b>` : '<b class="none">아직 없음</b>'}</div></div>
+        <div class="best box"><h4 class="slab">최고 기록</h4><div class="rec">${bb !== undefined ? `<b>${bb}%</b>${store.full[L.id] ? `<i class="fc${store.full[L.id] > 1 ? ' cr' : ''}">풀콤보</i>` : ''}` : '<b class="none">아직 없음</b>'}</div></div>
         <div class="relbox box"><h4 class="slab">나오는 유물</h4><div class="rels">${rel || '<b class="none">2장부터 나와요</b>'}</div></div>
       </div>
       <div class="ibtns">
@@ -259,7 +261,8 @@ const UI = {
     }
     const next = LEVELS[L.idx + 1], canNext = next && isOpen(next) && !r.fail;
     const fresh = r.practice ? [] : dex.add(r.got || []);
-    const N = r.perf + r.good + r.miss || 1, seg = (k, n) => n ? `<i class="${k}" style="flex:${n}"></i>` : '', leg = (k, n) => `<span class="${k}"><b>${n}</b>${JN[k]}</span>`;
+    const N = r.perf + r.good + r.miss || 1, seg = (k, n) => n ? `<i class="${k}" style="flex:${n}"></i>` : '', full = !r.fail && !r.miss && r.maxCombo >= N, leg = (k, n) => `<span class="${k}"><b>${n}</b>${JN[k]}</span>`;
+    if (full && !r.practice) store.setFull(L.id, r.perf >= N ? 2 : 1);
     $('#result .card').innerHTML = `
       <div class="res-lv">${L.id} ${L.name}${r.practice ? ' (연습)' : ''}</div>
       <div class="res-hero${r.fail ? ' fail' : ''}">
@@ -269,7 +272,7 @@ const UI = {
       <div class="res-hit">
         <div class="res-bar">${seg('p', r.perf)}${seg('g', r.good)}${seg('m', r.miss)}</div>
         <div class="res-leg">${leg('p', r.perf)}${leg('g', r.good)}${leg('m', r.miss)}</div>
-        <div class="res-max">${r.maxCombo >= N ? '한 번도 안 놓쳤어요!' : `가장 길게 이어 친 횟수 ${r.maxCombo}번`}</div>
+        ${full ? `<div class="fc${r.perf >= N ? ' cr' : ''}">풀콤보</div>` : `<div class="res-max">가장 길게 이어 친 횟수 ${r.maxCombo}번</div>`}
       </div>
       ${fresh.length ? `<div class="res-relic">${fresh.map(i => `<span><img src="art/${i}.webp" alt=""><i>NEW</i><b>${RELICS.find(x => x.id === i).nm}</b></span>`).join('')}</div>` : ''}
       ${stageDone ? `<div class="res-diary">${L.stage.diary}</div>` : ''}
@@ -332,7 +335,7 @@ document.addEventListener('click', e => {
     diary: () => { UI.quit(); UI.diary(G.L ? G.L.st : undefined); },
     next: () => { const n = LEVELS[G.L.idx + 1]; UI.sel = n; UI.begin(n); },
     sback: () => UI.title(),
-    wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; $('.lb', t).textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
+    wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; $('.lb', t).textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex', 'sp-full'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
   }[a] || (() => {}))();
 });
 CutFX.onPluck = p => UI.onCutPluck(p);

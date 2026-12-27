@@ -385,3 +385,8 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 }
 @media (max-height: 520px) and (min-width: 761px) and (orientation: landscape) { .info .how { display: none; } }
 @media (max-height: 520px) and (max-width: 699px) and (orientation: landscape) { .logo { width: 34vw; } .post .ptxt { font-size: 15px; } .cmt { font-size: 14px; } .res-leg { font-size: 12px; } }
+
+/* 풀콤보 표식: 콤보 글자와 같은 색(전부 CRUSH = 노랑, BRUSH가 섞이면 회색) */
+.fc { align-self: center; justify-self: center; width: max-content; margin: 14px auto 2px; padding: 5px 16px 6px; border: 3px solid #28242f; background: #b9b3b8; color: #28242f; font-style: normal; font-weight: 700; font-size: 26px; line-height: 1; box-shadow: 0 0 0 3px #b9b3b8; }
+.fc.cr { background: #f0c45c; box-shadow: 0 0 0 3px #f0c45c; }
+.rec .fc { margin: 0 0 0 auto; padding: 3px 6px 4px; font-size: 15px; border-width: 2px; box-shadow: none; white-space: nowrap; }
