@@ -726,13 +726,14 @@ const REACH = .08;
 function itemPos(n, b) {
   const { cx, cy, R } = GEO, heavy = n.str === 's', T = Math.max(2 * G.spb, 1.5), f = 1 - ((n.b - b) * G.spb + REACH) / T, ph = b * G.spb;
   const sway = heavy || TRI ? 0 : Math.sin(ph * 3.3 + n.b) * R * 0.1 * Math.max(0, 1 - f * .7), rot = heavy ? 0 : Math.sin(ph * 4.5 + n.b) * 0.45, D = ampOf(n.str) + R * 0.12;
-  if (TRI) { const u = TAX[n.ax || 0], far = Math.max(W, H) * 0.75, k = 1 - f; return { x: cx + u.x * (D + far * k), y: cy + u.y * (D + far * k) + k * Math.abs(k) * R * 2.2, rot, f }; } // 던져진 듯 포물선
   const dir = n.dir || 1, ty = cy - dir * D;
   if (n.tw === 2) { // 한 번 맞고 살짝 떴다가 다음 박에 다시 내려옴(던져 올린 물건처럼 포물선)
     const o = n.from; if (!o) return { x: cx, y: ty, rot: 0, f: -1 };
     const u = (b - o.b) * G.spb / ((n.b - o.b) * G.spb + REACH);
-    return { x: o.x + (cx - o.x) * u, y: o.y + (ty - o.y) * u - R * 2.6 * u * (1 - u), rot: o.rot + (heavy ? .8 : 2.4) * Math.sin(u * Math.PI / 2), f: Math.max(0, u) };
+    const A = TRI ? TAX[n.ax || 0] : { x: 0, y: -dir }, room = Math.min(cx / (Math.abs(A.x) || 1e-9), cy / (Math.abs(A.y) || 1e-9)) - D - R * .25, hop = Math.min(R * 2.6, Math.max(R * .8, room * 4)) * u * (1 - u); // A = 온 쪽. 그쪽으로 튀었다가 되돌아옴(좁은 화면에서는 화면 안에서만)
+    return { x: o.x + (cx + A.x * D - o.x) * u + A.x * hop, y: o.y + (cy + A.y * D - o.y) * u + A.y * hop, rot: o.rot + (heavy ? .8 : 2.4) * Math.sin(u * Math.PI / 2), f: Math.max(0, u) };
   }
+  if (TRI) { const u = TAX[n.ax || 0], far = Math.max(W, H) * 0.75, k = 1 - f; return { x: cx + u.x * (D + far * k), y: cy + u.y * (D + far * k) + k * Math.abs(k) * R * 2.2, rot, f }; } // 던져진 듯 포물선
   if (n.sud) { // 갑자기 떨어지는 것: 위에 매달려 흔들리다, 떨어지기 직전 부르르 떨고 뚝
     const y0 = hangY(n), h = b - (n.b - n.sud), u = h * G.spb / (n.sud * G.spb + REACH), inn = Math.min(1, (h + n.hang) / .35);
     if (h < 0) { const k = Math.max(0, 1 + h / .6); return { x: cx + Math.sin(ph * 55) * R * .035 * k, y: y0 - (1 - inn) * (1 - inn) * R * 1.2, rot: Math.sin(ph * 4) * .12 * (1 - k) + Math.sin(ph * 48) * .1 * k, f: inn < 0 ? -1 : 0 }; }
@@ -754,6 +755,10 @@ function drawFall(n, b, now) {
   if (n.state) return; // 부딪힌 뒤는 drawBodies
   const { cx, cy, R } = GEO, p = itemPos(n, b), w = itemW(n), isNext = n === G.nextFall, heavy = n.str === 's';
   if (p.f < 0) return;
+  if (n.tw === 2) { // 풀린 실이 줄에 이어진 채 늘어났다가 되당겨짐
+    const x0 = cx + B.x, y0 = cy + B.y, mx = (x0 + p.x) / 2 + (p.y - y0) * .1, my = (y0 + p.y) / 2 - (p.x - x0) * .1;
+    g.save(); g.strokeStyle = '#fcf6ec'; g.globalAlpha = .75; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, p.x, p.y); g.stroke(); g.restore();
+  }
   if (n.sud) { // 매달린 실. 끊기면 남은 실이 위로 말려 올라감
     const h = b - (n.b - n.sud), y = h < 0 ? p.y - w * .4 : (hangY(n) - w * .4) * (1 - h / .4);
     if (y > 0) { g.save(); g.strokeStyle = '#fcf6ec'; g.globalAlpha = .8; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, 0); g.lineTo(h < 0 ? p.x : cx + Math.sin(h * 30) * R * .04, y); g.stroke(); g.restore(); }
