@@ -143,7 +143,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- 휴대폰(세로) ---------- */
 @media (max-width: 760px), (orientation: portrait) {
-  #hud .combo { top: calc(62px + var(--sat)); font-size: 28px; }
+  #hud .combo { top: calc(84px + var(--sat)); font-size: 26px; }
   #hud .acc { font-size: 24px; top: calc(18px + var(--sat)); }
 }
 

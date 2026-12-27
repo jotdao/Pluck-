@@ -3,7 +3,7 @@
 // 규칙: 물 털기 = 후렴의 첫 박. 그 앞 8박은 노래를 끊지 않고 쌓아 올리고, 마지막 한 박은 숨을 멈춤
 'use strict';
 // 한 마디 = '화음; 8분음표 가락'. 화음은 가단조로 적음(a2 = 앞뒤 반 마디씩). 숫자 = 음계 음(1 = 라), # b 반음, ' 위 옥타브, , 아래 옥타브, - 이어짐, . 쉼
-// 딱딱(두 번 치기)이 오는 자리에는 같은 음을 두 번 적어 둠: 4장 셋째 마디 앞, 6장 짝수 마디 끝 두 박, 7장 짝수 마디 뒤, 8장 넷째·여덟째 마디 앞, 9장 넷째 마디 끝(후렴은 둘째 마디 뒤도)
+// 딱딱(두 번 치기)이 오는 자리에는 같은 음을 두 번 적어 둠: 4장 셋째 마디 앞, 6장 짝수 마디 끝 두 박, 7장 짝수 마디 뒤, 8장 넷째·여덟째 마디 앞
 const TUNES = {
   // 1 방 앞 처마: 한 칸씩 가라앉는 베이스 위의 어긋난 오르골
   1: { lead: 'box', cho: 'lead', arp: [0, 2, 1, 3], A: ['Am; 5 - - 3 2 - 1 -', 'E/G#; 2 - - 7#, 5, - - .', 'F; 1 - 2 - 3 - 5 -', 'Dm E7; 4 - 3 - 2 - 7#, -'],
@@ -45,11 +45,11 @@ const TUNES = {
     B: ['Dm; 4 - 4 - 6 - 4', 'Dm; 1 - 4 - 1 - .', 'Am; 3 - 3 - 5 - 3', 'Am; 3 - 3 - 1 - 5,', 'Bb; 2b - 2b - 4 - 6', 'F#m7b5; 6# - 5 - 3 - 1', 'E7; 7# - 5 - 4 - 2', 'E7; 5 - 5 - 7# - 5'],
     C: ["Am; 1' - 1' - 5 - 3", "G; 2' - 7 - 5 - 4", "F; 1' - 6 - 3 - 5", 'E7; 7# - 7# - 5 - 2', "Am; 3' - 1' - 5 - 1'", "Bb; 2b' - 6 - 4 - 6", 'G#dim7; 7# - 4 - 2 - 4', "E7; 7# - 7# - 2' - 7#"],
     D: ["Am; 5 - 1' - 3' - 1'", "G; 7 - 2' - 4' - 2'", "F; 6 - 1' - 3' - 1'", "E7; 2' - 2' - 7# - 5", "Dm; 4' - 1' - 6 - 4", "Am; 3' - 1' - 5 - 3", "Bb; 2b' - 6 - 4 - 2b", 'E7; 7# - 7# - 5 - .'] },
-  // 9 옛 상가 골목: 1장의 가락이 네·네·세·다섯 박으로 비틀려 돌아옴
-  9: { lead: 'box', cho: 'lead', arp: [0, 2, 1, 3], A: ['Am; 5 - - 3 2 - 1 -', 'G#dim7; 2 - - 7#, 5, - - .', 'F; 1 - 3 - 6 -', 'E7; 5 - - 4 2 4 7# - 7# -'],
-    B: ['Am; 1 - 3 - 5 - 3 -', 'F; 6 - - 5 3 - 1 -', "Dm; 4 - 6 - 1' -", 'E7; 7# - 5 - 4 2 5 - 5 -'],
-    C: ["F; 1' - - 7 - 6 5 -", "G; 7 - - 5 2' - 2' -", "Am; 1' - 3' - 5 -", 'E7; 7# - - 6 5 4 5 - 5 -'],
-    D: ["F; 3' - - 1' - 6 1' -", "G; 2' - - 7 4' - 4' -", "Am; 3' - 2' - 1' -", "E7; 7# - - 5 7# 1' 2' - 2' -"] },
+  // 9 옛 상가 골목: 폴리리듬. 한 마디 = 열두 칸(최소공배수). 낮은 기타는 늘 세 칸마다(한 마디 네 번), 높은 비브라폰은 두 칸마다(3 대 2) 또는 네 칸마다(3 대 4). 두 리듬이 마디 첫 칸에서 만남
+  9: { poly: true, lead: 'key', cho: 'lead', arp: [0, 2, 1, 3], A: ['Am F; 5 - - - - - 3 - - 1 - -', 'Dm E7; 4 - - - - - 2 - - 7#, - -', 'Am C; 3 - - 5 - - 5 - - - - -', 'Bb E7; 4 - - 2b - - 2 - - - - -'],
+    B: ['F G; 6 - - - 5 - 7 - - - - -', 'Am F; 5 - - 3 - - 1 - - 3 - -', 'Dm Am; 4 - - 6 - - 5 - - - 3 -', 'Bb E7; 4 - - - 2b - 7#, - - 2 - -'],
+    C: ["Am G; 1' - - 5 - - 7 - - 2' - -", "F C; 1' - - 6 - - 5 - - 3 - -", "Dm Am; 6 - - 4' - - 3' - - 1' - -", "Bb E7; 2b' - - 6 - - 7# - - 5 - -"],
+    D: ["Am G; 3' - - - 1' - 2' - - - 7 -", "F C; 1' - - - 6 - 5 - - 7 - -", "Dm F; 4' - - 3' - - 1' - - 6 - -", "G#dim7 E7; 7# - - 2' - - 7# - - 5 - -"] },
 };
 // 장마다의 북·베이스·찌르는 화음. 마디 길이별 [절, 후렴]. k 쿵(x) / s 짝(x 북, r 나무) / h 치 / b 베이스(R 뿌리 5 다섯째 O 옥타브) / c 화음 찌르기
 const GROOVE = {
@@ -62,7 +62,6 @@ const GROOVE = {
   7: { 8: [{ k: 'x..x..x.', s: '....x...', h: 'x.x.x.x.', b: 'R..R..R.', c: '........' }, { k: 'x.x..x..', s: '..x...x.', h: 'xxxxxxxx', b: 'R.RO.RRO', c: '........' }] },
   8: { 7: [{ k: 'x...x..', s: '..r....', h: 'x.x.x.x', b: 'R...5..', c: '......x' }, { k: 'x...x..', s: '..x..x.', h: 'xxxxxxx', b: 'R.R.O.5', c: '......x' }] },
 };
-GROOVE[9] = { 8: GROOVE[5][8], 6: GROOVE[5][6], 10: GROOVE[6][10] };
 const CHQ = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], dim7: [0, 3, 6, 9], m7b5: [0, 3, 6, 10] };
 const PCN = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
@@ -72,7 +71,7 @@ function layout(L) {
   const bar = (src, sec, i) => { const [c, m] = src.split(';'), mel = m.trim().split(/\s+/), ch = c.trim().split(' '); bars.push({ q0: q, len: mel.length, sec, i, ch, mel }); q += mel.length; };
   L.form.split(' ').forEach((f, si) => { const s = { name: f[0], drop: f.includes('*'), q0: q, C: f[0] === 'C' || f[0] === 'D' }; secs.push(s); T[f[0]].forEach((b, i) => bar(b, si, i)); s.q1 = q; });
   secs.push({ name: 'E', q0: q, C: secs[secs.length - 1].C, end: true }); // 끝맺음 한 마디 → 마지막 화음
-  bar({ 6: 'E7; 5 - 4 - 7#, -', 7: 'E7; 5 - 4 - 7#, - -', 10: 'Dm E7; 4 - - 3 1 - 2 - 7#, -' }[bars[0].len] || 'Dm E7; 4 - 1 - 2 - 7#, -', secs.length - 1, 0); secs[secs.length - 1].q1 = q;
+  bar({ 6: 'E7; 5 - 4 - 7#, -', 7: 'E7; 5 - 4 - 7#, - -', 10: 'Dm E7; 4 - - 3 1 - 2 - 7#, -', 12: 'Dm E7; 4 - - 1 - - 2 - - 7#, - -' }[bars[0].len] || 'Dm E7; 4 - 1 - 2 - 7#, -', secs.length - 1, 0); secs[secs.length - 1].q1 = q;
   return { bars, secs, fin: q };
 }
 
@@ -120,7 +119,7 @@ const SONG = {
   },
   stop() { this.on = false; clearInterval(this.timer); },
   spb() { return 60 / this.bpm; },
-  vs() { return Math.min(this.spb(), 120 / G.bpm); }, // 소리 하나하나의 길이를 정하는 한 박(슬로우 모션에서도 끝없이 늘어지지 않게)
+  vs() { return Math.min(this.spb(), 120 / (G.bpm || this.bpm)); }, // 소리 하나하나의 길이를 정하는 한 박(슬로우 모션에서도 끝없이 늘어지지 않게)
   at(q) { return this.t0 + SONG.beatOf(q, this.sw) * this.spb(); },
   // 칸 번호 ↔ 박자. 절뚝이는 곡(swing)은 반 박이 조금 뒤로 밀림. 채보도 이걸 써서 노래와 딱 맞음
   beatOf(q, sw = .5) { return Math.floor(q / 2) + (q & 1 ? sw : 0); },
@@ -153,7 +152,7 @@ const SONG = {
 
   // ---------- 곡 펴기 ----------
   compose() {
-    const T = this.T = TUNES[this.L.st]; this.stage = this.L.st; Object.assign(this, layout(this.L)); this.sw = T.swing || .5;
+    const T = this.T = TUNES[this.L.st]; this.vox = null; if (T.poly) this.vox = new Map(buildChart(this.L).notes.map(n => [n.q, n.vo])); this.stage = this.L.st; Object.assign(this, layout(this.L)); this.sw = T.swing || .5;
     this.key = this.L.stage.key; this.tonic = this.key > 63 ? this.key : this.key + 12; this.hits = this.hits || new Set; this.pair = this.pair || new Set; this.drops = this.drops || [];
     this.map = []; for (const b of this.bars) { b.pc = b.ch.map(c => this.parse(c)); for (let i = 0; i < b.len; i++) this.map.push(b); }
     const seen = new Set; this.warm = []; for (let q = 0; q <= this.fin; q++) for (const e of this.events(q)) { const k = e.n + e.m + ':' + (e.len || 0) + (e.br || ''); if (e.n !== 'pad' && !seen.has(k)) { seen.add(k); this.warm.unshift(e); } }
@@ -191,6 +190,16 @@ const SONG = {
       if (top && C) add('crash', 0, 0, .18); return E;
     }
     if (this.pair.has(q - 1)) return E; // 두 '딱' 사이는 비움
+    if (T.poly) { // 폴리리듬: 두 리듬이 주인공. 가락·북은 그 위에 얇게만
+      const per = this.perOf(bar), a = i % per === 0, b = i % 3 === 0, meet = a && b, half = i === 0 || i === 6;
+      if (b) { add('harp', this.polyTone(q, 'b'), 0, hit ? .1 : C ? .24 : .27, { br: .4, pan: -.45 }); add('rim', 0, 0, .13, { pan: -.3 }); }
+      if (a) { add('box', this.polyTone(q, 'a'), 0, hit && !b ? .08 : C ? .2 : .23, { pan: .45 }); add('hat', 0, 0, .13, { pan: .3 }); }
+      if (half) { add('bass', B, 0, i ? .34 : .46); add('pad', V, 0, C ? .046 : lv ? .036 : .026, { len: 3, cut: C ? 1300 : 760 }); }
+      if (meet) { add('kick', 0, 0, i ? .4 : .58); if (i === 0 && lv) add('key', B + 12, 0, .12); }
+      if (C && i === 6) add('snare', 0, 0, .24); if (top && C) add('crash', 0, 0, .15); if (top) add('bell', this.near(0, 57), 0, .15, { pan: -.2 });
+      if (sound && lv) { const m = this.deg(tk) - 12; if (C) { add('lead', m, 0, .15, { len: len / 2, pan: .05 }); add('key', m, 0, .1, { pan: -.1 }); } else add('key', m, 0, .2, { pan: .05 }); }
+      return E;
+    }
     // 가락: 플레이어가 치는 박은 조금 비켜 줌(튕기는 소리가 그 음을 채움)
     if (sound) {
       const m = this.deg(tk), v = (hit ? .6 : 1) * (i % 2 ? .9 : 1);
@@ -247,7 +256,12 @@ const SONG = {
 
   // ---------- 플레이어 소리도 노래의 한 부분 ----------
   // 튕긴 소리 = 그 자리의 가락. 세게 = 높게, 살살 = 한 옥타브 낮게
+  // 폴리리듬(9장): 두 리듬이 치는 음. b = 낮은 기타(세 칸마다), a = 높은 비브라폰(두 칸 또는 네 칸마다)
+  perOf(bar) { const L = this.L, s = this.secs[bar.sec]; if (s.end) return 2; const p = (L.hit[s.name] || L.hit.A).split('|'), m = p[bar.i % p.length]; return /[aA]/.test(m) ? ([...m].some((c, i) => 'aA'.includes(c) && i % 4) ? 2 : 4) : L.per || 2; }, // 채보에 적힌 a의 자리에서 읽음
+  polyTone(q, v) { const ch = this.chordAt(q), i = q - this.barAt(q).q0; if (v === 'b') { const V = this.voice(ch, 45); return V[[0, 2, 1, 2][i / 3 & 3] % V.length]; }
+    const U = this.voice(ch, 66), k = i / this.perOf(this.barAt(q)), H = [...U, U[0] + 12]; return H[[2, 1, 0, 1, 2, 3][k % 6 | 0] % H.length]; },
   playerNote(beat, strong) {
+    const pq = this.vox && this.vox.get(Math.max(0, this.stepOf(beat))); if (pq && beat < this.fin / 2 - .1) { const q = this.stepOf(beat); return pq === 'b' ? this.polyTone(q, 'b') : pq === 'a' ? this.polyTone(q, 'a') : this.near(this.chordAt(q).root, 57); } // 치는 사람이 그 리듬의 음을 냄
     const q = Math.max(0, this.stepOf(beat)), b = this.barAt(q), ch = this.chordAt(q); let i = Math.min(b.len - 1, q - b.q0); while (i > 0 && (b.mel[i] === '-' || b.mel[i] === '.')) i--;
     let m = q >= this.fin ? this.tonic : this.deg(b.mel[i]); const pc = ((m - this.key) % 12 + 12) % 12;
     if (!ch.pcs.includes(pc)) m = this.voice(ch, m - 5)[1]; // 지나가는 음이면 화음 안의 가까운 음으로

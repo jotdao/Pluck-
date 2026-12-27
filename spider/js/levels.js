@@ -37,6 +37,8 @@ const STAGES = [
 const RD = r => r() < .5 ? 1 : -1, RS = r => r() < .5 ? 's' : 'w';
 const LIGHT = ['D9_paperclip', 'D9_button', 'D9_eraser', 'D9_earbud', 'D9_yarn', 'D9_orange'];
 const HEAVY = ['D9_key', 'D9_bottlecap', 'D9_herbarium', 'D4_battery', 'D5_spoon'];
+// 폴리리듬 물건: 리듬 이름(a·b·c)이 곧 오는 쪽과 무게
+const PV = (i, r, v = 'bac'[i % 3]) => ({ kind: 'band', dir: 1, vo: v, ax: { a: 0, b: 1, c: 2 }[v], str: v === 'c' ? 's' : 'w' });
 const LEVELS = [
   { id: '1-1', st: 1, name: '연습 1일째', what: '떨어지는 잎을 거미 박치기로 뻥.', bpm: 70, form: 'A B C', hit: { A: 'x.......' }, pick: () => ({ kind: 'band', dir: 1, str: 'one' }),
     tips: [{ at: n => true, t: '[1강] 아 이거 진짜 기본인데 은근 다들 틀려요. 위에서 뭐 떨어지면 <b>줄 아래로 쭉 당겨 두고</b>, 점선 고리가 <b>노란 동그라미에 딱 겹칠 때 놔주기</b>! 튀어 올라서 콩 쳐주면 시선 바로 뺏겨요♥ 힘 빼고 타이밍만 딱 맞춰 봐요.', me: '…아, 아래로 당겨서, 콩. (진짜 이걸로 되는 거 맞나…)' }] },
@@ -88,12 +90,15 @@ const LEVELS = [
     tips: [{ at: n => n.ax >= 2, early: 3.4, t: '[EX · 4강] 십자 줄 궁금해하는 분들 많아서 가져왔어요~ <b>왼쪽에서 오면 오른쪽, 오른쪽에서 오면 왼쪽</b>! 위아래랑 원리 똑같으니까 쫄지 말고 당겨 봐요.', me: '오는 쪽의 반대로, 가로든 세로든… 으으, 팔다리가 여덟 개라 다행이야.' }] },
   { id: '8-2', st: 8, name: '네 방향', what: '반 박 모자란 걸음으로 네 방향에서 와요.', bpm: 88, form: 'A B C', hit: { A: 'x...x..|x...x..|x...x..|T...x..' }, pick: (i, r) => ({ kind: 'band', dir: 1, ax: Math.floor(r() * 4), str: RS(r) }) },
   { id: '8-3', st: 8, name: '다리 위 바람', what: '십자 줄 보스. 네 방향, 1박까지.', bpm: 92, form: 'A B D', hit: { A: 'x...x..|x.x.x..|x...x..|T...x..', C: 'x.x.x..|x.x.x..|x.x.x..|T...x..' }, boss: true, pick: (i, r) => ({ kind: 'band', dir: 1, ax: Math.floor(r() * 4), str: RS(r) }) },
-  // ---------- EX · 9장: 세 갈래(Y자) 줄. 물건이 위·왼쪽 아래·오른쪽 아래 세 방향에서 옴 ----------
-  { id: '9-1', st: 9, name: '세 갈래', what: '줄이 세 갈래로 묶였어요. 마디마다 길이가 달라요.', bpm: 84, form: 'A B C D', hit: { A: 'x.......|x...x...|x.....|x.....x...', B: 'x.......|x...x...|x.....|x.....T...', C: 'x...x...|x...x...|x.....|x.....T...' }, pick: (i, r) => ({ kind: 'band', dir: 1, ax: i < 2 ? 0 : i < 4 ? 1 : (r() < .5 ? 0 : 1), str: RS(r) }),
-    tips: [{ at: n => true, early: 3.4, t: '[EX · 5강] 이제 세 갈래 줄이에요! 물건 오는 쪽 <b>반대편 가닥으로 당겼다 놓으면</b> 그대로 콩~ 위에서 오면 아래로, 왼쪽 아래에서 오면 <b>오른쪽 위로 당기기</b>! 헷갈리면 몇 번만 연습해 봐요♥', me: '…오는 쪽의 반대 가닥으로. 세 갈래쯤이야, 이제 나도 꽤 익숙… 아, 아니야, 방심하면 안 돼!' }] },
-  { id: '9-2', st: 9, name: '세 방향', what: '오른쪽 아래까지, 세 방향 전부. 엇박에 변박.', bpm: 88, form: 'A C B D', hit: { A: 'x..x....|x...x...|x.....|x.....T...', C: 'x..x....|x...T...|x...x.|..x...T...' }, pick: (i, r) => ({ kind: 'band', dir: 1, ax: i < 2 ? 2 : Math.floor(r() * 3), str: RS(r) }),
-    tips: [{ at: n => n.ax === 2, early: 3.4, t: '[EX · 6강] 마지막 오른쪽 아래까지 다 열렸어요~ 그땐 <b>왼쪽 위로 당겼다 놓기</b>! 세 방향 다 되면 솔직히 이제 내가 알려 줄 것도 없네요. 졸업 축하♥', me: '위, 왼쪽, 오른쪽…! 좋아, 다 덤벼! …라고 말해 봤는데, 역시 조금 떨린다.' }] },
-  { id: '9-3', st: 9, name: '세 갈래 골목', what: '진짜 마지막. 세 방향, 1박, 바뀌는 박자까지.', bpm: 92, form: 'A C B C D', hit: { A: 'x..x..x.|x..x....|x.x...|x..x..T...', C: 'x.x.x.x.|x...T...|x.x.x.|x..x..T...' }, boss: true, pic: true, pick: (i, r) => ({ kind: 'band', dir: 1, ax: Math.floor(r() * 3), str: RS(r) }) },
+  // ---------- EX · 9장: 세 갈래(Y자) 줄 + 폴리리듬(사용자 요청). 리듬마다 오는 쪽이 정해져 있음 ----------
+  // 한 마디 = 열두 칸. b = 세 칸마다 도는 낮은 기타 → 왼쪽 아래에서, a = 두 칸(3 대 2) 또는 네 칸(3 대 4)마다 도는 비브라폰 → 위에서, c = 두 리듬이 만나는 칸 → 오른쪽 아래에서 무거운 것. A = 위에서 두 번 딱딱
+  { id: '9-1', st: 9, name: '두 걸음', what: '리듬 두 개가 같이 흘러요. 리듬마다 오는 쪽이 달라요.', bpm: 58, per: 2, form: 'A B C', pick: PV, hit: { A: 'b.....b.....|b..b..b..b..|b.....b.....|b..b..b..b..', B: 'a...a.a...a.|a.a.a.a.a...|a...a.a...a.|a.a.a.A.....', C: 'c..b..c.a.a.|c.a.a.c..b..|c..b..c.a.a.|c.aba.c.....' },
+    tips: [{ at: n => n.vo === 'b', early: 3.4, t: '[EX · 5강] 이제 세 갈래 줄! 여기선 <b>리듬 두 개가 동시에</b> 흘러요. 먼저 <b>낮은 기타 소리</b>. 이건 늘 왼쪽 아래에서 오니까 <b>오른쪽 위로 당겼다 놓기</b>! 귀는 기타만 따라가요♥', me: '낮은 소리는 왼쪽 아래… 반대 가닥으로 당기면 되는 거지?' },
+      { at: n => n.vo === 'a', early: 3.4, t: '이번엔 <b>높은 실로폰 소리</b>! 기타보다 조금 더 촘촘하죠? 이건 늘 <b>위에서</b> 와요. <b>아래로 당겼다 놓기</b>. 밑에서 기타가 딴 박자로 돌아도 흔들리면 안 돼요~', me: '…양쪽 귀가 서로 다른 말을 하는 것 같아.' },
+      { at: n => n.vo === 'c', early: 3.4, t: '두 리듬이 <b>딱 만나는 순간</b>엔 오른쪽 아래에서 <b>무거운 게</b> 와요. <b>왼쪽 위로 끝까지</b> 당겼다 놓기! 쿵, 하고 만났다가 다시 갈라져요. 만나고, 엇갈리고. 이게 밀당이죠♥', me: '만났다가, 엇갈렸다가… 다시 만나는구나. …리듬 얘기야, 리듬.' }] },
+  { id: '9-2', st: 9, name: '셋과 넷', what: '한 마디에 하나는 세 번, 하나는 네 번 울려요.', bpm: 62, per: 4, form: 'A B C D', pick: PV, hit: { A: 'a...a...a...|b..b..b..b..|c...a...a...|c..b..b..b..', B: 'c...a...ab..|c..ba...a...|c...a...ab..|c..b..A.....', C: 'c..ba...ab..|c..ba.b...a.|c..ba...ab..|c..b..A.....', D: 'c..ba.b.ab..|c..ba...ab..|c..ba.b.ab..|c..ba.b.....' },
+    tips: [{ at: (n, p) => n.vo === 'a', early: 3.4, t: '[EX · 6강] 이번엔 <b>3 대 4</b>! 위에서 오는 실로폰은 한 마디에 세 번, 왼쪽 아래 기타는 네 번. 그래서 <b>쿵, 따닥, 쿵, 따닥</b> 하고 붙어서 올 때가 있어요. 세지 말고 두 소리를 하나의 노래처럼 들어요. 다 되면 졸업♥', me: '셋이랑 넷이 같이 걷는다고? 발이 안 꼬이나… 아, 나 다리 여덟 개였지.' }] },
+  { id: '9-3', st: 9, name: '세 갈래 골목', what: '진짜 마지막. 3 대 2와 3 대 4가 번갈아 와요.', bpm: 66, per: 4, form: 'A C B C D', boss: true, pic: true, pick: PV, hit: { A: 'c..ba...ab..|c..ba.b.ab..|c...a...ab..|c..b..A.....', B: 'c..b..c.a.a.|c.a.a.c..b..|c..b..c.a.a.|c.a.a.A.....', C: 'c..ba.b.ab..|c.a.a.c..b..|c..ba.b.ab..|c..b..c.a.a.', D: 'c..ba.b.ab..|c..b..c.aba.|c..ba.b.ab..|c.aba.c.....' } },
 ];
 LEVELS.forEach((L, i) => { L.idx = i; L.stage = STAGES[L.st - 1]; });
 
@@ -137,15 +142,15 @@ const twin = n => { const m = { ...n, b: n.b + 1, tw: 2, sud: 0 }; n.tw = 1; n.m
 // 채보 만들기: 레벨의 hit(절마다 마디 모양)를 노래 마디 위에 그대로 얹음. x = 하나, T = 두 번 딱딱(두 박), . = 쉼. 칸 하나 = 반 박
 function buildChart(L) {
   const r = rng(L.id.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7)), M = layout(L), sw = TUNES[L.st].swing || .5, notes = []; let i = 0;
-  const put = (q, T) => { const n = L.pick(i++, r); n.q = q; n.b = SONG.beatOf(q, sw); if (T) { if (!L.stage.rot) n.dir = 1; const [a, z] = twin(n); z.q = q + 2; notes.push(a, z); } else notes.push(n); };
+  const put = (q, T, v) => { const n = L.pick(i++, r, v); n.q = q; n.b = SONG.beatOf(q, sw); if (T) { if (!L.stage.rot) n.dir = 1; const [a, z] = twin(n); z.q = q + 2; notes.push(a, z); } else notes.push(n); };
   const drops = M.secs.filter(s => s.drop).map(s => s.q0), busy = q => drops.some(d => q > d - 10 && q < d + 6); // 물 털기 앞뒤는 비움(앞 5박, 뒤 3박)
   for (const b of M.bars) {
     if (drops.includes(b.q0)) notes.push({ kind: 'drop', q: b.q0, b: b.q0 / 2 });
     const s = M.secs[b.sec], h = L.hit, pat = (s.end ? h.A : h[s.name] || (s.C ? h.C : 0) || h.A).split('|'), p = s.end ? pat[0] : pat[b.i % pat.length];
     if (!s.end && p.length !== b.len) throw new Error(`${L.id} ${s.name}${b.i} ${p.length}/${b.len}`);
-    for (let k = 0; k < Math.min(p.length, b.len); k++) if (p[k] !== '.' && b.q0 + k >= 8 && !busy(b.q0 + k) && M.fin - b.q0 - k >= (L.st < 3 ? 4 : 3)) put(b.q0 + k, p[k] === 'T');
+    for (let k = 0; k < Math.min(p.length, b.len); k++) if (p[k] !== '.' && b.q0 + k >= 8 && !busy(b.q0 + k) && M.fin - b.q0 - k >= (L.st < 3 ? 4 : 3)) put(b.q0 + k, p[k] === 'T' || p[k] === 'A', p[k] === 'x' || p[k] === 'T' ? undefined : p[k].toLowerCase());
   }
-  put(M.fin, 0); // 마지막 화음도 내가 울림
+  put(M.fin, 0, 'c'); // 마지막 화음도 내가 울림
   if (L.sud) suddenly(notes, L);
   notes.forEach(n => {
     n.state = 0; // 0 대기, 1 성공, 2 실패
@@ -155,5 +160,5 @@ function buildChart(L) {
   return { notes, total: M.fin / 2 + 1 };
 }
 // 레벨 정보 칸에 쓸 것: 걸리는 시간, 엇박이 있는지, 딱딱·물방울이 있는지
-LEVELS.forEach(L => { const M = layout(L), all = Object.values(L.hit).join('|'), bar = M.bars.map(b => b.len); L.sec = Math.round((M.fin / 2 + 2) * 60 / L.bpm / 5) * 5; L.twins = all.includes('T'); L.drops = L.form.includes('*');
-  L.off = buildChart(L).notes.some(n => n.q & 1); L.fast = /x\.x\.x/.test(all); L.meter = new Set(bar.slice(0, -1)).size > 1 ? '변박' : { 6: '3박자', 10: '5박자', 7: '7박자' }[bar[0]] || ''; });
+LEVELS.forEach(L => { const M = layout(L), all = Object.values(L.hit).join('|'), bar = M.bars.map(b => b.len); L.sec = Math.round((M.fin / 2 + 2) * 60 / L.bpm / 5) * 5; L.twins = /[TA]/.test(all); L.drops = L.form.includes('*');
+  L.off = buildChart(L).notes.some(n => n.q & 1); L.fast = /x\.x\.x/.test(all); L.meter = new Set(bar.slice(0, -1)).size > 1 ? '변박' : { 6: '3박자', 10: '5박자', 7: '7박자', 12: '폴리리듬' }[bar[0]] || ''; });

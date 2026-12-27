@@ -794,7 +794,7 @@ function leadGhost(ux, uy) { // 거미를 끌어다 놓을 자리(놀이판 기�
 }
 function drawLead(now) {
   const L = G.lead; if (!L || (G.paused && !L.fz)) return;
-  const { cx, cy, R } = GEO, n = L.n, w = leadWay(), q = S.held || P.kb ? leadPull() : 'none', y = w[1] < 0 ? Math.max(120, cy - R * 1.6) : Math.min(H - 110, cy + R * 1.75), touch = n.b - (G.paused ? G.pb : beatNow()) < .12;
+  const { cx, cy, R } = GEO, n = L.n, w = leadWay(), q = S.held || P.kb ? leadPull() : 'none', y = w[1] < 0 && !(TRI && w[0]) ? Math.max(120, cy - R * 1.6) : Math.min(H - 110, cy + R * 1.75), touch = n.b - (G.paused ? G.pb : beatNow()) < .12;
   bubble(cx, y, q !== 'ok' ? leadText(q) : touch ? (P.kb ? `지금 ${leadKeyName()}!` : '지금 놓으세요!') : P.kb ? `점선 원이 안쪽 원에 닿으면 ${leadKeyName()}` : '점선 원이 안쪽 원에 닿으면 놓으세요');
   const sub = leadSub(q); if (sub) { const fs = Math.min(18, W / 24); g.save(); g.font = `700 ${fs}px WebCrush, Galmuri11, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#100d16'; g.strokeText(sub, cx, y + 48); g.fillStyle = '#fcf6ec'; g.fillText(sub, cx, y + 48); g.restore(); }
 }
@@ -847,6 +847,8 @@ function drawFall(n, b, now) {
     const h = b - (n.b - n.sud), y = h < 0 ? p.y - w * .4 : (hangY(n) - w * .4) * (1 - h / .4);
     if (y > 0) { g.save(); g.strokeStyle = '#fcf6ec'; g.globalAlpha = .8; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, 0); g.lineTo(h < 0 ? p.x : cx + Math.sin(h * 30) * R * .04, y); g.stroke(); g.restore(); }
   }
+  // 폴리리듬: 다음다음 것의 과녁도 미리 옅게(방향이 반 박 만에 바뀌어서)
+  if (!isNext && G.L.per && n.tw !== 2 && G.nextFall && n === G.notes.find(m => !m.state && m !== G.nextFall && falls(m))) { const u = TAX[n.ax || 0], D = ampOf(n.str) + R * .12, left = trOf(n) - b; g.save(); g.globalAlpha = .38; g.strokeStyle = colOf(n); g.lineWidth = 3; g.beginPath(); g.arc(cx + u.x * D, cy + u.y * D, w * .62, 0, Math.PI * 2); g.stroke(); g.setLineDash([9, 7]); g.beginPath(); g.arc(cx + u.x * D, cy + u.y * D, w * .62 + Math.max(0, left) * R * .2, 0, Math.PI * 2); g.stroke(); g.restore(); }
   if (!isNext) { if (n.tw === 1) drawWrap(itemOf(n), p.x, p.y, w * .85, p.rot, .6); else drawImg(itemOf(n), p.x, p.y, w * (n.sud ? 1 : .8), p.rot, n.sud ? .7 : .42); return; }
   const D = ampOf(n.str) + R * 0.12, u = TRI ? TAX[n.ax || 0] : { x: 0, y: -(n.dir || 1) }, tx = cx + u.x * D, ty = cy + u.y * D, left = trOf(n) - b, near = Math.max(0, 1 - Math.abs(left) * 2.5), col = colOf(n);
   // 과녁: 줄어드는 고리가 안쪽 고리에 겹칠 때 놓기
