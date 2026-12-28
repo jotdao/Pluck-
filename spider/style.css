@@ -47,7 +47,7 @@ button { font: inherit; color: inherit; }
 .logo { position: absolute; left: 0; right: 0; top: calc(13vh + var(--sat)); text-align: center; font-weight: 700; font-size: min(26vw, 150px); line-height: 1; color: var(--ink); letter-spacing: -.02em;
   text-shadow: 3px 3px 0 var(--cream), -3px 3px 0 var(--cream), 3px -3px 0 var(--cream), -3px -3px 0 var(--cream), 0 6px 0 rgba(40, 36, 47, .18); }
 .logo .bang { position: relative; display: inline-block; }
-.logospider { position: absolute; left: 50%; top: 82%; width: var(--sph, .34em); margin-left: calc(var(--sph, .34em) / -2); image-rendering: pixelated; transform-origin: 50% 0; animation: dangle 2.6s ease-in-out infinite; }
+.logospider { position: absolute; left: 50%; top: 82%; width: var(--sph, .34em); margin-left: calc(var(--sph, .34em) / -2); image-rendering: auto; transform-origin: 50% 0; animation: dangle 2.6s ease-in-out infinite; }
 @keyframes dangle { 50% { transform: rotate(7deg) translateY(3px); } }
 .tbtns { position: absolute; left: 0; right: 0; bottom: calc(9vh + var(--sab)); display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .tbtns .pb { min-width: 230px; }
@@ -88,7 +88,7 @@ button { font: inherit; color: inherit; }
 .ptxt { font-size: clamp(22px, 5.6vw, 28px); line-height: 1.38; font-weight: 700; word-break: keep-all; padding: 14px 14px 12px; background: var(--noise), #fdf8ef; border: 2.5px solid var(--ink); border-radius: 4px 10px 5px 12px / 12px 4px 10px 5px; }
 .ptxt b { background: linear-gradient(transparent 55%, rgba(200, 186, 189, .65) 55%); }
 .pfoot { display: flex; justify-content: space-between; font-size: 18px; flex-wrap: wrap; gap: 4px 12px; } .likes { color: #b8303a; font-weight: 700; } .tags { opacity: .55; }
-.cmt { display: flex; align-items: center; gap: 8px; font-size: 19px; color: #4e4753; min-height: 28px; } .cmt img { width: 26px; image-rendering: pixelated; }
+.cmt { display: flex; align-items: center; gap: 8px; font-size: 19px; color: #4e4753; min-height: 28px; } .cmt img { width: 26px; }
 .post .pb { align-self: flex-end; }
 
 /* ---------- 연습 일기장 ---------- */
@@ -109,7 +109,7 @@ button { font: inherit; color: inherit; }
 #hud .hp i { position: absolute; left: 2px; top: 2px; bottom: 2px; background: #c23039; width: 100%; transition: width .2s; }
 #hud .prog { position: absolute; left: 8%; right: 8%; bottom: calc(18px + var(--sab)); height: 2px; background: rgba(243, 238, 229, .55); }
 #hud .prog i { position: absolute; left: 0; top: -1px; height: 4px; background: var(--ink); width: 0; }
-#hud .prog b { position: absolute; top: -7px; width: 16px; height: 16px; margin-left: -8px; background: url(art/D7_stand.webp) center / contain no-repeat; image-rendering: pixelated; left: 0; }
+#hud .prog b { position: absolute; top: -7px; width: 16px; height: 16px; margin-left: -8px; background: url(art/D7_stand.webp) center / contain no-repeat; left: 0; }
 
 /* ---------- 카드(일시정지·결과·설정) ---------- */
 .card { width: min(90vw, 420px); padding: 26px 26px 22px; display: flex; flex-direction: column; align-items: stretch; gap: 14px; transform: rotate(-.6deg); }
@@ -176,7 +176,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 #dex .dsub { margin: 4px 0 16px; opacity: .7; font-size: 15px; }
 #dex .dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
 #dex .dcard { background: rgba(255, 255, 255, .45); border: 2px solid #28242f; padding: 12px 12px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
-#dex .dcard img { width: 84px; height: 84px; object-fit: contain; image-rendering: pixelated; }
+#dex .dcard img { width: 84px; height: 84px; object-fit: contain; }
 #dex .dcard b { font-size: 18px; }
 #dex .dcard small { font-size: 12px; opacity: .65; }
 #dex .dcard p { font-size: 13px; line-height: 1.5; margin: 4px 0 0; text-align: left; }
@@ -187,7 +187,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 
 .res-relic { display: flex; justify-content: center; gap: 18px; margin: 6px 0; }
 .res-relic span { position: relative; display: flex; flex-direction: column; align-items: center; font-size: 13px; }
-.res-relic img { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; }
+.res-relic img { width: 56px; height: 56px; object-fit: contain; }
 .res-relic i { position: absolute; top: -6px; right: -14px; font-style: normal; font-weight: 700; font-size: 12px; color: #ffffff; background: #c23039; padding: 1px 5px; transform: rotate(8deg); }
 @media (max-height: 720px) and (orientation: portrait) { .logo { top: calc(4vh + var(--sat)); width: 300px; } }
 /* 일기장: 그 단계 장소 사진 + 거기서 떨어지는 물건 둘 / 도감: 물건이 나온 장소를 뒤에 깐 칸 */
@@ -195,7 +195,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 #dex::before { content: ''; position: fixed; inset: 0; background: var(--dbg, none) center / cover; image-rendering: pixelated; opacity: .55; }
 #dex .dbook { position: relative; }
 #dex .dsub, #dex .dcard p, #dex .dcard small { word-break: keep-all; overflow-wrap: anywhere; }
-#dex .dpic { display: flex; align-items: center; justify-content: center; align-self: stretch; height: 108px; margin: -12px -12px 6px; background: #353040 center 40% / cover; image-rendering: pixelated; border-bottom: 2px solid #28242f; }
+#dex .dpic { display: flex; align-items: center; justify-content: center; align-self: stretch; height: 108px; margin: -12px -12px 6px; background: #353040 center 40% / cover; border-bottom: 2px solid #28242f; }
 #dex .dcard .dpic img { width: 72px; height: 72px; }
 #dex .dcard.lock .dpic { background: #d3cdc9; border-bottom-style: dashed; }
 /* 게임 중 글자: 어두운 판 위라 밝은 글자 + 먹 테두리, 필요한 것만 */
@@ -219,7 +219,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 #result.scr.dim { background: rgba(18, 15, 24, .28); }
 /* 도감: 유물이 앞으로 나와 보이게 사진 배경만 조금 어둡게 */
 .dpic { position: relative; } .dpic[style]::before { content: ''; position: absolute; inset: 0; background: rgba(16, 14, 23, .42); } .dpic img { position: relative; }
-/* 일기장 오른쪽: 이 장에서 얻은 유물을 테이프로 붙여 둠 */  
+/* 일기장 오른쪽: 이 장에서 얻은 유물 */  
 
 /* ===== 기호 버튼(js/icons.js): 기호를 크게, 글자는 작게. 뜻이 뻔한 것(멈춤·처음으로·돌아가기·건너뛰기)은 기호만 ===== */
 .pb[data-ic] > span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px 20px 9px; box-sizing: border-box; }
@@ -281,8 +281,8 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .sttl { margin: 0; font-size: 36px; line-height: 1.1; word-break: keep-all; font-weight: 700; }
 .splace { margin-top: 4px; font-size: 18px; color: #6b6370; }
 .dphoto { --bg: #28242f; flex: 1 1 0; min-height: 0; max-height: 300px; margin: 20px 0 24px; padding: 10px; }
-.dphoto .ph { display: block; width: 100%; height: 100%; background: center 62% / cover; image-rendering: pixelated; }
-.dphoto::before, .rel span::before { content: ''; position: absolute; left: 50%; top: -8px; width: 72px; height: 20px; margin-left: -36px; background: rgba(206, 199, 195, .92); z-index: 1; clip-path: polygon(0 0, 100% 0, 100% 20%, calc(100% - 4px) 20%, calc(100% - 4px) 40%, 100% 40%, 100% 60%, calc(100% - 4px) 60%, calc(100% - 4px) 80%, 100% 80%, 100% 100%, 0 100%, 0 80%, 4px 80%, 4px 60%, 0 60%, 0 40%, 4px 40%, 4px 20%, 0 20%); }
+.dphoto .ph { display: block; width: 100%; height: 100%; background: center 62% / cover; }
+.dphoto::before { content: ''; position: absolute; left: 50%; top: -8px; width: 72px; height: 20px; margin-left: -36px; background: rgba(206, 199, 195, .92); z-index: 1; clip-path: polygon(0 0, 100% 0, 100% 20%, calc(100% - 4px) 20%, calc(100% - 4px) 40%, 100% 40%, 100% 60%, calc(100% - 4px) 60%, calc(100% - 4px) 80%, 100% 80%, 100% 100%, 0 100%, 0 80%, 4px 80%, 4px 60%, 0 60%, 0 40%, 4px 40%, 4px 20%, 0 20%); }
 .cells { display: flex; flex-direction: column; gap: 8px; flex: none; }
 .cell { --bg: #e3dde3; --no: #c9c1ce; display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 16px 0 0; border: 0; background: none; cursor: pointer; text-align: left; font-family: var(--hand); color: var(--ink); filter: drop-shadow(0 3px 0 rgba(40, 36, 47, .28)); transition: transform .1s steps(2); }
 .cell > .tbg { background: linear-gradient(90deg, var(--no) 64px, transparent 64px), var(--noise), var(--bg); }
@@ -310,9 +310,9 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .rec { display: flex; align-items: center; gap: 10px; min-height: 64px; } .rec b { font-size: 19px; } .rec .none { font-size: 15px; color: #8b838f; }
 .stamp.big { flex: none; margin: -6px 0 -6px -4px; image-rendering: pixelated; }
 .rels { display: flex; gap: 8px; } .rel { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
-.rel span { position: relative; flex: none; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; } .rel span::before { width: 28px; height: 12px; margin-left: -14px; top: -4px; }
-.rel img { width: 64px; height: 64px; object-fit: contain; image-rendering: pixelated; } .rel b { font-size: 14px; font-weight: 400; line-height: 1.2; word-break: keep-all; }
-.rel.no span { font-size: 36px; font-weight: 700; color: #a59da9; } .rel.no span::before { display: none; } .rel.no b { color: #8b838f; }
+.rel span { position: relative; flex: none; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; } 
+.rel img { width: 64px; height: 64px; object-fit: contain; } .rel b { font-size: 14px; font-weight: 400; line-height: 1.2; word-break: keep-all; }
+.rel.no span { font-size: 36px; font-weight: 700; color: #a59da9; }  .rel.no b { color: #8b838f; }
 .info .ibtns { margin-top: 14px; display: flex; align-items: stretch; gap: 16px; }
 .info .ibtns .pb > span { height: 100%; } .info .pb.small > span { background: var(--noise), #d9d3da; padding: 8px 16px; } .info .pb.small .ic { width: 32px; height: 32px; } .info .pb.small .lb { font-size: 16px; }
 .info .ibtns .main { flex: 1; } .info .ibtns .main > span { flex-direction: row; gap: 16px; min-height: 76px; padding: 8px 16px; } .info .ibtns .main .ic { width: 48px; height: 48px; } .info .ibtns .main .lb { font-size: 30px; }

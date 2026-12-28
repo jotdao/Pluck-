@@ -81,6 +81,12 @@ async function warmUp() {
   await Promise.all([next(), next(), next(), next()]);
 }
 
+// 도트 그림을 1.3배, 0.9배처럼 어중간한 크기로 그냥 늘리면 어떤 칸은 두 줄, 어떤 칸은 한 줄이 되어 깨져 보임.
+// 그래서 먼저 정확히 4배로 키워 두고 그걸 부드럽게 줄여 보여 줌: 칸 크기가 고르고 가장자리도 또렷함
+const CRISP = new Map();
+function crisp(root) { root.querySelectorAll('img[src*="art/D"]').forEach(e => { const k = e.getAttribute('src'), put = () => {
+  if (!CRISP.has(k)) { const w = e.naturalWidth, h = e.naturalHeight; if (!w || w > 72) return; const c = document.createElement('canvas'); c.width = w * 4; c.height = h * 4; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(e, 0, 0, w * 4, h * 4); CRISP.set(k, c.toDataURL()); }
+  e.src = CRISP.get(k); }; if (CRISP.has(k) || e.complete && e.naturalWidth) put(); else e.addEventListener('load', put, { once: true }); }); }
 const UI = {
   sel: null, stage: 1,
   // ---------- 타이틀 ----------
@@ -235,7 +241,7 @@ const UI = {
         <button class="pb main" data-ic="play" data-act="start">튕기기</button>
       </div>` : `<h3><span class="lid">${L.id}</span>아직 잠겨 있어요</h3><p class="what why">${L.st > 5 ? `${lastMain().id} ‘${lastMain().name}’${eul(lastMain().name)} C 이상 받으면 EX가 전부 열려요.` : prev ? `${prev.id} ‘${prev.name}’${eul(prev.name)} ${!needOf(prev) ? '끝까지 하면' : `${needOf(prev)}% 이상 받으면`} 열려요.` : ''}</p>`;
     if (open && bb !== undefined) $('.rec').prepend(stampArt(grade(bb)));
-    this.dots(); if (open) HOW.set($('.how canvas'), L);
+    crisp($('.info')); this.dots(); if (open) HOW.set($('.how canvas'), L);
     paperAll($('.info'));
   },
   // 일기장의 모든 조각에 도트 가장자리를 입힘(창 크기가 바뀌면 다시)
@@ -308,7 +314,7 @@ const UI = {
       </div>`;
     show('result'); // 창부터 띄우고 꾸밈은 그다음(꾸미다 탈이 나도 화면이 멈추지 않게)
     if (!r.fail) gradeArt($('#result .res-gr'), gr);
-    paperAll($('#result')); this.last = r; const fc = $('#result'); fc.classList.remove('fell'); if (r.fail) { void fc.offsetWidth; fc.classList.add('fell'); }
+    crisp($('#result')); paperAll($('#result')); this.last = r; const fc = $('#result'); fc.classList.remove('fell'); if (r.fail) { void fc.offsetWidth; fc.classList.add('fell'); }
   },
 
   // ---------- 유물 도감 ----------
@@ -321,7 +327,7 @@ const UI = {
       return n ? `<div class="dcard"><span class="dpic"${st ? ` style="background-image:${pxURL(st.bg)}"` : ''}><img src="art/${r.id}.webp" alt=""></span><b>${r.nm}</b><small>옛 이름: ${r.old}</small><p>${r.t}</p><em>${n}번 쳐냄</em></div>`
         : `<div class="dcard lock"><span class="dpic"><img src="art/${r.id}.webp" alt=""></span><b>???</b><small>${st ? `${st.n}장 ${st.place}에서 떨어져요` : ''}</small></div>`;
     }).join('');
-    $('#dex').style.setProperty('--dbg', pxURL('C3_room')); show('dex'); paperAll($('#dex'));
+    $('#dex').style.setProperty('--dbg', pxURL('C3_room')); show('dex'); crisp($('#dex')); paperAll($('#dex'));
   },
   // ---------- 설정 ----------
   settings() {

@@ -382,9 +382,10 @@ function drawItem(i, n, x, y, w, rot, a) {
   const st = ((Math.round(rot / (Math.PI / 12)) % 24) + 24) % 24, key = n + st, iw = i.naturalWidth, ih = i.naturalHeight, s = w / iw;
   if (!ITC.has(key)) {
     const N = Math.ceil(Math.hypot(iw, ih)) + 2, c = document.createElement('canvas'); c.width = c.height = N;
-    const q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.translate(N / 2, N / 2); q.rotate(st * Math.PI / 12); q.drawImage(i, -Math.round(iw / 2), -Math.round(ih / 2)); ITC.set(key, c);
+    const q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.translate(N / 2, N / 2); q.rotate(st * Math.PI / 12); q.drawImage(i, -Math.round(iw / 2), -Math.round(ih / 2));
+    const b = document.createElement('canvas'), z = b.getContext('2d'); b.width = b.height = N * 3; z.imageSmoothingEnabled = false; z.drawImage(c, 0, 0, N * 3, N * 3); ITC.set(key, b); // 정확히 3배로 키워 두고 부드럽게 맞춤(칸 크기가 들쭉날쭉해져 깨져 보이지 않게)
   }
-  const c = ITC.get(key), d = c.width * s; g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= a; g.drawImage(c, x - d / 2, y - d / 2, d, d); g.restore();
+  const c = ITC.get(key), d = c.width / 3 * s; g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'medium'; g.globalAlpha *= a; g.drawImage(c, x - d / 2, y - d / 2, d, d); g.restore();
 }
 // 직접 그린 픽셀 배경(휴대폰 세로 / 컴퓨터 가로)
 const PXBG = new Set(['C1_home', 'A1_orchard', 'A3_shops', 'A5_rain_alley', 'A4_bridge', 'C2_eaves', 'C2b_slack', 'C2b_slack_dark', 'C3_room', 'C6_peek', 'C5_broadcast', 'C4_thread', 'S7_snow', 'S8_deck', 'S9_stairs']);
@@ -557,20 +558,24 @@ function drawString() {
 // 그림 한 장을 늘이거나 돌리지 않고, 한 화면마다 몸·눈·다리 여덟 개의 자리를 새로 정해 도트로 찍음(깼을 때 거미 redraw2026/winspider/draw.py와 같은 몸, 같은 칸)
 // 애니메이션 법칙: 당기면 웅크려 노려보고(예비 동작) → 쏘면 길쭉해지며 다리가 뒤로 끌리고(늘어남·힘의 여운) → 닿으면 납작 눌려 눈을 질끈(눌림·과장) → 다리가 저마다 늦게 따라와 출렁이고 → 제대로 쳤으면 눈이 빙글빙글 어지러움(덧붙는 동작)
 // 거미가 있는 자리와 빠르기는 phys.js 그대로라 박자와 판정에는 영향이 없음
-const RIG = { N: 128, legs: [], qc: 0, qs: 0, vc: 0, vs: 0, yaw: 0, look: 0, tilt: 0, tv: 0, hc: 0, hs: 0, curl: 0, bx: 0, by: 0, cr: 0, hit: 0, t: 0, c: null };
+const rigNew = (z = 1) => ({ z, legs: [], qc: 0, qs: 0, vc: 0, vs: 0, yaw: 0, look: 0, tilt: 0, tv: 0, hc: 0, hs: 0, curl: 0, bx: 0, by: 0, cr: 0, hit: 0, t: 0, c: null }), RIG = rigNew(); // z = 도트 크기(1 = 게임 화면, 일기장 설명 그림은 더 작게 찍음)
 const LEGS = [[34, 26, 15, 27, 38], [60, 34, 8, 36, 34], [86, 39, 1, 43, 29], [116, 37, -3, 44, 22]]; // [방향각(0 앞, 90 옆), 무릎 거리, 무릎 높이, 발 거리, 발 높이]
 const scr = (x, y) => ROT ? [y, -x] : [x, y]; // 놀이판에서의 쪽 → 화면에서 보이는 쪽
-function rigReset() { Object.assign(RIG, { qc: 0, qs: 0, vc: 0, vs: 0, yaw: 0, look: 0, tilt: 0, tv: 0, curl: 0, bx: 0, by: 0, cr: 0, hit: PHY.hitT, t: 0 }); RIG.legs = Array.from({ length: 8 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 })); }
-function rigStep(dt, now) {
-  const K = RIG, R = GEO.R, U = R * .0054; if (!K.legs.length) rigReset(); if (dt <= 0) return; K.t += dt;
-  const [vx, vy] = scr(B.vx / U, B.vy / U), [px, py] = scr(B.x / R, B.y / R), sp = Math.hypot(vx, vy), pull = gripped() ? Math.min(1, Math.hypot(px, py) / .8) : 0, wet = S.held && (S.en || 0) > .05;
+function rigReset(K = RIG) { Object.assign(K, { qc: 0, qs: 0, vc: 0, vs: 0, yaw: 0, look: 0, tilt: 0, tv: 0, curl: 0, bx: 0, by: 0, cr: 0, hit: K === RIG ? PHY.hitT : -9999, t: 0 }); K.legs = Array.from({ length: 8 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 })); }
+function rigStep(dt, now) { // 게임 속 거미의 사정을 모아 몸놀림에 넘김
+  const R = GEO.R, U = R * .0054, [vx, vy] = scr(B.vx / U, B.vy / U), [px, py] = scr(B.x / R, B.y / R), n = G.nextFall; let gx = 0, gy = 0; // 눈길: 다음에 칠 물건 쪽
+  if (n && !G.ended) { const o = itemPos(n, beatNow()), d = Math.hypot(o.x - GEO.cx, o.y - GEO.cy) || 1; if (o.f > 0) [gx, gy] = scr((o.x - GEO.cx) / d, (o.y - GEO.cy) / d); }
+  rigMove(RIG, dt, { vx, vy, px, py, gx, gy, now, grip: gripped(), wet: S.held && (S.en || 0) > .05, hitT: PHY.hitT, hit: scr(Math.cos(PHY.hitA), Math.sin(PHY.hitA)), big: PHY.hitBig, dizT: S.dizT || 0, pose: S.pose });
+}
+function rigMove(K, dt, I) { // I: 빠르기(칸/초), 당긴 자리(px, py), 눈길(gx, gy), 마지막으로 부딪힌 때와 쪽
+  if (!K.legs.length) rigReset(K); if (dt <= 0) return; K.t += dt;
+  const { vx, vy, px, py, now, wet } = I, sp = Math.hypot(vx, vy), pull = I.grip ? Math.min(1, Math.hypot(px, py) / .8) : 0;
   // 부딪힌 순간: 부딪힌 쪽으로 눌림. 무거운 물건일수록 깊게
-  if (PHY.hitT !== K.hit) { K.hit = PHY.hitT; const [hx, hy] = scr(Math.cos(PHY.hitA), Math.sin(PHY.hitA)), a = Math.atan2(hy, hx), q = PHY.hitBig ? .25 : .17; K.qc = -q * Math.cos(2 * a); K.qs = -q * Math.sin(2 * a); K.vc = K.vs = 0; K.hc = K.qc; K.hs = K.qs; K.tv += (Math.abs(hx) > .15 ? -Math.sign(hx) : Math.random() < .5 ? 1 : -1) * (PHY.hitBig ? 5.5 : 3); }
-  const h = (now - PHY.hitT) / 1000, a = Math.atan2(vy, vx), st = h < .07 ? 0 : Math.min(.24, sp / 11000), ax = Math.atan2(py, px), br = pull || sp > 300 ? 0 : .022 * Math.sin(K.t * 5.2);
-  const hold = h < (PHY.hitBig ? .065 : .04) ? 1 : 0; // 눌린 모습이 눈에 남을 만큼만 버팀(화면이나 거미의 움직임은 멈추지 않음)
+  if (I.hitT !== K.hit) { K.hit = I.hitT; const [hx, hy] = I.hit, a = Math.atan2(hy, hx), q = I.big ? .25 : .17; K.qc = -q * Math.cos(2 * a); K.qs = -q * Math.sin(2 * a); K.vc = K.vs = 0; K.hc = K.qc; K.hs = K.qs; K.tv += (Math.abs(hx) > .15 ? -Math.sign(hx) : Math.random() < .5 ? 1 : -1) * (I.big ? 5.5 : 3); }
+  const h = (now - I.hitT) / 1000, a = Math.atan2(vy, vx), st = h < .07 ? 0 : Math.min(.24, sp / 11000), ax = Math.atan2(py, px), br = pull || sp > 300 ? 0 : .022 * Math.sin(K.t * 5.2);
+  const hold = h < (I.big ? .065 : .04) ? 1 : 0; // 눌린 모습이 눈에 남을 만큼만 버팀(화면이나 거미의 움직임은 멈추지 않음)
   const tc = hold ? K.hc : st * Math.cos(2 * a) - pull * .13 * Math.cos(2 * ax) - br, ts = hold ? K.hs : st * Math.sin(2 * a) - pull * .13 * Math.sin(2 * ax);
-  // 눈길: 다음에 칠 물건 쪽. 당겼으면 날아갈 쪽
-  let gx = 0, gy = 0; const n = G.nextFall; if (pull > .15) { const d = Math.hypot(px, py); gx = -px / d; gy = -py / d; } else if (n && !G.ended) { const o = itemPos(n, beatNow()), d = Math.hypot(o.x - GEO.cx, o.y - GEO.cy) || 1; if (o.f > 0) [gx, gy] = scr((o.x - GEO.cx) / d, (o.y - GEO.cy) / d); }
+  let { gx, gy } = I; if (pull > .15) { const d = Math.hypot(px, py); gx = -px / d; gy = -py / d; } // 당겼으면 날아갈 쪽을 봄
   if (!isFinite(gx + gy)) gx = gy = 0;
   const N = Math.max(1, Math.ceil(dt / .004)), e = dt / N;
   for (let k = 0; k < N; k++) {
@@ -581,33 +586,33 @@ function rigStep(dt, now) {
   }
   const s = (r) => 1 - Math.exp(-dt * r); K.yaw += (gx * 24 + (gx > .2 ? 0 : 7) - K.yaw) * s(14); K.look += (gy * (gy < 0 ? 6 : 5) - K.look) * s(14); K.cr += (pull - K.cr) * s(pull > K.cr ? 30 : 45);
   const d = Math.hypot(px, py) || 1; K.bx += (px / d * pull * 5 - K.bx) * s(40); K.by += (py / d * pull * 5 - K.by) * s(40);
-  const curl = S.pose === 'curl', diz = now < (S.dizT || 0) && h > .13 && pull < .3; // 다음 것을 치려고 당기면 정신을 차림
-  K.eye = curl ? 'shut' : h < (PHY.hitBig ? .15 : .1) ? 'tight' : wet && sp > 250 ? 'tight' : diz ? 'dizzy' : S.pose === 'wave' ? 'happy' : pull > .15 ? 'glare' : sp > 1500 ? 'wide' : K.t % 3.4 < .1 ? 'shut' : 'dot';
-  K.curl += ((curl ? 1 : 0) - K.curl) * s(38); K.fast = Math.min(1, sp / 3200); K.shiver = pull > .55 && !wet ? Math.round(Math.sin(K.t * 70)) * .7 : 0; K.diz = diz ? Math.min(1, (S.dizT - now) / 250) : 0; K.spin = h * 15; // 고개가 작은 동그라미를 그리며 휘청
+  const curl = I.pose === 'curl', diz = now < I.dizT && h > .13 && pull < .3; // 다음 것을 치려고 당기면 정신을 차림
+  K.eye = curl ? 'shut' : h < (I.big ? .15 : .1) ? 'tight' : wet && sp > 250 ? 'tight' : diz ? 'dizzy' : I.pose === 'wave' ? 'happy' : pull > .15 ? 'glare' : sp > 1500 ? 'wide' : K.t % 3.4 < .1 ? 'shut' : 'dot';
+  K.curl += ((curl ? 1 : 0) - K.curl) * s(38); K.fast = Math.min(1, sp / 3200); K.shiver = pull > .55 && !wet ? Math.round(Math.sin(K.t * 70)) * .7 : 0; K.diz = diz ? Math.min(1, (I.dizT - now) / 250) : 0; K.spin = h * 15; // 고개가 작은 동그라미를 그리며 휘청
 }
-function rigDraw() { // 128칸 도트 한 장. 가운데 (64, 62) = 몸 가운데
-  const K = RIG, N = K.N; if (!K.c) { K.c = document.createElement('canvas'); K.c.width = K.c.height = N; K.q = K.c.getContext('2d'); K.im = K.q.createImageData(N, N); K.px = new Uint32Array(K.im.data.buffer); K.m = new Uint8Array(N * N); }
+function rigDraw(K = RIG) { // 128칸 도트 한 장. 가운데 (64, 62) = 몸 가운데. 작게 찍을 땐 줄이지 않고 작은 칸에 바로 찍음
+  const z = K.z, N = Math.ceil(128 * z), sm = z < 1, Z = v => Math.round(v * z); if (!K.c || K.c.width !== N) { K.c = document.createElement('canvas'); K.c.width = K.c.height = N; K.q = K.c.getContext('2d'); K.im = K.q.createImageData(N, N); K.px = new Uint32Array(K.im.data.buffer); K.m = new Uint8Array(N * N); }
   const { m, px } = K, CX = 64, CY = 62; m.fill(0); px.fill(0);
   const q = Math.min(.27, Math.hypot(K.qc, K.qs)), a = Math.atan2(K.qs, K.qc) / 2, ca = Math.cos(a), sa = Math.sin(a), k1 = 1 + q, k2 = 1 / k1, A = ca * ca * k1 + sa * sa * k2, D = sa * sa * k1 + ca * ca * k2, C = ca * sa * (k1 - k2); // 눌린 만큼 옆으로 퍼져 부피는 그대로
   const tl = K.tilt + K.diz * Math.sin(K.spin * .75) * .13, ct = Math.cos(tl), si = Math.sin(tl), ox = K.bx + K.shiver + K.diz * Math.cos(K.spin * .75) * 3.5, oy = K.by + K.diz * Math.sin(K.spin * .75) * 1.8;
   const P = (x, y) => { const X = A * x + C * y, Y = C * x + D * y; return [CX + ox + X * ct - Y * si, CY + oy + X * si + Y * ct]; }; // 몸에 붙은 자리
-  for (let y = 22; y < 106; y++) for (let x = 22; x < 106; x++) { const u = x + .5 - CX - ox, v = y + .5 - CY - oy, X = u * ct + v * si, Y = -u * si + v * ct, s = D * X - C * Y, t = A * Y - C * X; // 넓이가 그대로라 역행렬이 이렇게 간단함
+  for (let y = Z(22); y < Z(106); y++) for (let x = Z(22); x < Z(106); x++) { const u = (x + .5) / z - CX - ox, v = (y + .5) / z - CY - oy, X = u * ct + v * si, Y = -u * si + v * ct, s = D * X - C * Y, t = A * Y - C * X; // 넓이가 그대로라 역행렬이 이렇게 간단함
     const e = s / 24, r = t / (t > 0 ? 18.6 : 20), n = e * e + r * r; if (n < .95 || n < 1.1 && Math.pow(Math.abs(e), 2.15) + Math.pow(Math.abs(r), 2.15) < 1) m[y * N + x] = 1; }
-  const dot = (x, y) => { for (let j = Math.floor(y - 2); j <= y + 2; j++) for (let i = Math.floor(x - 2); i <= x + 2; i++) if (i > 2 && j > 2 && i < N - 3 && j < N - 3 && (i + .5 - x) ** 2 + (j + .5 - y) ** 2 < 3.8) m[j * N + i] = 1; };
+  const dr = Math.max(1.1, 3.8 * z * z), dot = (x, y) => { x *= z; y *= z; for (let j = Math.floor(y - 2); j <= y + 2; j++) for (let i = Math.floor(x - 2); i <= x + 2; i++) if (i > 2 && j > 2 && i < N - 3 && j < N - 3 && (i + .5 - x) ** 2 + (j + .5 - y) ** 2 < dr) m[j * N + i] = 1; };
   for (let i = 0; i < 8; i++) {
-    const j = i % 4, s = i < 4 ? -1 : 1, l = K.legs[i], b = LEGS[j], az = (s * b[0] + K.yaw * .6) * Math.PI / 180, sn = Math.sin(az), cs = Math.cos(az), c = K.cr, f = K.fast, z = K.curl;
-    const kr = (b[1] + c * 6 - f * 7) * (1 - z * .12), ky = b[2] - c * 9 + z * 4, fr = (b[3] + c * 5 - f * 13) * (1 - z * .42), fy = b[4] - c * 3 - z * 12; // 웅크리면 무릎이 올라가고, 날아갈 땐 모으고, 놀라면 오므림
+    const j = i % 4, s = i < 4 ? -1 : 1, l = K.legs[i], b = LEGS[j], az = (s * b[0] + K.yaw * .6) * Math.PI / 180, sn = Math.sin(az), cs = Math.cos(az), c = K.cr, f = K.fast, cu = K.curl;
+    const kr = (b[1] + c * 6 - f * 7) * (1 - cu * .12), ky = b[2] - c * 9 + cu * 4, fr = (b[3] + c * 5 - f * 13) * (1 - cu * .42), fy = b[4] - c * 3 - cu * 12; // 웅크리면 무릎이 올라가고, 날아갈 땐 모으고, 놀라면 오므림
     const r = P(18 * sn, 8 + cs * 2), kx = CX + ox * .6 + kr * sn + l.x * .45, kY = CY + oy * .6 + ky + cs * 3 + l.y * .45, fx = CX + fr * sn + l.x, fY = CY + fy + cs * 4 + l.y;
     const mx = kx * 1.7 - (r[0] + fx) * .35, my = kY * 1.7 - (r[1] + fY) * .35;
     for (let t = 0; t <= 44; t++) { const u = t / 44, w0 = (1 - u) ** 2, w1 = 2 * u * (1 - u), w2 = u * u; dot(w0 * r[0] + w1 * mx + w2 * fx, w0 * r[1] + w1 * my + w2 * fY); }
   }
   const RIMC = 0xffe9f3f9, INK = 0xff000000, RED = 0xff443ae2; // 바깥 테 두 칸
-  for (let y = 3; y < N - 3; y++) for (let x = 3; x < N - 3; x++) { const i = y * N + x; if (!m[i] || (m[i - 1] && m[i + 1] && m[i - N] && m[i + N])) continue; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) if (u * u + v * v < 7) px[i + v * N + u] = RIMC; }
+  for (let y = 3; y < N - 3; y++) for (let x = 3; x < N - 3; x++) { const i = y * N + x; if (!m[i] || (m[i - 1] && m[i + 1] && m[i - N] && m[i + N])) continue; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) if (u * u + v * v < (sm ? 3 : 7)) px[i + v * N + u] = RIMC; }
   for (let i = 0; i < N * N; i++) if (m[i]) px[i] = INK;
   for (const s of [-1, 1]) { // 눈: 몸이 눌려도 눈 모양은 그대로라 표정이 안 뭉개짐
     const t = (s * 24 + K.yaw) * Math.PI / 180, c = Math.cos(t), [ex, ey] = P(23 * Math.sin(t), 3 + K.look), w = Math.max(1.6, 4.7 * Math.min(1, c * 1.15)), E = K.eye;
-    for (let y = Math.floor(ey - 8); y < ey + 8; y++) for (let x = Math.floor(ex - 8); x < ex + 8; x++) { const U = x + .5 - ex, V = y + .5 - ey, au = Math.abs(U), i = y * N + x; if (!m[i]) continue;
-      if (E === 'dizzy' ? U * U + V * V < 72 && (((Math.hypot(U, V) / 4.2 - (Math.atan2(V, U) + K.spin) / 6.2832) % 1) + 1) % 1 < .5 : E === 'tight' ? au < w + .3 && Math.abs(Math.abs(V) - (U * s * .75 + 2.6)) < 1.4 && Math.abs(V) < 5.5 : E === 'happy' ? au < w + .8 && Math.abs(V - (au * .85 - 2)) < 1.5 : E === 'shut' ? au < w + .5 && Math.abs(V) < 1.2 : E === 'wide' ? (U / (w * 1.18)) ** 2 + (V / 5.8) ** 2 < 1 : (U / w) ** 2 + (V / 4.7) ** 2 < 1 && (E !== 'glare' || V > -1.4 - U * s * .55)) px[i] = RED; } }
+    const e8 = sm ? 10 : 8; for (let y = Math.floor((ey - e8) * z); y < (ey + e8) * z; y++) for (let x = Math.floor((ex - e8) * z); x < (ex + e8) * z; x++) { const U = (x + .5) / z - ex, V = (y + .5) / z - ey, au = Math.abs(U), i = y * N + x; if (!m[i]) continue;
+      if (E === 'dizzy' ? U * U + V * V < (sm ? 84 : 72) && (((Math.hypot(U, V) / (sm ? 6.4 : 4.2) - (Math.atan2(V, U) + K.spin) / 6.2832) % 1) + 1) % 1 < .5 : E === 'tight' ? au < w + .3 && Math.abs(Math.abs(V) - (U * s * .75 + 2.6)) < 1.4 && Math.abs(V) < 5.5 : E === 'happy' ? au < w + .8 && Math.abs(V - (au * .85 - 2)) < 1.5 : E === 'shut' ? au < w + .5 && Math.abs(V) < 1.2 : E === 'wide' ? (U / (w * 1.18)) ** 2 + (V / 5.8) ** 2 < 1 : (U / w) ** 2 + (V / 4.7) ** 2 < 1 && (E !== 'glare' || V > -1.4 - U * s * .55)) px[i] = RED; } }
   K.q.putImageData(K.im, 0, 0); return K.c;
 }
 const GLOW = new Map();

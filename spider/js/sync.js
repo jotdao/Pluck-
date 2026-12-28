@@ -4,7 +4,7 @@
 'use strict';
 const SYNC = (() => {
   const INK = '#28242f', PLUM = '#412c60', PALE = '#a79fb2', BG = '#ddd5dc', SPB = 1, LISTEN = 4, TAPS = 12, ALL = LISTEN + TAPS, N = 40, SPAN = JW.good * SPB, $s = q => document.querySelector('#sync ' + q);
-  let cv, c, W, H, run = null, raf = 0, last = 0, taps = [], shift = 0, goal = 0, u, v, w, z, held = null, ready = false;
+  let cv, c, W, H, run = null, raf = 0, last = 0, taps = [], shift = 0, goal = 0, u, v, w, z, held = null, ready = false, rig = rigNew(.5);
   const px = (x, y, col, a = 1, b = 1) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), a, b); };
   const say = t => { $s('.symsg').innerHTML = `<span>${t}</span>`; }, ms = v => (v > 0 ? '+' : '') + v + 'ms', cur = () => +(localStorage.getItem('sp-sync') || 0);
   function save(n) { n = Math.max(-200, Math.min(300, Math.round(n))); localStorage.setItem('sp-sync', n); $s('#s-sync').value = n; $s('#s-syncv').textContent = ms(n); }
@@ -48,7 +48,7 @@ const SYNC = (() => {
     // 줄과 거미
     const y0 = Math.round(H * .46), a = W * .09, b = W * .91; let p = null; for (let i = 0; i <= N; i++) { const q = [a + (b - a) * i / N + w[i], y0 + u[i]]; if (p) { const m = Math.max(1, Math.ceil(Math.max(Math.abs(q[0] - p[0]), Math.abs(q[1] - p[1])))); for (let j = 0; j < m; j++) px(p[0] + (q[0] - p[0]) * j / m, p[1] + (q[1] - p[1]) * j / m, INK, 2, 2); } p = q; }
     for (const x of [a, b]) { px(x - 3, y0 - 2, PLUM, 6, 6); px(x - 2, y0 - 1, PALE, 2, 2); }
-    const s = HOW.fit('D7_stand', Math.round(H * .24)); if (s) c.drawImage(s, Math.round(W / 2 + w[N / 2] - s.width / 2), Math.round(y0 + u[N / 2] - s.height * .72));
+    c.drawImage(rigDraw(rig), Math.round(W / 2 + w[N / 2] - 64 * rig.z), Math.round(y0 + u[N / 2] - 78 * rig.z));
     // 타이밍 막대: 가운데 노랑 = CRUSH 자리. 다 재고 나면 내가 친 자리들이 평균만큼 가운데로 옮겨 옴
     const bw = Math.round(W * .86 / 2), M = Math.round(W / 2), Y = H - 17, at = e => M + Math.max(-1, Math.min(1, e / SPAN)) * (bw - 2), pw = Math.round(JW.perf * SPB / SPAN * bw);
     px(M - bw - 2, Y - 2, INK, bw * 2 + 4, 12); px(M - bw, Y, '#8b8794', bw * 2, 8); px(M - pw, Y, '#f0c45c', pw * 2, 8); px(M - 1, Y, 'rgba(40,36,47,.55)', 2, 8);
@@ -57,6 +57,8 @@ const SYNC = (() => {
     if (!document.getElementById('sync').classList.contains('on')) { raf = 0; stop(); return; } raf = requestAnimationFrame(frame); const d = Math.min(.04, (now - last) / 1000); last = now;
     if (run) { while (run.next < ALL && run.n0 + run.next * SPB < AU.now() + .2) { const t = run.n0 + run.next * SPB, l = run.next < LISTEN; AU.pluck(l ? 91 : 84, t, .5, AU.sfx, .9); AU.noise2(t, .5, .05, 2400); if (run.next < ALL - 1) tock(t + SPB / 2); run.next++; }
       const k = Math.floor((AU.now() - outLat() - run.n0) / SPB); if (k !== run.k) { run.k = k; if (k >= 0 && k < LISTEN) say(`듣기 <b>${LISTEN - k}</b>`); else if (k === LISTEN) say('<b>지금부터 ‘띵’에 맞춰 튕겨요!</b>'); } if (AU.now() - outLat() - run.n0 > (ALL - .5) * SPB && !held) end(); }
-    shift += (goal - shift) * (1 - Math.exp(-d * 5)); for (let q = d; q > 0; q -= 1 / 500) step(1 / 500); size(); draw(now); }
+    shift += (goal - shift) * (1 - Math.exp(-d * 5)); for (let q = d; q > 0; q -= 1 / 500) step(1 / 500); size();
+    { const m = N / 2, k = 3 / rig.z, p = held ? 1 / (H * .24) : 0; rig.z = Math.max(.3, Math.round(H * .24 / 62 * 32) / 32); rigMove(rig, d, { vx: z[m] * k, vy: v[m] * k, px: w[m] * p, py: u[m] * p, gx: 0, gy: 0, now, grip: !!held, wet: false, hitT: -9999, hit: [0, -1], big: false, dizT: 0, pose: 'stand' }); } // 거미는 게임 화면과 같은 몸놀림
+    draw(now); }
   return { open, go, stop, save, get s() { return { run, taps, SPB, u }; } };
 })();
