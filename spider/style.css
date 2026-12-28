@@ -452,9 +452,9 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 @keyframes gin { from { opacity: 0; } } @media (prefers-reduced-motion: reduce) { #guide .card { animation: none; } }
 @media (max-width: 760px) { #guide h2 { font-size: 24px; } #guide p { font-size: 16.5px; } #guide .card { padding: 18px 18px 16px; } #guide .card > img { width: 76px; height: 76px; } }
 
-/* 인간 유물 백과(2026-12-29): 거미위키피디아 문서처럼. 파란 글 = 있는 문서, 빨간 글 = 아직 없는 문서 */
-#dex { --line: #b3aab8; --link: #3a55a4; --red: #b8303a; user-select: none; }
-#dex .dbook { position: relative; width: min(94vw, 1000px); margin: calc(72px + var(--sat)) auto 32px; padding: 20px 36px 28px; background: #faf8f5; word-break: keep-all; overflow-wrap: anywhere; }
+/* 인간 유물 백과(2026-12-29): 거미위키피디아 문서처럼. 보라 글(일기장과 같은 보라) = 있는 문서, 빨간 글 = 아직 없는 문서 */
+#dex { --line: #b3aab8; --link: #6a4a9c; --red: #b8303a; user-select: none; }
+#dex .dbook { position: relative; width: min(94vw, 1000px); margin: calc(72px + var(--sat)) auto 32px; padding: 20px 36px 28px; background: var(--noise), #f8f6f2; word-break: keep-all; overflow-wrap: anywhere; }
 .whead { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; } .wlogo { flex: none; width: 80px; height: 80px; image-rendering: pixelated; } .whead b { display: block; font-size: 24px; line-height: 1.2; } .whead span { font-size: 15px; color: #6b6370; }
 #dex h2 { margin: 0; padding-bottom: 6px; font-size: 36px; line-height: 1.15; border-bottom: 2px solid var(--line); }
 .wsrc { margin: 6px 0 16px; font-size: 15px; color: #6b6370; }
@@ -470,3 +470,21 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .wcat { margin-top: 24px; padding: 8px 12px; border: 2px solid var(--line); background: #f1edf0; font-size: 15px; line-height: 1.5; } .wcat b { margin-right: 6px; }
 @media (max-width: 760px) { #dex .dbook { padding: 14px 16px 20px; margin-top: calc(60px + var(--sat)); } .wlogo { width: 60px; height: 60px; } .whead { padding-bottom: 10px; } .whead b { font-size: 20px; } .whead span { font-size: 14px; } #dex h2 { font-size: 30px; } .wtoc { display: block; } .wtoc button { padding: 8px 0; } .wbox { float: none; width: auto; margin: 0 0 14px; } .wbody p { font-size: 17px; } .wsec h3 { font-size: 22px; } .wnone { grid-template-columns: 1fr; } }
 #guide h2, #guide p { text-wrap: balance; }
+
+/* 책장 넘기기(2026-12-29): js/ui.js FLIP */
+.flip { position: absolute; inset: 0; z-index: 2; pointer-events: none; perspective: 2400px; }
+.fleaf, .fstill { position: absolute; top: 0; bottom: 0; } .flip .l { left: 0; width: 50%; } .flip .r { left: 50%; width: 50%; } .flip .all { left: 0; width: 100%; }
+.fstill, .fin { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); } .fcol { display: grid; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.fleaf, .fstrip { transform-style: preserve-3d; } .fstrip { position: absolute; top: 0; width: 100%; height: 100%; }
+.fface { position: absolute; inset: 0 -1px 0 0; overflow: hidden; background: #f8f6f2; backface-visibility: hidden; -webkit-backface-visibility: hidden; } .fface.fb { inset: 0 0 0 -1px; transform: rotateY(180deg); }
+.fin { position: absolute; top: 0; height: 100%; } .fsh { position: absolute; inset: 0; z-index: 3; background: #1d1826; opacity: var(--sh, 0); }
+
+/* 버튼 반응(2026-12-29): js/ui.js HOVER가 .hv를 붙임. 움직이는 건 속의 종이라 누를 자리는 그대로(가장자리에서 떨리지 않음) */
+.pb:hover { transform: none; } .pb > span { transition: transform .1s steps(2); }
+.pb.hv { filter: drop-shadow(0 8px 0 rgba(40, 36, 47, .45)); z-index: 1; } .pb.hv > span { transform: translateY(-4px); box-shadow: inset 0 0 0 200px rgba(255, 255, 255, .5); }
+.pb.hv:not(.main) { color: #b8303a; } .pb.main.hv > span { box-shadow: inset 0 0 0 200px rgba(240, 70, 80, .4); }
+.pb:active, .pb.hit { transform: none; filter: drop-shadow(0 0 0 rgba(40, 36, 47, .4)); } .pb:active > span, .pb.hit > span { transform: translateY(4px); transition-duration: 0s; }
+.tab { transition: transform .1s steps(2); } .tab.hv:not(.on) { --bg: #efe9f1; color: #1f172e; transform: translateY(-8px); } .tab.lock.hv:not(.on) { --bg: #8d8399; color: #fff; } .tab:not(.on):active { transform: translateY(0); }
+.tab::after, .cell::after { content: ''; position: absolute; inset: 0 0 -8px; } .cell { position: relative; } .cell::after { inset: 0 0 0 -8px; }
+.cell.hv:not(.sel) { transform: translateX(8px); --bg: #d2c5da; --no: #412c60; } .cell.hv:not(.sel) .no { color: #fff; } .cell.lock.hv:not(.sel) { --bg: #ded6e1; --no: #b5a9bd; color: #4b4353; } .cell.sel.hv { --bg: #553a7a; } .cell.hv .ic { opacity: 1; } .cell:active, .cell.hv:active { transform: translateY(3px); }
+@media (hover: hover) { .wtoc button:hover { background: #ddd3e3; } .acts button:hover, .rsnd:hover, .sclose:hover { transform: scale(1.14); } .more:hover, .allc:hover { text-decoration: underline; } }

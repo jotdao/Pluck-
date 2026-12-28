@@ -194,6 +194,7 @@ const UI = {
   },
   // ---------- 연습 일기장 ----------
   diary(stage) {
+    FLIP.stop();
     ROT = false; resize(); show('diary'); G.on = false; SONG.stop(); $('#diary').style.setProperty('--dbg', pxURL('C3_room'));
     const b = store.best;
     if (store.flag('guide') && exNew()) { stage = 6; this.sel = null; }
@@ -349,6 +350,73 @@ const UI = {
   },
 };
 
+// ---------- 책장 넘기기: 장을 바꾸면 종이 한 장이 휘면서 넘어감 ----------
+// 종이를 세로로 여섯 조각으로 나눠 이어 붙이고(뒤 조각이 앞 조각에 매달림) 초당 12장으로 뚝뚝 넘김. 앞면 = 옛 쪽, 뒷면 = 새 쪽
+const FLIP = {
+  N: 6, MS: 1000 / 12, el: null, timer: 0,
+  FR: [[-5, -8], [-30, -12], [-74, -7], [-118, 5], [-154, 8], [-175, 2]], // [책등 쪽 각도, 조각마다 더 휘는 각도]: 끝이 먼저 들리고, 넘어간 뒤엔 늦게 따라 누움
+  div(cls, ...kids) { const e = document.createElement('div'); e.className = cls; e.append(...kids); return e; },
+  copy(e) { // 그림판까지 그대로 베낌(누를 수는 없게)
+    const c = e.cloneNode(true), from = $$('canvas', e);
+    $$('canvas', c).forEach((k, i) => { const f = from[i]; if (f.width && f.height) k.getContext('2d').drawImage(f, 0, 0); });
+    $$('[data-act],[data-lv]', c).forEach(b => { b.removeAttribute('data-act'); b.removeAttribute('data-lv'); b.tabIndex = -1; });
+    return c;
+  },
+  stop() { clearTimeout(this.timer); if (this.el) this.el.remove(); this.el = null; },
+  grab(d) { // 넘기기 전 모습을 잡아 두고, 새 장을 그린 다음에 부를 함수를 돌려줌
+    this.stop();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => AU.paper();
+    const L = $('.page.left'), R = $('.page.right'), one = R.offsetTop > L.offsetTop + 9; // one = 휴대폰처럼 한 쪽짜리
+    const old = [this.copy(L), this.copy(R)];
+    return () => { if ($('.how canvas', R)) HOW.sim(.02); this.turn(d, one, old, [this.copy(L), this.copy(R)]); }; // 새 쪽 그림도 한 번 그려 두고 베낌
+  },
+  turn(d, one, old, now) {
+    const { N, div } = this, col = p => div('fcol', ...p), back = one && d < 0, side = one ? 1 : d; // 한 쪽짜리에서 앞 장으로 = 왼쪽에서 새 쪽이 돌아와 덮음
+    const front = one ? col(back ? now : old) : d > 0 ? old[1] : old[0], rear = one ? null : d > 0 ? now[0] : now[1];
+    const face = (src, i, cls) => { const f = div('fface ' + cls); if (src) { const w = div('fin', this.copy(src)); w.style.width = N * 100 + '%'; w.style.left = -i * 100 + '%'; f.append(w); } f.append(div('fsh')); return f; };
+    const strips = [];
+    for (let i = 0; i < N; i++) {
+      const a = side > 0 ? i : N - 1 - i, s = div('fstrip', face(front, a, 'fa'), face(rear, N - 1 - a, 'fb'));
+      s.style.transformOrigin = side > 0 ? '0 50%' : '100% 50%';
+      if (i) { s.style.left = side * 100 + '%'; strips[i - 1].append(s); } else { s.style.width = 100 / N + '%'; s.style.left = side > 0 ? 0 : 100 - 100 / N + '%'; }
+      strips.push(s);
+    }
+    const still = one ? (back ? div('fstill all', col(old)) : null) : d > 0 ? div('fstill l', old[0]) : div('fstill r', old[1]);
+    const box = this.el = div('flip', ...(still ? [still] : []), div('fleaf ' + (one ? 'all' : d > 0 ? 'r' : 'l'), strips[0]));
+    box.setAttribute('aria-hidden', 'true'); $('.book').append(box);
+    const half = one ? this.FR.slice(0, 3) : this.FR, FR = back ? [...half].reverse() : half; let shown = -1, t0 = performance.now(); AU.paper(); // 한 쪽짜리는 화면 밖으로 넘어간 뒤를 안 보여 줌
+    const step = () => {
+      const i = Math.floor((performance.now() - t0) / this.MS);
+      if (i >= FR.length) { this.stop(); AU.paper(); return; }
+      if (i !== shown) { shown = i; const [a, b] = FR[i]; strips.forEach((s, k) => { s.style.transform = `rotateY(${(k ? b : a) * side}deg)`; s.style.setProperty('--sh', (Math.abs(Math.sin((a + b * k) * Math.PI / 180)) * .42).toFixed(2)); }); }
+      this.timer = setTimeout(step, Math.max(4, t0 + (i + 1) * this.MS - performance.now()));
+    };
+    step(); requestAnimationFrame(() => { t0 = performance.now(); }); // 첫 장이 화면에 나온 때부터 셈
+  },
+};
+
+// ---------- 버튼 반응: 마우스를 올리면 기호가 제 뜻대로 한 번 움직이고, 종이가 마우스 쪽으로 끌려옴 ----------
+// 손맛은 게임과 같게: 튕기기 단추는 뒤로 당겼다가 튕겨 나감. 한 장 70ms로 끊어서 도트 애니메이션처럼. 자판·터치에는 안 씀
+const HOVER = (() => {
+  const mv = (...a) => a.map(([x, y = 0, r = 0]) => `translate(${x}px,${y}px) rotate(${r}deg)`), one = [0]; // 도트가 비뚤어지지 않게 두 칸씩만 움직이고, 돌 때는 90도씩만
+  const pluck = k => mv([-4 * k], [-8 * k], [-10 * k], [12 * k], [6 * k], [-4 * k], [2 * k], one);
+  const hop = mv([0, 2], [0, -6], [0, -8], [0, -6], [0, 2], [0, -2], one), shake = mv([-2], [2], [-4], [4], [-2], [2], one), spin = mv([0, -2, 90], [0, -4, 180], [0, -2, 270], one);
+  const M = { play: pluck(1), next: pluck(1), back: pluck(-1), snail: mv([2], [4], [4], [6], [8], [8], [4], one), dex: spin, gear: spin, retry: spin, speed: shake, trash: shake, lock: shake };
+  let b = null;
+  const run = (e, fr) => { if (!e || matchMedia('(prefers-reduced-motion: reduce)').matches) return; e.getAnimations().forEach(a => a.cancel()); e.animate(fr.map((transform, i) => ({ transform, offset: i / fr.length, easing: 'steps(1)' })).concat({ transform: 'none' }), { duration: fr.length * 70 }); };
+  const off = () => { if (b) { b.classList.remove('hv'); if (b.firstElementChild) b.firstElementChild.style.translate = ''; } b = null; };
+  addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return; const n = e.target.closest && e.target.closest('.pb,.cell,.tab'); if (n === b) return; off(); if (!n || n.disabled) return; b = n; n.classList.add('hv');
+    run(n.querySelector('.ic'), n.classList.contains('pb') ? M[n.dataset.ic] || hop : shake);
+  });
+  addEventListener('pointermove', e => { // 두 칸씩 끊어서 마우스 쪽으로
+    if (!b || e.pointerType !== 'mouse' || !b.classList.contains('pb')) return; const q = b.getBoundingClientRect(), k = (v, m) => Math.round(Math.max(-1, Math.min(1, v)) * m / 2) * 2;
+    b.firstElementChild.style.translate = `${k((e.clientX - q.left) / q.width * 2 - 1, 6)}px ${k((e.clientY - q.top) / q.height * 2 - 1, 2)}px`;
+  });
+  document.addEventListener('pointerleave', off); addEventListener('blur', off);
+  return { run, M };
+})();
+
 // ---------- 일기장 안내 슬라이드(처음 한 번) · EX 해금 알림 ----------
 // 진짜 화면에서 말하는 자리만 밝게 남기고, 설명 쪽지는 그 자리를 안 가리는 쪽에 놓음
 const GUIDE = {
@@ -392,7 +460,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-act],[data-lv],[data-st]'); if (!t) return;
   AU.unlock();
   if (t.classList.contains('pb')) { t.classList.add('hit'); setTimeout(() => t.classList.remove('hit'), 140); AU.pluck(t.classList.contains('main') ? 69 : 62, AU.now(), 0.25, AU.sfx, 0.5); }
-  if (t.dataset.st) { const s = +t.dataset.st; UI.sel = null; UI.diary(s); return; }
+  if (t.dataset.st) { const s = +t.dataset.st; if (s === UI.stage) return; const turn = FLIP.grab(s > UI.stage ? 1 : -1); UI.sel = null; UI.diary(s); turn(); return; }
   if (t.dataset.lv) { const L = LEVELS.find(l => l.id === t.dataset.lv); UI.pick(L); AU.paper(); return; }
   const a = t.dataset.act, L = UI.sel;
   ({
@@ -445,4 +513,4 @@ addEventListener('keydown', e => {
 paperAll();
 UI.title();
 preload(['B_title', 'D7_hang', 'D7_stand', 'C3_room']).then(warmUp);
-addEventListener('resize', () => { if ($('#diary').classList.contains('on')) { UI.dots(); HOW.size(); if (GUIDE.on()) GUIDE.place(); } });
+addEventListener('resize', () => { FLIP.stop(); if ($('#diary').classList.contains('on')) { UI.dots(); HOW.size(); if (GUIDE.on()) GUIDE.place(); } });
