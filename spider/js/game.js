@@ -273,7 +273,7 @@ const wetNow = () => !!G.coach || G.notes.some(n => n.kind === 'drop' && !n.stat
 // 꼬마 받기(전작 '오브 클릭'): 떨어지는 꼬마가 내 거미에 닿는 박에 화면을 누름. 맞는 때가 아니면 아무 일도 없음(벌 없음)
 function catchKid() {
   const L = G.lead; let n, dt;
-  if (L && L.n.kind === 'kid') { n = L.n; if (n.b - (G.paused ? G.pb : beatNow()) > JW.good) return pop('아직!', '#c9cbd0', '꼬마가 거미에 닿으면 눌러요'); if (L.fz) { L.fz = 0; holdOff(); } snapTo(n.b); dt = 0; }
+  if (L && L.n.kind === 'kid') { n = L.n; if (n.b - (G.paused ? G.pb : beatNow()) > JW.good) return pop('아직!', '#c9cbd0', '꼬마가 빈자리에 쏙 들어오면 눌러요'); if (L.fz) { L.fz = 0; holdOff(); } snapTo(n.b); dt = 0; }
   else { if (G.paused) return; const b = beatNow(); n = G.notes.find(n => n.kind === 'kid' && !n.state && Math.abs(b - n.b) * G.spb <= winOf(n)); if (!n) return; dt = (b - n.b) * G.spb; }
   const p = kidPos(n, beatNow()), t = AU.now(), now = performance.now(); judge(n, true, dt);
   G.babies.push({ i: G.babies.length, img: kidImg(n), x: null, fly: { x: p.x, y: p.y, t: now } });
@@ -817,7 +817,7 @@ function leadGhost(ux, uy) { // 거미를 끌어다 놓을 자리(놀이판 기�
 function drawLead(now) {
   const L = G.lead; if (!L || (G.paused && !L.fz)) return;
   const { cx, cy, R } = GEO, n = L.n, w = leadWay(), q = S.held || P.kb ? leadPull() : 'none', y = w[1] < 0 && !(TRI && w[0]) ? Math.max(120, cy - R * 1.6) : Math.min(lowY(), cy + R * 1.75), touch = n.b - (G.paused ? G.pb : beatNow()) < NOWAT;
-  if (n.kind === 'kid') return bubble(cx, Math.min(lowY(), cy + R * 1.5), touch ? (P.kb ? '지금 스페이스!' : '지금 누르세요!') : '꼬마가 거미에 닿으면 화면을 눌러요');
+  if (n.kind === 'kid') return bubble(cx, Math.min(lowY(), cy + R * 1.5), touch ? (P.kb ? '지금 스페이스!' : '지금 누르세요!') : '꼬마가 빈자리에 쏙 들어오면 화면을 눌러요');
   bubble(cx, y, q !== 'ok' ? leadText(q) : touch ? (P.kb ? `지금 ${leadKeyName()}!` : '지금 놓으세요!') : P.kb ? `물건이 빈자리에 쏙 들어오면 ${leadKeyName()}` : '물건이 빈자리에 쏙 들어오면 놓으세요');
   const sub = leadSub(q); if (sub) { const fs = Math.min(18, W / 24); g.save(); g.font = `700 ${fs}px WebCrush, Galmuri11, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#100d16'; g.strokeText(sub, cx, y + 48); g.fillStyle = '#fcf6ec'; g.fillText(sub, cx, y + 48); g.restore(); }
 }
@@ -867,15 +867,15 @@ function itemAt(n, b) {
   return { x: p.x, y: p.y, rot: p.rot, vx: (c.x - a.x) * k, vy: (c.y - a.y) * k, w: itemW(n), item: itemOf(n) };
 }
 const colOf = n => n.tw === 2 ? '#fcf6ec' : n.str === 's' ? '#c23039' : '#ffd84a'; // 빨강 = 힘껏, 노랑 = 살살, 흰색 = 아무 세기나(딱딱의 두 번째)
-function litRing(x, y, r, col, fill = .34) { g.save(); g.globalAlpha = fill; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.restore(); dotRing(x, y, r + 5, 3, '#ffffff'); } // '지금'
+function litRing(x, y, r, col) { g.save(); g.globalAlpha = .34; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.restore(); dotRing(x, y, r + 5, 3, '#ffffff'); } // '지금'
 // 과녁 자리 = 손을 떼야 하는 바로 그 박에 물건이 있는 곳. 예전엔 0.08초 뒤 부딪히는 곳에 그려서, 제때인데도 물건이 아직 과녁 밖에 있었음
 const aimPos = n => itemPos(n, trOf(n)), inTime = left => Math.abs(left) <= JW.perf;
 const OUTL = new Map();
-function outlined(n, col) { // 물건 모양의 빈자리: 바깥 한 줄만 남긴 도트
-  const key = n + col; if (OUTL.has(key)) return OUTL.get(key); const i = img(n); if (!i.naturalWidth) return null;
+function outlined(n, col, fill = 0) { // 물건 모양의 빈자리: 바깥 한 줄만 남긴 도트
+  const key = n + col + fill; if (OUTL.has(key)) return OUTL.get(key); const i = img(n); if (!i.naturalWidth) return null;
   const k = 3, w = i.naturalWidth + k * 2, h = i.naturalHeight + k * 2, c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d');
   for (const [x, y] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, -1], [-1, 1], [1, 1]]) q.drawImage(i, k + x, k + y);
-  q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, w, h); q.globalCompositeOperation = 'destination-out'; for (let a = 0; a < 3; a++) q.drawImage(i, k, k);
+  q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, w, h); q.globalCompositeOperation = 'destination-out'; for (let a = 0; a < 3; a++) q.drawImage(i, k, k); if (fill) { q.globalCompositeOperation = 'destination-over'; q.globalAlpha = fill; const m = document.createElement('canvas'); m.width = w; m.height = h; const z = m.getContext('2d'); z.drawImage(i, k, k); z.globalCompositeOperation = 'source-in'; z.fillStyle = col; z.fillRect(0, 0, w, h); q.drawImage(m, 0, 0); } // fill: 속을 옅게 채움(작은 꼬마는 테두리만으로는 안 보임)
   c.k = k; OUTL.set(key, c); return c;
 }
 function drawSlot(n, p, w, col, a) { // 물건이 여기에 꼭 들어맞는 순간 = 놓을 때
@@ -978,21 +978,24 @@ function drawBabies() {
     drawBaby(bb.img, bb.hx + ox, bb.hy + oy, bb.x + ox, bb.y + oy, R * KIDW, bb.fly ? 0 : extra); }
 }
 // 떨어지는 꼬마: 긴 실을 늘어뜨리고 화면 위에서 살랑살랑 내려와 박자 n.b에 내 거미 머리에 닿음. 놓치면 그대로 아래로
+const KIDUP = .66; // 누르는 박에 꼬마가 있는 높이: 내 거미 머리 바로 위. 몸이 겹치면 언제 닿은 건지 안 보여서 조금 띄움
 function kidPos(n, b) {
-  const { cx, cy, R } = GEO, gv = grav(), SP = 60 / G.bpm, T = fallT(), f = 1 - (n.b - b) * SP / T, far = GEOH.cy + R * .4, d = R * .3 + (far - R * .3) * (1 - f), sw = Math.sin(b * SP * 3 + n.b) * R * .06 * Math.max(0, 1 - f) + R * .45 * Math.sin(Math.PI * Math.max(0, Math.min(1, f))); // 앞뒤로 오는 물건과 겹치지 않게 오른쪽으로 돌아 들어옴
+  const { cx, cy, R } = GEO, gv = grav(), SP = 60 / G.bpm, T = fallT(), f = 1 - (n.b - b) * SP / T, far = GEOH.cy + R * .4, d = R * KIDUP + (far - R * KIDUP) * (1 - f), sw = Math.sin(b * SP * 3 + n.b) * R * .06 * Math.max(0, 1 - f) + R * .45 * Math.sin(Math.PI * Math.max(0, Math.min(1, f))); // 앞뒤로 오는 물건과 겹치지 않게 오른쪽으로 돌아 들어옴
   return { x: cx - gv[0] * d + gv[1] * sw, y: cy - gv[1] * d - gv[0] * sw, f, tilt: Math.cos(b * SP * 3 + n.b) * .22 * Math.max(0, 1 - f) };
 }
 function drawKid(n, b, now) {
   if (n.state === 1) return; const p = kidPos(n, b); if (p.f < 0 || p.f > 2.2) return;
-  const { cx, cy, R } = GEO, gv = grav(), w = R * .3, l = w * 1.2, a = Math.atan2(gv[0], gv[1]) + p.tilt, next = n === G.nextFall && !n.state, hx = p.x - Math.sin(a) * l, hy = p.y - Math.cos(a) * l;
+  const { R } = GEO, gv = grav(), w = R * .3, l = w * 1.2, up = Math.atan2(gv[0], gv[1]), knot = q => { const a = up + q.tilt; return [q.x - Math.sin(a) * l, q.y - Math.cos(a) * l]; }, next = n === G.nextFall && !n.state, [hx, hy] = knot(p);
+  if (next) { // 치는 물건과 같은 규칙: 거미 머리 위에 가만히 있는 꼬마 모양 빈자리에 꼭 들어맞고 고리가 겹칠 때 = 누를 때. 흰색 = 당기지 않고 누르기만
+    const left = n.b - b, near = Math.max(0, 1 - Math.abs(left) * 2.5), t = kidPos(n, n.b), r0 = R * .27, c = outlined(kidImg(n), '#fcf6ec', .45);
+    if (inTime(left)) litRing(t.x, t.y, r0, '#fcf6ec');
+    else if (c) { const s = w / (c.width - c.k * 2), [kx, ky] = knot(t); g.save(); g.imageSmoothingEnabled = false; g.translate(kx, ky); g.rotate(Math.atan2(kx - t.x, t.y - ky)); g.drawImage(c, -c.width * s / 2, -2 - c.k * s, c.width * s, c.height * s); g.restore(); }
+    g.save(); g.strokeStyle = '#fcf6ec'; g.globalAlpha *= .55 + near * .45; g.lineWidth = 3 + near * 3; g.beginPath(); g.arc(t.x, t.y, r0, 0, Math.PI * 2); g.stroke();
+    if (left > -.2) { g.globalAlpha = .9; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.arc(t.x, t.y, r0 + Math.max(0, left) * R * .2, 0, Math.PI * 2); g.stroke(); }
+    if (G.lead && G.lead.n === n && G.lead.fz === 2) { const k = (now / 500) % 1; g.setLineDash([]); g.globalAlpha = 1 - k; dotRing(t.x, t.y, r0 * (1 + .6 * k), 2, '#ffffff'); }
+    g.restore();
+  }
   g.save(); if (n.state) g.globalAlpha *= Math.max(0, 1 - Math.max(0, p.f - 1.1) / .9); glow(p.x, p.y, w * 1.25, '#fcf6ec', next ? .7 : .45); drawBaby(kidImg(n), hx, hy, p.x, p.y, w); g.restore();
-  if (!next) return; // 내 거미 둘레로 줄어드는 흰 고리: 겹칠 때 누르기(과녁이 위·아래가 아니라 거미 자신이라 치는 물건과 구분됨)
-  const left = n.b - b, near = Math.max(0, 1 - Math.abs(left) * 2.5), x = cx + B.x, y = cy + B.y, r0 = R * .42;
-  if (inTime(left)) litRing(x, y, r0, '#fcf6ec', .1);
-  g.save(); g.strokeStyle = '#fcf6ec'; g.globalAlpha = .55 + near * .45; g.lineWidth = 3 + near * 3; g.beginPath(); g.arc(x, y, r0, 0, Math.PI * 2); g.stroke();
-  if (left > -.2) { g.globalAlpha = .9; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.arc(x, y, r0 + Math.max(0, left) * R * .2, 0, Math.PI * 2); g.stroke(); }
-  if (G.lead && G.lead.n === n && G.lead.fz === 2) { const k = (now / 500) % 1; g.setLineDash([]); g.globalAlpha = 1 - k; dotRing(x, y, r0 * (1 + .6 * k), 2, '#ffffff'); }
-  g.restore();
 }
 // 들이받은 자리: 짧은 번쩍임 + 물건에 붙어 늘어나다 끊기는 실(phys.js silkStep). 정해진 무늬(동그라미·햇살·부채꼴 거미줄)는 찍어 낸 것 같다고 해서 안 씀
 function drawImpacts(now) {
