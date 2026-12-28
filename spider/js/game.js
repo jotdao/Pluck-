@@ -233,7 +233,7 @@ function onHit(b, good, x, y, nx, ny) {
     if (n.tw === 1) { n.mate.from = { b: beatNow(), x: b.x, y: b.y, rot: b.rot }; b.t = 99; for (let k = 0; k < 14; k++) { const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 7; PT.push({ x: b.x, y: b.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: .8, kind: 'dust', col: '#fcf6ec' }); } } // 감긴 실이 풀려 흩어짐
     else { G.got.push(b.item); if (res) G.rescued.push(b.item); }
     IMP.push({ x, y, t: now, big: heavy }); dust(heavy ? 18 : 10, heavy ? 11 : 8);
-  } else { bump(n); if (res) G.babies.forEach(q => { q.hurt = now; }); dust(6, 5); }
+  } else { bump(n); dust(6, 5); }
 }
 
 // ---------- 입력 ----------
@@ -407,7 +407,7 @@ function loop(id) {
   const isF = n => falls(n) || n.kind === 'kid';
   G.nextFall = G.notes.find(n => !n.state && isF(n));
   const dA = PHY.dead ? Math.max(0, 1 - PHY.dead.t / .35) : 1; g.save(); g.globalAlpha = dA; // 쓰러지면 남은 물건은 사라짐
-  if (dA > 0) for (let i = G.notes.length - 1; i >= 0; i--) { const n = G.notes[i]; if (n.kind === 'drop') drawDrop(n, b, now); else if (isF(n)) drawFall(n, b, now); }
+  if (dA > 0) for (let i = G.notes.length - 1; i >= 0; i--) { const n = G.notes[i]; if (n.kind === 'drop') drawDrop(n, b, now); else if (falls(n)) drawFall(n, b, now); }
   g.restore();
   drawImpacts(now);
   drawBodies(now);
@@ -418,6 +418,11 @@ function loop(id) {
   if (ROT) { g.restore(); [W, H] = [H, W]; keep = { ...GEO }; Object.assign(GEO, GEOH); } // 글자·표시는 돌리지 않고 화면 기준으로
   drawWet(now);
   drawPops();
+  if (dA > 0) { // 떨어지는 꼬마는 판정 글자보다 위에(글자에 가려 안 보이면 못 받음)
+    const back = keep && { ...GEO }; if (keep) { Object.assign(GEO, keep); g.save(); g.translate(W / 2, H / 2); g.rotate(-Math.PI / 2); g.translate(-H / 2, -W / 2); [W, H] = [H, W]; }
+    g.save(); g.globalAlpha = dA; for (let i = G.notes.length - 1; i >= 0; i--) if (G.notes[i].kind === 'kid') drawKid(G.notes[i], b, now); g.restore();
+    if (keep) { g.restore(); [W, H] = [H, W]; Object.assign(GEO, back); }
+  }
   if (PHY.dead) drawDead(); else if (PHY.win) drawWin(); else { if (ROT) drawTiming(now); drawCoach(now); drawLead(now); drawCount(b); drawHint(b); }
   if (keep) Object.assign(GEO, keep);
   if (!G.paused) UI.progress(Math.max(0, Math.min(1, b / G.total)));
@@ -824,9 +829,9 @@ function drawWater(x, y, r) {
   g.restore();
 }
 // 아직 안 부딪힌 물건이 박자 b에 있어야 할 자리와 속도. 손 뗀 뒤 거미가 닿기까지 걸리는 0.08초를 더해 만날 자리에 옴
-const REACH = .08;
+const REACH = .08, fallT = () => G.L && G.L.fall || Math.max(120 / G.bpm, 1.5); // 화면 끝에서 거미까지 오는 시간(초). 레벨의 fall로 더 빠르게
 function itemPos(n, b) { // 자리는 박자 b만으로 정해짐: 한 박 길이는 늘 원래 빠르기(SP)로. G.spb는 슬로우 모션 때 수십 배로 늘어나서, 곱하면 흔들림 위상이 널뛰어 물건이 발작함
-  const { cx, cy, R } = GEO, heavy = n.str === 's', SP = 60 / G.bpm, RE = REACH * G.rr, T = Math.max(2 * SP, 1.5), f = 1 - ((n.b - b) * SP + RE) / T, ph = b * SP;
+  const { cx, cy, R } = GEO, heavy = n.str === 's', SP = 60 / G.bpm, RE = REACH * G.rr, T = fallT(), f = 1 - ((n.b - b) * SP + RE) / T, ph = b * SP;
   const sway = heavy || TRI ? 0 : Math.sin(ph * 3.3 + n.b) * R * 0.1 * Math.max(0, 1 - f * .7), rot = heavy ? 0 : Math.sin(ph * 4.5 + n.b) * 0.45, D = ampOf(n.str) + R * 0.12;
   const dir = n.dir || 1, ty = cy - dir * D;
   if (n.tw === 2) { // 한 번 맞고 살짝 떴다가 다음 박에 다시 내려옴(던져 올린 물건처럼 포물선)
@@ -854,7 +859,6 @@ function itemAt(n, b) {
 }
 const colOf = n => n.tw === 2 ? '#fcf6ec' : n.str === 's' ? '#c23039' : '#ffd84a'; // 빨강 = 힘껏, 노랑 = 살살, 흰색 = 아무 세기나(딱딱의 두 번째)
 function drawFall(n, b, now) {
-  if (n.kind === 'kid') return drawKid(n, b, now);
   if (n.state) return; // 부딪힌 뒤는 drawBodies
   const { cx, cy, R } = GEO, p = itemPos(n, b), w = itemW(n), isNext = n === G.nextFall, heavy = n.str === 's';
   if (p.f < 0) return;
@@ -912,22 +916,21 @@ function babyHang(bb) { // 받은 차례대로 가닥을 번갈아, 거미 쪽�
   const cols = Math.max(1, Math.floor((v.l * .86 - c0) / st) + 1), j = Math.floor(bb.i / 2), row = Math.floor(j / cols);
   Object.assign(bb, { k: v.k, s: Math.max(.08, 1 - (c0 + st * (j % cols + (row % 2) * .5)) / v.l), L: R * (.24 + (Math.abs(v.up) > .7 ? 0 : .2) * Math.min(row, 2)), sd: (bb.i + row) % 2 ? -1 : 1, key: PHY.key, x: null });
 }
+// 각도(th)와 도는 빠르기(om)만 가지고 계산함: 몸 자리로 속도를 되짚어 구하면, 줄에 닿아 밀려난 거리가 그대로 속도가 되어 프로펠러처럼 돌았음
 function babyStep(dt) {
   if (!G.babies.length || !STR.length) return;
-  const gv = grav(), p = [gv[1], -gv[0]], N = 6, h = dt / N; // p = 화면 오른쪽
+  const gv = grav(), p = [gv[1], -gv[0]], N = 6, h = dt / N, G2 = 1500 * U1(), TOP = 1.25; // p = 화면 오른쪽, TOP = 가장 크게 흔들리는 각도
   for (const bb of G.babies) {
-    if (bb.key !== PHY.key) babyHang(bb); const L = bb.L;
-    const [hx, hy] = strPt(bb.k, bb.s), q = STR[bb.k]; if (bb.x === null) Object.assign(bb, { x: hx + gv[0] * L, y: hy + gv[1] * L, vx: 0, vy: 0, hx, hy });
-    const x0 = bb.hx, y0 = bb.hy, hurt = bb.hurt && performance.now() - bb.hurt < 350 ? Math.sin(performance.now() / 28) * GEO.R * 45 : 0; bb.hx = hx; bb.hy = hy; if (!h) continue;
+    if (bb.key !== PHY.key) babyHang(bb); const L = bb.L, [hx, hy] = strPt(bb.k, bb.s), q = STR[bb.k];
+    if (bb.x === null) Object.assign(bb, { th: 0, om: 0, hx, hy, pv: 0 });
     let tx = GEO.cx + B.x - q.ax, ty = GEO.cy + B.y - q.ay; { const l = Math.hypot(tx, ty) || 1, z = tx * gv[0] + ty * gv[1] < 0 ? -1 : 1; tx *= z / l; ty *= z / l; } // 그 자리에서 아래로 내려가는 줄의 방향
-    const down = tx * gv[0] + ty * gv[1], fi = Math.atan2(tx * p[0] + ty * p[1], down), side = Math.abs(fi) > .12 ? -Math.sign(fi) : bb.sd, gap = .46; // 줄에 몸이 닿으면 비켜서 매달림
-    for (let i = 1; i <= N; i++) {
-      const ax = x0 + (hx - x0) * i / N, ay = y0 + (hy - y0) * i / N, ox = bb.x, oy = bb.y, dr = Math.exp(-1.6 * h), G2 = 1500 * U1();
-      bb.vx = (bb.vx + (gv[0] * G2 + p[0] * hurt) * h) * dr; bb.vy = (bb.vy + (gv[1] * G2 + p[1] * hurt) * h) * dr; bb.x += bb.vx * h; bb.y += bb.vy * h;
-      let th = Math.atan2((bb.x - ax) * p[0] + (bb.y - ay) * p[1], (bb.x - ax) * gv[0] + (bb.y - ay) * gv[1]);
-      if (down > .3 && side * (th - fi) < gap) th = fi + side * gap;
-      bb.x = ax + (gv[0] * Math.cos(th) + p[0] * Math.sin(th)) * L; bb.y = ay + (gv[1] * Math.cos(th) + p[1] * Math.sin(th)) * L; bb.vx = (bb.x - ox) / h; bb.vy = (bb.y - oy) / h;
+    const down = tx * gv[0] + ty * gv[1], fi = Math.atan2(tx * p[0] + ty * p[1], down), gap = .46;
+    if (Math.abs(fi) > .5) bb.sd = -Math.sign(fi); const rest = down > .3 && bb.sd * fi > -gap ? Math.max(-1, Math.min(1, fi + bb.sd * gap)) : 0; // 줄에 몸이 닿으면 비켜서 매달림
+    if (h) {
+      const v = ((hx - bb.hx) * p[0] + (hy - bb.hy) * p[1]) / dt, push = Math.max(-2.5, Math.min(2.5, (v - bb.pv) / L * .35)); bb.pv = v; bb.om -= push * Math.cos(bb.th); // 매달린 줄이 옆으로 확 움직이면 그만큼 뒤로 처짐
+      for (let i = 0; i < N; i++) { bb.om = (bb.om - G2 / L * Math.sin(bb.th - rest) * h) * Math.exp(-2.6 * h); bb.om = Math.max(-7, Math.min(7, bb.om)); bb.th += bb.om * h; if (Math.abs(bb.th) > TOP) { bb.th = TOP * Math.sign(bb.th); bb.om *= -.3; } }
     }
+    const c = Math.cos(bb.th), n = Math.sin(bb.th); Object.assign(bb, { hx, hy, x: hx + (gv[0] * c + p[0] * n) * L, y: hy + (gv[1] * c + p[1] * n) * L });
   }
 }
 const KIDW = .2, kidImg = n => 'D3_baby' + (1 + Math.floor(hash(n.q * 3.7) * 3));
@@ -943,7 +946,7 @@ function drawBabies() {
 }
 // 떨어지는 꼬마: 긴 실을 늘어뜨리고 화면 위에서 살랑살랑 내려와 박자 n.b에 내 거미 머리에 닿음. 놓치면 그대로 아래로
 function kidPos(n, b) {
-  const { cx, cy, R } = GEO, gv = grav(), SP = 60 / G.bpm, T = Math.max(2 * SP, 1.5), f = 1 - (n.b - b) * SP / T, far = GEOH.cy + R * .4, d = R * .3 + (far - R * .3) * (1 - f), sw = Math.sin(b * SP * 3 + n.b) * R * .1 * Math.max(0, 1 - f);
+  const { cx, cy, R } = GEO, gv = grav(), SP = 60 / G.bpm, T = fallT(), f = 1 - (n.b - b) * SP / T, far = GEOH.cy + R * .4, d = R * .3 + (far - R * .3) * (1 - f), sw = Math.sin(b * SP * 3 + n.b) * R * .1 * Math.max(0, 1 - f);
   return { x: cx - gv[0] * d + gv[1] * sw, y: cy - gv[1] * d - gv[0] * sw, f, tilt: Math.cos(b * SP * 3 + n.b) * .22 * Math.max(0, 1 - f) };
 }
 function drawKid(n, b, now) {

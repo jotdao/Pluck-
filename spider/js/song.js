@@ -48,10 +48,10 @@ const TUNES = {
     C: ["Am; 1' - 1' - 5 - 3", "G; 2' - 7 - 5 - 4", "F; 1' - 6 - 3 - 5", 'E7; 7# - 7# - 5 - 2', "Am; 3' - 1' - 5 - 1'", "Bb; 2b' - 6 - 4 - 6", 'G#dim7; 7# - 4 - 2 - 4', "E7; 7# - 7# - 2' - 7#"],
     D: ["Am; 1'~7# 1'~2' 3' 2'~1' 5 1' 3'", "G; 2'~1' 7~1' 2' 1'~7 5 7 2'", "F; 1'~7 6~7 1' 7~6 3 6 1'", "E7; 7# 2' 4' 2'~1' 7# 5 -", "Dm; 4'~3' 4' 1' 6~5 4 6 1'", "Am; 3'~2' 3' 1' 5~4 3 5 1'", "Bb; 2b'~1' 6 4 6~5 4 2b 4", "E7; 7#~6 7# 2' 7# 5 - ."] },
   // 9 옛 상가 골목 = 매스 록: 폴리리듬. 한 마디 = 열두 칸(최소공배수). 낮은 기타는 늘 세 칸마다(한 마디 네 번), 높은 기타는 두 칸마다(3 대 2) 또는 네 칸마다(3 대 4). 두 리듬이 마디 첫 칸에서 만남
-  9: { poly: true, end: 'Dm9 E7; 4 - - 1 - - 2 - - 7#, - -', last: 'Am9', A: ['Fmaj7 Em7; 5 - - - - - 2 - - 7, - -', 'Dm9 Am7; 4 - - - - - 3 - - 1 - -', 'Fmaj7 G6; 3 - - 5 - - 7 - - - - -', 'Dm9 E7sus4; 6 - - 5 - - 2 - - - - -'],
-    B: ['Fmaj7 G6; 6 - - - 5 - 7 - - - - -', 'Am7 Cadd9; 5 - - 3 - - 2 - - 3 - -', 'Dm9 Am7; 4 - - 6 - - 5 - - - 3 -', 'Fmaj7 Em7; 3 - - - 1 - 7, - - 2 - -'],
-    C: ["Fmaj7 G6; 1' - - 5 - - 7 - - 2' - -", "Am7 Em7; 1' - - 7 - - 5 - - 4 - -", "Dm9 Am7; 6 - - 4' - - 3' - - 1' - -", "Fmaj7 G6; 1' - - 6 - - 7 - - 5 - -"],
-    D: ["Fmaj7 G6; 3' - - - 1' - 2' - - - 7 -", "Am7 Cadd9; 1' - - - 7 - 5 - - 7 - -", "Dm9 Fmaj7; 4' - - 3' - - 1' - - 6 - -", "E7sus4 E7; 2' - - 1' - - 7# - - 5 - -"] },
+  9: { poly: true, end: 'Dm9 E7; 4 - 6 4 - 3 2 - 7#, 2 - 4', last: 'Am9', A: ["Fmaj7 Em7; 5 - 3 5 - 1' 7 - 5 2 - 4", 'Dm9 Am7; 6 - 4 6 - 3 5 - 3 1 - .', "Fmaj7 G6; 5 - 3 5 - 1' 2' - 7 5 - 4", 'Dm9 E7sus4; 6 - 4 3 - 1 2 - 4 5 - .'],
+    B: ["Fmaj7 G6; 1' - 5 - 3 - 7 - 5 - 4 -", 'Am7 Cadd9; 5 - 3 - 1 - 3 - 5 - 7 -', "Dm9 Am7; 6 - 4 - 1' - 7 - 5 - 3 -", 'Fmaj7 Em7; 5 - 3 - 1 - 2 - 4 5 7 -'],
+    C: ["Fmaj7 G6; 3' - - 1' - 5 2' - - 7 - 5", "Am7 Em7; 1' - - 5 - 3 7 - - 5 4~5 7", "Dm9 Am7; 4' - - 3' - 1' 3' - - 1' - 7", "Fmaj7 G6; 1' - - 6 - 5 7 - 2' 4' - 2'"],
+    D: ["Fmaj7 G6; 5' - 3' 1' - 3' 4' - 2' 7 - 2'", "Am7 Cadd9; 5' - 3' 1' - 7 5' - 3' 4' - 3'", "Dm9 Fmaj7; 6' - 4' 3' - 1' 5' - 3' 1' - 6", "E7sus4 E7; 4' - 2' 1' - 2' 7# - 2' 5' 4'~2' 7#"] },
 };
 const CHQ = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], dim7: [0, 3, 6, 9], m7b5: [0, 3, 6, 10], 6: [0, 4, 7, 9], m6: [0, 3, 7, 9], m69: [0, 3, 7, 9, 14], m9: [0, 3, 7, 10, 14], maj9: [0, 4, 7, 11, 14], 9: [0, 4, 7, 10, 14], 13: [0, 4, 10, 14, 21], '7b9': [0, 4, 7, 10, 13], add9: [0, 4, 7, 14], '7sus4': [0, 5, 7, 10] };
 const CHRX = new RegExp('^([A-G])([#b]?)(' + Object.keys(CHQ).filter(k => k).sort((a, b) => b.length - a.length).join('|') + ')?(?:/([A-G])(#?))?$');
@@ -196,15 +196,20 @@ const BAND = {
     stab(c, v) { c.V.forEach((m, k) => { c.add('fullorg', m + 12, 0, .1 * v, { len: .2, pan: k * .2 - .2 }); c.add('harpsi', m, k * .008, .14 * v); }); c.add('pedal', cap(c.B, 48), 0, .45 * v, { len: .25 }); c.add('timp', c.B, 0, .4 * v); c.add('celspic', c.B, 0, .25 * v); },
     fin(c) { [c.B - 12, c.B].forEach(m => c.add('pedal', m, 0, .42, { len: 2.1 })); [...c.V, c.V[0] + 12, c.V[1] + 12, c.V[2] + 12].forEach((m, k) => { c.add('fullorg', m, 0, .11, { len: 2.1, pan: k * .12 - .3 }); c.add('harpsi', m, k * .05, .14); }); c.add('timp', c.B, 0, .5); for (let k = 0; k < 14; k++) c.add('timp', c.B, .2 + k * .1, .1 + k * .008); } },
   9: { nm: '매스 록', kit: 'jz', use: ['egclean', 'ebass', 'jz'], mix: { egclean: 1.15, ebass: .85, d: 1.8 }, pk: ['egclean', .5, 1.5], // 깨끗한 전자기타 두 대가 서로 다른 박으로 맞물림
-    play(c) { const { q, i, V, lv, C, s } = c, per = s.perOf(c.bar), a = i % per === 0, b = i % 3 === 0, X = [...s.voice(c.ch, 57)], N = X.length, r = s.near(c.ch.bass, 31);
-      // 손가락으로 두드리는 기타: 다섯 음짜리 무늬가 열두 칸 위에서 계속 어긋남
-      if (lv) for (const [o, z] of [[0, 0], [.25, 1]]) { const k = (q * 2 + z) % 5, m = [X[0], X[N - 1], X[1] + 12, X[2], X[0] + 12][k]; c.add('egclean', m, o, (C ? .075 : .06) * (k ? 1 : 1.3), { len: .5, pan: o ? .15 : -.15, cut: 7000 }); }
+    play(c) { const { q, i, lv, C, s } = c, per = s.perOf(c.bar), a = i % per === 0, b = i % 3 === 0, X = [...s.voice(c.ch, 57)], N = X.length, r = s.near(c.ch.bass, 31);
+      // 손가락으로 두드리는 기타: 다섯 음짜리 무늬가 열두 칸 위에서 계속 어긋남. 처음부터 쉬지 않고 달림
+      for (const [o, z] of [[0, 0], [.25, 1]]) { const k = (q * 2 + z) % 5, m = [X[0], X[N - 1], X[1] + 12, X[2], X[0] + 12][k]; c.add('egclean', m, o, (C ? .075 : .07) * (k ? 1 : 1.35), { len: .4, pan: o ? .15 : -.15, cut: 7000 }); }
       if (b) c.add('egclean', s.polyTone(q, 'b'), 0, c.hit ? .15 : .24, { len: 1.3, pan: -.5 }); if (a) c.add('egclean', s.polyTone(q, 'a'), 0, c.hit && !b ? .12 : .21, { len: .9, pan: .5 });
-      if (i === 0 || i === 6) { c.add('ebass', r, 0, .55, { len: 1.3 }); if (C) X.forEach((m, k) => c.add('egclean', m, k * .014, .09, { len: 2.6, pan: k * .25 - .4 })); } else if (lv && b) c.add('ebass', r + 12, 0, .4, { len: .6 }); else if (lv > 1 && a) c.add('ebass', r + 7, 0, .34, { len: .4 });
-      if (b) c.d('kick', 0, i % 6 ? .4 : .58); if (lv && (i === 4 || i === 10)) c.d('snare', 0, C ? .56 : .42); if (C && (i === 3 || i === 9)) c.d('kick', .25, .34); if (lv > 1 && (i === 7 || i === 1)) c.d('snare', .25, .1);
-      if (a) c.d(C ? 'ride' : 'rim', 0, C ? .3 : .16); c.d(C && i % 3 === 2 ? 'open' : 'hat', 0, lv ? .34 : .2); if (lv) c.d('hat', .25, .18); if (c.top) c.d('crash', 0, C ? .3 : lv ? .14 : 0);
+      if (C && (i === 0 || i === 6)) X.forEach((m, k) => c.add('egclean', m, k * .014, .09, { len: 2.2, pan: k * .25 - .4 }));
+      // 베이스: 조용할 땐 세 칸마다, 두꺼워지면 셋씩 묶어 앞의 둘을 치며 달림
+      if (b) c.add('ebass', i % 6 ? r + 12 : r, 0, i % 6 ? .42 : .55, { len: lv > 1 ? .45 : 1.2 }); else if (lv > 1 && i % 3 === 1) c.add('ebass', r, 0, .36, { len: .4 }); else if (C && i % 6 === 5) c.add('ebass', r + 7, .25, .3, { len: .22 });
+      // 북: 기타 둘이 어긋나는 동안 작은북은 두 칸 박자의 뒷박을 곧게 지켜서 빠르기가 또렷함
+      if (b && i !== 6) c.d('kick', 0, i ? .42 : .6); if (lv && (i === 4 || i === 8)) c.d('kick', 0, .36); if (C && i === 11) c.d('kick', .25, .34);
+      if (i % 4 === 2) c.d(lv ? 'snare' : 'rim', 0, C ? .56 : lv ? .44 : .3); if (lv > 1 && i % 4 === 1) c.d('snare', .25, .1);
+      if (a && C) c.d('ride', 0, .3); c.d(C && i % 6 === 5 ? 'open' : 'hat', 0, i & 1 ? .22 : .34); c.d('hat', .25, lv > 1 ? .2 : .12); if (c.top) c.d('crash', 0, C ? .3 : .16);
       if (c.last) { c.d('tom', 0, .4); c.d('snare', .25, .3); }
-      if (c.m && lv) { const v = c.hit ? .75 : 1, m = cap(c.m, 85) - (C ? 0 : 12); c.add('egclean', m, 0, (C ? .24 : .17) * v, { len: c.len / 2, pan: .05 }); if (C) c.add('egclean', m - 12, .01, .1, { len: c.len / 2, pan: -.05 }); } },
+      const v = c.hit ? .75 : 1, lead = (m, o, len) => { c.add('egclean', m - 12, o, (C ? .24 : .17) * v, { len: len / 2, pan: .05 }); if (C) c.add('egclean', m - 24, o + .01, .1, { len: len / 2, pan: -.05 }); };
+      if (c.m) lead(c.m, 0, c.m2 ? .5 : c.len); if (c.m2) lead(c.m2, .25, c.len2); },
     stab(c, v) { c.s.voice(c.ch, 57).forEach((m, k) => c.add('egclean', m, k * .008, .15 * v, { len: .3, pan: k * .3 - .4 })); c.add('ebass', c.s.near(c.ch.bass, 31), 0, .55 * v, { len: .3 }); c.d('kick', 0, .6 * v); c.d('snare', 0, .5 * v); } },
 };
 // 길게 끄는 악기: 적힌 길이만큼 소리를 내고 멈춤. 멈췄다 이어질 때 남은 만큼 다시 이어 냄
