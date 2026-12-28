@@ -472,10 +472,10 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 #guide h2, #guide p { text-wrap: balance; }
 
 /* 책장 넘기기(2026-12-29): js/ui.js FLIP */
-.flip { position: absolute; inset: 0; z-index: 2; pointer-events: none; perspective: 2400px; }
+.flip { --noise: linear-gradient(transparent, transparent); position: absolute; inset: 0; z-index: 2; pointer-events: none; perspective: 3800px; }
 .fleaf, .fstill { position: absolute; top: 0; bottom: 0; } .flip .l { left: 0; width: 50%; } .flip .r { left: 50%; width: 50%; } .flip .all { left: 0; width: 100%; }
 .fstill, .fin { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); } .fcol { display: grid; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-.fleaf, .fstrip { transform-style: preserve-3d; } .fstrip { position: absolute; top: 0; width: 100%; height: 100%; }
+.fleaf, .fstrip { transform-style: preserve-3d; will-change: transform; } .fstrip { position: absolute; top: 0; width: 100%; height: 100%; }
 .fface { position: absolute; inset: 0 -1px 0 0; overflow: hidden; background: #f8f6f2; backface-visibility: hidden; -webkit-backface-visibility: hidden; } .fface.fb { inset: 0 0 0 -1px; transform: rotateY(180deg); }
 .fin { position: absolute; top: 0; height: 100%; } .fsh { position: absolute; inset: 0; z-index: 3; background: #1d1826; opacity: var(--sh, 0); }
 

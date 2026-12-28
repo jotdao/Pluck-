@@ -351,10 +351,10 @@ const UI = {
 };
 
 // ---------- 책장 넘기기: 장을 바꾸면 종이 한 장이 휘면서 넘어감 ----------
-// 종이를 세로로 여섯 조각으로 나눠 이어 붙이고(뒤 조각이 앞 조각에 매달림) 초당 12장으로 뚝뚝 넘김. 앞면 = 옛 쪽, 뒷면 = 새 쪽
+// 종이를 세로로 여섯 조각으로 나눠 이어 붙이고(뒤 조각이 앞 조각에 매달림) 초당 24장으로 넘김(12장은 끊겨서 어지럽다고 함, 2026-12-29). 앞면 = 옛 쪽, 뒷면 = 새 쪽
 const FLIP = {
-  N: 6, MS: 1000 / 12, el: null, timer: 0,
-  FR: [[-5, -8], [-30, -12], [-74, -7], [-118, 5], [-154, 8], [-175, 2]], // [책등 쪽 각도, 조각마다 더 휘는 각도]: 끝이 먼저 들리고, 넘어간 뒤엔 늦게 따라 누움
+  N: 6, MS: 1000 / 24, LEN: 14, el: null, timer: 0, // LEN = 넘기는 데 쓰는 장수
+  pose(t) { const e = t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t); return [-180 * e, -Math.sin(t * Math.PI * 2) * (t < .5 ? 11 : 8)]; }, // [책등 쪽 각도, 조각마다 더 휘는 각도]: 끝이 먼저 들리고, 넘어간 뒤엔 늦게 따라 누움
   div(cls, ...kids) { const e = document.createElement('div'); e.className = cls; e.append(...kids); return e; },
   copy(e) { // 그림판까지 그대로 베낌(누를 수는 없게)
     const c = e.cloneNode(true), from = $$('canvas', e);
@@ -384,14 +384,14 @@ const FLIP = {
     const still = one ? (back ? div('fstill all', col(old)) : null) : d > 0 ? div('fstill l', old[0]) : div('fstill r', old[1]);
     const box = this.el = div('flip', ...(still ? [still] : []), div('fleaf ' + (one ? 'all' : d > 0 ? 'r' : 'l'), strips[0]));
     box.setAttribute('aria-hidden', 'true'); $('.book').append(box);
-    const half = one ? this.FR.slice(0, 3) : this.FR, FR = back ? [...half].reverse() : half; let shown = -1, t0 = performance.now(); AU.paper(); // 한 쪽짜리는 화면 밖으로 넘어간 뒤를 안 보여 줌
+    const n = one ? 9 : this.LEN, FR = Array.from({ length: n }, (_, q) => this.pose((q + 1) / (n + 1) * (one ? .54 : 1))); if (back) FR.reverse(); let shown = -1, t0 = performance.now(); AU.paper(); // 한 쪽짜리는 화면 밖으로 넘어간 뒤를 안 보여 줌
     const step = () => {
       const i = Math.floor((performance.now() - t0) / this.MS);
       if (i >= FR.length) { this.stop(); AU.paper(); return; }
       if (i !== shown) { shown = i; const [a, b] = FR[i]; strips.forEach((s, k) => { s.style.transform = `rotateY(${(k ? b : a) * side}deg)`; s.style.setProperty('--sh', (Math.abs(Math.sin((a + b * k) * Math.PI / 180)) * .42).toFixed(2)); }); }
       this.timer = setTimeout(step, Math.max(4, t0 + (i + 1) * this.MS - performance.now()));
     };
-    step(); requestAnimationFrame(() => { t0 = performance.now(); }); // 첫 장이 화면에 나온 때부터 셈
+    step(); requestAnimationFrame(() => requestAnimationFrame(() => { t0 = performance.now(); shown = 0; })); // 첫 장이 화면에 나온 다음부터 셈(베낀 쪽을 처음 그리느라 앞부분을 건너뛰지 않게)
   },
 };
 
