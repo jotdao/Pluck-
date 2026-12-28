@@ -70,9 +70,11 @@ function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
 
 // 팝업·도감에 쓸 그림과 글꼴을 첫 화면이 뜬 뒤 미리 받아 풀어 둠(열 때 받으면 그만큼 늦게 뜸). 바로 필요한 것부터 네 개씩
 const HEROPH = Object.assign(new Image(), { src: 'art/heroph.webp' }); // 폰 보는 주인공: 9초짜리 움직이는 그림 한 장, 초당 8장(art/heroine/v11_mp4/conv.py)
+const HEROLIT = k => `art/heroph_${k}.webp`; // 도입부 방에 선 모습: 모니터(왼쪽 뒤)와 휴대폰 빛을 계산해 칠한 것(같은 폴더 paint.py)
 const WARM = [];
 async function warmUp() {
   const st = STAGES.map(s => s.bg), list = [...RELICS.map(r => r.id + '.webp'), ...st.map(b => pxName(b)).filter(Boolean).map(p => p + '.webp'), 'D3_baby1.webp', 'D3_baby2.webp', 'D3_baby3.webp', 'D7_swing.webp', 'D7_curl.webp', 'D7_wave.webp', 'win_spider.webp'];
+  list[store.flag('intro') ? 'push' : 'unshift'](HEROLIT(innerWidth > innerHeight ? 'pc' : 'm').slice(4), 'px_C5_broadcast_' + (innerWidth > innerHeight ? 'pc' : 'm') + '.webp');
   HEROPH.decode().catch(() => {});
   if (document.fonts) for (const [f, w] of [['WebCrush', 400], ['WebCrush', 700], ['WebCrushTitle', 700], ['WebCrushTitle', 400], ['Galmuri11', 400], ['Galmuri11', 700]]) document.fonts.load(`${w} 20px ${f}`, '가').catch(() => {});
   const next = async () => { while (list.length) { const i = new Image(); i.src = 'art/' + list.shift(); WARM.push(i); await i.decode().catch(() => {}); } };
@@ -92,7 +94,7 @@ const UI = {
     { bg: 'C2b_slack_dark', a: '대답은 오지 않았다.', b: '그 줄은 그저, 다른 박자에 맞춰 흔들리고 있었다.', dark: true },
     { bg: 'C3_room', a: '그날 이후로 나는 문을 닫았다. 바깥의 어떤 떨림도 들어오지 않도록.', b: '계절이 두 번, 돌아왔다 갔다.' },
     { bg: 'C6_peek', side: 'right', a: '문틈 너머로 오늘도 줄들이 둘씩 짝을 지어 운다. 옆집도, 그 옆집도, 작년에 알을 깬 꼬맹이들까지.', b: '…이대로 가다간, 내 줄은 평생 혼자만 울다 끝나겠지. 으으…' },
-    { bg: 'C5_broadcast', hero: { anim: HEROPH.src, big: [440, 470], m: [191, 660], pc: [784, 587] }, a: '(거미스타그램 @떨리미) "남자들 다 꼬시는 에겐녀 줄튕기기♥1탄"', b: '…어차피 아무도 안 보니까, 딱 한 번만.' },
+    { bg: 'C5_broadcast', hero: { anim: HEROLIT, big: [480, 480], m: [191, 660], pc: [784, 566] }, a: '(거미스타그램 @떨리미) "남자들 다 꼬시는 에겐녀 줄튕기기♥1탄"', b: '…어차피 아무도 안 보니까, 딱 한 번만.' },
     { bg: 'C4_thread', a: '', b: '', pluck: true },
     { diary: true },
   ],
@@ -113,7 +115,7 @@ const UI = {
     }
     cut.classList.add('fade');
     setTimeout(() => {
-      cut.style.backgroundImage = pxURL(c.bg); cut.style.backgroundPosition = c.hero ? 'bottom' : ''; // 주인공이 선 컷은 발이 안 잘리게 바닥에 맞춤
+      cut.style.backgroundImage = pxURL(c.bg); cut.style.backgroundPosition = c.hero ? `${this.heroX}px bottom` : ''; // 주인공이 선 컷은 발이 안 잘리게 바닥에 맞춤
       cut.style.filter = '';
       cut.classList.remove('fade'); CutFX.set(c.bg); CutFX.el.classList.remove('fade');
     }, this.ci ? 350 : 0);
@@ -136,9 +138,9 @@ const UI = {
     if (!h) { el.classList.remove('on'); return; }
     const pc = innerWidth > innerHeight, k = pc ? 'pc' : 'm', BW = pc ? 960 : 360, BH = pc ? 600 : 784;
     const IH = h.big ? h.big[pc ? 1 : 0] : (pc ? 240 : 300), IW = h.big ? IH * 194 / 480 : (pc ? 92 : 115), s = Math.max(innerWidth / BW, innerHeight / BH);
-    const ox = (innerWidth - BW * s) / 2, oy = innerHeight - BH * s, [cx, fy] = h[k];
+    const oy = innerHeight - BH * s, [cx, fy] = h[k], ox = Math.max(innerWidth - BW * s, Math.min((innerWidth - BW * s) / 2, innerWidth - (cx + IW / 2 + 6) * s)); this.heroX = ox; // 정사각형에 가까운 창에서는 배경을 옆으로 밀어 주인공 머리가 안 잘리게 함
     Object.assign(el.style, { width: IW * s + 'px', height: IH * s + 'px', left: ox + (cx - IW / 2) * s + 'px', top: oy + (fy - IH) * s + 'px' });
-    if (h.anim) { el.src = h.anim; setTimeout(() => el.classList.add('on'), this.ci ? 350 : 0); return; }
+    if (h.anim) { el.src = h.anim(k); setTimeout(() => el.classList.add('on'), this.ci ? 350 : 0); return; }
     const D = h.D || [500, 500, 450, 150, 500], N = h.n || 5, set = h.set || 'hero'; let f = 0;
     const step = () => { el.src = h.big ? `art/${set}_${f + 1}.png` : `art/${set}_${k}_${f + 1}.png`; this.heroT = setTimeout(() => { f = (f + 1) % N; step(); }, D[f]); };
     step(); setTimeout(() => el.classList.add('on'), this.ci ? 350 : 0);
