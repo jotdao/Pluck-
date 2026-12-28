@@ -70,13 +70,15 @@ const TITLE = (() => {
     D.L.forEach((l, i) => { if (l[0] === 3) line(l[1], (x, y, q) => [x + Math.sin(t * .7 + i) * gust * 2 * Math.sin(Math.PI * q), y + Math.sin(t * .9 + i * 2) * gust * 2.4 * Math.sin(Math.PI * q)], 'rgba(249, 243, 234,.8)'); else if (l[0] === 2) line(l[1], web, 'rgba(249, 243, 234,.88)'); });
     for (const l of D.L) if (l[0] === 1) line(l[1], (x, y) => [x + X(x), y + U(x)], '#1d1928'); for (const l of D.L) if (l[0] === 0) line(l[1], (x, y) => [x + X(x), y + U(x)], '#f9f3ea');
     for (const b of bits) px(b.x, b.y, b.t > .4 ? '#d1c9ce' : '#877f90'); // 줄에서 털린 먼지
+    if (sp.h < 2) { const r = D.W * (key === 'm' ? .035 : .013); for (let x = -r; x <= r; x++) { const X0 = sp.x + x; px(X0 + X(X0), base(X0) + U(X0), '#6a6672'); } } // 딛고 선 자리는 몸에 가려 줄도 어두움
     // 거미
     const nm = sp.st === 'wave' ? (Math.sin(sp.T * 15) > 0 ? 'wave' : 'stand') : 'stand', g = im[`tl_${nm}_${key}.png`];
     if (g.naturalWidth) { let w = g.width, h = g.height; if (sp.st === 'crouch' || sp.st === 'land') { h -= 3; w += 4; } else if (sp.h > 0) { h += sp.vy > 0 ? 2 : 0; w -= sp.vy > 0 ? 2 : 0; } else if (sp.st === 'walk') { h -= sp.walk & 1; w += (sp.walk & 1) * 2; } else if (sp.st === 'pump') { const q = Math.sin(sp.T * 12.6) > 0; h -= q ? 2 : 0; w += q ? 2 : 0; } else if (Math.sin(t * 2.4) > .3) h -= 1;
       const x = Math.round(sp.x + (sp.h > 0 ? 0 : X(sp.x)) - w / 2), y = Math.round(base(sp.x) + U(sp.x) - sp.h - h + 3); c.save(); if (sp.dir < 0) { c.translate(x * 2 + w, 0); c.scale(-1, 1); }
-      const r = rim(nm, g); for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) c.drawImage(r, x + a, y + b, w, h); c.drawImage(sp.eye < 0 ? shut(nm, g) : g, x, y, w, h); c.restore(); }
+      const r = rim(nm, g), r2 = back(nm, g); for (const [a, b] of [[-1, 0], [0, 1], [1, 0]]) c.drawImage(a * sp.dir > 0 ? r : r2, x + a, y + b, w, h); c.drawImage(r, x, y - 1, w, h); // 달빛은 오른쪽 위에서: 그쪽 테만 밝고 배 밑은 어두움
+      c.drawImage(sp.eye < 0 ? shut(nm, g) : g, x, y, w, h); c.restore(); }
     for (const m of motes) { const a = Math.sin(t * .8 + m.p); if (a > -.2) px(m.x + Math.sin(t * .5 + m.p) * 6, m.y, a > .5 ? 'rgba(238, 230, 221,.8)' : 'rgba(224, 212, 209,.4)'); } }
-  const shut = (n, g) => flat('x', n, g, '#100e17'), rim = (n, g) => flat('r', n, g, '#d1c9ce'); // 눈 감은 모습, 밤하늘에서 보이게 두르는 밝은 테
+  const shut = (n, g) => flat('x', n, g, '#100e17'), rim = (n, g) => flat('r', n, g, '#d1c9ce'), back = (n, g) => flat('b', n, g, '#6a6672'); // 눈 감은 모습, 밤하늘에서 보이게 두르는 밝은 테
   function flat(z, n, g, col) { const k = z + n + key; if (im[k]) return im[k]; const q = document.createElement('canvas'); q.width = g.width; q.height = g.height; const x = q.getContext('2d'); x.drawImage(g, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, q.width, q.height); return im[k] = q; }
   function step(h) {
     t += h; for (let r = h; r > 0; r -= DT) { spider(DT); wave(DT); }

@@ -420,6 +420,20 @@ function cover(n, play) { // play: 게임 중엔 어둡게 가라앉힌 판(pg_)
   const s = Math.max(W / i.naturalWidth, H / i.naturalHeight), w = i.naturalWidth * s, h = i.naturalHeight * s;
   g.drawImage(i, (W - w) / 2, (H - h) / 2, w, h);
 }
+// 거미가 바닥에 드리우는 그림자: 줄은 높이 매여 있고 그 아래에 바닥이 있다는 것이 보이게. 내려올수록 진하고 또렷, 튀어 오르면 옅고 작음. 자리는 빛 반대쪽으로 조금 밀림(장마다)
+const GSH = [], GSX = { 1: -.25, 2: .3, 3: .15, 4: 0, 5: 0, 6: 0, 7: .3, 8: -.2, 9: .2 };
+function groundSpot(x, y, r) { // x, y = 거미의 화면 자리, r = 몸 크기
+  if (!GSH.length) for (let k = 0; k < 4; k++) { const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = 48; c.height = 14; q.fillStyle = '#07060b'; // 또렷한 것 → 번진 것
+    for (let j = 0; j < 14; j++) for (let i = 0; i < 48; i++) { const d = Math.hypot((i - 23.5) / 24, (j - 6.5) / 7), v = (1 - d) / (.12 + k * .16), t = [.1, .6, .85, .35][(i & 1) + (j & 1) * 2]; if (v > t) q.fillRect(i, j, 1, 1); } GSH.push(c); }
+  const gy = H * .885, f = Math.max(0, Math.min(1, (gy - y) / (H * .6))), w = r * (1.5 - .45 * f), k = Math.min(3, Math.floor(f * 4)), u = pxU(), X = x + (gy - y) * (GSX[G.st.n] || 0) * .5; if (y > gy) return;
+  g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= .72 - .3 * f; g.drawImage(GSH[k], Math.round((X - w / 2) / u) * u, Math.round((gy - w * .14) / u) * u, w, w * .29); g.restore();
+}
+function groundShade(b) {
+  const { cx, cy, R } = GEO, D = PHY.win, at = (x, y) => ROT ? [W / 2 + y - W / 2, H / 2 - x + H / 2] : [x, y];
+  groundSpot(...at(D && D.fly ? D.x : cx + B.x, D && D.fly ? D.y : cy + B.y), R * .62);
+  for (const bb of G.babies) if (bb.x != null && bb.m !== 7) groundSpot(...at(bb.x, bb.y), R * .24);
+  for (const n of G.notes) if (n.kind === 'kid' && !n.state) { const p = kidPos(n, b); if (p.f > 0 && p.f < 1.3) groundSpot(...at(p.x, p.y), R * .24); }
+}
 function hash(a) { const x = Math.sin(a * 127.1) * 43758.5453; return x - Math.floor(x); }
 
 // 줄 높이(거미가 끌어당긴 모양): x에서의 y
@@ -442,6 +456,7 @@ function loop(id) {
   g.translate(CAM.x, CAM.y);
   if (SHAKE > 0.2) { g.translate((Math.random() - .5) * SHAKE, (Math.random() - .5) * SHAKE); SHAKE *= Math.pow(.86, FR); }
   cover(G.st.bg, true);
+  groundShade(b);
   if (G.st.n === 4 || G.st.rain) drawRain(b, now);
   if (!ROT && !PHY.dead && !PHY.win) drawTiming(now); // 타이밍 막대는 물건보다 뒤에(아래에서 오는 물건을 가리지 않게)
   if (ROT) { g.save(); g.translate(W / 2, H / 2); g.rotate(-Math.PI / 2); g.translate(-H / 2, -W / 2); [W, H] = [H, W]; }
