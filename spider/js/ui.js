@@ -8,6 +8,7 @@ const store = {
   setFull(id, v) { const f = this.full; if (!(f[id] >= v)) { f[id] = v; localStorage.setItem('sp-full', JSON.stringify(f)); } },
   flag(k, v) { if (v === undefined) return localStorage.getItem('sp-' + k) === '1'; localStorage.setItem('sp-' + k, v ? '1' : '0'); },
 };
+const eul = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 === 0 ? '를' : '을'; }; // 받침 있으면 '을', 없으면 '를'
 function grade(a) { return a >= 100 ? 'P' : a >= 95 ? 'S' : a >= 90 ? 'A' : a >= 80 ? 'B' : a >= 65 ? 'C' : 'D'; }
 function cleared(L) { const b = store.best[L.id]; if (b === undefined) return false; return b >= needOf(L); }
 const needOf = L => L.st <= 2 ? 0 : L.st === 3 ? 50 : 65; // 다음 레벨이 열리는 정확도: 1·2장은 끝까지만, 3장은 절반, 그 뒤는 C
@@ -209,7 +210,7 @@ const UI = {
       <div class="ibtns">
         <button class="pb small" data-ic="snail" data-act="practice">연습 0.75배</button>
         <button class="pb main" data-ic="play" data-act="start">튕기기</button>
-      </div>` : `<h3><span class="lid">${L.id}</span>아직 잠겨 있어요</h3><p class="what">${L.st > 5 ? `${lastMain().id} ‘${lastMain().name}’을 C 이상 받으면 EX가 전부 열려요.` : prev ? `${prev.id} ‘${prev.name}’을 ${!needOf(prev) ? '끝까지 하면' : `${needOf(prev)}% 이상 받으면`} 열려요.` : ''}</p>`;
+      </div>` : `<h3><span class="lid">${L.id}</span>아직 잠겨 있어요</h3><p class="what why">${L.st > 5 ? `${lastMain().id} ‘${lastMain().name}’${eul(lastMain().name)} C 이상 받으면 EX가 전부 열려요.` : prev ? `${prev.id} ‘${prev.name}’${eul(prev.name)} ${!needOf(prev) ? '끝까지 하면' : `${needOf(prev)}% 이상 받으면`} 열려요.` : ''}</p>`;
     if (open && bb !== undefined) $('.rec').prepend(stampArt(grade(bb)));
     this.dots(); if (open) HOW.set($('.how canvas'), L);
     paperAll($('.info'));

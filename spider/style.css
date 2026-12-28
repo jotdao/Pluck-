@@ -100,9 +100,9 @@ button { font: inherit; color: inherit; }
 #hud { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 4; }
 #hud.on { display: block; }
 #hud .pz { position: absolute; left: 12px; top: calc(12px + var(--sat)); pointer-events: auto; }
-#hud .combo { position: absolute; left: 0; right: 0; top: calc(16px + var(--sat)); text-align: center; font-size: 34px; font-weight: 700; text-shadow: 2px 2px 0 var(--cream), -2px 2px 0 var(--cream), 2px -2px 0 var(--cream), -2px -2px 0 var(--cream); }
+#hud .combo { position: absolute; right: 16px; top: calc(44px + var(--sat)); text-align: right; font-size: 34px; font-weight: 700; text-shadow: 2px 2px 0 var(--cream), -2px 2px 0 var(--cream), 2px -2px 0 var(--cream), -2px -2px 0 var(--cream); }
 #hud .combo small { font-size: 18px; margin-left: 7px; }
-#hud .combo b { display: inline-block; animation: combo .16s steps(4); } @keyframes combo { from { transform: scale(1.35); } }
+#hud .combo b { display: inline-block; transform-origin: 100% 50%; animation: combo .16s steps(4); } @keyframes combo { from { transform: scale(1.35); } }
 #hud .acc { position: absolute; right: 16px; top: calc(16px + var(--sat)); font-size: 30px; font-weight: 700; text-shadow: 2px 2px 0 var(--cream), -2px 2px 0 var(--cream), 2px -2px 0 var(--cream), -2px -2px 0 var(--cream); }
 #hud .hp { position: absolute; left: 14px; top: calc(66px + var(--sat)); width: 120px; height: 14px; background: var(--noise), var(--cream); transform: rotate(-1deg); display: none; box-shadow: 0 2px 0 rgba(40, 36, 47, .3); }
 #hud .hp.on { display: block; }
@@ -143,7 +143,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- 휴대폰(세로) ---------- */
 @media (max-width: 760px), (orientation: portrait) {
-  #hud .combo { top: calc(84px + var(--sat)); font-size: 26px; }
+  #hud .combo { top: calc(46px + var(--sat)); font-size: 26px; }
   #hud .acc { font-size: 24px; top: calc(18px + var(--sat)); }
 }
 
@@ -397,3 +397,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .res-tags { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; margin-top: 12px; } .res-tags:empty { display: none; } .res-tags > * { margin: 0; } .res-tags .fc { font-size: 22px; padding: 4px 10px 5px; }
 @media (max-height: 760px) and (min-height: 481px) { /* 낮은 창: 꼬마·유물·일기까지 다 뜨면 단추가 밀려나서 단추를 한 줄로 */
   #result .card:has(.res-kid) .res-btns { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 10px; } #result .card:has(.res-kid) { gap: 8px; padding-top: 12px; padding-bottom: 12px; } #result .card:has(.res-kid) .res-diary { font-size: 15px; line-height: 1.4; margin: 0; } #result .card:has(.res-kid) .res-relic img { width: 40px; height: 40px; } #result .card:has(.res-kid) .res-btns .pb.main { width: auto; } }
+
+/* 낮은 화면에서도 잠긴 까닭은 보이고, 위로 잘리는 메인·EX 이름표는 숨김 */
+.info p.what.why { display: block; }
+@media (max-height: 520px) and (orientation: landscape) { .sname { display: none; } }

@@ -13,7 +13,7 @@ function strEnds() { // 줄이 묶인 자리들
   const { cx, cy, xL, xR, R } = GEO;
   if (!TRI) return [[xL, cy], [xR, cy]];
   const L = Math.min(Math.min(W, H) * 0.46, R * 2.4);
-  return TAX.map(t => { const Lt = TAX === TAX4 ? Math.min(Math.abs(t.x) * W * 0.44 + Math.abs(t.y) * H * 0.37, R * 3.4) : L; return [cx - t.x * Lt, cy - t.y * Lt]; });
+  return TAX.map(t => { const Lt = TAX === TAX4 ? Math.min(Math.abs(t.x) * W * 0.44 + Math.abs(t.y) * H * 0.37, R * 3.4) : L; return [cx - t.x * Lt, Math.min(cy - t.y * Lt, Math.max(H - 94, cy + R * 1.25))]; }); // 아래 기둥이 타이밍 막대를 덮거나 화면 밖으로 나가지 않게
 }
 function physReset() {
   PHY.dead = PHY.win = null;
