@@ -93,7 +93,7 @@ const INST = {
 };
 
 // ---------- 장르마다의 밴드 ----------
-// use = 받아야 할 녹음, kit = 북, pk = [줄을 튕기는 소리, 크기, 밝기], mix = 악기마다의 크기(tools/render_songs.js STEMS로 재서 맞춤)
+// use = 받아야 할 녹음, kit = 북, pk = [줄을 튕기는 소리, 크기, 밝기, 한 옥타브 아래를 겹치는 크기(없어도 됨)], mix = 악기마다의 크기(tools/render_songs.js STEMS로 재서 맞춤)
 // play(c) = 한 칸의 연주, stab(c, v) = 다 같이 짧게 찌르기(두 번 딱딱·엇박·후렴 첫 박). c = { q, i 마디 안의 칸, n 마디 길이, V 화음, B 베이스, R5 다섯째, m 가락, m2 나뉜 뒤 음, len 가락 길이(칸), lv 두께 0~3, C 후렴, top 절의 첫 칸, last 절의 끝 한 박, hit 쳐야 할 칸 }
 const under = (c, m, k) => { const o = []; for (let x = m - 3; x > m - 26 && o.length <= k; x--) if (c.ch.pcs.includes(((x - c.s.key) % 12 + 12) % 12)) o.push(x); return o[k]; }; // 가락 아래로 k번째 화음 음(화성 붙이기)
 const cap = (m, hi) => { while (m > hi) m -= 12; return m; };
@@ -103,7 +103,7 @@ const shell = (c, lo = 55) => { const P = c.ch.pcs, r = P.filter((x, i) => i && 
 // 걷는 베이스: 뿌리 → 셋째 → 다섯째 → 다음 화음으로 반음 다가감
 const walk = c => { const h = c.bar.ch.length > 1 ? c.n / 2 : c.n, j = c.i % h, s = c.s, r = s.near(c.ch.root, 33), nx = s.near(s.chordAt(c.q + 1).root, 33); if (j === h - 1) return nx + (c.bar.i % 2 ? 1 : -1); const t = c.ch.pcs.map(x => (x - c.ch.root + 12) % 12).sort((a, z) => a - z), P = [0, t[1], t[2], t[3] || 12, 12, t[3] || t[2], t[2], t[1]]; return r + P[j % 8]; };
 const BAND = {
-  1: { nm: '피아노 독주', use: [], pk: ['piano', .5, 1.4], // 북 없이 왼손이 박자를 잡음
+  1: { nm: '피아노 독주', use: ['vlapizz'], pk: ['vlapizz', .58, 1.4, .6], // 북 없이 왼손이 박자를 잡음. 줄은 비올라를 손가락으로 뜯는 소리(사용자: 줄에 어울리는 현악기로)
     play(c) { const { i, V, B, R5, lv, C } = c, P = (m, o, v, len, pan = 0) => c.add('piano', m, o, v, { len, pan }), H = [B, R5, V[0], V[1], V[2], V[1], V[0], R5];
       if (i === 0) { P(B, 0, C ? .34 : .27, 2.4, -.2); if (lv > 1) P(B - 12, 0, C ? .28 : .16, 2.4, -.2); } else if (i === 4) P(lv > 1 ? B : R5, 0, .2, 1.6, -.2);
       if (lv === 0) { if (i % 4 === 2) V.slice(0, 3).forEach(m => P(m, 0, .085, 1.2, -.1)); }
