@@ -170,7 +170,7 @@ const UI = {
     const S = STAGES[stage - 1]; setAcc(S.color);
     // 메인(1~5장)과 EX(6~9장)를 똑같은 모양으로 묶음: 이름표 + 묶음 줄 + 장들
     $('.tabs').innerHTML = [0, 1].map(k => { const G = STAGES.filter(s => !!s.s2 === !!k); return `<div class="season ${G.includes(S) ? 'on' : ''}" style="--n:${G.length}" role="group" aria-label="${k ? 'EX' : '메인'}"><span class="sname">${k ? 'EX' : '메인'}</span>${G.map(s => { const open = isOpen(LEVELS.find(l => l.st === s.n)); return `<button class="tab ${s.n === stage ? 'on' : ''} ${open ? '' : 'lock'}" data-st="${s.n}"><b>${s.n}</b>장</button>`; }).join('')}</div>`; }).join('');
-    $('.sttl').innerHTML = `<b>${S.n}장</b> ${S.name}`; $('.splace').textContent = `${S.s2 ? 'EX' : '메인'} · ${S.season}, ${S.place}`;
+    $('.sttl').innerHTML = `<b>${S.n}장</b> ${S.name}`; $('.splace').textContent = `${S.s2 ? 'EX' : '메인'} · ${S.season}, ${S.place} · ${BAND[stage].nm}`; SND.need(stage);
     const Ls = LEVELS.filter(l => l.st === stage);
     $('.cells').innerHTML = Ls.map(L => {
       const open = isOpen(L), bb = b[L.id];
@@ -220,7 +220,7 @@ const UI = {
     $$('#diary .box').forEach((e, i) => torn(e, '', i + 40)); torn($('.dphoto'), '', 60); $$('.page').forEach((e, i) => torn(e, '', i + 70));
   },
   begin(L, opt = {}) {
-    show(null); preload([pxName(L.stage.bg).replace('px_', 'pg_'), L.stage.anchor, ...Object.values(L.stage.leaf), 'D7_stand', 'D7_swing', 'D7_curl', 'D7_wave', 'win_spider', 'D3_baby1', 'D3_baby2', 'D3_baby3', ...LIGHT, ...HEAVY]).then(() => startLevel(L, opt));
+    show(null); Promise.all([Promise.race([SND.need(L.st, true), new Promise(r => setTimeout(r, 6000))]), preload([pxName(L.stage.bg).replace('px_', 'pg_'), L.stage.anchor, ...Object.values(L.stage.leaf), 'D7_stand', 'D7_swing', 'D7_curl', 'D7_wave', 'win_spider', 'D3_baby1', 'D3_baby2', 'D3_baby3', ...LIGHT, ...HEAVY])]).then(() => startLevel(L, opt));
   },
 
   // ---------- 게임 중 ----------
