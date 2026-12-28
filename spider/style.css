@@ -168,20 +168,6 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 /* ---------- 시즌 2 표시 · 유물 도감 ---------- */
 .dexb { position: absolute; right: 14px; top: calc(12px + var(--sat)); z-index: 3; }
 #dex { background: var(--noise), #4a4456; overflow-y: auto; }
-#dex .dbook { width: min(94vw, 980px); margin: calc(64px + var(--sat)) auto 30px; padding: 22px 22px 26px; }
-#dex h2 { font-size: 30px; margin: 0; }
-#dex .dcount { font-size: 18px; opacity: .6; margin-left: 8px; }
-#dex .dsub { margin: 4px 0 16px; opacity: .7; font-size: 15px; }
-#dex .dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
-#dex .dcard { background: rgba(255, 255, 255, .45); border: 2px solid #28242f; padding: 12px 12px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
-#dex .dcard img { width: 84px; height: 84px; object-fit: contain; }
-#dex .dcard b { font-size: 18px; }
-#dex .dcard small { font-size: 12px; opacity: .65; }
-#dex .dcard p { font-size: 13px; line-height: 1.5; margin: 4px 0 0; text-align: left; }
-#dex .dcard em { font-style: normal; font-size: 12px; color: #b8303a; margin-top: auto; padding-top: 6px; }
-#dex .dcard.lock img { filter: brightness(0); opacity: .35; }
-#dex .dcard.lock { background: rgba(10, 9, 16, .06); border-style: dashed; }
-@media (max-width: 600px) { #dex .dgrid { grid-template-columns: 1fr 1fr; gap: 10px; } #dex .dcard img { width: 64px; height: 64px; } }
 
 .res-relic { display: flex; justify-content: center; gap: 18px; margin: 6px 0; }
 .res-relic span { position: relative; display: flex; flex-direction: column; align-items: center; font-size: 13px; }
@@ -191,11 +177,6 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 /* 일기장: 그 단계 장소 사진 + 거기서 떨어지는 물건 둘 / 도감: 물건이 나온 장소를 뒤에 깐 칸 */
 #diary::before { opacity: .6; }
 #dex::before { content: ''; position: fixed; inset: 0; background: var(--dbg, none) center / cover; image-rendering: pixelated; opacity: .55; }
-#dex .dbook { position: relative; }
-#dex .dsub, #dex .dcard p, #dex .dcard small { word-break: keep-all; overflow-wrap: anywhere; }
-#dex .dpic { display: flex; align-items: center; justify-content: center; align-self: stretch; height: 108px; margin: -12px -12px 6px; background: #353040 center 40% / cover; border-bottom: 2px solid #28242f; }
-#dex .dcard .dpic img { width: 72px; height: 72px; }
-#dex .dcard.lock .dpic { background: #d3cdc9; border-bottom-style: dashed; }
 /* 게임 중 글자: 어두운 판 위라 밝은 글자 + 먹 테두리, 필요한 것만 */
 #hud .combo, #hud .acc { color: #fcf6ec; text-shadow: 3px 0 0 #100d16, -3px 0 0 #100d16, 0 3px 0 #100d16, 0 -3px 0 #100d16, 2px 2px 0 #100d16, -2px 2px 0 #100d16, 2px -2px 0 #100d16, -2px -2px 0 #100d16; }
 #hud .combo { color: #b7b3bd; } #hud .combo.cr { color: #ffd84a; }
@@ -246,7 +227,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .diarycut .pg { background: var(--noise), var(--sheet); }
 .diarycut .pg { box-shadow: 0 0 0 10px #412c60, 0 0 0 13px #231a34, 0 14px 30px rgba(10, 9, 16, .4); }
 /* 활자 글꼴은 획이 가늘어서 작은 글씨만 한 단계 키움 */
-.pb[data-ic] .lb { font-size: 16px; } .pb.main[data-ic] .lb { font-size: 19px; } #dex .dcard p { font-size: 14.5px; } #dex .dcard small, #dex .dcard em { font-size: 13.5px; }
+.pb[data-ic] .lb { font-size: 16px; } .pb.main[data-ic] .lb { font-size: 19px; }
 @media (max-width: 699px) { #intro .cap { font-size: 16.5px; } }
 
 /* ===== 연습 일기장(2026-12-26 다시 짬) =====
@@ -459,3 +440,33 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 @media (max-height: 520px) and (orientation: landscape) { /* 눕힌 휴대폰: 영상 왼쪽, 설명 오른쪽 */
   #tip .post { flex-direction: row; width: min(88vw, 700px); height: calc(100dvh - 24px); border-width: 8px 8px 8px 22px; background: linear-gradient(#5d5666, #5d5666) left 9px center / 4px 48px no-repeat border-box, linear-gradient(var(--cream), var(--cream)) padding-box, var(--bz); } .rvid { width: 50%; height: 100%; } .rdesc { flex: 1; min-width: 0; overflow-y: auto; } .rdesc .pb { margin-top: auto !important; } .rcap { font-size: 24px; height: 44px; } .rscr { bottom: 74px; } .rsnd { bottom: 74px; } #tip .ptxt { font-size: 15px; -webkit-line-clamp: 3; }
 }
+
+/* 일기장 안내 슬라이드 · EX 해금 알림(2026-12-29): 말하는 자리만 밝게, 쪽지는 옆에 */
+#guide { position: fixed; inset: 0; z-index: 20; display: none; overflow: hidden; } #guide.on { display: block; } #guide.flat { background: rgba(18, 15, 24, .72); }
+#guide .gspot { position: absolute; box-shadow: 0 0 0 4px #f3eee5, 0 0 0 9999px rgba(18, 15, 24, .72); } #guide.flat .gspot { display: none; }
+#guide .card { position: absolute; width: min(calc(100vw - 32px), 400px); padding: 22px 24px 20px; gap: 12px; word-break: keep-all; animation: gin .18s steps(3); }
+#guide h2 { margin: 0; font-size: 28px; line-height: 1.15; } #guide p { margin: 0; font-size: 18px; line-height: 1.5; text-align: center; }
+#guide .card > img { align-self: center; width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; }
+#guide .gdots { display: flex; justify-content: center; gap: 8px; } #guide .gdots i { width: 8px; height: 8px; background: #c9c1ce; } #guide .gdots i.on { background: #412c60; }
+#guide .gbtns { display: flex; gap: 12px; align-items: stretch; } #guide .gbtns .pb > span { height: 100%; flex-direction: row; gap: 10px; } #guide .gbtns .main { flex: 1; } #guide .gbtns .ic { width: 24px; height: 24px; }
+@keyframes gin { from { opacity: 0; } } @media (prefers-reduced-motion: reduce) { #guide .card { animation: none; } }
+@media (max-width: 760px) { #guide h2 { font-size: 24px; } #guide p { font-size: 16.5px; } #guide .card { padding: 18px 18px 16px; } #guide .card > img { width: 76px; height: 76px; } }
+
+/* 인간 유물 백과(2026-12-29): 거미위키피디아 문서처럼. 파란 글 = 있는 문서, 빨간 글 = 아직 없는 문서 */
+#dex { --line: #b3aab8; --link: #3a55a4; --red: #b8303a; user-select: none; }
+#dex .dbook { position: relative; width: min(94vw, 1000px); margin: calc(72px + var(--sat)) auto 32px; padding: 20px 36px 28px; background: #faf8f5; word-break: keep-all; overflow-wrap: anywhere; }
+.whead { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; } .wlogo { flex: none; width: 80px; height: 80px; image-rendering: pixelated; } .whead b { display: block; font-size: 24px; line-height: 1.2; } .whead span { font-size: 15px; color: #6b6370; }
+#dex h2 { margin: 0; padding-bottom: 6px; font-size: 36px; line-height: 1.15; border-bottom: 2px solid var(--line); }
+.wsrc { margin: 6px 0 16px; font-size: 15px; color: #6b6370; }
+.wbody p { margin: 0 0 14px; font-size: 18px; line-height: 1.65; } .wbody sup { font-size: 12px; line-height: 0; color: var(--link); white-space: nowrap; }
+.wtoc { display: inline-block; min-width: 260px; margin: 2px 0 8px; padding: 12px 18px 14px; border: 2px solid var(--line); background: #f1edf0; } .wtoc h3 { margin: 0 0 6px; font-size: 17px; text-align: center; }
+.wtoc ol { margin: 0; padding: 0; list-style: none; } .wtoc button { display: block; width: 100%; padding: 5px 0; border: 0; background: none; text-align: left; font-size: 17px; line-height: 1.3; color: var(--link); cursor: pointer; } .wtoc button i { display: inline-block; min-width: 26px; font-style: normal; color: var(--ink); } .wtoc button:hover { text-decoration: underline; } .wtoc .red { color: var(--red); }
+.wsec { padding-top: 14px; scroll-margin-top: 72px; } .wsec::after { content: ''; display: block; clear: both; }
+.wsec h3 { margin: 0 0 12px; padding-bottom: 5px; font-size: 25px; line-height: 1.2; border-bottom: 2px solid var(--line); }
+.wbox { float: right; width: 260px; margin: 0 0 14px 24px; padding: 6px; border: 2px solid var(--line); background: #f1edf0; font-size: 15px; } .wbox h4 { margin: 0 0 6px; padding: 5px; font-size: 17px; text-align: center; background: #dcd3e2; }
+.wpic { display: flex; align-items: center; justify-content: center; height: 128px; background: #353040 center 40% / cover; } .wpic img { width: 88px; height: 88px; object-fit: contain; }
+.wbox dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 8px 4px 4px; line-height: 1.35; } .wbox dt { font-weight: 700; } .wbox dd { margin: 0; }
+.wnone { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 28px; margin: 0; padding: 0; list-style: none; } .wnone li { display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 2px dotted #d3cbd6; } .wnone img { flex: none; width: 40px; height: 40px; object-fit: contain; filter: brightness(0); opacity: .35; } .wnone b { display: block; font-size: 17px; color: var(--red); } .wnone span { font-size: 15px; color: #6b6370; }
+.wcat { margin-top: 24px; padding: 8px 12px; border: 2px solid var(--line); background: #f1edf0; font-size: 15px; line-height: 1.5; } .wcat b { margin-right: 6px; }
+@media (max-width: 760px) { #dex .dbook { padding: 14px 16px 20px; margin-top: calc(60px + var(--sat)); } .wlogo { width: 60px; height: 60px; } .whead { padding-bottom: 10px; } .whead b { font-size: 20px; } .whead span { font-size: 14px; } #dex h2 { font-size: 30px; } .wtoc { display: block; } .wtoc button { padding: 8px 0; } .wbox { float: none; width: auto; margin: 0 0 14px; } .wbody p { font-size: 17px; } .wsec h3 { font-size: 22px; } .wnone { grid-template-columns: 1fr; } }
+#guide h2, #guide p { text-wrap: balance; }

@@ -17,6 +17,9 @@ const lastOf = st => LEVELS.find(l => l.st === st && l.last);
 // 장 단위로 열림: 장이 열리면 그 장의 레벨은 전부 열림. 앞 장의 마지막(1-S)을 깨면 다음 장, 5-S를 깨면 EX 전부. 기록이 있는 장은 계속 열려 있음
 function isOpen(L) { return store.flag('all') || L.st === 1 || cleared(L.st > 5 ? lastMain() : lastOf(L.st - 1)) || LEVELS.some(l => l.st === L.st && store.best[l.id] !== undefined); }
 
+const exOpen = () => LEVELS.some(l => l.st > 5 && isOpen(l)); // EX는 5-S를 깨기 전에는 있다는 것도 안 보여 줌
+const exNew = () => cleared(lastMain()) && !store.flag('exseen'); // 해금 알림은 한 번만
+
 // 찢은 종이 가장자리 만들기
 function tear(el, seed = Math.random() * 1000) {
   // 계단처럼 꺾인 픽셀 가장자리(가로·세로 선만, 2px 단위)
@@ -88,6 +91,19 @@ const CRISP = new Map();
 function crisp(root) { root.querySelectorAll('img[src*="art/D"]').forEach(e => { const k = e.getAttribute('src'), put = () => {
   if (!CRISP.has(k)) { const w = e.naturalWidth, h = e.naturalHeight; if (!w || w > 72) return; const c = document.createElement('canvas'); c.width = w * 4; c.height = h * 4; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(e, 0, 0, w * 4, h * 4); CRISP.set(k, c.toDataURL()); }
   e.src = CRISP.get(k); }; if (CRISP.has(k) || e.complete && e.naturalWidth) put(); else e.addEventListener('load', put, { once: true }); }); }
+// 거미위키피디아 로고: 한 조각이 빠진 거미줄 공과 거기 매달린 거미(40칸 도트)
+function wikiLogo(c) {
+  const g = c.getContext('2d'), R = 17, cx = 19.5, cy = 19.5, px = (x, y, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), 1, 1); };
+  const hole = (x, y) => x > cx + 3 && y < cy - 5; g.clearRect(0, 0, 40, 40);
+  for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) if (Math.hypot(x - cx, y - cy) < R && !hole(x, y)) px(x, y, x + y > 46 ? '#cfc7d4' : '#e9e3e9');
+  for (let a = 0; a < 720; a++) { const t = a * Math.PI / 360, s = Math.sin(t), k = Math.cos(t);
+    for (const [ex, ey, col] of [[.42, 1, '#8d8397'], [1, .36, '#8d8397'], [1, 1, '#28242f']]) { const x = cx + k * R * ex, y = cy + s * R * ey; if (!hole(x, y)) px(x, y, col); } }
+  for (let q = -R; q <= R; q++) { px(cx, cy + q, '#8d8397'); if (!hole(cx + q, cy)) px(cx + q, cy, '#8d8397'); }
+  for (let y = 3; y < 15; y++) if (Math.hypot(23 - cx, y - cy) < R) px(23, y, '#28242f'); for (let x = 23; x < 34; x++) if (Math.hypot(x - cx, 14 - cy) < R) px(x, 14, '#28242f');
+  for (let y = 0; y < 4; y++) px(30, y, '#28242f');
+  ['x..xx..x', '.xxxxxx.', 'xxoxxoxx', '.xxxxxx.', 'x.x..x.x'].forEach((r, j) => [...r].forEach((q, i) => { if (q !== '.') px(27 + i, 4 + j, q === 'o' ? '#e23a44' : '#1d1925'); }));
+}
+
 const UI = {
   sel: null, stage: 1,
   // ---------- 타이틀 ----------
@@ -180,13 +196,14 @@ const UI = {
   diary(stage) {
     ROT = false; resize(); show('diary'); G.on = false; SONG.stop(); $('#diary').style.setProperty('--dbg', pxURL('C3_room'));
     const b = store.best;
+    if (store.flag('guide') && exNew()) { stage = 6; this.sel = null; }
     if (!stage) { // 가장 최근에 열린 단계
       const open = LEVELS.filter(isOpen); stage = (this.sel ? this.sel.st : (open[open.length - 1] || LEVELS[0]).st);
     }
     this.stage = stage;
     const S = STAGES[stage - 1]; setAcc(S.color);
     // 메인(1~5장)과 EX(6~9장)를 똑같은 모양으로 묶음: 이름표 + 묶음 줄 + 장들
-    $('.tabs').innerHTML = [0, 1].map(k => { const G = STAGES.filter(s => !!s.s2 === !!k); return `<div class="season ${G.includes(S) ? 'on' : ''}" style="--n:${G.length}" role="group" aria-label="${k ? 'EX' : '메인'}"><span class="sname">${k ? 'EX' : '메인'}</span>${G.map(s => { const open = isOpen(LEVELS.find(l => l.st === s.n)); return `<button class="tab ${s.n === stage ? 'on' : ''} ${open ? '' : 'lock'}" data-st="${s.n}"><b>${s.n}</b>장</button>`; }).join('')}</div>`; }).join('');
+    $('.tabs').innerHTML = (exOpen() ? [0, 1] : [0]).map(k => { const G = STAGES.filter(s => !!s.s2 === !!k); return `<div class="season ${G.includes(S) ? 'on' : ''}" style="--n:${G.length}" role="group" aria-label="${k ? 'EX' : '메인'}"><span class="sname">${k ? 'EX' : '메인'}</span>${G.map(s => { const open = isOpen(LEVELS.find(l => l.st === s.n)); return `<button class="tab ${s.n === stage ? 'on' : ''} ${open ? '' : 'lock'}" data-st="${s.n}"><b>${s.n}</b>장</button>`; }).join('')}</div>`; }).join('');
     $('.sttl').innerHTML = `<b>${S.n}장</b> ${S.name}`; $('.splace').textContent = `${S.s2 ? 'EX' : '메인'} · ${S.season}, ${S.place} · ${BAND[stage].nm}`; SND.need(stage);
     const Ls = LEVELS.filter(l => l.st === stage);
     $('.cells').innerHTML = Ls.map(L => {
@@ -199,6 +216,8 @@ const UI = {
     $('.sdiary').textContent = cleared(last) ? '“' + S.diary + '”' : '';
     let pick = this.sel && this.sel.st === stage ? this.sel : (Ls.filter(isOpen).find(L => b[L.id] === undefined) || Ls.filter(isOpen).pop() || Ls[0]);
     this.pick(pick);
+    if (!store.flag('guide')) GUIDE.open(GUIDE.first(stage), () => { store.flag('guide', 1); if (exNew()) this.diary(); });
+    else if (exNew()) { GUIDE.open(GUIDE.ex, () => store.flag('exseen', 1)); [57, 64, 69, 76].forEach((n, i) => AU.pluck(n, AU.now() + i * .11, .3, AU.sfx, .8)); }
   },
   pick(L) {
     this.sel = L;
@@ -226,7 +245,7 @@ const UI = {
       <div class="ibtns">
         <button class="pb small" data-ic="snail" data-act="practice">연습 0.75배</button>
         <button class="pb main" data-ic="play" data-act="start">튕기기</button>
-      </div>` : `<h3><span class="lid">${L.no}</span>아직 잠겨 있어요</h3><p class="what why">${L.st > 5 ? `${lastMain().no} ‘${lastMain().name}’${eul(lastMain().name)} C 이상 받으면 EX가 전부 열려요.` : prev ? `${prev.no} ‘${prev.name}’${eul(prev.name)} ${!needOf(prev) ? '끝까지 하면' : `${needOf(prev)}% 이상 받으면`} ${L.st}장이 열려요.` : ''}</p>`;
+      </div>` : `<h3><span class="lid">${L.no}</span>아직 잠겨 있어요</h3><p class="what why">${L.st > 5 ? `${lastMain().no} ‘${lastMain().name}’${eul(lastMain().name)} C 이상 받으면 EX 스테이지가 열려요.` : prev ? `${prev.no} ‘${prev.name}’${eul(prev.name)} ${!needOf(prev) ? '끝까지 하면' : `${needOf(prev)}% 이상 받으면`} ${L.st}장이 열려요.` : ''}</p>`;
     if (open && bb !== undefined) $('.rec').prepend(stampArt(grade(bb)));
     crisp($('.info')); this.dots(); if (open) HOW.set($('.how canvas'), L);
     paperAll($('.info'));
@@ -294,7 +313,7 @@ const UI = {
       </div>
       ${fresh.length ? `<div class="res-relic">${fresh.map(i => `<span><img src="art/${i}.webp" alt=""><i>NEW</i><b>${RELICS.find(x => x.id === i).nm}</b></span>`).join('')}</div>` : ''}
       ${stageDone ? `<div class="res-diary">${L.stage.diary}</div>` : ''}
-      ${!r.fail && L.last && L.st <= 5 && r.acc < needOf(L) && !cleared(L) && !r.practice ? `<div class="res-need">${needOf(L)}% 이상이면 ${L === lastMain() ? 'EX가 전부' : '다음 장이'} 열려요.</div>` : ''}
+      ${!r.fail && L.last && L.st <= 5 && r.acc < needOf(L) && !cleared(L) && !r.practice ? `<div class="res-need">${needOf(L)}% 이상이면 ${L === lastMain() ? 'EX 스테이지가' : '다음 장이'} 열려요.</div>` : ''}
       <div class="res-btns">
         ${canNext ? '<button class="pb main" data-ic="next" data-act="next">다음</button>' : `<button class="pb main" data-ic="retry" data-act="retry">${r.fail ? '다시 하기' : '한 번 더'}</button>`}
         <div>${canNext ? '<button class="pb small" data-ic="retry" data-act="retry">한 번 더</button>' : ''}${r.fail ? '<button class="pb small" data-ic="snail" data-act="practice">느리게</button>' : ''}<button class="pb small" data-ic="diary" data-act="diary">일기장</button></div>
@@ -304,16 +323,22 @@ const UI = {
     crisp($('#result')); paperAll($('#result')); this.last = r; const fc = $('#result'); fc.classList.remove('fell'); if (r.fail) { void fc.offsetWidth; fc.classList.add('fell'); }
   },
 
-  // ---------- 유물 도감 ----------
+  // ---------- 인간 유물 백과(거미위키피디아 문서처럼) ----------
   dexOpen() {
     this.dexFrom = $('#diary').classList.contains('on') ? 'diary' : 'title';
-    const d = dex.get(), got = RELICS.filter(r => d[r.id]).length;
-    $('#dex .dcount').textContent = `${got} / ${RELICS.length}`;
-    $('#dex .dgrid').innerHTML = RELICS.map(r => {
-      const n = d[r.id], st = STAGES.find(s => s.light === r.id || s.heavy === r.id);
-      return n ? `<div class="dcard"><span class="dpic"${st ? ` style="background-image:${pxURL(st.bg)}"` : ''}><img src="art/${r.id}.webp" alt=""></span><b>${r.nm}</b><small>옛 이름: ${r.old}</small><p>${r.t}</p><em>${n}번 쳐냄</em></div>`
-        : `<div class="dcard lock"><span class="dpic"><img src="art/${r.id}.webp" alt=""></span><b>???</b><small>${st ? `${st.n}장 ${st.place}에서 떨어져요` : ''}</small></div>`;
-    }).join('');
+    const d = dex.get(), got = RELICS.filter(r => d[r.id]), no = RELICS.filter(r => !d[r.id]), N = got.length;
+    const from = r => STAGES.filter(s => s.light === r.id || s.heavy === r.id), secret = s => s.s2 && !exOpen();
+    const cite = t => t.replace(/(소문이 있다|고 한다|뼈로 버텼다|했겠지)\./, '$1.<sup>[출처 필요]</sup>'); // 백과사전 농담: 소문인 말에만
+    const sec = (r, i) => { const st = from(r), s = st[0]; return `<section class="wsec" id="w-${r.id}"><h3>${i + 1}. ${r.nm}</h3>
+      <aside class="wbox"><h4>${r.nm}</h4><div class="wpic"${s ? ` style="background-image:${pxURL(s.bg)}"` : ''}><img src="art/${r.id}.webp" alt="${r.old}"></div>
+        <dl><dt>옛 이름</dt><dd>${r.old}</dd>${s ? `<dt>무게</dt><dd>${s.heavy === r.id ? '무거움' : '가벼움'}</dd><dt>발견된 곳</dt><dd>${st.filter(x => !secret(x)).map(x => `${x.n}장 ${x.place}`).join('<br>')}</dd>` : ''}<dt>쳐낸 횟수</dt><dd>${d[r.id]}번</dd></dl></aside>
+      <p><b>${r.nm}</b>. ${cite(r.t)}</p></section>`; };
+    $('#dex .wbody').innerHTML = `<p><b>인간 유물</b>은 멸망한 인류가 남긴 물건을 말한다. 줄에서 쳐내면 문서가 하나씩 쓰인다. ${N ? `지금까지 ${RELICS.length}개 가운데 <b>${N}개</b>의 문서가 있다.` : "아직 쓰인 문서가 없다."}</p>
+      <nav class="wtoc" aria-label="목차"><h3>목차</h3><ol>${got.map((r, i) => `<li><button data-act="wgo" data-to="w-${r.id}"><i>${i + 1}</i>${r.nm}</button></li>`).join('')}${no.length ? `<li><button class="red" data-act="wgo" data-to="w-none"><i>${N + 1}</i>아직 없는 문서 (${no.length}개)</button></li>` : ''}</ol></nav>
+      ${got.map(sec).join('')}
+      ${no.length ? `<section class="wsec" id="w-none"><h3>${N + 1}. 아직 없는 문서</h3><ul class="wnone">${no.map(r => { const s = from(r)[0]; return `<li><img src="art/${r.id}.webp" alt=""><div><b>???</b><span>${!s ? '' : secret(s) ? '아직 비밀이에요' : `${s.n}장 ${s.place}에서 떨어져요`}</span></div></li>`; }).join('')}</ul></section>` : ''}
+      <div class="wcat"><b>분류:</b>인간 유물 | 멸망한 문명 | 줄에 걸린 물건</div>`;
+    wikiLogo($('#dex .wlogo')); $('#dex').scrollTop = 0;
     $('#dex').style.setProperty('--dbg', pxURL('C3_room')); show('dex'); crisp($('#dex')); paperAll($('#dex'));
   },
   // ---------- 설정 ----------
@@ -321,6 +346,44 @@ const UI = {
     $('#settings').style.setProperty('--dbg', pxURL('C3_room')); show('settings'); paperAll($('#settings'));
     $('#s-vol').value = AU.vol;
     $('#s-meter').checked = localStorage.getItem('sp-meter') === '1'; $('#s-all').checked = store.flag('all');
+  },
+};
+
+// ---------- 일기장 안내 슬라이드(처음 한 번) · EX 해금 알림 ----------
+// 진짜 화면에서 말하는 자리만 밝게 남기고, 설명 쪽지는 그 자리를 안 가리는 쪽에 놓음
+const GUIDE = {
+  first: st => [
+    { pic: 'D7_wave', h: '여기는 일기장이에요', t: '줄 튕기기 연습을 모아 둔 곳이에요. 여러 레벨을 골라서 플레이할 수 있어요.' },
+    { at: '.cells', h: '레벨 고르기', t: '열린 장의 레벨은 순서 없이 아무거나 골라도 돼요.' },
+    { at: '.season', h: '다음 장 열기', t: `장의 마지막 레벨 ${lastOf(st).no}까지 깨면 다음 장이 열려요.` },
+    { at: '[data-act=practice]', h: '너무 어려우면 연습', t: '같은 레벨을 느리게 연습할 수 있어요. 연습은 기록에 남지 않으니 마음껏 틀려도 돼요.' },
+  ],
+  ex: [{ at: '.season:last-child', pic: 'D7_swing', h: 'EX 스테이지가 해금되었어요!', t: '5장까지 모두 깼어요. 6장부터는 줄이 옆으로 서고, 네 방향으로 갈라지기도 해요.' }],
+  open(list, done) {
+    if (!this.el) { this.el = document.createElement('div'); this.el.id = 'guide'; this.el.setAttribute('role', 'dialog'); this.el.setAttribute('aria-modal', 'true'); this.el.innerHTML = '<i class="gspot"></i><div class="card paper"></div>'; document.body.append(this.el); }
+    this.list = list; this.done = done; this.i = 0; this.el.classList.add('on'); this.draw();
+  },
+  on() { return !!this.el && this.el.classList.contains('on'); },
+  go(d) { const i = this.i + d; if (i < 0) return; if (i >= this.list.length) return this.close(); this.i = i; AU.paper(); this.draw(); },
+  close() { this.el.classList.remove('on'); this.done(); },
+  draw() {
+    const s = this.list[this.i], n = this.list.length, end = this.i === n - 1, c = $('.card', this.el);
+    c.innerHTML = `${s.pic ? `<img src="art/${s.pic}.webp" alt="">` : ''}<h2>${s.h}</h2><p aria-live="polite">${s.t}</p>
+      ${n > 1 ? `<div class="gdots" aria-label="${n}장 중 ${this.i + 1}번째">${this.list.map((_, k) => `<i class="${k === this.i ? 'on' : ''}"></i>`).join('')}</div>` : ''}
+      <div class="gbtns">${n < 2 || end && !this.i ? '' : this.i ? '<button class="pb small" data-ic="back" data-act="gprev">이전</button>' : '<button class="pb small" data-act="gskip">건너뛰기</button>'}<button class="pb main" data-ic="${end ? 'check' : 'next'}" data-act="gnext">${end ? '알겠어요' : '다음'}</button></div>`;
+    paperAll(c); crisp(c); this.place(); $('.pb.main', c).focus({ preventScroll: true });
+  },
+  place() {
+    const s = this.list[this.i], c = $('.card', this.el), sp = $('.gspot', this.el), e = s.at && $('#diary ' + s.at), W = innerWidth, H = innerHeight, w = c.offsetWidth, h = c.offsetHeight, g = 20;
+    let x = (W - w) / 2, y = (H - h) / 2;
+    this.el.classList.toggle('flat', !e);
+    if (e) {
+      const q = e.getBoundingClientRect(), nm = $('.sname', e), m = 8, r = { l: q.left - m, t: (nm ? nm.getBoundingClientRect().top : q.top) - m, r: q.right + m, b: q.bottom + m };
+      sp.style.cssText = `left:${r.l}px;top:${r.t}px;width:${r.r - r.l}px;height:${r.b - r.t}px`;
+      const cx = (r.l + r.r - w) / 2, cy = (r.t + r.b - h) / 2;
+      [x, y] = r.b + g + h < H - 8 ? [cx, r.b + g] : r.t - g - h > 8 ? [cx, r.t - g - h] : r.r + g + w < W - 8 ? [r.r + g, cy] : r.l - g - w > 8 ? [r.l - g - w, cy] : [cx, r.t > H - r.b ? 8 : H - h - 8];
+    }
+    c.style.left = Math.round(Math.max(8, Math.min(W - w - 8, x))) + 'px'; c.style.top = Math.round(Math.max(8, Math.min(H - h - 8, y))) + 'px';
   },
 };
 
@@ -340,6 +403,7 @@ document.addEventListener('click', e => {
     syncgo: () => SYNC.go(),
     syncback: () => { SYNC.stop(); UI.settings(); },
     dex: () => UI.dexOpen(),
+    wgo: () => { $('#' + t.dataset.to).scrollIntoView({ block: 'start' }); AU.paper(); },
     dexback: () => UI.dexFrom === 'diary' ? UI.diary(UI.stage) : UI.title(),
     skip: () => { store.flag('intro', 1); UI.after ? UI.after() : UI.diary(); },
     tipok: () => UI.resume(),
@@ -357,9 +421,12 @@ document.addEventListener('click', e => {
     resume: () => UI.resume(),
     retry: () => { const lv = G.L; UI.quit(); UI.begin(lv, { practice: G.practice, noLesson: true }); },
     diary: () => { UI.quit(); UI.diary(G.L ? G.L.st : undefined); },
-    next: () => { const n = LEVELS[G.L.idx + 1]; UI.sel = n; UI.begin(n); },
+    next: () => { const n = LEVELS[G.L.idx + 1]; if (n.st > 5 && exNew()) { UI.quit(); return UI.diary(); } UI.sel = n; UI.begin(n); }, // EX가 막 열렸으면 일기장에서 알림부터
+    gnext: () => GUIDE.go(1),
+    gprev: () => GUIDE.go(-1),
+    gskip: () => GUIDE.close(),
     sback: () => UI.title(),
-    wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; $('.lb', t).textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex', 'sp-full', 'sp-reels'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
+    wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; $('.lb', t).textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex', 'sp-full', 'sp-reels', 'sp-guide', 'sp-exseen'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
   }[a] || (() => {}))();
 });
 CutFX.onPluck = p => UI.onCutPluck(p);
@@ -369,6 +436,7 @@ $('#s-sync').addEventListener('input', e => SYNC.save(+e.target.value));
 $('#s-meter').addEventListener('change', e => localStorage.setItem('sp-meter', e.target.checked ? '1' : '0'));
 $('#s-all').addEventListener('change', e => store.flag('all', e.target.checked));
 addEventListener('keydown', e => {
+  if (GUIDE.on()) { if (e.key === 'Escape') GUIDE.close(); else if (e.key === 'ArrowRight') GUIDE.go(GUIDE.i < GUIDE.list.length - 1 ? 1 : 0); else if (e.key === 'ArrowLeft') GUIDE.go(-1); else if (e.key === 'Tab') { const b = $$('.pb', GUIDE.el), k = b.indexOf(document.activeElement); e.preventDefault(); b[(k + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus(); } return; }
   if ($('#intro').classList.contains('on') && (e.key === 'Enter' || e.key === ' ')) UI.cutTap();
   if ($('#tip').classList.contains('on') && SOCIAL.up) { if (e.key === 'Escape') SOCIAL.close(); } // 댓글창·공유창이 떠 있으면 게임으로 안 돌아감
   else if ($('#tip').classList.contains('on') && !e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) UI.resume();
@@ -377,4 +445,4 @@ addEventListener('keydown', e => {
 paperAll();
 UI.title();
 preload(['B_title', 'D7_hang', 'D7_stand', 'C3_room']).then(warmUp);
-addEventListener('resize', () => { if ($('#diary').classList.contains('on')) { UI.dots(); HOW.size(); } });
+addEventListener('resize', () => { if ($('#diary').classList.contains('on')) { UI.dots(); HOW.size(); if (GUIDE.on()) GUIDE.place(); } });
