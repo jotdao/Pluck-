@@ -330,16 +330,20 @@ const UI = {
     this.dexFrom = $('#diary').classList.contains('on') ? 'diary' : 'title';
     const d = dexSeen(), got = RELICS.filter(r => r.id in d), no = RELICS.filter(r => !(r.id in d)), N = got.length;
     const from = r => STAGES.filter(s => s.light === r.id || s.heavy === r.id), secret = s => s.s2 && !exOpen();
-    const cite = t => t.replace(/(소문이 있다|고 한다|뼈로 버텼다|했겠지)\./, '$1.<sup>[출처 필요]</sup>'); // 백과사전 농담: 소문인 말에만
-    const sec = (r, i) => { const st = from(r), s = st[0]; return `<section class="wsec" id="w-${r.id}"><h3>${i + 1}. ${r.nm}</h3>
+    const notes = [], wt = t => t.replace(/\(\((.+?)\)\)/g, (m, x) => { const n = notes.push(x); return `<sup><button id="wr-${n}" data-act="wgo" data-to="wf-${n}" title="${x}" aria-label="각주 ${n}">[${n}]</button></sup>`; }).replace(/~~(.+?)~~/g, '<del>$1</del>').replace('[출처 필요]', '<sup>[출처 필요]</sup>');
+    const H = (n, t, id) => `<h3${id ? ` id="${id}"` : ''}><button data-act="wgo" data-to="w-toc" aria-label="목차로">${n}.</button> ${t}</h3>`, H4 = (n, t) => `<h4 class="wsub"><i>${n}.</i> ${t}</h4>`;
+    const sec = (r, i) => { const st = from(r), s = st[0], n = i + 2; return `<section class="wsec" id="w-${r.id}">${H(n, r.nm)}
       <aside class="wbox"><h4>${r.nm}</h4><div class="wpic"${s ? ` style="background-image:${pxURL(s.bg)}"` : ''}><img src="art/${r.id}.webp" alt="${r.old}"></div>
-        <dl><dt>옛 이름</dt><dd>${r.old}</dd>${s ? `<dt>무게</dt><dd>${s.heavy === r.id ? '무거움' : '가벼움'}</dd><dt>발견된 곳</dt><dd>${st.filter(x => !secret(x)).map(x => `${x.n}장 ${x.place}`).join('<br>')}</dd>` : ''}<dt>쳐낸 횟수</dt><dd>${d[r.id]}번</dd></dl></aside>
-      <p><b>${r.nm}</b>. ${cite(r.t)}</p></section>`; };
-    $('#dex .wbody').innerHTML = `<p><b>인간 유물</b>은 멸망한 인류가 남긴 물건을 말한다. 줄에서 쳐내면 문서가 하나씩 쓰인다. ${N ? `지금까지 ${RELICS.length}개 가운데 <b>${N}개</b>의 문서가 있다.` : "아직 쓰인 문서가 없다."}</p>
-      <nav class="wtoc" aria-label="목차"><h3>목차</h3><ol>${got.map((r, i) => `<li><button data-act="wgo" data-to="w-${r.id}"><i>${i + 1}</i>${r.nm}</button></li>`).join('')}${no.length ? `<li><button class="red" data-act="wgo" data-to="w-none"><i>${N + 1}</i>아직 없는 문서 (${no.length}개)</button></li>` : ''}</ol></nav>
-      ${got.map(sec).join('')}
-      ${no.length ? `<section class="wsec" id="w-none"><h3>${N + 1}. 아직 없는 문서</h3><ul class="wnone">${no.map(r => { const s = from(r)[0]; return `<li><img src="art/${r.id}.webp" alt=""><div><b>???</b><span>${!s ? '' : secret(s) ? '아직 비밀이에요' : `${s.n}장 ${s.place}에서 떨어져요`}</span></div></li>`; }).join('')}</ul></section>` : ''}
-      <div class="wcat"><b>분류:</b>인간 유물 | 멸망한 문명 | 줄에 걸린 물건</div>`;
+        <dl><dt>옛 이름</dt><dd>${r.old}</dd>${s ? `<dt>무게</dt><dd>${s.heavy === r.id ? '무거움' : '가벼움'}</dd><dt>발견 장소</dt><dd>${st.filter(x => !secret(x)).map(x => `${x.n}장 ${x.place}`).join('<br>')}</dd>` : ''}<dt>쳐낸 횟수</dt><dd>${d[r.id]}회</dd></dl></aside>
+      ${H4(n + '.1', '개요')}<p>${wt(r.t)}</p>${H4(n + '.2', '여담')}<ul>${r.etc.map(x => `<li>${wt(x)}</li>`).join('')}</ul></section>`; };
+    const body = got.map(sec).join(''), row = (n, t, to, red) => `<li><button${red ? ' class="red"' : ''} data-act="wgo" data-to="${to}"><i>${n}.</i>${t}</button></li>`, end = N + (no.length ? 3 : 2);
+    $('#dex .wbody').innerHTML = `<p class="wnote">이 문서는 인류가 남긴 물건에 대해 다룬다. 살아 있는 인류에 대한 내용은 <b class="red">인류(생존)</b> 문서를 참고할 것.</p>
+      <nav class="wtoc" id="w-toc" aria-label="목차"><h3>목차</h3><ol>${row(1, '개요', 'w-top')}${got.map((r, i) => row(i + 2, r.nm, 'w-' + r.id)).join('')}${no.length ? row(N + 2, `작성이 필요한 문서 (${no.length}개)`, 'w-none', 1) : ''}${notes.length ? row(end, '각주', 'w-notes') : ''}</ol></nav>
+      <section class="wsec" id="w-top">${H(1, '개요')}<p>멸망한 인류가 남긴 물건을 통틀어 이르는 말. 줄을 향해 떨어지는 것을 쳐내면 해당 문서가 작성된다. ${N === RELICS.length ? `등재된 유물 ${RELICS.length}개의 문서가 모두 작성되었다.` : `등재된 유물 ${RELICS.length}개 가운데 ${N ? `${N}개의 문서가 작성되었다.` : '작성된 문서는 아직 없다.'}`}</p></section>
+      ${body}
+      ${no.length ? `<section class="wsec" id="w-none">${H(N + 2, '작성이 필요한 문서')}<ul class="wnone">${no.map(r => { const s = from(r)[0]; return `<li><img src="art/${r.id}.webp" alt=""><div><b>???</b><span>${!s ? '' : secret(s) ? '열람 권한이 없는 문서이다.' : `${s.n}장 ${s.place}에서 발견된다.`}</span></div></li>`; }).join('')}</ul></section>` : ''}
+      ${notes.length ? `<section class="wsec" id="w-notes">${H(end, '각주')}<ol class="wfn">${notes.map((x, i) => `<li id="wf-${i + 1}"><button data-act="wgo" data-to="wr-${i + 1}" aria-label="본문으로">[${i + 1}]</button> ${x}</li>`).join('')}</ol></section>` : ''}
+      <p class="wlic">이 문서는 거미위키피디아의 거미들이 함께 짰다. 뜯어 가도 되지만 줄은 남겨 둘 것.</p>`;
     wikiLogo($('#dex .wlogo')); $('#dex').scrollTop = 0;
     $('#dex').style.setProperty('--dbg', pxURL('C3_room')); show('dex'); crisp($('#dex')); paperAll($('#dex'));
   },
