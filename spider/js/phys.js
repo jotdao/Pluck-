@@ -18,7 +18,7 @@ function strEnds() { // 줄이 묶인 자리들
 function physReset() {
   PHY.dead = PHY.win = null;
   Object.assign(B, { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, free: 1 });
-  PHY.bodies.length = 0; PHY.trail.length = 0; PHY.stop = 0; PHY.acc = 0; PHY.hitT = 0; CAM.x = CAM.y = CAM.vx = CAM.vy = 0;
+  PHY.bodies.length = 0; PHY.trail.length = 0; FLU.length = 0; PHY.stop = 0; PHY.acc = 0; PHY.hitT = 0; CAM.x = CAM.y = CAM.vx = CAM.vy = 0;
   physLayout();
 }
 function physLayout() {
@@ -108,6 +108,46 @@ function collide(b, nx, ny, rel) {
   else if (Math.abs(b.vx) < 120 * U1() && !ROT) b.vx += (nx >= 0 ? 1 : -1) * 160 * U1();
   kickBall(-(J * nx + Jt * tx), -(J * ny + Jt * ty)); b.hit = true; b.hx = nx; b.hy = ny;
   onHit(b, good, GEO.cx + B.x + nx * BALLR * GEO.R, GEO.cy + B.y + ny * BALLR * GEO.R, nx, ny);
+}
+
+// ---------- 물: 알갱이 유체 ----------
+// 알갱이끼리 너무 붙으면 밀고 조금 떨어지면 당김(표면장력) → 막이 찢어져 물줄기가 되고, 물줄기가 끊겨 방울이 됨 (Clavet 2005, double density relaxation)
+// { x, y, vx, vy(px/초), r, t, ride: 거미에 붙어 있을 남은 시간, dx, dy }
+const FLU = [], FLUMAX = 520;
+function addWater(x, y, vx, vy, r, o) { if (FLU.length < FLUMAX) FLU.push(Object.assign({ x, y, vx, vy, r, t: 0, ride: 0, nb: 0 }, o)); }
+function fluidStep(dt) {
+  if (!FLU.length || dt <= 0) return;
+  const n = 2, h = Math.min(.033, dt) / n; for (let k = 0; k < n; k++) fluidSub(h);
+}
+function fluidSub(h) {
+  const L = GEO.R * .1, G0 = 3300 * U1(), gv = grav(), bw = ROT ? H : W, bh = ROT ? W : H, f = h * 60, cell = new Map();
+  for (let i = FLU.length - 1; i >= 0; i--) {
+    const p = FLU[i]; p.t += h;
+    if (p.ride > 0) { // 아직 거미에 매달려 감: 거미가 가장 빠를 때쯤 하나씩 떨어져 나와 그 속도로 날아감
+      p.ride -= h; p.x = GEO.cx + B.x + p.dx; p.y = GEO.cy + B.y + p.dy;
+      if (p.ride <= 0) { p.vx += B.vx * p.k; p.vy += B.vy * p.k; }
+    } else { // 중력 + 공기 저항(홀로 떨어진 작은 방울일수록 빨리 느려짐)
+      const sp = Math.hypot(p.vx, p.vy) / U1(), c = (p.nb > 2 ? .25 : .7) + sp / (p.nb > 2 ? 2600 : 1300), d = Math.exp(-c * h);
+      p.vx = (p.vx + gv[0] * G0 * h) * d; p.vy = (p.vy + gv[1] * G0 * h) * d;
+    }
+    p.px = p.x; p.py = p.y; if (p.ride <= 0) { p.x += p.vx * h; p.y += p.vy * h; }
+    if (p.t > 1.5 || p.x < -L * 3 || p.x > bw + L * 3 || p.y > bh + L * 3 || p.y < -bh * .5) { FLU.splice(i, 1); }
+  }
+  const key = (a, b) => a * 4096 + b;
+  for (const p of FLU) { p.ci = Math.floor(p.x / L); p.cj = Math.floor(p.y / L); const k = key(p.ci, p.cj), c = cell.get(k); if (c) c.push(p); else cell.set(k, [p]); }
+  for (const p of FLU) {
+    if (p.ride > 0) continue;
+    const N = []; let a = 0, b = 0, vx = 0, vy = 0;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of cell.get(key(p.ci + i, p.cj + j)) || []) {
+      if (o === p || o.ride > 0) continue; const dx = o.x - p.x, dy = o.y - p.y, d = Math.hypot(dx, dy); if (d >= L) continue;
+      const q = 1 - d / L; a += q * q; b += q * q * q; vx += (o.vx - p.vx) * q; vy += (o.vy - p.vy) * q; N.push([o, d > .01 ? dx / d : Math.random() - .5, d > .01 ? dy / d : Math.random() - .5, q]);
+    }
+    p.nb = N.length; if (!N.length) continue;
+    const P = Math.max(-.045, .016 * (a - 2.6)), Pn = .035 * b; let mx = 0, my = 0;
+    for (const [o, nx, ny, q] of N) { const D = Math.min(.12, f * f * (P * q + Pn * q * q)) * L * .5; o.x += nx * D; o.y += ny * D; mx -= nx * D; my -= ny * D; }
+    p.x += mx; p.y += my; const v = Math.min(.5, .05 * f); p.x += vx / N.length * v * h; p.y += vy / N.length * v * h;
+  }
+  for (const p of FLU) if (p.ride <= 0) { p.vx = (p.x - p.px) / h; p.vy = (p.y - p.py) / h; }
 }
 
 // ---------- 거미줄: 매듭(점)과 실 ----------

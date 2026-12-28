@@ -217,7 +217,6 @@ function release(dir, str, kb, ux, uy) {
 function superFx(ux, uy) {
   const t = AU.now(), now = performance.now(); PHY.stop = .03; CAM.vx += ux * 700; CAM.vy += uy * 700; ZOOM = 0.04; WATER.flash = now;
   const db = Math.round(beatNow()); AU.pluck(SONG.tone(db, 0, 38), t, 0.6, AU.sfx, 0.3); AU.pluck(SONG.tone(db, 1, 86), t, 0.14, AU.sfx, 0.9); AU.kick(t, 0.9); AU.noise2(t, 0.35, 0.22, 900);
-  IMP.push({ x: GEO.cx + B.x, y: GEO.cy + B.y, t: now, big: true });
   for (let k = 0; k < 26; k++) { const a = Math.atan2(uy, ux) + (Math.random() - .5) * 1.1, v = 10 + Math.random() * 22; PT.push({ x: GEO.cx + B.x, y: GEO.cy + B.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .8, kind: 'dust' }); }
   if (navigator.vibrate) try { navigator.vibrate([30, 20, 60]); } catch (e) {}
 }
@@ -232,7 +231,7 @@ function onHit(b, good, x, y, nx, ny) {
     if (navigator.vibrate) try { navigator.vibrate(heavy ? 35 : 15); } catch (e) {}
     if (n.tw === 1) { n.mate.from = { b: beatNow(), x: b.x, y: b.y, rot: b.rot }; b.t = 99; for (let k = 0; k < 14; k++) { const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 7; PT.push({ x: b.x, y: b.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: .8, kind: 'dust', col: '#fcf6ec' }); } } // 감긴 실이 풀려 흩어짐
     else { G.got.push(b.item); if (res) G.rescued.push(b.item); }
-    IMP.push({ x, y, t: now, big: heavy }); dust(heavy ? 18 : 10, heavy ? 11 : 8);
+    IMP.push({ x, y, t: now, big: heavy, a: Math.atan2(ny, nx), s: Math.random() * 99 }); dust(heavy ? 18 : 10, heavy ? 11 : 8);
   } else { bump(n); dust(6, 5); }
 }
 
@@ -403,7 +402,7 @@ function loop(id) {
   drawString();
   drawBeads(now);
   drawMeter(); drawBabies(); // 세기 막대는 매달린 꼬마 뒤에
-  drawImpacts(now); drawBodies(now); if (!ROT) drawPops(); // 이미 친 것·판정 글자는 다음에 칠 물건보다 뒤에(떨어지는 길을 가리지 않게)
+  fluidStep(G.paused ? 0 : FR / 60); drawFluid(); drawImpacts(now); drawBodies(now); if (!ROT) drawPops(); // 이미 친 것·판정 글자는 다음에 칠 물건보다 뒤에(떨어지는 길을 가리지 않게)
   // 다음에 칠 물건(G.nextFall)만 진하게·고리 표시, 뒤에 줄 선 건 흐리고 작게. 다음 것이 맨 위에 그려지게 거꾸로 그림
   const isF = n => falls(n) || n.kind === 'kid';
   G.nextFall = G.notes.find(n => !n.state && isF(n));
@@ -531,9 +530,8 @@ function drawString() {
 function spiderSquash(now) { // [돌릴 각도, 늘이기, 줄이기]
   if (PHY.dead) return [0, 1, 1];
   const h = (now - PHY.hitT) / 1000;
-  if (h < .1) return [PHY.hitA, .62, 1.36];
-  if (h < .2) return [PHY.hitA, 1.16, .9];
-  const sp = Math.hypot(B.vx, B.vy) / U1(), k = Math.min(.42, sp / 7000);
+  if (h < .26) { const q = Math.exp(-h / .08) * Math.cos(h * 26); return [PHY.hitA, 1 - .2 * q, 1 + .13 * q]; } // 말랑하게 눌렸다 되튐(얼굴이 뭉개지지 않을 만큼만)
+  const sp = Math.hypot(B.vx, B.vy) / U1(), k = Math.min(.2, sp / 9000);
   if (k > .04) return [Math.atan2(B.vy, B.vx), 1 + k, 1 - k * .55];
   if (S.held) { const q = Math.min(1, Math.hypot(B.x, B.y) / GEO.R); return [Math.atan2(B.y, B.x), 1 - q * .14, 1 + q * .16]; }
   return Math.floor(now / 520) % 2 ? [0, 1.04, .96] : [0, 1, 1];
@@ -634,22 +632,26 @@ function waterStep(b, now) {
 }
 function beadXY(d) { return d.u < 0 ? strPt(0, 1 + d.u) : strPt(1, 1 - d.u); } // 줄에 붙어 같이 흔들림
 function flingBead(d, vd, spray) {
-  const [x, y] = beadXY(d), n = spray ? 2 : 4 + Math.round(d.r / GEO.R * 60);
-  for (let k = 0; k < n; k++) PT.push({ x, y: y + d.r, vx: (Math.random() - .5) * 5 + B.vx / 90, vy: B.vy / 90 + (Math.random() - .5) * 4, life: 1, kind: 'drop' });
+  const [x, y] = beadXY(d), n = spray ? 2 : 6, U = U1();
+  for (let k = 0; k < n; k++) addWater(x + (Math.random() - .5) * d.r, y + d.r, (Math.random() - .5) * 260 * U + B.vx * .5, (Math.random() - .5) * 200 * U + B.vy * .5, GEO.R * (.016 + Math.random() * .012));
   AU.ctx && AU.noise2(AU.now(), spray ? 0.04 : 0.08, 0.05, 3000);
 }
 function waterBurst(n, ux = 0, uy = -1) { // 제대로 털었을 때: 줄이 탁 튕기며 모인 물이 던진 쪽으로 파바박
-  const W2 = WATER, now = performance.now(), cx = GEO.cx + B.x, cy = GEO.cy + B.y, th = Math.atan2(uy, ux);
-  for (const d of W2.beads) { const [x, y] = beadXY(d), m = 8 + Math.round(d.r / GEO.R * 160);
-    for (let k = 0; k < m; k++) { const a = th + (Math.random() - .5) * Math.PI * 1.3, v = 7 + Math.random() * 13; PT.push({ x, y: y + d.r, vx: Math.cos(a) * v + d.u * 4, vy: Math.sin(a) * v, life: 1.3 + Math.random() * .5, kind: 'splash', s: 2 + Math.floor(Math.random() * 3) }); } }
-  const e = W2.last || 0; BLOB.r = 0;
-  for (let k = 0; k < 50 + 25 * e; k++) { const a = Math.random() * Math.PI * 2, v = (8 + Math.random() * 16) * (.9 + .15 * e); PT.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, life: 1.4 + Math.random() * .6, kind: 'splash', s: 2 + Math.floor(Math.random() * 4) }); }
-  // 큰 물덩이 몇 개는 포물선으로 멀리
-  for (let k = 0; k < 8; k++) { const a = th + (Math.random() - .5) * 1.4, v = 16 + Math.random() * 8; PT.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 2, kind: 'blob', r: GEO.R * (0.04 + Math.random() * 0.04) }); }
+  const W2 = WATER, now = performance.now(), R = GEO.R, U = U1(), cx = GEO.cx + B.x, cy = GEO.cy + B.y, th = Math.atan2(uy, ux), e = W2.last || 0, rnd = Math.random;
+  // 줄에 맺혀 있던 방울: 줄이 튕기는 쪽으로, 가운데에 가까울수록 세게 털려 나감
+  for (const d of W2.beads) { if (d.fall > 0) continue; const [x, y] = beadXY(d), m = 5 + Math.round(d.r / R * 90), v = (1 - Math.abs(d.u) * .6) * 900 * U;
+    for (let k = 0; k < m; k++) { const a = th + (rnd() - .5) * .9, s = v * (.35 + rnd() * .75); addWater(x + (rnd() - .5) * d.r * 2, y + d.r + (rnd() - .5) * d.r * 2, Math.cos(a) * s + d.u * 160 * U, Math.sin(a) * s, R * (.018 + rnd() * .022)); } }
+  // 거미를 감싸던 물 덩이: 절반은 그 자리에서 왕관처럼 사방으로 터지고, 나머지는 거미에 실려 가다 가장 빠를 때 떨어져 던진 쪽으로 뻗음
+  const n1 = 120 + Math.round(50 * e), n2 = 150 + Math.round(60 * e), lobes = 7 + Math.floor(rnd() * 4), ph = rnd() * 6.28, br = Math.max(BLOB.r, R * .2), size = () => R * (.012 + .034 * rnd() ** 2.2); // 큰 방울은 드물고 잔 방울이 많게
+  const arm = [...Array(lobes)].map(() => .45 + rnd() * .75), J = [...Array(7)].map((_, j) => [(j - 3) * .2 + (rnd() - .5) * .16, .45 + rnd() * .6]); // 갈래마다 길이·방향이 달라야 자연스러움
+  for (let k = 0; k < n1; k++) { const q = k / n1 * lobes, i = Math.floor(q), a = (i + .5 + (q - i - .5) * .8) / lobes * Math.PI * 2 + ph, f = (1 - Math.abs(q - i - .5) * 2) * arm[i], s = (130 + 760 * f * Math.sqrt(rnd()) + rnd() * 90) * (.85 + .3 * e) * U; // 갈래 하나하나가 물줄기로 뻗다 끊김
+    addWater(cx + Math.cos(a) * br * .7, cy + Math.sin(a) * br * .7, Math.cos(a) * s, Math.sin(a) * s * .85 - 200 * U, size()); }
+  for (let k = 0; k < n2; k++) { const [da, len] = J[k % 7], t = rnd(), c = Math.cos(th + da), sn = Math.sin(th + da), d = br * (rnd() - .5) * .5, dx = c * br * (.2 + t * .6) - sn * d, dy = sn * br * (.2 + t * .6) + c * d, v = (180 + 1150 * t * len) * (.85 + .3 * e) * U; // 앞쪽 물일수록 빨라서 길게 늘어남
+    addWater(cx + dx, cy + dy, c * v + (rnd() - .5) * 60 * U, sn * v + (rnd() - .5) * 60 * U, size() * 1.1, { dx, dy, ride: .012 + (1 - t) * .03, k: .1 }); }
+  BLOB.r = 0;
   W2.beads.length = 0; W2.flash = now; W2.ring = now; SHAKE = 6 + 2 * e; W2.wet = 0; ZOOM = 0.045; PHY.stop = .04;
   AU.splash(SONG.tone(n.b, 0, 86)); AU.splash(SONG.tone(n.b, 1, 86)); AU.bump(); AU.pluck(SONG.tone(n.b, 0, 74), AU.now(), 0.35, AU.sfx, 0.9); AU.pluck(SONG.tone(n.b, 2, 79), AU.now() + 0.03, 0.25, AU.sfx, 0.9); // 터지는 소리도 후렴 첫 화음의 음으로
   if (navigator.vibrate) try { navigator.vibrate([20, 30, 40]); } catch (e) {}
-  IMP.push({ x: cx, y: cy, t: now, big: true });
   n.splashed = 1;
 }
 // 물 덩이: 흔드는 만큼 거미 둘레에 물이 모여 커짐. 거미를 용수철로 뒤따라가서 묵직하게 출렁임
@@ -689,7 +691,7 @@ function drawRain(b, now) { // 진짜로 내리는 비(옅게). 물방울이 다
 }
 function drawWet(now) {
   const fk = WATER.flash ? (now - WATER.flash) / 260 : 1;
-  if (fk < 1) { g.save(); g.fillStyle = `rgba(232, 231, 229,${0.45 * (1 - fk)})`; g.fillRect(0, 0, W, H); g.restore(); } // 줄에 물이 맺히면 화면 가장자리가 젖어 보임(흔들어야 한다는 신호)
+  if (fk < 1) { g.save(); g.fillStyle = `rgba(232, 231, 229,${0.14 * (1 - fk)})`; g.fillRect(0, 0, W, H); g.restore(); } // 줄에 물이 맺히면 화면 가장자리가 젖어 보임(흔들어야 한다는 신호)
   const w = WATER.wet; if (w < 0.02) return;
   g.save();
   const gr = g.createRadialGradient(GEO.cx, GEO.cy, Math.min(W, H) * 0.3, GEO.cx, GEO.cy, Math.max(W, H) * 0.75);
@@ -819,12 +821,17 @@ function drawLead(now) {
   bubble(cx, y, q !== 'ok' ? leadText(q) : touch ? (P.kb ? `지금 ${leadKeyName()}!` : '지금 놓으세요!') : P.kb ? `점선 원이 안쪽 원에 닿으면 ${leadKeyName()}` : '점선 원이 안쪽 원에 닿으면 놓으세요');
   const sub = leadSub(q); if (sub) { const fs = Math.min(18, W / 24); g.save(); g.font = `700 ${fs}px WebCrush, Galmuri11, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#100d16'; g.strokeText(sub, cx, y + 48); g.fillStyle = '#fcf6ec'; g.fillText(sub, cx, y + 48); g.restore(); }
 }
-function drawWater(x, y, r) {
-  g.save(); g.translate(x, y);
-  g.fillStyle = '#c3c4c8'; g.strokeStyle = 'rgba(63, 62, 79,.5)'; g.lineWidth = 2;
-  g.beginPath(); g.moveTo(0, -r * 1.5); g.bezierCurveTo(r * 0.9, -r * 0.4, r, r * 0.9, 0, r); g.bezierCurveTo(-r, r * 0.9, -r * 0.9, -r * 0.4, 0, -r * 1.5); g.fill(); g.stroke();
-  g.fillStyle = '#fcf9f2'; g.beginPath(); g.ellipse(-r * 0.32, r * 0.05, r * 0.16, r * 0.26, 0.3, 0, Math.PI * 2); g.fill();
-  g.restore();
+const DROPS = new Map();
+function drawWater(x, y, r) { // 맺힌 물방울(도트): 위가 뾰족하고 아래가 무거운 모양, 터진 물과 같은 색·빛
+  const u = pxU(), q = Math.max(1, Math.round(r / u * 2) / 2);
+  if (!DROPS.has(q)) {
+    const w = Math.ceil(q) * 2 + 3, h = Math.ceil(q * 2.5) + 3, c = document.createElement('canvas'), k = c.getContext('2d'), X = (w - 1) / 2, Y = h - 2 - q; c.width = w; c.height = h;
+    const inn = (i, j) => { const dy = j - Y, dx = Math.abs(i - X); return dy >= 0 ? Math.hypot(dx, dy) <= q + .2 : dx <= (q + .2) * Math.pow(Math.max(0, 1 + dy / (q * 1.55)), .8) - (dy < -q * 1.55 ? 9 : 0); };
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (inn(i, j)) { const e = !inn(i - 1, j) || !inn(i + 1, j) || !inn(i, j - 1) || !inn(i, j + 1); k.fillStyle = e ? (i - X + (j - Y) * .8 < q * .35 ? '#f6f8fc' : '#8c98b6') : 'rgba(168, 184, 216,.34)'; k.fillRect(i, j, 1, 1); }
+    if (q >= 2) { k.fillStyle = '#fff'; k.fillRect(Math.round(X - q * .45), Math.round(Y - q * .1), 1, Math.max(1, Math.round(q * .4))); }
+    c.X = X; c.Y = Y; DROPS.set(q, c);
+  }
+  const c = DROPS.get(q); g.save(); g.imageSmoothingEnabled = false; g.drawImage(c, (Math.round(x / u) - Math.round(c.X)) * u, (Math.round(y / u) - Math.round(c.Y)) * u, c.width * u, c.height * u); g.restore();
 }
 // 아직 안 부딪힌 물건이 박자 b에 있어야 할 자리와 속도. 손 뗀 뒤 거미가 닿기까지 걸리는 0.08초를 더해 만날 자리에 옴
 const REACH = .08, fallT = () => G.L && G.L.fall || Math.max(120 / G.bpm, 1.5); // 화면 끝에서 거미까지 오는 시간(초). 레벨의 fall로 더 빠르게
@@ -970,27 +977,54 @@ function drawKid(n, b, now) {
   if (G.lead && G.lead.n === n && G.lead.fz === 2) { const k = (now / 500) % 1; g.setLineDash([]); g.globalAlpha = 1 - k; dotRing(x, y, r0 * (1 + .6 * k), 2, '#ffffff'); }
   g.restore();
 }
-function drawImpacts(now) { // 들이받은 자리: 번쩍 + 퍼지는 고리 + 방사선
+// 들이받은 자리: 친 쪽으로 거미줄이 부챗살처럼 확 펼쳐졌다가 바깥부터 끊어져 사라짐(동그라미+햇살 모양은 '해' 같다고 해서 뺌)
+function drawImpacts(now) {
   for (let i = IMP.length - 1; i >= 0; i--) {
-    const p = IMP[i], k = (now - p.t) / 320; if (k > 1) { IMP.splice(i, 1); continue; }
-    const R = GEO.R * (p.big ? 0.62 : 0.5), e = 1 - (1 - k) * (1 - k);
-    g.save(); g.translate(p.x, p.y);
-    if (k < 0.22) { g.fillStyle = `rgba(255, 251, 241,${0.7 - k * 3})`; g.beginPath(); g.arc(0, 0, R * (0.35 + k), 0, Math.PI * 2); g.fill(); }
-    g.strokeStyle = `rgba(252, 247, 237,${1 - k})`; g.lineWidth = Math.max(2, 6 * (1 - k));
-    g.beginPath(); g.arc(0, 0, R * (0.3 + e * 0.9), 0, Math.PI * 2); g.stroke();
-    g.lineWidth = Math.max(2, 5 * (1 - k)); g.beginPath();
-    for (let a = 0; a < 8; a++) { const t = a / 8 * Math.PI * 2 + 0.2, r0 = R * (0.45 + e * 0.6), r1 = r0 + R * 0.35 * (1 - k); g.moveTo(Math.cos(t) * r0, Math.sin(t) * r0); g.lineTo(Math.cos(t) * r1, Math.sin(t) * r1); }
-    g.stroke();
-    g.restore();
+    const p = IMP[i], k = (now - p.t) / (p.big ? 340 : 270); if (k > 1) { IMP.splice(i, 1); continue; }
+    const R = GEO.R * (p.big ? .8 : .56), e = 1 - Math.pow(1 - Math.min(1, k * 1.7), 3), N = 6, cut = Math.max(0, (k - .45) / .55), A = [];
+    for (let j = 0; j <= N; j++) { const h = hash(p.s + j * 3.1); A.push([p.a + (j / N - .5) * 2.5 + (h - .5) * .2, R * e * (.74 + .26 * hash(p.s + j * 7.7)) * (1 - .3 * Math.abs(j / N - .5))]); }
+    const at = (j, f) => [p.x + Math.cos(A[j][0]) * A[j][1] * f, p.y + Math.sin(A[j][0]) * A[j][1] * f];
+    const pass = (w, col) => {
+      for (let j = 0; j <= N; j++) { const o = Math.max(.16, cut * 1.05); if (o < 1) { const s = at(j, o), t = at(j, 1); pxLine(s[0], s[1], t[0], t[1], w + (p.big && !cut ? 1 : 0), col); } } // 방사실: 안쪽부터 풀려 날아감
+      for (const f of p.big ? [.4, .62, .84] : [.45, .78]) for (let j = 0; j < N; j++) { // 가로실: 방사실 사이에서 안으로 처짐
+        if (hash(p.s + j * 1.7 + f * 31) < cut * 1.5) continue;
+        const s = at(j, f), t = at(j + 1, f), m = [(s[0] + t[0]) / 2 + (p.x - (s[0] + t[0]) / 2) * .16, (s[1] + t[1]) / 2 + (p.y - (s[1] + t[1]) / 2) * .16]; pxLine(s[0], s[1], m[0], m[1], w, col); pxLine(m[0], m[1], t[0], t[1], w, col);
+      }
+    };
+    g.save(); g.globalAlpha *= 1 - cut * .7; pass(3, 'rgba(16, 13, 22,.55)'); pass(1, '#fcf6ec'); g.restore();
+    if (k < .2) { const u = pxU(), q = Math.round(R * .2 * (1 - k * 3) / u); g.fillStyle = '#fffbf1'; for (let j = -q; j <= q; j++) { const w = q - Math.abs(j); g.fillRect(Math.round(p.x / u - w) * u, Math.round(p.y / u + j) * u, (w * 2 + 1) * u, u); } } // 부딪힌 점의 짧은 번쩍임(마름모 도트)
   }
+}
+// 물 그리기: 알갱이마다 둥근 힘을 칸에 더해, 일정 값이 넘는 칸만 물로 칠함 → 가까운 물은 한 덩이로 이어지고 멀어지면 끊김. 빛은 왼쪽 위에서
+const FBUF = { c: null, q: null, w: 0, h: 0, f: null, im: null };
+function drawFluid() {
+  if (!FLU.length) return;
+  const u = pxU(), P = [], bw = Math.ceil(W / u) + 1, bh = Math.ceil(H / u) + 1; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const p of FLU) {
+    const r = p.r * (p.nb < 2 ? 1 : 1.35) * Math.min(1, 1.12 - p.t * .5, (1.5 - p.t) * 4) / u * 1.55, sp = Math.hypot(p.vx, p.vy), m = p.ride > 0 ? 0 : Math.min(3, Math.floor(sp * .02 / (p.r * .9)));
+    for (let k = 0; k <= m; k++) { const x = (p.x - p.vx * .02 * k / Math.max(1, m)) / u, y = (p.y - p.vy * .02 * k / Math.max(1, m)) / u, q = r * (1 - k * .2); if (x < -q || y < -q || x > bw + q || y > bh + q) continue; P.push(x, y, q); x0 = Math.min(x0, x - q); y0 = Math.min(y0, y - q); x1 = Math.max(x1, x + q); y1 = Math.max(y1, y + q); }
+  }
+  if (!P.length) return;
+  x0 = Math.max(-1, Math.floor(x0) - 1); y0 = Math.max(-1, Math.floor(y0) - 1); x1 = Math.min(bw + 1, Math.ceil(x1) + 2); y1 = Math.min(bh + 1, Math.ceil(y1) + 2);
+  const w = x1 - x0, h = y1 - y0; if (w < 3 || h < 3) return;
+  if (!FBUF.c) { FBUF.c = document.createElement('canvas'); FBUF.q = FBUF.c.getContext('2d'); }
+  if (FBUF.w < w || FBUF.h < h) { FBUF.w = FBUF.c.width = Math.max(FBUF.w, w); FBUF.h = FBUF.c.height = Math.max(FBUF.h, h); FBUF.f = new Float32Array(FBUF.w * FBUF.h); }
+  const F = FBUF.f; F.fill(0, 0, w * h); const im = FBUF.q.createImageData(w, h), D = new Uint32Array(im.data.buffer), T = .3;
+  for (let i = 0; i < P.length; i += 3) { const x = P[i] - x0, y = P[i + 1] - y0, r = P[i + 2], rr = r * r;
+    for (let b = Math.max(0, Math.ceil(y - r)); b <= Math.min(h - 1, y + r); b++) for (let a = Math.max(0, Math.ceil(x - r)); a <= Math.min(w - 1, x + r); a++) { const d = 1 - ((a - x) * (a - x) + (b - y) * (b - y)) / rr; if (d > 0) F[b * w + a] += d * d; } }
+  const C = (r, g, b, a) => ((a << 24) | (b << 16) | (g << 8) | r) >>> 0, lit = C(248, 250, 253, 255), dim = C(178, 190, 214, 190), body = C(168, 184, 216, 58), glint = C(214, 224, 242, 120), spec = C(255, 255, 255, 255);
+  for (let b = 1; b < h - 1; b++) for (let a = 1; a < w - 1; a++) { const i = b * w + a, v = F[i]; if (v < T) continue;
+    const l = F[i - 1], r = F[i + 1], t = F[i - w], m = F[i + w], gx = r - l, gy = m - t;
+    if (l < T || r < T || t < T || m < T) D[i] = gx + gy * 1.3 > -.02 ? lit : dim; // 물 가장자리: 빛 받는 쪽은 하얗게, 반대쪽은 옅게. 속은 비쳐 보여야 물 같음(진하게 칠하면 돌멩이처럼 보임)
+    else { const s = Math.hypot(gx, gy) || 1, k = (gx * .6 + gy * .8) / s; D[i] = v < 1.15 && v > .62 && k > .93 ? spec : k < -.75 && v < .8 ? glint : body; } }
+  FBUF.q.clearRect(0, 0, FBUF.w, FBUF.h); FBUF.q.putImageData(im, 0, 0);
+  g.save(); g.imageSmoothingEnabled = false; g.drawImage(FBUF.c, 0, 0, w, h, x0 * u - u / 2, y0 * u - u / 2, w * u, h * u); g.restore();
 }
 function drawParticles() {
   for (let i = PT.length - 1; i >= 0; i--) {
     const p = PT[i]; p.x += p.vx * FR; p.y += p.vy * FR; p.vy += 0.35 * FR; p.life -= 0.025 * FR;
     if (p.life <= 0) { PT.splice(i, 1); continue; }
     if (p.kind === 'dust') { p.vy -= 0.3 * FR; p.vx *= Math.pow(.93, FR); g.globalAlpha = Math.max(0, p.life); pxDot(p.x, p.y, 2, p.col || '#efeae2'); g.globalAlpha = 1; }
-    else if (p.kind === 'splash') { p.vx *= Math.pow(.985, FR); pxDot(p.x, p.y, p.s, `rgba(${180 + p.s * 10},225,250,${Math.min(1, p.life)})`); }
-    else if (p.kind === 'blob') { p.vy -= 0.05 * FR; g.globalAlpha = Math.min(1, p.life); drawWater(p.x, p.y, p.r); g.globalAlpha = 1; if (p.y > H) p.life = 0; }
     else if (p.kind === 'suck') { const X = GEO.cx + B.x, Y = GEO.cy + B.y, dx = X - p.x, dy = Y - p.y, d = Math.hypot(dx, dy) || 1; if (!S.held || d < Math.max(BLOB.r, GEO.R * .15)) { p.life = 0; continue; } p.vy -= .35 * FR; const a = GEO.R * .006 * p.k * FR; p.vx = p.vx * Math.pow(.97, FR) + dx / d * a; p.vy = p.vy * Math.pow(.97, FR) + dy / d * a; pxLine(p.x, p.y, p.x - p.vx * 2.2, p.y - p.vy * 2.2, 1, 'rgba(222, 226, 236,.55)'); pxDot(p.x, p.y, p.s, '#eef0f4'); }
     else if (p.kind === 'heart') { const gv = grav(); p.vy -= .35 * FR; p.vx -= gv[0] * .12 * FR; p.vy -= gv[1] * .12 * FR; p.vx *= Math.pow(.95, FR); p.vy *= Math.pow(.95, FR); g.globalAlpha = Math.min(1, p.life * 2); drawHeart(p.x, p.y, p.col); g.globalAlpha = 1; }
     else pxDot(p.x, p.y, 3, `rgba(195, 196, 200,${p.life})`);
