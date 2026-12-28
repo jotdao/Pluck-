@@ -73,6 +73,7 @@ const HEROPH = Object.assign(new Image(), { src: 'art/heroph.webp' }); // 폰 �
 const HEROLIT = k => `art/heroph_${k}.webp`; // 도입부 방에 선 모습: 모니터(왼쪽 뒤)와 휴대폰 빛을 계산해 칠한 것(같은 폴더 paint.py)
 const WARM = [];
 async function warmUp() {
+  REEL.boot(); // 설명 릴스에 쓸 게임 한 벌
   const st = STAGES.map(s => s.bg), list = [...RELICS.map(r => r.id + '.webp'), ...st.map(b => pxName(b)).filter(Boolean).map(p => p + '.webp'), 'D3_baby1.webp', 'D3_baby2.webp', 'D3_baby3.webp', 'D7_swing.webp', 'D7_curl.webp', 'D7_wave.webp', 'win_spider.webp'];
   list[store.flag('intro') ? 'push' : 'unshift'](HEROLIT(innerWidth > innerHeight ? 'pc' : 'm').slice(4), 'px_C5_broadcast_' + (innerWidth > innerHeight ? 'pc' : 'm') + '.webp');
   HEROPH.decode().catch(() => {});
@@ -169,12 +170,13 @@ const UI = {
 
   // ---------- 거미스타그램 설명 게시물 (게임 멈추고 보여 줌) ----------
   tip(tp) {
-    holdOn();
-    $('#tip .ptxt').innerHTML = tp.t; $('#tip .cmt span').textContent = tp.me || '';
-    $('#tip .cmt').style.visibility = tp.me ? 'visible' : 'hidden';
-    $('#tip .likes b').textContent = (1 + Math.random() * 8).toFixed(1) + '만'; $('#tip .cnt b').textContent = 200 + Math.floor(Math.random() * 3000);
-    show('tip'); paperAll($('#tip')); AU.tick(); this.tipHero();
+    holdOn(); this.still = 1; // 뒤의 멈춘 게임은 그만 그림(영상이 매끄럽게)
+    $('#tip .ptxt span').innerHTML = tp.t; $('#tip .cmt span').textContent = tp.me || '';
+    $('#tip .cmt').style.visibility = tp.me ? 'visible' : 'hidden'; $('#tip .post').classList.remove('open'); $('#tip .post').scrollTop = 0;
+    this.liked = false; this.likeN = 10000 + Math.floor(Math.random() * 80000); this.like(); $('#tip .cnt b').textContent = 200 + Math.floor(Math.random() * 3000);
+    show('tip'); paperAll($('#tip')); AU.tick(); REEL.open(G.L, G.L.tips.indexOf(tp)); this.tipHero();
   },
+  like(on) { if (on) this.liked = !this.liked; const b = $('#tip .likes'), n = this.likeN + this.liked; b.innerHTML = icon('heart') + `<b>${(n / 10000).toFixed(1)}만</b>`; b.classList.toggle('on', this.liked); b.setAttribute('aria-label', '좋아요'); b.setAttribute('aria-pressed', this.liked); },
   // 게시물 옆에 폰 보는 주인공. 자리가 있으면 옆에 서고, 없으면 게시물 뒤에서 상체만
   tipHero() {
     const el = $('#tip .phero'), post = $('#tip .post'); el.classList.remove('on');
@@ -183,10 +185,10 @@ const UI = {
     if (side) { // 가로 화면: 게시물 옆에 전신. 자리가 모자라면 게시물을 오른쪽으로 밀어 자리 만듦
       h = Math.min(innerHeight * .78, 640); w = h * 194 / 480;
       if (post.offsetLeft < w + 20) { post.style.maxWidth = (innerWidth - w - 40) + 'px'; post.style.marginLeft = (w + 20) + 'px'; }
-    } else { h = Math.min(innerHeight * .5, 480); w = h * 194 / 480; }
+    } else { h = Math.min(innerHeight * .5, 480, Math.max(0, post.offsetTop - 12) / .36); if (h < 200) return; w = h * 194 / 480; } // 머리가 화면 밖으로 잘리지 않게. 자리가 없으면 안 나옴
     const L = post.offsetLeft, T = post.offsetTop, B = T + post.offsetHeight;
     if (side && L - w - 10 < 4) { w = L - 14; h = w * 480 / 194; }
-    Object.assign(el.style, { width: w + 'px', height: h + 'px', left: (side ? L - w - 10 : L + 4) + 'px', top: (side ? B - h : T - h * .5) + 'px' });
+    Object.assign(el.style, { width: w + 'px', height: h + 'px', left: (side ? L - w - 10 : L + 4) + 'px', top: (side ? B - h : Math.max(12, T - h * .5)) + 'px' });
     el.src = HEROPH.src; el.classList.add('on');
   },
   // ---------- 연습 일기장 ----------
@@ -268,7 +270,7 @@ const UI = {
     if (!guiding()) holdOn(); /* 따라 하기 안내로 이미 멈춰 있으면 그대로 */ show('pause'); paperAll($('#pause'));
   },
   resume() {
-    $('#tip .phero')?.classList.remove('on');
+    $('#tip .phero')?.classList.remove('on'); this.still = 0; REEL.stop();
     if (AU.ctx && AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); // 누른 손길 안에서
     if (guiding()) return show(null); // 안내로 돌아감
     show(null); if (!G.paused || this.cntT) return;
@@ -356,6 +358,9 @@ document.addEventListener('click', e => {
     dexback: () => UI.dexFrom === 'diary' ? UI.diary(UI.stage) : UI.title(),
     skip: () => { store.flag('intro', 1); UI.after ? UI.after() : UI.diary(); },
     tipok: () => UI.resume(),
+    reelsound: () => REEL.mute(),
+    reellike: () => UI.like(true),
+    reelmore: () => { $('#tip .post').classList.toggle('open'); UI.tipHero(); },
     tipreset: () => { Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); $('.lb', t).textContent = '다시 보이게 했어요'; },
     home: () => UI.title(),
     start: () => UI.begin(L),

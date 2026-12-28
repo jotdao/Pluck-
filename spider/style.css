@@ -407,3 +407,35 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .info p.what.why { display: block; }
 @media (max-height: 520px) and (orientation: landscape) { .sname { display: none; } }
 @media (max-width: 390px) { .res-leg { zoom: .9; } }
+
+/* ---------- 거미스타그램 릴스: 위는 움직이는 시범 영상(js/reel.js), 아래는 인스타그램 설명창 ---------- */
+#tip.on { align-items: flex-end; padding-bottom: calc(5vh + var(--sab)); }
+#tip .post { width: min(92vw, 430px); padding: 0; gap: 0; max-height: calc(95dvh - 16px - var(--sab)); }
+.rvid { position: relative; height: min(50dvh, 480px); flex: none; overflow: hidden; background: #17131e; }
+.rcv { display: block; pointer-events: none; } #tip .post::after { display: none; }
+.rscr { position: absolute; left: 0; right: 0; top: 0; bottom: 88px; overflow: hidden; } /* 게임이 도는 자리. 그 아래 띠는 자막과 박자 줄(자막이 거미·손가락·물건을 절대 안 가리게) */
+.rvid .phead { position: absolute; left: 12px; right: 12px; top: 12px; gap: 9px; pointer-events: none; }
+.rvid .av { width: 34px; height: 34px; box-shadow: 0 0 0 2px #c23039; } .rvid .av i { top: 13px; width: 6px; height: 6px; } .rvid .av i:first-child { left: 9px; } .rvid .av i:nth-child(2) { left: 19px; } .rvid .av b { width: 16px; height: 11px; }
+.rname { color: #fcf6ec; font-size: 17px; text-shadow: 2px 2px 0 #100d16, -2px 2px 0 #100d16, 2px -2px 0 #100d16, -2px -2px 0 #100d16; }
+.rvid .newtag { transform: none; font-size: 15px; }
+.rsnd { position: absolute; right: 4px; bottom: 88px; width: 44px; height: 44px; padding: 10px; border: 0; background: none; cursor: pointer; color: #fcf6ec; z-index: 2; } .rsnd .ic { display: block; width: 24px; height: 24px; fill: currentColor; filter: drop-shadow(2px 2px 0 #100d16); }
+/* 자막: 영상 속 큰 글씨 한 줄 */
+.rcap { position: absolute; left: 0; right: 0; bottom: 30px; height: 58px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 12px; font-family: var(--title); font-weight: 700; font-size: min(8.2vw, 33px); line-height: 1; white-space: nowrap; color: #fff; pointer-events: none; }
+.rcap.in { animation: rcap .16s cubic-bezier(.2, 1.5, .5, 1); } @keyframes rcap { from { transform: scale(.8); } }
+.rhand { position: absolute; left: 0; top: 0; width: 48px; height: 48px; image-rendering: pixelated; pointer-events: none; }
+/* 박자 줄 = 영상 진행 막대. 큰 칸이 치는 박 */
+.rlane { position: absolute; left: 14px; right: 14px; bottom: 12px; height: 4px; background: rgba(252, 246, 236, .28); pointer-events: none; }
+.rlane i { position: absolute; top: 0; width: 2px; height: 4px; margin-left: -1px; background: rgba(252, 246, 236, .55); } .rlane b { position: absolute; top: -3px; width: 10px; height: 10px; margin-left: -5px; background: #ffd84a; box-shadow: 0 0 0 2px #100d16; } .rlane b.s { background: #ee625d; } .rlane b.k { background: #fcf6ec; }
+.rlane u { position: absolute; top: -7px; width: 4px; height: 18px; margin-left: -2px; background: #fff; box-shadow: 0 0 0 2px #100d16; }
+.rdesc { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 14px; }
+.rdesc .pfoot { justify-content: flex-start; align-items: center; gap: 16px; font-size: 16px; } .rdesc .pfoot small { margin-left: auto; font-size: 14px; opacity: .6; } .rdesc .cnt { color: var(--ink); }
+.rdesc .likes { display: flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; font-weight: 700; color: var(--ink); } .rdesc .likes .ic { width: 24px; height: 24px; fill: currentColor; } .rdesc .likes.on { color: #b8303a; }
+#tip .ptxt { padding: 0; border: 0; border-radius: 0; background: none; font-size: 16.5px; line-height: 1.45; font-weight: 400; cursor: pointer; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } #tip .ptxt b { background: none; font-weight: 700; } #tip .ptxt .by { margin-right: 4px; }
+#tip .more { align-self: flex-start; margin-top: -8px; padding: 2px 0; border: 0; background: none; cursor: pointer; font-size: 15px; color: #6d6672; }
+#tip .post.open .ptxt { display: block; } #tip .post.open .more { display: none; }
+#tip .cmt { align-items: flex-start; font-size: 15.5px; line-height: 1.4; min-height: 0; } #tip .cmt img { width: 24px; margin-top: 1px; } #tip .cmt p { margin: 0; }
+#tip .post .pb { align-self: stretch; margin-top: 2px; } #tip .post .pb > span { justify-content: center; }
+.post.noreel .rvid { display: none; } .post.noreel .ptxt { display: block !important; } .post.noreel .more { display: none; }
+@media (max-height: 520px) and (orientation: landscape) { /* 눕힌 휴대폰: 영상 왼쪽, 설명 오른쪽 */
+  #tip.on { align-items: center; padding-bottom: 0; } #tip .post { flex-direction: row; width: min(88vw, 660px); height: calc(100dvh - 24px); } .rvid { width: 50%; height: 100%; } .rdesc { flex: 1; min-width: 0; overflow-y: auto; } .rdesc .pb { margin-top: auto !important; } .rcap { font-size: 24px; height: 44px; } .rscr { bottom: 74px; } .rsnd { bottom: 74px; } #tip .ptxt { font-size: 15px; -webkit-line-clamp: 3; }
+}

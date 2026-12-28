@@ -39,11 +39,20 @@
 <section id="tip" class="scr dim">
   <img class="phero" alt="">
   <div class="post paper">
-    <div class="phead"><div class="av"><i></i><i></i><b></b></div><div class="who"><b>@떨리미</b><small>팔로워 <em>38.2만</em> · 방금</small></div><span class="newtag">새 게시물</span></div>
-    <div class="ptxt"></div>
-    <div class="pfoot"><span class="likes">♥ 좋아요 <b></b></span><span class="cnt">댓글 <b></b>개</span></div>
-    <div class="cmt"><img src="art/D7_stand.webp" alt=""><b>나</b><span></span></div>
-    <button class="pb main" data-ic="check" data-act="tipok">알겠어요</button>
+    <div class="rvid">
+      <div class="rscr"><canvas class="rcv" aria-hidden="true"></canvas><img class="rhand" alt=""></div>
+      <div class="phead"><div class="av"><i></i><i></i><b></b></div><b class="rname">@떨리미</b><span class="newtag">새 릴스</span></div>
+      <button class="rsnd" data-act="reelsound"></button>
+      <div class="rcap" aria-live="polite"></div>
+      <div class="rlane" aria-hidden="true"></div>
+    </div>
+    <div class="rdesc">
+      <div class="pfoot"><button class="likes" data-act="reellike"></button><span class="cnt">댓글 <b></b>개</span><small>방금</small></div>
+      <div class="ptxt" data-act="reelmore"><b class="by">떨리미</b> <span></span></div>
+      <button class="more" data-act="reelmore">더 보기</button>
+      <div class="cmt"><img src="art/D7_stand.webp" alt=""><p><b>나</b> <span></span></p></div>
+      <button class="pb main" data-ic="check" data-act="tipok">알겠어요</button>
+    </div>
   </div>
 </section>
 
@@ -130,6 +139,7 @@
 <script src="js/webletter.js"></script>
 <script src="js/how.js"></script>
 <script src="js/sync.js"></script>
+<script src="js/reel.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

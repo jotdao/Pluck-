@@ -41,7 +41,7 @@ function geo(GEO, W, H, rot) {
   GEO.PM = Math.min(210, GEO.R * 1.1);
   GEO.leaf = Math.max(34, GEO.R * 0.3);
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', () => { resize(); if (UI.still) UI.still = 1; }); resize();
 
 // 판정 폭: 정해진 초가 아니라 한 박 길이에 대한 비율(사용자: 느린 레벨은 넓게, 빠른 레벨은 좁게). 연습(느린 재생)도 그만큼 넓어짐
 // perf·good = CRUSH·BRUSH, dropP·dropG = 물 털기, early = 이만큼 앞서 놓으면 MISS '빠름', stay = 가만히 있기
@@ -431,6 +431,7 @@ let RUN = 0; // 다시 하기로 새 판이 시작되면 옛 판의 그리기는
 function loop(id) {
   if (id !== RUN || (!G.on && !((PHY.dead || PHY.win) && document.getElementById('result').classList.contains('on')))) return;
   requestAnimationFrame(() => loop(id));
+  if (UI.still && G.paused && UI.still++ > 2) return; // 설명 릴스가 떠 있는 동안은 뒤의 멈춘 화면을 다시 그리지 않음
   if (!G.paused && (AU.now() - G.t0) / G.spb < -1) G.lat = latNow(); // 소리 장치가 막 켜졌을 땐 늦는 값이 아직 0일 수 있어 세는 동안 다시 잼
   const b = G.paused ? G.pb : beatNow(), now = performance.now();
   FR = S.lastT ? Math.min(3, (now - S.lastT) / 16.667) : 1; // 60분의 1초를 1로 본 지난 시간(144Hz 화면에서도 같은 빠르기)
