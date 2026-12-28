@@ -1,4 +1,4 @@
-모든 녹음은 CC0 1.0(상업적 사용 가능, 출처 표시 의무 없음). 앞뒤를 자르고 크기를 맞춰 flac으로 담음. 파일 이름의 숫자 = 음 높이(MIDI)
+모든 녹음은 CC0 1.0(상업적 사용 가능, 출처 표시 의무 없음). 앞뒤를 자르고 크기를 맞춰 320k mp3로 담음. 파일 이름의 숫자 = 음 높이(MIDI)
 piano(Steinway B) · vib(비브라폰) · drum(큰북·작은북·손뼉·하이햇·심벌) · sax(테너 색소폰) · harpsi(하프시코드) · fullorg·pedal(파이프오르간) · zither(단짜인) · banjo(스트럼스틱) · harp(하프) · timp(팀파니) · mc(행진 북·부딪는 심벌·탬버린)
   : Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL , CC0 1.0
 violin·pizz(독주 바이올린) · vlens(바이올린 여럿) · strings·celpizz·celspic(첼로·비올라 여럿) · vlapizz(비올라 여럿, 뜯기) · bass(콘트라베이스) · trumpet·mute(트럼펫·약음기 트럼펫) · bone(트롬본) · tuba(튜바) · clar(클라리넷)
