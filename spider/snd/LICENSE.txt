@@ -6,7 +6,8 @@ violin·pizz(독주 바이올린) · vlens(바이올린 여럿) · strings·celp
 guitar(클래식 기타) : https://github.com/freepats/spanish-classical-guitar , CC0 1.0
 egclean(깨끗한 전자기타) : https://github.com/freepats/electric-guitar-FSBS-direct , CC0 1.0
 egdist(일그러진 전자기타) : https://github.com/freepats/electric-guitar-FSBS-dist1 , CC0 1.0
-ebass·pbass(전자 베이스) : https://github.com/freepats/electric-bass-YR , CC0 1.0
+pbass(전자 베이스, 피크. 가장 높은 음 하나는 아래 ebass와 같은 녹음) : https://github.com/freepats/electric-bass-YR , CC0 1.0
+ebass(전자 베이스) : Karoryfer Growlybass, https://github.com/sfzinstruments/karoryfer.growlybass , CC0 1.0
 accord(버튼 아코디언) : https://github.com/freepats/button-accordion-HN , CC0 1.0
 jz(재즈 북) : Virtuosity Drums, https://github.com/sfzinstruments/virtuosity_drums , CC0 1.0 (브러시 jz_brush·jz_stir는 아래 Big Rusty Drums)
 rk(록 북) : Karoryfer Big Rusty Drums, https://github.com/sfzinstruments/karoryfer.big-rusty-drums , CC0 1.0
