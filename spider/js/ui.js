@@ -69,11 +69,11 @@ function show(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id
 function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
 
 // 팝업·도감에 쓸 그림과 글꼴을 첫 화면이 뜬 뒤 미리 받아 풀어 둠(열 때 받으면 그만큼 늦게 뜸). 바로 필요한 것부터 네 개씩
-const HEROPH = [1, 2, 3, 4, 5, 6].map(k => Object.assign(new Image(), { src: `art/heroph_${k}.png` }));
+const HEROPH = Object.assign(new Image(), { src: 'art/heroph.webp' }); // 폰 보는 주인공: 3초짜리 움직이는 그림 한 장(art/heroine/v10_gif/conv.py)
 const WARM = [];
 async function warmUp() {
   const st = STAGES.map(s => s.bg), list = [...RELICS.map(r => r.id + '.webp'), ...st.map(b => pxName(b)).filter(Boolean).map(p => p + '.webp'), 'D3_baby1.webp', 'D3_baby2.webp', 'D3_baby3.webp', 'D7_swing.webp', 'D7_curl.webp', 'D7_wave.webp', 'win_spider.webp'];
-  HEROPH.forEach(i => i.decode().catch(() => {}));
+  HEROPH.decode().catch(() => {});
   if (document.fonts) for (const [f, w] of [['WebCrush', 400], ['WebCrush', 700], ['WebCrushTitle', 700], ['WebCrushTitle', 400], ['Galmuri11', 400], ['Galmuri11', 700]]) document.fonts.load(`${w} 20px ${f}`, '가').catch(() => {});
   const next = async () => { while (list.length) { const i = new Image(); i.src = 'art/' + list.shift(); WARM.push(i); await i.decode().catch(() => {}); } };
   await Promise.all([next(), next(), next(), next()]);
@@ -92,7 +92,7 @@ const UI = {
     { bg: 'C2b_slack_dark', a: '대답은 오지 않았다.', b: '그 줄은 그저, 다른 박자에 맞춰 흔들리고 있었다.', dark: true },
     { bg: 'C3_room', a: '그날 이후로 나는 문을 닫았다. 바깥의 어떤 떨림도 들어오지 않도록.', b: '계절이 두 번, 돌아왔다 갔다.' },
     { bg: 'C6_peek', side: 'right', a: '문틈 너머로 오늘도 줄들이 둘씩 짝을 지어 운다. 옆집도, 그 옆집도, 작년에 알을 깬 꼬맹이들까지.', b: '…이대로 가다간, 내 줄은 평생 혼자만 울다 끝나겠지. 으으…' },
-    { bg: 'C5_broadcast', hero: { set: 'heroph', big: [440, 470], n: 6, D: [300, 260, 260, 110, 260, 260], m: [191, 660], pc: [784, 587] }, a: '(거미스타그램 @떨리미) "남자들 다 꼬시는 에겐녀 줄튕기기♥1탄"', b: '…어차피 아무도 안 보니까, 딱 한 번만.' },
+    { bg: 'C5_broadcast', hero: { anim: HEROPH.src, big: [440, 470], m: [191, 660], pc: [784, 587] }, a: '(거미스타그램 @떨리미) "남자들 다 꼬시는 에겐녀 줄튕기기♥1탄"', b: '…어차피 아무도 안 보니까, 딱 한 번만.' },
     { bg: 'C4_thread', a: '', b: '', pluck: true },
     { diary: true },
   ],
@@ -138,6 +138,7 @@ const UI = {
     const IH = h.big ? h.big[pc ? 1 : 0] : (pc ? 240 : 300), IW = h.big ? IH * 182 / 480 : (pc ? 92 : 115), s = Math.max(innerWidth / BW, innerHeight / BH);
     const ox = (innerWidth - BW * s) / 2, oy = innerHeight - BH * s, [cx, fy] = h[k];
     Object.assign(el.style, { width: IW * s + 'px', height: IH * s + 'px', left: ox + (cx - IW / 2) * s + 'px', top: oy + (fy - IH) * s + 'px' });
+    if (h.anim) { el.src = h.anim; setTimeout(() => el.classList.add('on'), this.ci ? 350 : 0); return; }
     const D = h.D || [500, 500, 450, 150, 500], N = h.n || 5, set = h.set || 'hero'; let f = 0;
     const step = () => { el.src = h.big ? `art/${set}_${f + 1}.png` : `art/${set}_${k}_${f + 1}.png`; this.heroT = setTimeout(() => { f = (f + 1) % N; step(); }, D[f]); };
     step(); setTimeout(() => el.classList.add('on'), this.ci ? 350 : 0);
@@ -168,7 +169,7 @@ const UI = {
   },
   // 게시물 옆에 폰 보는 주인공(도트 6장). 자리가 있으면 옆에 서고, 없으면 게시물 뒤에서 상체만
   tipHero() {
-    const el = $('#tip .phero'), post = $('#tip .post'); clearTimeout(this.phT); el.classList.remove('on');
+    const el = $('#tip .phero'), post = $('#tip .post'); el.classList.remove('on');
     const side = innerWidth > innerHeight; post.style.marginLeft = ''; post.style.maxWidth = '';
     let h, w;
     if (side) { // 가로 화면: 게시물 옆에 전신. 자리가 모자라면 게시물을 오른쪽으로 밀어 자리 만듦
@@ -178,9 +179,7 @@ const UI = {
     const L = post.offsetLeft, T = post.offsetTop, B = T + post.offsetHeight;
     if (side && L - w - 10 < 4) { w = L - 14; h = w * 480 / 182; }
     Object.assign(el.style, { width: w + 'px', height: h + 'px', left: (side ? L - w - 10 : L + 4) + 'px', top: (side ? B - h : T - h * .5) + 'px' });
-    const D = [300, 260, 260, 110, 260, 260]; let f = 0;
-    const step = () => { const im = HEROPH[f]; if (im.complete) el.src = im.src; else im.onload = () => { if (el.classList.contains('on')) el.src = im.src; }; this.phT = setTimeout(() => { f = (f + 1) % 6; step(); }, D[f]); };
-    step(); el.classList.add('on');
+    el.src = HEROPH.src; el.classList.add('on');
   },
   // ---------- 연습 일기장 ----------
   diary(stage) {
@@ -261,7 +260,7 @@ const UI = {
     if (!guiding()) holdOn(); /* 따라 하기 안내로 이미 멈춰 있으면 그대로 */ show('pause'); paperAll($('#pause'));
   },
   resume() {
-    clearTimeout(this.phT); $('#tip .phero')?.classList.remove('on');
+    $('#tip .phero')?.classList.remove('on');
     if (AU.ctx && AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); // 누른 손길 안에서
     if (guiding()) return show(null); // 안내로 돌아감
     show(null); if (!G.paused || this.cntT) return;
