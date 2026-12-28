@@ -322,9 +322,9 @@ function catchKid() {
   const p = kidPos(n, beatNow()), t = AU.now(), now = performance.now(); judge(n, true, dt);
   G.babies.push({ i: G.babies.length, img: kidImg(n), x: null, fly: { ph: 0, a: 0, x: p.x, y: p.y, x0: p.x, y0: p.y, k: 0, net: 0, vib: 0, st: 0, up: Math.max(.165, Math.min(.2, 15 / G.bpm)) } });
   const up = G.babies[G.babies.length - 1].fly.up; G.reel = G.babies[G.babies.length - 1].fly;
-  if (SND.on.kid) { SND.hit('kid', 'chap', t, .95, AU.sfx); SND.cue('whip', t + up - WHIP - .01, .5, AU.sfx, 0, 0, 'kid'); SND.hit('kid', 'splat', t + up, .95, AU.sfx); }
-  else { AU.noise2(t, .3, .035, 1100); AU.noise2(t + up - WHIP, .18, WHIP, 1700); AU.noise2(t + up, .26, .06, 480); }
-  AU.pop(n.vo ? SONG.playerNote(n.b, true) : SONG.tone(n.b, 0, 72), n.vo ? t : t + up + .02, n.vo ? .4 : .26); // 챱(붙음) - 휙 - 철퍽·뽁(16분음표 뒤). 9장은 꼬마가 리듬의 한 음이라 누르는 순간에 뽁
+  AU.pluck(n.vo ? SONG.playerNote(n.b, true) : SONG.tone(n.b, 0, 76), t, .46, AU.sfx, .75, 0, .08); AU.noise2(t, .1, .03, 3400); // 팅(실을 쏨, 짧게 막음)
+  AU.noise2(t + up - WHIP, .13, WHIP, 1500); // 휙
+  AU.pluck(SONG.tone(n.b, 1, 76), t + up, .52, AU.sfx, .65, 0, .16); AU.pluck(SONG.tone(n.b, 2, 79), t + up + .012, .34, AU.sfx, .7, 0, .16); AU.noise2(t + up, .2, .045, 420); // 톡(거미 품에 닿음): 화음을 짧게. 끈적한 소리·길게 울리는 낮은 줄은 쓰지 말 것(사용자 2026-12-29)
   if (navigator.vibrate) try { navigator.vibrate([10, Math.round(up * 1000) - 10, 28]); } catch (er) {}
   return true;
 }
