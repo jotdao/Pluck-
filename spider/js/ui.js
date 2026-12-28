@@ -69,7 +69,7 @@ function show(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id
 function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
 
 // 팝업·도감에 쓸 그림과 글꼴을 첫 화면이 뜬 뒤 미리 받아 풀어 둠(열 때 받으면 그만큼 늦게 뜸). 바로 필요한 것부터 네 개씩
-const HEROPH = Object.assign(new Image(), { src: 'art/heroph.webp' }); // 폰 보는 주인공: 3초짜리 움직이는 그림 한 장(art/heroine/v10_gif/redraw.py)
+const HEROPH = Object.assign(new Image(), { src: 'art/heroph.webp' }); // 폰 보는 주인공: 9초짜리 움직이는 그림 한 장, 초당 8장(art/heroine/v11_mp4/conv.py)
 const WARM = [];
 async function warmUp() {
   const st = STAGES.map(s => s.bg), list = [...RELICS.map(r => r.id + '.webp'), ...st.map(b => pxName(b)).filter(Boolean).map(p => p + '.webp'), 'D3_baby1.webp', 'D3_baby2.webp', 'D3_baby3.webp', 'D7_swing.webp', 'D7_curl.webp', 'D7_wave.webp', 'win_spider.webp'];
@@ -135,7 +135,7 @@ const UI = {
     const el = $('#intro .hero'); clearTimeout(this.heroT);
     if (!h) { el.classList.remove('on'); return; }
     const pc = innerWidth > innerHeight, k = pc ? 'pc' : 'm', BW = pc ? 960 : 360, BH = pc ? 600 : 784;
-    const IH = h.big ? h.big[pc ? 1 : 0] : (pc ? 240 : 300), IW = h.big ? IH * 182 / 480 : (pc ? 92 : 115), s = Math.max(innerWidth / BW, innerHeight / BH);
+    const IH = h.big ? h.big[pc ? 1 : 0] : (pc ? 240 : 300), IW = h.big ? IH * 194 / 480 : (pc ? 92 : 115), s = Math.max(innerWidth / BW, innerHeight / BH);
     const ox = (innerWidth - BW * s) / 2, oy = innerHeight - BH * s, [cx, fy] = h[k];
     Object.assign(el.style, { width: IW * s + 'px', height: IH * s + 'px', left: ox + (cx - IW / 2) * s + 'px', top: oy + (fy - IH) * s + 'px' });
     if (h.anim) { el.src = h.anim; setTimeout(() => el.classList.add('on'), this.ci ? 350 : 0); return; }
@@ -167,17 +167,17 @@ const UI = {
     $('#tip .likes b').textContent = (1 + Math.random() * 8).toFixed(1) + '만'; $('#tip .cnt b').textContent = 200 + Math.floor(Math.random() * 3000);
     show('tip'); paperAll($('#tip')); AU.tick(); this.tipHero();
   },
-  // 게시물 옆에 폰 보는 주인공(도트 6장). 자리가 있으면 옆에 서고, 없으면 게시물 뒤에서 상체만
+  // 게시물 옆에 폰 보는 주인공. 자리가 있으면 옆에 서고, 없으면 게시물 뒤에서 상체만
   tipHero() {
     const el = $('#tip .phero'), post = $('#tip .post'); el.classList.remove('on');
     const side = innerWidth > innerHeight; post.style.marginLeft = ''; post.style.maxWidth = '';
     let h, w;
     if (side) { // 가로 화면: 게시물 옆에 전신. 자리가 모자라면 게시물을 오른쪽으로 밀어 자리 만듦
-      h = Math.min(innerHeight * .78, 640); w = h * 182 / 480;
+      h = Math.min(innerHeight * .78, 640); w = h * 194 / 480;
       if (post.offsetLeft < w + 20) { post.style.maxWidth = (innerWidth - w - 40) + 'px'; post.style.marginLeft = (w + 20) + 'px'; }
-    } else { h = Math.min(innerHeight * .5, 480); w = h * 182 / 480; }
+    } else { h = Math.min(innerHeight * .5, 480); w = h * 194 / 480; }
     const L = post.offsetLeft, T = post.offsetTop, B = T + post.offsetHeight;
-    if (side && L - w - 10 < 4) { w = L - 14; h = w * 480 / 182; }
+    if (side && L - w - 10 < 4) { w = L - 14; h = w * 480 / 194; }
     Object.assign(el.style, { width: w + 'px', height: h + 'px', left: (side ? L - w - 10 : L + 4) + 'px', top: (side ? B - h : T - h * .5) + 'px' });
     el.src = HEROPH.src; el.classList.add('on');
   },
