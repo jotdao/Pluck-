@@ -598,7 +598,7 @@ function rigDraw(K = RIG) { // 128칸 도트 한 장. 가운데 (64, 62) = 몸 �
   const P = (x, y) => { const X = A * x + C * y, Y = C * x + D * y; return [CX + ox + X * ct - Y * si, CY + oy + X * si + Y * ct]; }; // 몸에 붙은 자리
   for (let y = Z(22); y < Z(106); y++) for (let x = Z(22); x < Z(106); x++) { const u = (x + .5) / z - CX - ox, v = (y + .5) / z - CY - oy, X = u * ct + v * si, Y = -u * si + v * ct, s = D * X - C * Y, t = A * Y - C * X; // 넓이가 그대로라 역행렬이 이렇게 간단함
     const e = s / 24, r = t / (t > 0 ? 18.6 : 20), n = e * e + r * r; if (n < .95 || n < 1.1 && Math.pow(Math.abs(e), 2.15) + Math.pow(Math.abs(r), 2.15) < 1) m[y * N + x] = 1; }
-  const dr = Math.max(1.1, 3.8 * z * z), dot = (x, y) => { x *= z; y *= z; for (let j = Math.floor(y - 2); j <= y + 2; j++) for (let i = Math.floor(x - 2); i <= x + 2; i++) if (i > 2 && j > 2 && i < N - 3 && j < N - 3 && (i + .5 - x) ** 2 + (j + .5 - y) ** 2 < dr) m[j * N + i] = 1; };
+  const dr = Math.max(z < .4 ? .5 : 1.1, 3.8 * z * z), dot = (x, y) => { x *= z; y *= z; for (let j = Math.floor(y - 2); j <= y + 2; j++) for (let i = Math.floor(x - 2); i <= x + 2; i++) if (i > 2 && j > 2 && i < N - 3 && j < N - 3 && (i + .5 - x) ** 2 + (j + .5 - y) ** 2 < dr) m[j * N + i] = 1; };
   for (let i = 0; i < 8; i++) {
     const j = i % 4, s = i < 4 ? -1 : 1, l = K.legs[i], b = LEGS[j], az = (s * b[0] + K.yaw * .6) * Math.PI / 180, sn = Math.sin(az), cs = Math.cos(az), c = K.cr, f = K.fast, cu = K.curl;
     const kr = (b[1] + c * 6 - f * 7) * (1 - cu * .12), ky = b[2] - c * 9 + cu * 4, fr = (b[3] + c * 5 - f * 13) * (1 - cu * .42), fy = b[4] - c * 3 - cu * 12; // 웅크리면 무릎이 올라가고, 날아갈 땐 모으고, 놀라면 오므림
@@ -606,13 +606,13 @@ function rigDraw(K = RIG) { // 128칸 도트 한 장. 가운데 (64, 62) = 몸 �
     const mx = kx * 1.7 - (r[0] + fx) * .35, my = kY * 1.7 - (r[1] + fY) * .35;
     for (let t = 0; t <= 44; t++) { const u = t / 44, w0 = (1 - u) ** 2, w1 = 2 * u * (1 - u), w2 = u * u; dot(w0 * r[0] + w1 * mx + w2 * fx, w0 * r[1] + w1 * my + w2 * fY); }
   }
-  const RIMC = 0xffe9f3f9, INK = 0xff000000, RED = 0xff443ae2; // 바깥 테 두 칸
-  for (let y = 3; y < N - 3; y++) for (let x = 3; x < N - 3; x++) { const i = y * N + x; if (!m[i] || (m[i - 1] && m[i + 1] && m[i - N] && m[i + N])) continue; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) if (u * u + v * v < (sm ? 3 : 7)) px[i + v * N + u] = RIMC; }
+  const RIMC = 0xffe9f3f9, INK = 0xff000000, RED = K.col || 0xff443ae2; // 바깥 테 두 칸(아주 작은 꼬마는 다리 사이가 하얗게 메워져서 테 없이)
+  if (z >= .4) for (let y = 3; y < N - 3; y++) for (let x = 3; x < N - 3; x++) { const i = y * N + x; if (!m[i] || (m[i - 1] && m[i + 1] && m[i - N] && m[i + N])) continue; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) if (u * u + v * v < (sm ? 3 : 7)) px[i + v * N + u] = RIMC; }
   for (let i = 0; i < N * N; i++) if (m[i]) px[i] = INK;
   for (const s of [-1, 1]) { // 눈: 몸이 눌려도 눈 모양은 그대로라 표정이 안 뭉개짐
-    const t = (s * 24 + K.yaw) * Math.PI / 180, c = Math.cos(t), [ex, ey] = P(23 * Math.sin(t), 3 + K.look), w = Math.max(1.6, 4.7 * Math.min(1, c * 1.15)), E = K.eye;
+    const t = (s * 24 + K.yaw) * Math.PI / 180, c = Math.cos(t), [ex, ey] = P(23 * Math.sin(t), 3 + K.look), sz = z < .4 ? 1.6 : 1, w = Math.max(1.6, 4.7 * Math.min(1, c * 1.15)) * sz, E = K.eye;
     const e8 = sm ? 10 : 8; for (let y = Math.floor((ey - e8) * z); y < (ey + e8) * z; y++) for (let x = Math.floor((ex - e8) * z); x < (ex + e8) * z; x++) { const U = (x + .5) / z - ex, V = (y + .5) / z - ey, au = Math.abs(U), i = y * N + x; if (!m[i]) continue;
-      if (E === 'dizzy' ? U * U + V * V < (sm ? 84 : 72) && (((Math.hypot(U, V) / (sm ? 6.4 : 4.2) - (Math.atan2(V, U) + K.spin) / 6.2832) % 1) + 1) % 1 < .5 : E === 'tight' ? au < w + .3 && Math.abs(Math.abs(V) - (U * s * .75 + 2.6)) < 1.4 && Math.abs(V) < 5.5 : E === 'happy' ? au < w + .8 && Math.abs(V - (au * .85 - 2)) < 1.5 : E === 'shut' ? au < w + .5 && Math.abs(V) < 1.2 : E === 'wide' ? (U / (w * 1.18)) ** 2 + (V / 5.8) ** 2 < 1 : (U / w) ** 2 + (V / 4.7) ** 2 < 1 && (E !== 'glare' || V > -1.4 - U * s * .55)) px[i] = RED; } }
+      if (E === 'dizzy' ? U * U + V * V < (sm ? 84 : 72) && (((Math.hypot(U, V) / (sm ? 6.4 : 4.2) - (Math.atan2(V, U) + K.spin) / 6.2832) % 1) + 1) % 1 < .5 : E === 'tight' ? au < w + .3 && Math.abs(Math.abs(V) - (U * s * .75 + 2.6)) < 1.4 && Math.abs(V) < 5.5 : E === 'happy' ? au < w + .8 && Math.abs(V - (au * .85 - 2)) < 1.5 : E === 'shut' ? au < w + .5 && Math.abs(V) < 1.2 : E === 'wide' ? (U / (w * 1.18)) ** 2 + (V / 5.8) ** 2 < 1 : (U / w) ** 2 + (V / 4.7 / sz) ** 2 < 1 && (E !== 'glare' || V > -1.4 - U * s * .55)) px[i] = RED; } }
   K.q.putImageData(K.im, 0, 0); return K.c;
 }
 const GLOW = new Map();

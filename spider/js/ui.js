@@ -233,7 +233,7 @@ const UI = {
         <div>${icon(L.st >= 3 ? 'heart' : 'noheart')}<span>체력<b>${L.st >= 3 ? '있음' : '없음'}</b></span></div>
       </div>
       <div class="two">
-        <div class="best box"><h4 class="slab">최고 기록</h4><div class="rec">${bb !== undefined ? `<b>${bb}%</b>${store.full[L.id] ? fullBadge(store.full[L.id] > 1, false) : ''}` : '<b class="none">아직 없음</b>'}</div></div>
+        <div class="best box"><h4 class="slab">최고 기록</h4><div class="rec">${bb !== undefined ? `<span class="recn"><b>${bb}%</b>${store.full[L.id] ? fullBadge(store.full[L.id] > 1, false) : ''}</span>` : '<b class="none">아직 없음</b>'}</div></div>
         <div class="relbox box"><h4 class="slab">나오는 유물</h4><div class="rels">${rel || '<b class="none">2장부터 나와요</b>'}</div></div>
       </div>
       <div class="ibtns">
