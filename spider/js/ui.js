@@ -350,11 +350,10 @@ const UI = {
   },
 };
 
-// ---------- 책장 넘기기: 장을 바꾸면 종이 한 장이 휘면서 넘어감 ----------
-// 종이를 세로로 여섯 조각으로 나눠 이어 붙이고(뒤 조각이 앞 조각에 매달림) 초당 24장으로 넘김(12장은 끊겨서 어지럽다고 함, 2026-12-29). 앞면 = 옛 쪽, 뒷면 = 새 쪽
+// ---------- 책장 넘기기: 장을 바꾸면 종이 끝이 말려 접히며 책 위를 쓸고 넘어감 ----------
+// 입체로 세우면 화면으로 튀어나와 어지럽다고 함(사용자 2026-12-29) → 원근 없이 납작하게. 접힌 선을 기준으로 앞면은 잘라 내고, 뒷면(새 쪽)을 거울처럼 접어 덮음
 const FLIP = {
-  N: 6, MS: 1000 / 24, LEN: 14, el: null, timer: 0, // LEN = 넘기는 데 쓰는 장수
-  pose(t) { const e = t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t); return [-180 * e, -Math.sin(t * Math.PI * 2) * (t < .5 ? 11 : 8)]; }, // [책등 쪽 각도, 조각마다 더 휘는 각도]: 끝이 먼저 들리고, 넘어간 뒤엔 늦게 따라 누움
+  MS: 1000 / 24, LEN: 14, TILT: .1, el: null, timer: 0, // LEN = 넘기는 데 쓰는 장수, TILT = 처음에 아래 귀퉁이가 먼저 들리는 기울기
   div(cls, ...kids) { const e = document.createElement('div'); e.className = cls; e.append(...kids); return e; },
   copy(e) { // 그림판까지 그대로 베낌(누를 수는 없게)
     const c = e.cloneNode(true), from = $$('canvas', e);
@@ -370,25 +369,34 @@ const FLIP = {
     const old = [this.copy(L), this.copy(R)];
     return () => { if ($('.how canvas', R)) HOW.sim(.02); this.turn(d, one, old, [this.copy(L), this.copy(R)]); }; // 새 쪽 그림도 한 번 그려 두고 베낌
   },
+  // 네모(w×h)에서 (x-f)cos+(y-c)sin 이 k쪽인 부분만 남긴 다각형
+  cut(w, h, f, c, a, k) {
+    const P = [[0, 0], [w, 0], [w, h], [0, h]], v = ([x, y]) => k * ((x - f) * Math.cos(a) + (y - c) * Math.sin(a)), out = [];
+    P.forEach((p, i) => { const q = P[(i + 1) % 4], A = v(p), B = v(q); if (A >= 0) out.push(p); if (A * B < 0) { const t = A / (A - B); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } });
+    return out;
+  },
   turn(d, one, old, now) {
-    const { N, div } = this, col = p => div('fcol', ...p), back = one && d < 0, side = one ? 1 : d; // 한 쪽짜리에서 앞 장으로 = 왼쪽에서 새 쪽이 돌아와 덮음
-    const front = one ? col(back ? now : old) : d > 0 ? old[1] : old[0], rear = one ? null : d > 0 ? now[0] : now[1];
-    const face = (src, i, cls) => { const f = div('fface ' + cls); if (src) { const w = div('fin', this.copy(src)); w.style.width = N * 100 + '%'; w.style.left = -i * 100 + '%'; f.append(w); } f.append(div('fsh')); return f; };
-    const strips = [];
-    for (let i = 0; i < N; i++) {
-      const a = side > 0 ? i : N - 1 - i, s = div('fstrip', face(front, a, 'fa'), face(rear, N - 1 - a, 'fb'));
-      s.style.transformOrigin = side > 0 ? '0 50%' : '100% 50%';
-      if (i) { s.style.left = side * 100 + '%'; strips[i - 1].append(s); } else { s.style.width = 100 / N + '%'; s.style.left = side > 0 ? 0 : 100 - 100 / N + '%'; }
-      strips.push(s);
-    }
-    const still = one ? (back ? div('fstill all', col(old)) : null) : d > 0 ? div('fstill l', old[0]) : div('fstill r', old[1]);
-    const box = this.el = div('flip', ...(still ? [still] : []), div('fleaf ' + (one ? 'all' : d > 0 ? 'r' : 'l'), strips[0]));
+    const { div } = this, book = getComputedStyle($('.book')), W = parseFloat(book.width) / (one ? 1 : 2), H = parseFloat(book.height), c = H / 2, col = p => div('fcol', ...p);
+    const back = one && d < 0, side = one ? 1 : d; // 한 쪽짜리에서 앞 장으로 = 새 쪽이 왼쪽에서 펼쳐지며 돌아옴
+    const front = div('fpage', one ? col(back ? now : old) : d > 0 ? old[1] : old[0]), band = div('fband'), rear = div('fpage frear', ...(one ? [] : [d > 0 ? now[0] : now[1]]), band), lift = div('flift', rear);
+    const shade = div('fshade'), under = div('funder', shade), still = one ? (back ? div('fpage', col(old)) : null) : div('fpage', d > 0 ? old[0] : old[1]);
+    const box = this.el = div('flip ' + (side > 0 ? 'to-l' : 'to-r'), ...(still ? [still] : []), under, front, lift);
+    const X = one ? 0 : W, at = (e, x) => { e.style.left = X + x + 'px'; e.style.width = W + 'px'; }; // X = 책등
+    if (still) at(still, one ? 0 : side > 0 ? -W : 0); at(under, side > 0 ? 0 : -W); at(front, side > 0 ? 0 : -W); at(rear, 0);
     box.setAttribute('aria-hidden', 'true'); $('.book').append(box);
-    const n = one ? 9 : this.LEN, FR = Array.from({ length: n }, (_, q) => this.pose((q + 1) / (n + 1) * (one ? .54 : 1))); if (back) FR.reverse(); let shown = -1, t0 = performance.now(); AU.paper(); // 한 쪽짜리는 화면 밖으로 넘어간 뒤를 안 보여 줌
+    const flat = P => `polygon(${(P.length ? P : [[0, 0]]).map(([x, y]) => `${(side > 0 ? x : W - x).toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`;
+    const pose = t => {
+      const e = (1 - Math.cos(Math.PI * t)) / 2, a = this.TILT * (1 - t) ** 2, f = W * (1 - e), C = Math.cos(a), S = Math.sin(a), g = (W - f) * C - c * S; // f = 접힌 자리(책등에서 잰 거리)
+      front.style.clipPath = flat(this.cut(W, H, f, c, a, -1)); rear.style.clipPath = flat(this.cut(W, H, f, c, a, 1).map(([x, y]) => [W - x, y]));
+      const C2 = Math.cos(2 * a), S2 = Math.sin(2 * a), tx = W - 2 * g * C, ty = -2 * g * S;
+      rear.style.transform = side > 0 ? `matrix(${C2},${S2},${-S2},${C2},${tx},${ty})` : `matrix(${C2},${-S2},${S2},${C2},${-tx - W * C2},${ty + W * S2})`;
+      const deg = a * side * 180 / Math.PI; band.style.transform = `translateX(${side > 0 ? W - f - 80 : f}px) rotate(${-deg}deg)`; shade.style.transform = `translateX(${side > 0 ? f : W - f - 80}px) rotate(${deg}deg)`;
+    };
+    const n = this.LEN; let shown = -1, t0 = performance.now(); AU.paper();
     const step = () => {
       const i = Math.floor((performance.now() - t0) / this.MS);
-      if (i >= FR.length) { this.stop(); AU.paper(); return; }
-      if (i !== shown) { shown = i; const [a, b] = FR[i]; strips.forEach((s, k) => { s.style.transform = `rotateY(${(k ? b : a) * side}deg)`; s.style.setProperty('--sh', (Math.abs(Math.sin((a + b * k) * Math.PI / 180)) * .42).toFixed(2)); }); }
+      if (i >= n) { this.stop(); AU.paper(); return; }
+      if (i !== shown) { shown = i; const t = (i + 1) / (n + 1); pose(back ? 1 - t : t); }
       this.timer = setTimeout(step, Math.max(4, t0 + (i + 1) * this.MS - performance.now()));
     };
     step(); requestAnimationFrame(() => requestAnimationFrame(() => { t0 = performance.now(); shown = 0; })); // 첫 장이 화면에 나온 다음부터 셈(베낀 쪽을 처음 그리느라 앞부분을 건너뛰지 않게)

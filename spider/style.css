@@ -471,13 +471,14 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 @media (max-width: 760px) { #dex .dbook { padding: 14px 16px 20px; margin-top: calc(60px + var(--sat)); } .wlogo { width: 60px; height: 60px; } .whead { padding-bottom: 10px; } .whead b { font-size: 20px; } .whead span { font-size: 14px; } #dex h2 { font-size: 30px; } .wtoc { display: block; } .wtoc button { padding: 8px 0; } .wbox { float: none; width: auto; margin: 0 0 14px; } .wbody p { font-size: 17px; } .wsec h3 { font-size: 22px; } .wnone { grid-template-columns: 1fr; } }
 #guide h2, #guide p { text-wrap: balance; }
 
-/* 책장 넘기기(2026-12-29): js/ui.js FLIP */
-.flip { --noise: linear-gradient(transparent, transparent); position: absolute; inset: 0; z-index: 2; pointer-events: none; perspective: 3800px; }
-.fleaf, .fstill { position: absolute; top: 0; bottom: 0; } .flip .l { left: 0; width: 50%; } .flip .r { left: 50%; width: 50%; } .flip .all { left: 0; width: 100%; }
-.fstill, .fin { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); } .fcol { display: grid; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-.fleaf, .fstrip { transform-style: preserve-3d; will-change: transform; } .fstrip { position: absolute; top: 0; width: 100%; height: 100%; }
-.fface { position: absolute; inset: 0 -1px 0 0; overflow: hidden; background: #f8f6f2; backface-visibility: hidden; -webkit-backface-visibility: hidden; } .fface.fb { inset: 0 0 0 -1px; transform: rotateY(180deg); }
-.fin { position: absolute; top: 0; height: 100%; } .fsh { position: absolute; inset: 0; z-index: 3; background: #1d1826; opacity: var(--sh, 0); }
+/* 책장 넘기기(2026-12-29): js/ui.js FLIP. 말린 자리의 그늘은 책 접힌 자리처럼 칸으로 끊어서 */
+.flip { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.flip > *, .frear { position: absolute; top: 0; height: 100%; } .flift { left: 0; width: 100%; filter: drop-shadow(-6px 4px 0 rgba(29, 24, 38, .28)); } .to-r .flift { filter: drop-shadow(6px 4px 0 rgba(29, 24, 38, .28)); }
+.fpage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); background: #f8f6f2; } .fcol { display: grid; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.frear { transform-origin: 0 0; will-change: transform; } .frear:not(:has(.page)) { background: #e9e3e8; } .funder { overflow: hidden; }
+.fband, .fshade { position: absolute; left: 0; top: -50%; width: 80px; height: 200%; z-index: 3; }
+.to-l .fband, .to-r .fshade { transform-origin: 100% 50%; background: linear-gradient(270deg, rgba(29, 24, 38, .34) 0px 4px, rgba(29, 24, 38, .18) 4px 12px, rgba(255, 255, 255, .5) 12px 24px, rgba(29, 24, 38, .1) 24px 44px, rgba(29, 24, 38, .05) 44px 68px, rgba(29, 24, 38, 0) 68px 80px); } .to-r .fband, .to-l .fshade { transform-origin: 0 50%; background: linear-gradient(90deg, rgba(29, 24, 38, .34) 0px 4px, rgba(29, 24, 38, .18) 4px 12px, rgba(255, 255, 255, .5) 12px 24px, rgba(29, 24, 38, .1) 24px 44px, rgba(29, 24, 38, .05) 44px 68px, rgba(29, 24, 38, 0) 68px 80px); }
+.to-l .fshade { background: linear-gradient(90deg, rgba(29, 24, 38, .42) 0px 8px, rgba(29, 24, 38, .26) 8px 22px, rgba(29, 24, 38, .14) 22px 42px, rgba(29, 24, 38, .06) 42px 66px, rgba(29, 24, 38, 0) 66px 80px); } .to-r .fshade { background: linear-gradient(270deg, rgba(29, 24, 38, .42) 0px 8px, rgba(29, 24, 38, .26) 8px 22px, rgba(29, 24, 38, .14) 22px 42px, rgba(29, 24, 38, .06) 42px 66px, rgba(29, 24, 38, 0) 66px 80px); }
 
 /* 버튼 반응(2026-12-29): js/ui.js HOVER가 .hv를 붙임. 움직이는 건 속의 종이라 누를 자리는 그대로(가장자리에서 떨리지 않음) */
 .pb:hover { transform: none; } .pb > span { transition: transform .1s steps(2); }
