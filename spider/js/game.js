@@ -35,7 +35,7 @@ function geo(GEO, W, H, rot) {
   GEO.R = Math.min(H * (rot ? 0.27 : 0.2), W * (rot ? 0.3 : TRI && TAX === TAX4 ? 0.38 : 0.45), 190); // 십자 줄은 옆에서 치는 과녁이 화면 안에 다 들어오게
   GEO.Aw = GEO.R * 0.45; GEO.As = GEO.R * 0.85;
   GEO.half = GEO.R * 0.24;
-  const span = Math.min(W * 0.47, 560), clear = rot ? Math.max(W / 2 - 106, W * .26) : 1e9; // 옆으로 누운 판: 아래 기둥은 타이밍 막대 위에, 위 기둥은 좁은 화면에서만 글자 아래에
+  const span = Math.min(W * 0.47, 560), clear = rot ? Math.max(W / 2 - 116, W * .26) : 1e9; // 옆으로 누운 판: 아래 기둥은 타이밍 막대 위에, 위 기둥은 좁은 화면에서만 글자 아래에
   GEO.xL = GEO.cx - Math.min(span, clear); GEO.xR = GEO.cx + (H > W * 1.2 ? span : Math.min(span, clear));
   GEO.speed = (W - GEO.cx + 70) / 3.6;
   GEO.PM = Math.min(210, GEO.R * 1.1);
