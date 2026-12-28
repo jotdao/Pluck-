@@ -69,14 +69,12 @@ function show(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id
 function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
 
 // 팝업·도감에 쓸 그림과 글꼴을 첫 화면이 뜬 뒤 미리 받아 풀어 둠(열 때 받으면 그만큼 늦게 뜸). 바로 필요한 것부터 네 개씩
-const HEROPH = Object.assign(new Image(), { src: 'art/heroph.webp' }); // 폰 보는 주인공: 9초짜리 움직이는 그림 한 장, 초당 8장(art/heroine/v11_mp4/conv.py)
 const HEROLIT = k => `art/heroph_${k}.webp`; // 도입부 방에 선 모습: 모니터(왼쪽 뒤)와 휴대폰 빛을 계산해 칠한 것(같은 폴더 paint.py)
 const WARM = [];
 async function warmUp() {
   REEL.boot(); // 설명 릴스에 쓸 게임 한 벌
   const st = STAGES.map(s => s.bg), list = [...RELICS.map(r => r.id + '.webp'), ...st.map(b => pxName(b)).filter(Boolean).map(p => p + '.webp'), 'D3_baby1.webp', 'D3_baby2.webp', 'D3_baby3.webp', 'D7_swing.webp', 'D7_curl.webp', 'D7_wave.webp', 'win_spider.webp'];
   list[store.flag('intro') ? 'push' : 'unshift'](HEROLIT(innerWidth > innerHeight ? 'pc' : 'm').slice(4), 'px_C5_broadcast_' + (innerWidth > innerHeight ? 'pc' : 'm') + '.webp');
-  HEROPH.decode().catch(() => {});
   if (document.fonts) for (const [f, w] of [['WebCrush', 400], ['WebCrush', 700], ['WebCrushTitle', 700], ['WebCrushTitle', 400], ['Galmuri11', 400], ['Galmuri11', 700]]) document.fonts.load(`${w} 20px ${f}`, '가').catch(() => {});
   const next = async () => { while (list.length) { const i = new Image(); i.src = 'art/' + list.shift(); WARM.push(i); await i.decode().catch(() => {}); } };
   await Promise.all([next(), next(), next(), next()]);
@@ -174,20 +172,7 @@ const UI = {
     $('#tip .ptxt span').innerHTML = tp.t; $('#tip .cmt span').textContent = tp.me || '';
     $('#tip .cmt').style.visibility = tp.me ? 'visible' : 'hidden'; $('#tip .post').classList.remove('open'); $('#tip .post').scrollTop = 0;
     SOCIAL.open(G.L, G.L.tips.indexOf(tp), tp);
-    show('tip'); paperAll($('#tip')); AU.tick(); REEL.open(G.L, G.L.tips.indexOf(tp)); this.tipHero();
-  },
-  // 폰 보는 주인공. 옆에 설 자리가 있으면 릴스와 키를 맞춰 나란히 서고(둘을 한 묶음으로 화면 가운데에), 없으면 릴스 뒤에서 폰 든 손까지 보이게 상체만
-  tipHero() {
-    const el = $('#tip .phero'), post = $('#tip .post'); el.classList.remove('on'); post.style.marginLeft = post.style.maxWidth = '';
-    const K = 194 / 480, gap = 10, low = innerHeight <= 520 && innerWidth > innerHeight, free = innerWidth - post.offsetWidth - gap - 24, side = low || free >= 180;
-    let h, w;
-    if (side) {
-      w = Math.min(post.offsetHeight * K, low ? Math.max(free, 120) : free); h = w / K;
-      if (w > free) post.style.maxWidth = innerWidth - w - gap - 24 + 'px'; post.style.marginLeft = w + gap + 'px';
-    } else { h = Math.min(innerHeight * .5, 480, (post.offsetTop - 12) / .5); w = h * K; if (h < 200) return; }
-    const L = post.offsetLeft, T = post.offsetTop, B = T + post.offsetHeight;
-    Object.assign(el.style, { width: w + 'px', height: h + 'px', left: (side ? L - w - gap : L + 4) + 'px', top: (side ? B - h : T - h * .5) + 'px' }); el.classList.toggle('peek', !side);
-    el.src = HEROPH.src; el.classList.add('on');
+    show('tip'); paperAll($('#tip')); AU.tick(); REEL.open(G.L, G.L.tips.indexOf(tp));
   },
   // ---------- 연습 일기장 ----------
   diary(stage) {
@@ -390,5 +375,4 @@ addEventListener('keydown', e => {
 paperAll();
 UI.title();
 preload(['B_title', 'D7_hang', 'D7_stand', 'C3_room']).then(warmUp);
-addEventListener('resize', () => { if ($('#tip').classList.contains('on')) UI.tipHero(); }); // 창 크기를 바꾸면 주인공도 다시 자리 잡음
 addEventListener('resize', () => { if ($('#diary').classList.contains('on')) { UI.dots(); HOW.size(); } });
