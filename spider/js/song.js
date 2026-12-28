@@ -150,7 +150,7 @@ const BAND = {
       if (c.last && c.nextC) for (const o of [0, .25]) c.add('piano', c.s.voice(c.ch, 60)[(i * 2 + o * 4) % 3] + 12, o, .1, { len: .3 }); },
     stab(c, v) { c.V.forEach(m => { c.add('accord', m, 0, .12 * v, { len: .16, pan: -.2 }); c.add('piano', m + 12, 0, .1 * v, { len: .2, pan: .2 }); }); c.add('piano', c.B, 0, .24 * v, { len: .3 }); c.add('bass', c.B, 0, .45 * v, { len: .3 }); c.d('kick', 0, .5 * v); c.d('rim', 0, .28 * v); },
     fin(c) { [[c.R5, 0], [c.B, .5]].forEach(([b, o], k) => { c.add('bass', b, o, .5); c.add('piano', b, o, .26, { len: .4 }); c.V.forEach(m => { c.add('accord', m, o, .13, { len: .2 }); c.add('piano', m + 12, o, .12, { len: .3 }); }); c.add('violin', c.V[k ? 0 : 2] + 12, o, .2, { len: .2 }); }); } }, // 탱고의 끝: 짠, 짠
-  5: { nm: '발칸 브라스', kit: 'mc', use: ['tuba', 'bone', 'trumpet', 'clar', 'accord', 'zither', 'mc'], mix: { tuba: .75, trumpet: 1.45, bone: 2.2, clar: 1.3, d: 1.5 }, pk: ['zither', .55, 1.4],
+  5: { nm: '발칸 브라스', kit: 'mc', use: ['tuba', 'bone', 'trumpet', 'clar', 'accord', 'zither', 'mc'], mix: { tuba: .75, trumpet: 1.45, bone: 2.2, clar: 1.3, d: 1.5 }, pk: ['zither', .55, 2.2],
     play(c) { const { q, i, n, V, B, R5, lv, C } = c, W = n === 8 ? ['x.o.x.o.', 'x..x..x.'] : ['x..o..', 'x..x..'], w = W[C ? 1 : 0][i];
       const down = n === 8 ? i % 4 === 0 : i === 0 || i === 3; if (down || (C && w === 'x')) c.add('tuba', i ? R5 - (R5 > 50 ? 12 : 0) : B, 0, C ? .6 : .5, { len: .4 });
       if (lv && (i & 1) === (n === 8 || i < 3 ? 1 : 0) && i) V.slice(0, 3).forEach((m, k) => c.add(k ? 'accord' : 'bone', k ? m : cap(m, 64), 0, C ? .085 : .07, { len: .13, pan: k * .25 - .35 })); // 쿵 '짝'

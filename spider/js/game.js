@@ -322,7 +322,9 @@ function catchKid() {
   const p = kidPos(n, beatNow()), t = AU.now(), now = performance.now(); judge(n, true, dt);
   G.babies.push({ i: G.babies.length, img: kidImg(n), x: null, fly: { ph: 0, a: 0, x: p.x, y: p.y, x0: p.x, y0: p.y, k: 0, net: 0, vib: 0, st: 0, up: Math.max(.165, Math.min(.2, 15 / G.bpm)) } });
   const up = G.babies[G.babies.length - 1].fly.up; G.reel = G.babies[G.babies.length - 1].fly;
-  AU.pluck(n.vo ? SONG.playerNote(n.b, true) : SONG.tone(n.b, 0, 79), t, .4, AU.sfx, .8); AU.noise2(t, .14, .03, 3400); AU.noise2(t + SHOT, .3, .035, 1100); AU.noise2(t + SHOT + .006, .16, .02, 2800); AU.noise2(t + up - WHIP, .18, WHIP, 1700); AU.noise2(t + up, .26, .06, 480); AU.pluck(SONG.tone(n.b, 0, 55), t + up, .5, AU.sfx, .55); AU.pluck(SONG.tone(n.b, 2, 84), t + up, .34, AU.sfx, .8); // 챱(붙음) - 휙 - 철퍽(16분음표 뒤)
+  if (SND.on.kid) { SND.hit('kid', 'chap', t, .95, AU.sfx); SND.cue('whip', t + up - WHIP - .01, .5, AU.sfx, 0, 0, 'kid'); SND.hit('kid', 'splat', t + up, .95, AU.sfx); }
+  else { AU.noise2(t, .3, .035, 1100); AU.noise2(t + up - WHIP, .18, WHIP, 1700); AU.noise2(t + up, .26, .06, 480); }
+  AU.pop(n.vo ? SONG.playerNote(n.b, true) : SONG.tone(n.b, 0, 72), n.vo ? t : t + up + .02, n.vo ? .4 : .26); // 챱(붙음) - 휙 - 철퍽·뽁(16분음표 뒤). 9장은 꼬마가 리듬의 한 음이라 누르는 순간에 뽁
   if (navigator.vibrate) try { navigator.vibrate([10, Math.round(up * 1000) - 10, 28]); } catch (er) {}
   return true;
 }
