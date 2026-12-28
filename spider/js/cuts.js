@@ -88,21 +88,17 @@ const CutFX = (() => {
       const mine = new Silk(D.me, D.hisL, { L: 1100, sag: pc() ? 120 : 100 }), me = { pose: 'curl', w: Math.round((pc() ? 92 : 76) * mine.k(.2)), eye: '#e23a44', dir: 1 };
       const p = new Pair({ silk: new Silk(D.hisR, D.otherL, { L: pc() ? 330 : 330, sag: pc() ? 12 : 4, c: pc() ? 230 : 220, visc: 16, n: 80, sponge: .04 }), P: [{ s: 0, at: D.his, dir: 1, w: pc() ? 44 : 38 }, { s: 1, at: D.other, dir: -1, w: pc() ? 34 : 34 }], hs: pc() ? 20 : 18, amp: pc() ? 9 : 8, f: 4.4, rest: .15, delay: .3 });
       return { step: d => p.step(d), draw() { mine.draw('#b0aab0'); const [x, y] = mine.at(.2); drawSpider(me, x, y + 3); p.draw(); } }; },
-    C6_peek() { // 어두운 방 안, 문 뒤에 숨어 골목을 엿보는 뒷모습(사용자 그림). 좁은 문틈으로 둘씩 짝지은 거미들이 보임
-      // 줄은 둘 다 그림 속 물건에 묶여 있음. 하나는 우리 집 처마(문 위, 화면 밖)에서 건너편 벽의 못으로 멀어지며 내려가고(가까운 쪽이 큼), 하나는 건너편 창턱 밑에 빨랫줄처럼 늘어짐
-      const hero = load(`heroback_${k}.png`), q = (pc() ? 430 : 378) / 1223;
-      const [near, sill, web] = pc()
-        ? [{ a: [372, 48, 150], b: [523, 150, 72], P: [.595, .862], w: 34, hs: 15 }, { a: [414, 217], b: [526, 214], P: [.61, .87], w: 15, hs: 9 }, 9]
-        : [{ a: [112, 92, 150], b: [257, 200, 72], P: [.655, .89], w: 30, hs: 14 }, { a: [231, 240], b: [326, 246], P: [.08, .25], w: 13, hs: 7 }, 8];
-      const mk = (o, sag, amp, delay, rest) => new Pair({ silk: new Silk(o.a, o.b, { L: 170, sag, c: 95, visc: 5, sponge: .08, n: 70 }), P: [{ s: o.P[0], dir: 1 }, { s: o.P[1], dir: -1 }], w: o.w, hs: o.hs, amp, f: 4.5, rest, delay, col: '#17131f', sh: '#efe6da' });
-      const P = [mk(sill, 11, 2, 2.3, .8), mk(near, 14, 5, .8, .5)];
-      // 못에 줄을 붙들어 맨 짧은 실 몇 가닥(벽에 붙은 자리)
-      const knot = (x, y, r, A) => { for (const g of A) path([[x, y], [x + Math.cos(g) * r, y + Math.sin(g) * r]], '#17131f'); px(x - 1, y - 1, '#17131f', 3, 3); px(x - 1, y - 1, CREAM); };
-      // 문틈 모양: 배경 그림에서 밝은 틈이 시작하고 끝나는 칸을 재어 옮긴 것(위, 아래의 왼쪽/오른쪽 끝). 이 밖으로는 한 칸도 안 나감
-      const [gy0, gy1, l0, l1, r0, r1] = pc() ? [77, 540, 472, 472, 533, 529] : [115, 530, 215, 210, 266, 257];
-      return { step(d) { P.forEach(p => p.step(d)); }, draw() { c.save(); c.beginPath(); for (let y = gy0; y < gy1; y++) { const e = (y - gy0) / (gy1 - gy0), l = Math.ceil(l0 + (l1 - l0) * e), r = Math.floor(r0 + (r1 - r0) * e); c.rect(l, y, r - l, 1); } c.clip();
-        knot(near.b[0], near.b[1], web, [-1.2, -.35, .5, 1.5]); knot(...(pc() ? sill.b : sill.a), web * .6, pc() ? [-1.5, -.2] : [-1.6, 3.3]); P.forEach(p => p.draw()); c.restore();
-        if (hero.naturalWidth) c.drawImage(hero, Math.round(D.edge[0] - 455 * q), D.foot[1] - hero.naturalHeight + 6); } }; },
+    C6_peek() { // 어두운 방 안에서 문을 조금씩 미는 뒷모습(사용자가 제미나이로 만든 움직임 30장, 게임 색으로 옮김). 틈이 열리면 바깥 줄에서 짝지은 거미 둘이 보임
+      // 그림 한 장 = 288x640, 가로 6장씩. 초당 8장으로 한 번 열고, 다 열린 뒤에는 끝의 몇 장을 오가며 숨 쉬듯 있음
+      const sheet = load('peek_sheet.webp'), [ox, oy] = pc() ? [291, 0] : [26, 60], N = 30, TAIL = 22, FPS = 8, WAIT = .6;
+      // 장마다 문틈의 왼쪽 끝(그림에서 밝은 틈이 시작하는 칸을 잰 것, conv.py가 출력). 이 밖으로는 줄도 거미도 안 나감
+      const GAP = [266, 266, 266, 266, 266, 266, 266, 266, 266, 265, 264, 263, 261, 258, 257, 255, 253, 252, 250, 250, 249, 249, 249, 249, 248, 248, 248, 248, 249, 249], GR = 275, GT = 26, GB = 142;
+      const X = ox - 26, col = '#17131f', pair = new Pair({ silk: new Silk([X + 242, oy + 28], [X + 282, oy + 148], { L: 120, sag: 3, c: 60, visc: 4, sponge: .08, n: 50 }), P: [{ s: .4, dir: 1 }, { s: .74, dir: -1 }], w: 19, hs: 9, amp: 2.5, f: 4.5, rest: .7, delay: .8, col, sh: '#efe6da' });
+      let time = 0;
+      const at = () => { const i = Math.floor(Math.max(0, time - WAIT) * FPS); if (i < N) return i; const m = N - 1 - TAIL, q = (i - N + 1) % (2 * m); return N - 1 - (q <= m ? q : 2 * m - q); };
+      return { step(d) { if (!sheet.naturalWidth) return; time += d; if (at() > 14) pair.step(d); }, draw() { if (!sheet.naturalWidth) return;
+        const i = at(); c.drawImage(sheet, i % 6 * 288, Math.floor(i / 6) * 640, 288, 640, ox, oy, 288, 640);
+        c.save(); c.beginPath(); c.rect(X + GAP[i] + 1, oy + GT, GR - GAP[i] - 1, GB - GT); c.clip(); pair.draw(); c.restore(); } }; },
     C4_thread: bigString,
   };
 
