@@ -540,12 +540,13 @@ function pxPost(x1, y1, x2, y2) {
   const c = POST.get(n), a = Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2, L = Math.hypot(x2 - x1, y2 - y1);
   g.save(); g.imageSmoothingEnabled = false; g.translate((x1 + x2) / 2, (y1 + y2) / 2); g.rotate(a); g.drawImage(c, -Wd * u / 2, -L / 2, Wd * u, L); g.restore();
 }
+function postOf(q) { // 기둥의 가운데(x, y), 줄이 뻗는 쪽(tx, ty), 기둥이 뻗는 쪽(nx, ny), 가운데에서 끝까지 h, 두께의 절반 e
+  const { R } = GEO, u = pxU(), L = Math.hypot(GEO.cx - q.ax, GEO.cy - q.ay), tx = (q.ax - GEO.cx) / L, ty = (q.ay - GEO.cy) / L;
+  return { tx, ty, nx: -ty, ny: tx, h: !TRI ? R * 1.7 : TAX === TAX4 ? (Math.abs(ty) > .5 ? Math.min(R * 0.9, W * 0.15) : R * 1.2) : R * 0.8, x: q.ax + q.ox + tx * u * 3, y: q.ay + q.oy + ty * u * 3, e: u * 6 };
+}
 function drawString() {
-  const { R } = GEO, u = pxU();
   STR.forEach((q, k) => { // 기둥: 가닥과 직각으로 길게. 줄이 확 당겨지면 같이 떨림
-    const L = Math.hypot(GEO.cx - q.ax, GEO.cy - q.ay), tx = (q.ax - GEO.cx) / L, ty = (q.ay - GEO.cy) / L, nx = -ty, ny = tx;
-    const h = !TRI ? R * 1.7 : TAX === TAX4 ? (Math.abs(ty) > .5 ? Math.min(R * 0.9, W * 0.15) : R * 1.2) : R * 0.8, x = q.ax + q.ox + tx * u * 3, y = q.ay + q.oy + ty * u * 3;
-    pxPost(x + nx * h, y + ny * h, x - nx * h, y - ny * h);
+    const { x, y, nx, ny, h } = postOf(q); pxPost(x + nx * h, y + ny * h, x - nx * h, y - ny * h);
   });
   // 줄 색 = 지금 세기(노랑 살살, 빨강 힘껏). 가득 흔들었으면 하얗게 달아오름
   const lv = S.held ? S.lv : 0, wet = WATER.wet > 0.3;
@@ -1012,23 +1013,19 @@ function drawWrap(n, x, y, w, rot, a) {
   g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= a; g.translate(x, y); if (rot) g.rotate(rot); g.drawImage(c, -c.width * z / 2, -c.height * z / 2, c.width * z, c.height * z); g.restore();
 }
 function drawBodies(now) { for (const b of PHY.bodies) { if (b.t > 90) continue; if (!b.hit) glow(b.x, b.y, b.w * 1.05, colOf(b.n), .7); if (b.n.tw === 1 && !b.hit) { drawWrap(b.item, b.x, b.y, b.w, b.rot, 1); continue; } drawImg(b.item, b.x, b.y, b.w * (b.hit && b.t < .12 ? 1.15 : 1) * (1 - .5 * (b.fade || 0)), b.rot, 1 - (b.fade || 0)); } }
-// 꼬마 거미: 줄의 한 점에 실로 매달린 추. 실 길이는 그대로 두고 늘 화면 아래로 당겨지므로, 줄이 어느 쪽으로 놓였든 아래로 늘어지고 줄이 튕기면 따라 흔들림
-function babyHang(bb) { // 받은 차례대로 가닥을 번갈아, 거미 쪽부터 바깥으로. 줄이 차면 그 사이사이에 더 길게 늘어뜨림. 옆으로 누운 가닥을 먼저 고름
-  const gv = grav(), R = GEO.R, all = STR.map((q, k) => { const x = GEO.cx - q.ax, y = GEO.cy - q.ay, l = Math.hypot(x, y); return { k, l, up: (x * gv[0] + y * gv[1]) / l }; }).sort((a, z) => Math.abs(a.up) - Math.abs(z.up) || z.k - a.k), v = all[bb.i % 2], c0 = R * (v.up > .7 ? .85 : v.up < -.7 ? .5 : .46), st = R * .34; // 세로줄 위쪽 꼬마는 거미 머리에 안 닿게 더 위로. 첫째와 둘째 사이로 세기 막대가 내려옴
-  const j = Math.floor(bb.i / 2), room = v.l * .86 - c0;
-  if (Math.abs(v.up) > .7) { // 세로 가닥: 길게 늘어뜨리면 서로 포개지니, 올 꼬마 수에 맞춰 간격을 나누고 좌우로 번갈아
-    const per = Math.max(2, Math.ceil(G.notes.filter(n => n.kind === 'kid').length / 2));
-    return Object.assign(bb, { k: v.k, s: Math.max(.08, 1 - (c0 + Math.min(st, room / (per - 1)) * j) / v.l), L: R * .24, sd: j % 2 ? -1 : 1, key: PHY.key, x: null });
-  }
-  const cols = Math.max(1, Math.floor(room / st) + 1), row = Math.floor(j / cols);
-  Object.assign(bb, { k: v.k, s: Math.max(.08, 1 - (c0 + st * (j % cols + (row % 2) * .5)) / v.l), L: R * (.24 + .25 * Math.min(row, 3) + .12 * (j % cols % 2)), sd: (bb.i + row) % 2 ? -1 : 1, key: PHY.key, x: null });
+// 꼬마 거미: 받으면 먼저 줄의 한 점에 실로 매달린 추. 실 길이는 그대로 두고 늘 화면 아래로 당겨지므로, 줄이 어느 쪽으로 놓였든 아래로 늘어지고 줄이 튕기면 따라 흔들림
+function babyHang(bb) { // 처음 매달릴 자리: 받은 차례대로 가닥을 번갈아, 내 거미와 가까운 쪽부터. 앞 꼬마가 아직 거기 있으면 한 칸 바깥
+  const gv = grav(), R = GEO.R, all = STR.map((q, k) => { const x = GEO.cx - q.ax, y = GEO.cy - q.ay, l = Math.hypot(x, y); return { k, l, up: (x * gv[0] + y * gv[1]) / l }; }).sort((a, z) => Math.abs(a.up) - Math.abs(z.up) || z.k - a.k), ok = all.filter(v => v.up <= .7).slice(0, 2), v = ok[bb.i % ok.length] || all[0]; // 위로 뻗은 세로줄은 내려갈 길이 없어서 안 씀
+  const c0 = R * (Math.abs(v.up) > .7 ? .5 : .46), st = R * .34, max = Math.max(0, Math.floor((v.l * .8 - c0) / st)), sd = bb.i % 2 ? -1 : 1, near = s => G.babies.some(o => o !== bb && o.k === v.k && !(o.m > 3) && Math.abs(o.s - s) * v.l < st * .9);
+  let j = 0, s = 0; for (; j <= max; j++) { s = 1 - (c0 + st * j) / v.l; if (!near(s)) break; }
+  Object.assign(bb, { k: v.k, s: Math.max(.08, s), L: R * .24, sd, key: PHY.key, x: null, m: 0, c: 0 });
 }
 // 각도(th)와 도는 빠르기(om)만 가지고 계산함: 몸 자리로 속도를 되짚어 구하면, 줄에 닿아 밀려난 거리가 그대로 속도가 되어 프로펠러처럼 돌았음
 function babyStep(dt) {
   if (!G.babies.length || !STR.length) return;
   const gv = grav(), p = [gv[1], -gv[0]], N = 6, h = dt / N, G2 = 1500 * U1(), TOP = 1.25; // p = 화면 오른쪽, TOP = 가장 크게 흔들리는 각도
   for (const bb of G.babies) {
-    if (bb.key !== PHY.key) babyHang(bb); const L = bb.L, [hx, hy] = strPt(bb.k, bb.s), q = STR[bb.k];
+    if (bb.m === 7) continue; if (bb.key !== PHY.key) { if (bb.m > 1) bb.key = PHY.key; else babyHang(bb); } if (bb.m > 1) { crawlStep(bb, G.paused ? 0 : dt); continue; } const L = bb.L, [hx, hy] = strPt(bb.k, bb.s), q = STR[bb.k];
     if (bb.x === null) Object.assign(bb, { th: 0, om: 0, hx, hy, pv: 0 });
     let tx = GEO.cx + B.x - q.ax, ty = GEO.cy + B.y - q.ay; { const l = Math.hypot(tx, ty) || 1, z = tx * gv[0] + ty * gv[1] < 0 ? -1 : 1; tx *= z / l; ty *= z / l; } // 그 자리에서 아래로 내려가는 줄의 방향
     const down = tx * gv[0] + ty * gv[1], fi = Math.atan2(tx * p[0] + ty * p[1], down), gap = .46;
@@ -1038,8 +1035,85 @@ function babyStep(dt) {
       for (let i = 0; i < N; i++) { bb.om = (bb.om - G2 / L * Math.sin(bb.th - rest) * h) * Math.exp(-2.6 * h); bb.om = Math.max(-7, Math.min(7, bb.om)); bb.th += bb.om * h; if (Math.abs(bb.th) > TOP) { bb.th = TOP * Math.sign(bb.th); bb.om *= -.3; } }
     }
     const c = Math.cos(bb.th), n = Math.sin(bb.th); Object.assign(bb, { hx, hy, x: hx + (gv[0] * c + p[0] * n) * L, y: hy + (gv[1] * c + p[1] * n) * L });
-    if (bb.fly) kidFly(bb, dt);
+    if (bb.fly) kidFly(bb, dt); else if (!G.paused) hangStep(bb, dt);
   }
+}
+// ---------- 구한 꼬마가 제 발로 집에 가는 길 ----------
+// 매달려 한숨 돌림(m 0) → 실을 타고 올라감(1) → 줄에 올라섬(2) → 줄을 따라 기어감(3) → 기둥 모서리를 돎(4) → 기둥을 타고 내려감(5) → 기둥 끝에서 실을 뽑아 화면 아래로(6) → 끝(7)
+// 발이 미끄러지지 않게 다리 순서는 간 거리로 정하고(18칸에 한 바퀴), 반 박 종종종 가다 반 박 멈춰 두리번거림
+const KOFF = 13, kidU = () => GEO.R * .0054; // 몸 가운데에서 발바닥까지(칸)
+// 꼬마끼리 겹치지 않게: 앞에 다른 꼬마가 있으면 기다렸다 감. 매달린 꼬마는 줄이 빌 때 올라감
+function kidNear(bb) {
+  const R = GEO.R, q = STR[bb.k], gv = grav(), x = GEO.cx - q.ax, y = GEO.cy - q.ay, side = Math.abs(x * gv[0] + y * gv[1]) > .7 * Math.hypot(x, y); // side = 세로줄: 매달린 꼬마가 길을 막으므로 뒤에서 기다림
+  return G.babies.some(o => { if (o === bb || o.k !== bb.k || o.fly || o.x == null || o.m === 7) return false;
+    if (bb.m === 0) return o.m > 0 && o.m < 4 && !(side && o.s > bb.s) && Math.hypot(o.x - bb.hx, o.y - bb.hy) < R * (o.s > bb.s ? .9 : .5);
+    if (side && bb.m === 3 && o.m < 3) return o.s < bb.s && Math.hypot(o.x - bb.x, o.y - bb.y) < R * .46;
+    return (o.m > bb.m || (o.m === bb.m && (bb.m === 3 ? o.s < bb.s : o.w > bb.w))) && Math.hypot(o.x - bb.x, o.y - bb.y) < R * .46; });
+}
+function hangStep(bb, dt) { if (!STR[bb.k]) return; bb.c += dt / G.spb; if (bb.m === 0 && bb.c > 1.1 && Math.abs(bb.th) < .45 && !kidNear(bb)) { bb.m = 1; bb.c = 0; bb.L0 = bb.L; } else if (bb.m === 1) { const k = Math.min(1, bb.c / .7), min = GEO.R * .09; bb.L = bb.L0 + (min - bb.L0) * k; bb.ph = (bb.ph || 0) + dt * 2.6; if (k === 1) crawlStart(bb); } }
+function crawlStart(bb) {
+  const gv = grav(), q = STR[bb.k], P = postOf(q), t = [P.tx, P.ty], u = kidU(), v = t[0] * gv[0] + t[1] * gv[1]; let d, top = false;
+  if (Math.abs(v) > .7) d = [gv[1] * bb.sd, -gv[0] * bb.sd]; // 세로줄: 줄 옆에 붙어 내려가 아래 기둥 위를 걸음
+  else { d = [P.nx, P.ny]; if (d[0] * gv[0] + d[1] * gv[1] < 0) d = [-d[0], -d[1]]; // 옆으로 뻗은 줄: 기둥의 아래쪽으로
+    const x = P.x + t[0] * (P.e + u * 26), y = P.y + t[1] * (P.e + u * 26); top = x > 0 && x < W && y > 0 && y < H; } // 기둥 바깥쪽이 보이면 줄 위로 걸어 바깥쪽으로, 화면 끝이면(휴대폰) 줄 밑에 매달려 안쪽으로
+  Object.assign(bb, { m: 2, c: 0, d, top, dist: 0, hold: 0, bx: bb.x, by: bb.y, ba: Math.atan2(gv[0], gv[1]) * -1, an: null });
+}
+function ropeAt(bb, s) { // 줄의 s 자리와 그 자리에서 꼬마가 디디는 쪽(줄에 직각)
+  const [x, y] = strPt(bb.k, s), [a, b] = strPt(bb.k, Math.min(1, s + .03)), [c, e] = strPt(bb.k, Math.max(0, s - .03)), l = Math.hypot(a - c, b - e) || 1, w = bb.top ? -1 : 1; let nx = -(b - e) / l, ny = (a - c) / l; if ((nx * bb.d[0] + ny * bb.d[1]) * w < 0) { nx = -nx; ny = -ny; }
+  return { x: x + nx * 2, y: y + ny * 2, nx, ny, hx: (c - a) / l, hy: (e - b) / l };
+}
+const angN = (nx, ny) => Math.atan2(nx, -ny), angMix = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k; // 디디는 쪽 → 그림이 돌 각도
+function crawlStep(bb, dt) {
+  const R = GEO.R, u = kidU(), gv = grav(), q = STR[bb.k]; if (!q) { bb.m = 7; return; } const P = postOf(q), t = [P.tx, P.ty], d = bb.d, sg = bb.top ? 1 : -1, off = KOFF * u; bb.c += dt / G.spb;
+  const beat = (bb.c + (bb.i % 2) * .5) % 1, go = bb.hold > 0 || (bb.m !== 4 && bb.m !== 6 && kidNear(bb)) ? 0 : Math.max(0, Math.sin(Math.PI * Math.min(1, beat / .66))) ** .7, sp = R * .95 / G.spb * go * dt; bb.hold = Math.max(0, bb.hold - dt);
+  const set = (x, y, nx, ny, hx, hy) => { bb.x = x + nx * off; bb.y = y + ny * off; bb.a = angN(nx, ny); bb.dir = hx * -ny + hy * nx >= 0 ? 1 : -1; bb.go = go > .05; };
+  if (bb.m === 2 || bb.m === 3) {
+    const L = Math.hypot(GEO.cx + B.x - q.ax, GEO.cy + B.y - q.ay), s1 = (P.e + (bb.top ? 0 : off)) / L; // 여기까지 오면 기둥
+    if (bb.m === 3) { const i = Math.max(1, Math.min(SN, Math.round(bb.s * (SN + 1)))), v = Math.hypot(q.uv[i], q.wv[i]) + Math.hypot(B.vx, B.vy) * bb.s; if (v > R * 7) bb.hold = .22; bb.s -= sp / L; bb.dist += sp / u; } // 줄이 확 튕기면 떨어지지 않게 꼭 붙듦
+    const o = ropeAt(bb, Math.max(bb.s, s1)); set(o.x, o.y, o.nx, o.ny, o.hx, o.hy);
+    if (bb.m === 2) { const k = Math.min(1, bb.c / .4), e = k * k * (3 - 2 * k), hop = Math.sin(Math.PI * k) * R * .1 * (bb.top ? 1 : 0); bb.x = bb.bx + (bb.x - bb.bx) * e + t[0] * hop; bb.y = bb.by + (bb.y - bb.by) * e + t[1] * hop; bb.a = angMix(bb.ba, bb.a, e); bb.go = true; bb.dist += dt * 60; if (k === 1) { bb.m = 3; bb.c = 0; } }
+    else if (bb.s <= s1) Object.assign(bb, { m: 4, w: 0, tn: 0 });
+    return;
+  }
+  const n0 = [d[0] * -sg, d[1] * -sg], n1 = [t[0] * sg, t[1] * sg], C = [P.x + t[0] * P.e * sg, P.y + t[1] * P.e * sg]; // C = 꺾이는 모서리
+  if (bb.m === 4) {
+    if (bb.w < 1) { bb.w = Math.min(1, bb.w + (bb.top ? sp / (P.e * 2) : 1)); bb.dist += sp / u; const w = (1 - bb.w) * P.e * 2; if (bb.top) { set(C[0] - t[0] * w + n0[0] * 2, C[1] - t[1] * w + n0[1] * 2, n0[0], n0[1], t[0], t[1]); return; } }
+    bb.tn = Math.min(1, bb.tn + dt / .24); bb.dist += dt * 50; const e = bb.tn * bb.tn * (3 - 2 * bb.tn), a = angMix(angN(...n0), angN(...n1), e), n = [Math.sin(a), -Math.cos(a)];
+    const h = [t[0] * (1 - e) + d[0] * e, t[1] * (1 - e) + d[1] * e]; if (bb.top) set(C[0], C[1], n[0], n[1], h[0], h[1]); else { const x = C[0] + (n1[0] + n0[0]) * off, y = C[1] + (n1[1] + n0[1]) * off; set(x - n[0] * off, y - n[1] * off, n[0], n[1], h[0], h[1]); }
+    bb.go = true; if (bb.tn === 1) { bb.m = 5; bb.w = bb.top ? 0 : off; } return;
+  }
+  const end = [C[0] + d[0] * P.h, C[1] + d[1] * P.h];
+  if (bb.m === 5) { bb.w += sp; bb.dist += sp / u; set(C[0] + d[0] * bb.w, C[1] + d[1] * bb.w, n1[0], n1[1], d[0], d[1]); if (bb.w >= P.h - off * .6) Object.assign(bb, { m: 6, c: 0, w: 0, v: 0, bx: bb.x, by: bb.y, ba: bb.a }); return; }
+  // 기둥 끝에 실을 붙이고 스르륵. 처음엔 살살, 갈수록 빠르게
+  bb.v = Math.min(R * 2.2, bb.v + R * 1.5 * dt); bb.w += bb.v * dt; const k = Math.min(1, bb.c / .5), e = k * k * (3 - 2 * k), sw = Math.sin(bb.c * 3) * R * .05 * k, p = [gv[1], -gv[0]], X = end[0] + n1[0] * off * .5, Y = end[1] + n1[1] * off * .5;
+  bb.hx = X; bb.hy = Y; const x = X + gv[0] * (off * 1.6 + bb.w) + p[0] * sw, y = Y + gv[1] * (off * 1.6 + bb.w) + p[1] * sw; bb.x = bb.bx + (x - bb.bx) * e; bb.y = bb.by + (y - bb.by) * e; bb.a = angMix(bb.ba, -Math.atan2(gv[0], gv[1]), e); bb.ph = (bb.ph || 0) + dt * 2.2; bb.go = k < 1;
+  const low = ROT ? bb.x < -R * .3 : bb.y > H + R * .3; if (low) bb.m = 7;
+}
+// 꼬마 도트: 몸·눈·다리 여덟 개의 자리를 장마다 정해 한 칸씩 찍음(그림을 돌리거나 늘리지 않고, 기운 모습도 그 각도로 새로 찍음). 내 거미와 같은 칸 크기
+const KSP = new Map(), KN = 64;
+function kidPx(pose, f, dir, a, eye) { // pose: walk 기어감 / hang 실에 매달림, f: 0~7번째 장, a: 7.5도 단위로 기운 각도
+  const key = [pose, f, dir, a, eye].join(); if (KSP.has(key)) return KSP.get(key);
+  const c = document.createElement('canvas'); c.width = c.height = KN; const q = c.getContext('2d'), im = q.createImageData(KN, KN), px = new Uint32Array(im.data.buffer), m = new Uint8Array(KN * KN), A = a * Math.PI / 24, ca = Math.cos(A), sa = Math.sin(A), M = KN / 2;
+  const at = (x, y) => [M + x * ca + y * sa, M + x * sa - y * ca]; // 꼬마가 보기에 오른쪽 x, 위쪽 y
+  const dot = (X, Y, r) => { for (let j = Math.floor(Y - 2); j <= Y + 2; j++) for (let i = Math.floor(X - 2); i <= X + 2; i++) if (i > 2 && j > 2 && i < KN - 3 && j < KN - 3 && (i + .5 - X) ** 2 + (j + .5 - Y) ** 2 < r) m[j * KN + i] = 1; };
+  const leg = (h, k, t) => { const P = [at(...h), at(k[0] * 1.8 - (h[0] + t[0]) * .4, k[1] * 1.8 - (h[1] + t[1]) * .4), at(...t)]; for (let i = 0; i <= 40; i++) { const u = i / 40, w = [(1 - u) ** 2, 2 * u * (1 - u), u * u]; dot(P[0][0] * w[0] + P[1][0] * w[1] + P[2][0] * w[2], P[0][1] * w[0] + P[1][1] * w[1] + P[2][1] * w[2], 1.6); } };
+  const T = f / 8, bob = pose === 'walk' ? [0, 1, 1, 0, 0, 1, 1, 0][f] : 0;
+  let far = null; const body = () => { for (let y = 0; y < KN; y++) for (let x = 0; x < KN; x++) { const X = x + .5 - M, Y = y + .5 - M, lx = X * ca + Y * sa, ly = -(-X * sa + Y * ca) - bob; if ((lx / 9.6) ** 2 + (ly / 8.4) ** 2 < 1) m[y * KN + x] = 1; } }; if (pose !== 'walk') body();
+  if (pose === 'walk') for (const s of [1, 0]) { if (!s) { far = m.slice(); m.fill(0); body(); } for (let j = 0; j < 4; j++) { // 뒷줄 넷(어둡게)을 먼저, 앞줄 넷을 나중에. 뒷다리부터 앞다리로 물결치듯 차례로 디딤
+    const X = [-17, -7, 7, 17][j] + s * 4 * (j < 2 ? 1 : -1), p = (((T - j * .25 * dir + s * .5) % 1) + 1) % 1, st = p < .5, x = (st ? 1 - p * 4 : p * 4 - 3) * 4.5 * dir, lift = st ? 0 : Math.sin((p - .5) * 2 * Math.PI) * 5, out = j % 3 === 0, sg = j < 2 ? -1 : 1; // 디딘 발은 간 만큼 뒤로 밀리고, 든 발은 앞으로 건너뜀
+    leg([X * .42, 1 + bob], [X * (out ? .9 : 1.25) + sg + x * .45, (out ? 6 : -1) + bob + lift * .6], [X + x + (out ? sg * 1.5 : 0), -KOFF + 1 + lift]); } }
+  else for (const s of [-1, 1]) { const w = Math.sin((T + (s > 0 ? .5 : 0)) * 2 * Math.PI); // 위 한 쌍은 번갈아 실을 잡고, 나머지 셋은 벌려서 꼼지락
+    leg([s * 4, 5], [s * 6.5, 10 + w * 2], [s * 1.2, 14 + w * 3.5]); leg([s * 7, 3], [s * 13, 7.5 + w * .6], [s * 18, 4 + w]); leg([s * 8, 0], [s * 14, 1.5 - w * .5], [s * 18.5, -4 - w]); leg([s * 6, -4], [s * 11, -5], [s * 12.5, -11.5 + w]); }
+  for (let y = 2; y < KN - 2; y++) for (let x = 2; x < KN - 2; x++) { const i = y * KN + x; if (m[i]) for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) if (u * u + v * v < 3) px[i + v * KN + u] = 0xffe9f3f9; }
+  for (let i = 0; i < KN * KN; i++) if (m[i]) px[i] = 0xff000000; else if (far && far[i] && !px[i]) px[i] = 0xff2e232a;
+  for (const s of [-1, 1]) { const [X, Y] = at(s * 4 + (pose === 'walk' ? dir * 2.6 : 0), (pose === 'walk' ? .8 : -1.2) + bob); for (let y = Math.floor(Y - 3); y <= Y + 3; y++) for (let x = Math.floor(X - 3); x <= X + 3; x++) { const U = x + .5 - X, V = y + .5 - Y, lx = U * ca + V * sa, ly = U * sa - V * ca; if (m[y * KN + x] && (eye ? Math.abs(lx) < 2.3 && Math.abs(ly) < .8 : U * U + V * V < 4.6)) px[y * KN + x] = 0xffffffff; } }
+  q.putImageData(im, 0, 0); KSP.set(key, c); return c;
+}
+function drawCrawler(bb) {
+  const u = kidU(), walk = bb.m > 1 && !(bb.m === 6 && bb.c > .25), a = bb.m > 1 ? bb.a : -Math.atan2(grav()[0], grav()[1]) - bb.th, st = ((Math.round(a / (Math.PI / 24)) % 48) + 48) % 48, T = performance.now() / 1000 + bb.i * 1.7, eye = bb.hold > 0 || T % 2.9 < .12 ? 1 : 0;
+  const f = walk ? Math.floor(((bb.dist / 18) % 1) * 8) : bb.m === 0 ? 0 : Math.floor(((bb.ph || 0) % 1) * 8);
+  if (bb.m < 2 || bb.m === 6) { g.save(); g.strokeStyle = '#fcf6ec'; g.lineWidth = 2; g.beginPath(); g.moveTo(bb.hx, bb.hy); g.lineTo(bb.x, bb.y); g.stroke(); g.restore(); }
+  g.save(); g.imageSmoothingEnabled = false; g.drawImage(kidPx(walk ? 'walk' : 'hang', f, walk ? bb.dir : 1, st, eye), bb.x - 32 * u, bb.y - 32 * u, 64 * u, 64 * u); g.restore();
 }
 const KIDW = .2, kidImg = n => 'D3_baby' + (1 + Math.floor(hash(n.q * 3.7) * 3));
 function drawBaby(name, hx, hy, x, y, w, L = 0) { // (hx, hy) 실이 묶인 곳 → (x, y) 몸 쪽. 그림에 짧은 실이 들어 있어서, 더 길게 매달린 만큼(L)만 실을 이어 그림
@@ -1048,7 +1122,7 @@ function drawBaby(name, hx, hy, x, y, w, L = 0) { // (hx, hy) 실이 묶인 곳 
 }
 function drawBabies() {
   const R = GEO.R;
-  for (const bb of G.babies) if (bb.x != null && !bb.fly) drawBaby(bb.img, bb.hx, bb.hy, bb.x, bb.y, R * KIDW, bb.L - R * .24);
+  for (const bb of G.babies) if (bb.x != null && !bb.fly && bb.m !== 7) drawCrawler(bb);
 }
 function drawKidFlies(now) { // 거미보다 앞에
   const R = GEO.R; for (const bb of G.babies) if (bb.x != null && bb.fly) drawKidFly(bb);
