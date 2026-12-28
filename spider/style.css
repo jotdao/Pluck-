@@ -491,17 +491,17 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .cell.hv:not(.sel) { transform: translateX(8px); --bg: #d2c5da; --no: #412c60; } .cell.hv:not(.sel) .no { color: #fff; } .cell.lock.hv:not(.sel) { --bg: #ded6e1; --no: #b5a9bd; color: #4b4353; } .cell.sel.hv { --bg: #553a7a; } .cell.hv .ic { opacity: 1; } .cell:active, .cell.hv:active { transform: translateY(3px); }
 @media (hover: hover) { .wtoc button:hover { background: #ddd3e3; } .acts button:hover, .rsnd:hover, .sclose:hover { transform: scale(1.14); } .more:hover, .allc:hover { text-decoration: underline; } }
 
-/* 첫 화면 버튼(2026-12-29 시인성): 할 일 하나(튕기기)만 크고 붉게, 나머지는 어두운 종이에 밝은 글씨로 한 단계 낮춤. 모두 같은 폭 안에 줄 맞춤 */
-#title .tbtns { gap: 14px; --w: min(calc(100vw - 32px), 440px); --edge: #f3eee5; }
-#title .pb.main { width: var(--w); filter: drop-shadow(4px 0 0 var(--edge)) drop-shadow(-4px 0 0 var(--edge)) drop-shadow(0 4px 0 var(--edge)) drop-shadow(0 -4px 0 var(--edge)); }
-#title .pb.main > span { flex-direction: row; gap: 18px; min-height: 88px; padding: 10px 24px; background: var(--noise), #c7323c; color: #fff; } #title .pb.main .ic { width: 48px; height: 48px; } #title .pb.main .lb { font-size: 40px; line-height: 1; }
-#title .tsub { width: var(--w); gap: 10px; margin-top: 6px; } #title .tsub .pb { flex: 1 1 0; filter: drop-shadow(0 4px 0 rgba(10, 9, 16, .7)); } #title .tsub .pb:first-child { flex-grow: 1.6; }
-#title .tsub .pb > span { min-width: 0; min-height: 76px; padding: 10px 8px 9px; gap: 8px; background: var(--noise), #57506a; color: #fffaf0; } #title .tsub .lb { font-size: 19px; }
-#title .tsub .pb.hv > span { background: var(--noise), #f3eee5; color: #b8303a; box-shadow: none; } #title .pb.main.hv > span { background: var(--noise), #e23a44; box-shadow: none; }
-#title .oldlink { margin-top: 2px; padding: 6px 10px; background: none; color: #d8d1dc; opacity: 1; font-size: 16px; text-decoration: underline 2px #8d839b; text-underline-offset: 5px; } #title .oldlink:hover { color: #fff; text-decoration-color: #e23a44; }
-#title .pb:focus-visible { outline: 3px dashed #f3eee5; outline-offset: 7px; }
-@media (max-width: 480px) { #title .tsub .lb { font-size: 17px; } #title .pb.main > span { min-height: 80px; } #title .pb.main .lb { font-size: 36px; } }
-@media (max-height: 520px) { #title .tbtns { gap: 8px; } #title .pb.main > span { min-height: 52px; padding: 6px 18px; } #title .pb.main .ic { width: 32px; height: 32px; } #title .pb.main .lb { font-size: 28px; } #title .tsub { margin-top: 2px; } #title .tsub .pb > span { min-height: 44px; flex-direction: row; padding: 6px 8px; } #title .tsub .ic { width: 24px; height: 24px; } #title .tsub .lb { font-size: 17px; } #title .oldlink { padding: 2px 10px; margin: 0; } }
-@media (max-width: 340px) { #title .tsub { gap: 6px; } #title .tsub .lb { font-size: 15px; } #title .tsub .pb > span { padding: 8px 4px; } }
-@media (max-width: 480px) and (max-height: 620px) { #title .tbtns { gap: 10px; bottom: 10px; } #title .pb.main > span { min-height: 60px; } #title .pb.main .ic { width: 32px; height: 32px; } #title .pb.main .lb { font-size: 30px; } #title .tsub { margin-top: 2px; } #title .tsub .pb > span { min-height: 66px; } }
-@media (min-width: 1450px) and (min-height: 950px) and (orientation: landscape) { #title .tbtns { zoom: 1.25; } }
+/* 첫 화면 버튼(2026-12-29): 화살표 간판(튕기기) 밑에 실로 매단 동그란 단추 셋, 실 사이에 거미줄. 그림은 redraw2026/titlebtn.py, 한 칸 = 3px, 거미줄은 2px */
+#title .tbtns { gap: 0; align-items: center; }
+#title .pb, #title .pb.hv, #title .pb:active, #title .pb.hit { filter: none; } #title .tbtns .pb > span { clip-path: none !important; box-shadow: none; min-width: 0; min-height: 0; }
+#title .pb.main { z-index: 1; width: auto; } #title .pb.main > span { flex-direction: row; justify-content: flex-start; gap: 12px; width: 276px; height: 90px; padding: 0 0 12px 20px; background: url(art/btn_play.png) 0 0 / 100% 100%; image-rendering: pixelated; color: #fff; }
+#title .pb.main .ic { flex: none; width: 60px; height: 60px; } #title .pb.main .lb { font-size: 45px; line-height: 1; transform: translateY(4px); } #title .pb.main.hv > span { background: url(art/btn_play_on.png) 0 0 / 100% 100%; box-shadow: none; }
+#title .tsub { position: relative; width: 288px; gap: 0; margin: -15px 0 0; padding-top: 60px; } #title .tsub::before { content: ''; position: absolute; left: 0; top: 0; width: 288px; height: 72px; pointer-events: none; background: url(art/btn_web.png) 0 0 / 100% 100%; image-rendering: pixelated; }
+#title .tsub .pb, #title .tsub .pb:first-child { flex: 0 0 96px; width: 96px; } #title .tsub .pb > span, #title .tsub .pb.hv > span { flex-direction: column; gap: 2px; height: auto; padding: 0; background: none; box-shadow: none; color: #fffaf0; overflow: visible; }
+#title .tsub .pb .ic { flex: none; box-sizing: border-box; width: 78px; height: 78px; padding: 12px 15px 18px; background: url(art/btn_disc.png) 0 0 / 100% 100%; image-rendering: pixelated; } #title .tsub .pb.hv .ic { background-image: url(art/btn_disc_on.png); color: #b8303a; }
+#title .tsub .pb .lb { font-size: 17px; line-height: 1.2; white-space: nowrap; } #title .tsub .pb.hv > span { transform: translateY(3px); }
+#title .oldlink { margin-top: 12px; padding: 6px 10px; background: none; color: #d8d1dc; opacity: 1; font-size: 15px; text-decoration: underline 2px #8d839b; text-underline-offset: 5px; } #title .oldlink:hover { color: #fff; text-decoration-color: #e23a44; }
+#title .pb:focus-visible { outline: 3px dashed #f3eee5; outline-offset: 4px; }
+@media (min-width: 1450px) and (min-height: 950px) and (orientation: landscape) { #title .tbtns { zoom: 1.3334; } }
+/* 낮은 화면(가로로 든 휴대폰): 간판과 단추를 한 줄로 */
+@media (max-height: 520px) { #title .tbtns { zoom: .8; flex-flow: row wrap; justify-content: center; gap: 0 24px; } #title .tsub { margin: 0; padding: 0; } #title .tsub::before { display: none; } #title .oldlink { flex-basis: 100%; text-align: center; font-size: 17px; margin: 0; } }
