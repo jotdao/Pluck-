@@ -275,7 +275,7 @@ function physFrame(dt) { // 한 화면만큼 계산. 맞는 순간에도 멈추�
   for (let k = 0; k < 4; k++) { const h = dt / 4; CAM.vx += (-900 * CAM.x - 26 * CAM.vx) * h; CAM.vy += (-900 * CAM.y - 26 * CAM.vy) * h; CAM.x += CAM.vx * h; CAM.y += CAM.vy * h; }
   // 멈춰 세우지 않음(끊겨 보임). 묵직한 순간에만 아주 잠깐 느리게. 화면 한 장의 시간을 딱 나눠 떨어지게 써서 남는 시간 때문에 떨리지 않게
   if (PHY.stop > 0) { PHY.stop -= dt; dt *= .45; }
-  const n = Math.max(1, Math.ceil(dt / STEP)), h = dt / n; B.held = S.held; for (let i = 0; i < n; i++) { ballStep(B, h); strandStep(h); bodyStep(h); if (PHY.win) winStep(h); }
+  const n = Math.max(1, Math.ceil(dt / STEP)), h = dt / n; B.held = S.held && !S.soft; for (let i = 0; i < n; i++) { ballStep(B, h); strandStep(h); bodyStep(h); if (PHY.win) winStep(h); }
   PHY.webT = Math.min(.04, PHY.webT + dt); while (PHY.webT >= 1 / 120) { PHY.webT -= 1 / 120; webStep(1 / 120); }
   const sp = Math.hypot(B.vx, B.vy); PHY.trail.push([B.x, B.y, sp]); if (PHY.trail.length > 6) PHY.trail.shift();
 }
