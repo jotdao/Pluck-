@@ -785,7 +785,7 @@ function leadStep(b) {
 function leadLet() {
   const L = G.lead, q = leadPull(), b = G.paused ? G.pb : beatNow(); if (q === 'none' || (G.paused && !L.fz)) return false;
   if (q !== 'ok') { pop('다시', '#c9cbd0', leadText(q)); return false; }
-  if (L.n.b - b > JW.good) { pop('아직!', '#c9cbd0', P.kb ? '점선 원이 딱 겹칠 때 눌러요' : '점선 원이 딱 겹칠 때 손을 떼요'); return false; }
+  if (L.n.b - b > JW.good) { pop('아직!', '#c9cbd0', P.kb ? '물건이 빈자리에 쏙 들어올 때 눌러요' : '물건이 빈자리에 쏙 들어올 때 손을 떼요'); return false; }
   if (L.fz) { L.fz = 0; holdOff(); } snapTo(L.n.b); return true; // '지금 놓으세요'를 보고 놓았으면 늘 딱 맞은 것으로(느려진 동안의 어긋남을 '빠름'으로 세지 않음)
 }
 // 당길 쪽(화면 기준) [가로, 세로, 말]
@@ -818,7 +818,7 @@ function drawLead(now) {
   const L = G.lead; if (!L || (G.paused && !L.fz)) return;
   const { cx, cy, R } = GEO, n = L.n, w = leadWay(), q = S.held || P.kb ? leadPull() : 'none', y = w[1] < 0 && !(TRI && w[0]) ? Math.max(120, cy - R * 1.6) : Math.min(lowY(), cy + R * 1.75), touch = n.b - (G.paused ? G.pb : beatNow()) < NOWAT;
   if (n.kind === 'kid') return bubble(cx, Math.min(lowY(), cy + R * 1.5), touch ? (P.kb ? '지금 스페이스!' : '지금 누르세요!') : '꼬마가 거미에 닿으면 화면을 눌러요');
-  bubble(cx, y, q !== 'ok' ? leadText(q) : touch ? (P.kb ? `지금 ${leadKeyName()}!` : '지금 놓으세요!') : P.kb ? `점선 원이 안쪽 원에 닿으면 ${leadKeyName()}` : '점선 원이 안쪽 원에 닿으면 놓으세요');
+  bubble(cx, y, q !== 'ok' ? leadText(q) : touch ? (P.kb ? `지금 ${leadKeyName()}!` : '지금 놓으세요!') : P.kb ? `물건이 빈자리에 쏙 들어오면 ${leadKeyName()}` : '물건이 빈자리에 쏙 들어오면 놓으세요');
   const sub = leadSub(q); if (sub) { const fs = Math.min(18, W / 24); g.save(); g.font = `700 ${fs}px WebCrush, Galmuri11, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#100d16'; g.strokeText(sub, cx, y + 48); g.fillStyle = '#fcf6ec'; g.fillText(sub, cx, y + 48); g.restore(); }
 }
 const DROPS = new Map();
@@ -867,6 +867,21 @@ function itemAt(n, b) {
   return { x: p.x, y: p.y, rot: p.rot, vx: (c.x - a.x) * k, vy: (c.y - a.y) * k, w: itemW(n), item: itemOf(n) };
 }
 const colOf = n => n.tw === 2 ? '#fcf6ec' : n.str === 's' ? '#c23039' : '#ffd84a'; // 빨강 = 힘껏, 노랑 = 살살, 흰색 = 아무 세기나(딱딱의 두 번째)
+function litRing(x, y, r, col, fill = .34) { g.save(); g.globalAlpha = fill; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.restore(); dotRing(x, y, r + 5, 3, '#ffffff'); } // '지금'
+// 과녁 자리 = 손을 떼야 하는 바로 그 박에 물건이 있는 곳. 예전엔 0.08초 뒤 부딪히는 곳에 그려서, 제때인데도 물건이 아직 과녁 밖에 있었음
+const aimPos = n => itemPos(n, trOf(n)), inTime = left => Math.abs(left) <= JW.perf;
+const OUTL = new Map();
+function outlined(n, col) { // 물건 모양의 빈자리: 바깥 한 줄만 남긴 도트
+  const key = n + col; if (OUTL.has(key)) return OUTL.get(key); const i = img(n); if (!i.naturalWidth) return null;
+  const k = 3, w = i.naturalWidth + k * 2, h = i.naturalHeight + k * 2, c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d');
+  for (const [x, y] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, -1], [-1, 1], [1, 1]]) q.drawImage(i, k + x, k + y);
+  q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, w, h); q.globalCompositeOperation = 'destination-out'; for (let a = 0; a < 3; a++) q.drawImage(i, k, k);
+  c.k = k; OUTL.set(key, c); return c;
+}
+function drawSlot(n, p, w, col, a) { // 물건이 여기에 꼭 들어맞는 순간 = 놓을 때
+  const c = outlined(itemOf(n), col); if (!c) return; const s = w / (c.width - c.k * 2);
+  g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= a; g.translate(p.x, p.y); g.rotate(Math.round(p.rot / (Math.PI / 12)) * Math.PI / 12); g.drawImage(c, -c.width * s / 2, -c.height * s / 2, c.width * s, c.height * s); g.restore();
+}
 function drawFall(n, b, now) {
   if (n.state) return; // 부딪힌 뒤는 drawBodies
   const { cx, cy, R } = GEO, p = itemPos(n, b), w = itemW(n), isNext = n === G.nextFall, heavy = n.str === 's';
@@ -880,12 +895,13 @@ function drawFall(n, b, now) {
     if (y > 0) { g.save(); g.strokeStyle = '#fcf6ec'; g.globalAlpha = .8; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, 0); g.lineTo(h < 0 ? p.x : cx + Math.sin(h * 30) * R * .04, y); g.stroke(); g.restore(); }
   }
   // 폴리리듬: 다음다음 것의 과녁도 미리 옅게(방향이 반 박 만에 바뀌어서)
-  if (!isNext && G.L.per && n.tw !== 2 && G.nextFall && n === G.notes.find(m => !m.state && m !== G.nextFall && falls(m))) { const u = TAX[n.ax || 0], D = ampOf(n.str) + R * .12, left = trOf(n) - b; g.save(); g.globalAlpha = .38; g.strokeStyle = heavy ? '#ee625d' : colOf(n); g.lineWidth = 3; g.beginPath(); g.arc(cx + u.x * D, cy + u.y * D, w * .62, 0, Math.PI * 2); g.stroke(); g.setLineDash([9, 7]); g.beginPath(); g.arc(cx + u.x * D, cy + u.y * D, w * .62 + Math.max(0, left) * R * .2, 0, Math.PI * 2); g.stroke(); g.restore(); }
+  if (!isNext && G.L.per && n.tw !== 2 && G.nextFall && n === G.notes.find(m => !m.state && m !== G.nextFall && falls(m))) { const t = aimPos(n), left = trOf(n) - b; g.save(); g.globalAlpha = .38; g.strokeStyle = heavy ? '#ee625d' : colOf(n); g.lineWidth = 3; g.beginPath(); g.arc(t.x, t.y, w * .62, 0, Math.PI * 2); g.stroke(); g.setLineDash([9, 7]); g.beginPath(); g.arc(t.x, t.y, w * .62 + Math.max(0, left) * R * .2, 0, Math.PI * 2); g.stroke(); g.restore(); }
   if (!isNext) { // 아직 칠 차례가 아닌 것도 살살/힘껏 색은 은은하게 미리 보임(사용자 요청). 과녁·점선 원은 칠 차례에만
     glow(p.x, p.y, w * 1.1, colOf(n), .6);
     if (n.tw === 1) drawWrap(itemOf(n), p.x, p.y, w * .85, p.rot, .7); else drawImg(itemOf(n), p.x, p.y, w * (n.sud ? 1 : .8), p.rot, n.sud ? .75 : .6); return; }
-  const D = ampOf(n.str) + R * 0.12, u = TRI ? TAX[n.ax || 0] : { x: 0, y: -(n.dir || 1) }, tx = cx + u.x * D, ty = cy + u.y * D, left = trOf(n) - b, near = Math.max(0, 1 - Math.abs(left) * 2.5), col = colOf(n), ring = heavy && n.tw !== 2 ? '#ee625d' : col; // 어두운 빨강은 가는 선으로 그리면 안 보여서 고리만 밝게
-  // 과녁: 줄어드는 고리가 안쪽 고리에 겹칠 때 놓기
+  const u = TRI ? TAX[n.ax || 0] : { x: 0, y: -(n.dir || 1) }, aim = aimPos(n), tx = aim.x, ty = aim.y, left = trOf(n) - b, near = Math.max(0, 1 - Math.abs(left) * 2.5), col = colOf(n), ring = heavy && n.tw !== 2 ? '#ee625d' : col; // 어두운 빨강은 가는 선으로 그리면 안 보여서 고리만 밝게
+  // 과녁: 물건이 제 모양 빈자리에 들어맞고, 줄어드는 고리가 안쪽 고리에 겹칠 때 놓기. CRUSH가 나는 동안은 과녁 속이 환하게 참
+  if (inTime(left)) litRing(tx, ty, w * .62, ring); else drawSlot(n, aim, w, ring, .75 + near * .25);
   g.save(); g.strokeStyle = ring; g.globalAlpha = .55 + near * .45; g.lineWidth = 3 + near * 3; g.beginPath(); g.arc(tx, ty, w * 0.62, 0, Math.PI * 2); g.stroke();
   if (G.lead && G.lead.n === n) leadGhost(u.x, u.y);
   if (G.lead && G.lead.n === n && G.lead.fz === 2) { const k = (now / 500) % 1; g.save(); g.globalAlpha = 1 - k; dotRing(tx, ty, w * .62 * (1 + .6 * k), 2, '#ffffff'); g.restore(); } // 따라 하기: 겹친 채로 멈춰 바깥으로 퍼짐
@@ -972,6 +988,7 @@ function drawKid(n, b, now) {
   g.save(); if (n.state) g.globalAlpha *= Math.max(0, 1 - Math.max(0, p.f - 1.1) / .9); glow(p.x, p.y, w * 1.25, '#fcf6ec', next ? .7 : .45); drawBaby(kidImg(n), hx, hy, p.x, p.y, w); g.restore();
   if (!next) return; // 내 거미 둘레로 줄어드는 흰 고리: 겹칠 때 누르기(과녁이 위·아래가 아니라 거미 자신이라 치는 물건과 구분됨)
   const left = n.b - b, near = Math.max(0, 1 - Math.abs(left) * 2.5), x = cx + B.x, y = cy + B.y, r0 = R * .42;
+  if (inTime(left)) litRing(x, y, r0, '#fcf6ec', .1);
   g.save(); g.strokeStyle = '#fcf6ec'; g.globalAlpha = .55 + near * .45; g.lineWidth = 3 + near * 3; g.beginPath(); g.arc(x, y, r0, 0, Math.PI * 2); g.stroke();
   if (left > -.2) { g.globalAlpha = .9; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.arc(x, y, r0 + Math.max(0, left) * R * .2, 0, Math.PI * 2); g.stroke(); }
   if (G.lead && G.lead.n === n && G.lead.fz === 2) { const k = (now / 500) % 1; g.setLineDash([]); g.globalAlpha = 1 - k; dotRing(x, y, r0 * (1 + .6 * k), 2, '#ffffff'); }
@@ -1061,6 +1078,7 @@ function drawCount(b) {
   g.globalAlpha = 0.85; g.lineWidth = 8; g.strokeStyle = '#100d16'; g.strokeText(n, GEO.cx, GEO.cy - GEO.R * 1.1); g.fillStyle = '#fcf6ec'; g.fillText(n, GEO.cx, GEO.cy - GEO.R * 1.1); g.restore();
 }
 // 처음 배우는 레벨: 앞 몇 개는 말풍선으로 알려 줌
+// "지금"은 정말 CRUSH가 나는 동안에만(예전엔 반 박 전에 떠서, 보고 치면 놓침이었음)
 function drawHint(b) {
   if (!G.guide || G.lead) return;
   const n = G.notes.find(n => !n.state && n.b - b < 3.2);
@@ -1073,11 +1091,11 @@ function drawHint(b) {
   if (n.kind === 'band') {
     const way = n.dir > 0 ? '아래로 당겨서 (위로 튕겨요)' : '위로 당겨서 (아래로 튕겨요)';
     const pw = n.str === 's' ? '무거워! 끝까지 ' : n.str === 'w' ? '가벼워. 살짝 ' : '';
-    if (G.upOnly) { t = left > 0.5 ? '아래로 당겨서 기다리기' : '지금 박치기!'; bubble(x, y, t); return; }
-    t = left > 0.5 ? pw + way : '지금 박치기!';
+    if (G.upOnly) { t = left > JW.perf ? '아래로 당겨서 기다리기' : '지금 박치기!'; bubble(x, y, t); return; }
+    t = left > JW.perf ? pw + way : '지금 박치기!';
   } else if (n.kind === 'stay') t = '가만히… 아무것도 안 하기';
-  else if (n.kind === 'any') t = left > 0.5 ? '살살이든 힘껏이든 둘 다 OK' : '지금 박치기!';
-  else if (n.kind === 'rescue') t = left > 0.5 ? (n.str === 's' ? '무거워! 끝까지 당겨서' : '가벼워. 살짝 당겨서') : '지금 박치기!';
+  else if (n.kind === 'any') t = left > JW.perf ? '살살이든 힘껏이든 둘 다 OK' : '지금 박치기!';
+  else if (n.kind === 'rescue') t = left > JW.perf ? (n.str === 's' ? '무거워! 끝까지 당겨서' : '가벼워. 살짝 당겨서') : '지금 박치기!';
   else return;
   bubble(x, y, t);
 }

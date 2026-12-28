@@ -1,4 +1,5 @@
-// 박자 맞추기: 1초에 한 번씩 나는 똑 소리 4번을 듣고, 다음 12번은 소리에 맞춰 줄을 당겼다 놓음(전작 싱크 맞추기 방식).
+// 박자 맞추기: 1초에 한 번씩 나는 '띵' 4번을 듣고, 다음 12번은 '띵'에 맞춰 줄을 당겼다 놓음(전작 싱크 맞추기 방식).
+// '띵' 사이 한가운데마다 낮고 짧은 '뚝'이 나서, 다음 '띵'이 언제 올지 세기 쉬움(재는 건 '띵'만)
 // 누른 때와 소리의 차이를 모아 위아래 20%씩 버리고 평균을 내서 그만큼 자동으로 보정('sp-sync', ms)
 'use strict';
 const SYNC = (() => {
@@ -12,7 +13,7 @@ const SYNC = (() => {
   function open() {
     stop(); taps = []; shift = goal = 0; [u, v, w, z] = [0, 0, 0, 0].map(() => new Float32Array(N + 1)); held = null;
     document.getElementById('sync').style.setProperty('--dbg', pxURL('C3_room')); show('sync'); paperAll(document.getElementById('sync')); label('시작'); save(cur());
-    say('‘똑’ 소리를 네 번 듣고, 다섯 번째부터<br>소리에 맞춰 줄을 당겼다 놓아요.');
+    say('‘띵-뚝’을 네 번 듣고, 다섯 번째부터<br><b>‘띵’</b>에 맞춰 줄을 당겼다 놓아요.');
     if (!ready) { ready = true; cv = $s('.sycv'); const E = document.getElementById('sync');
       E.addEventListener('pointerdown', e => { if (held || e.target.closest('button, input, label')) return; e.preventDefault(); held = { id: e.pointerId, x: e.clientX, y: e.clientY, t: clock(), far: 0, tx: 0, ty: 0 }; });
       addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id) return; const a = e.clientX - held.x, b = e.clientY - held.y, d = Math.hypot(a, b), m = 70, q = d > m ? m * (1 + .3 * Math.log(d / m)) / d : 1; held.far = Math.max(held.far, d); held.tx = a * q / 2; held.ty = b * q / 2; });
@@ -20,6 +21,9 @@ const SYNC = (() => {
       addEventListener('keydown', e => { if (!run || e.repeat || ['Escape', 'Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return; e.preventDefault(); poke(); tap(clock()); }); }
     size(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
+  function tock(t) { // '뚝': 나무 두드리는 듯 낮고 짧게. '띵'과 헷갈리지 않게 높이와 길이를 크게 다르게
+    const o = AU.ctx.createOscillator(), e = AU.ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(560, t); o.frequency.exponentialRampToValueAtTime(260, t + .05);
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.42, t + .002); e.gain.exponentialRampToValueAtTime(.001, t + .09); o.connect(e); e.connect(AU.sfx); o.start(t); o.stop(t + .1); }
   function poke() { for (let i = 1; i < N; i++) v[i] -= 420 * Math.sin(Math.PI * i / N) ** 2; }
   function go() { AU.ensure(); AU.pluckBuf(84, .9); AU.pluckBuf(91, .9); document.activeElement?.blur(); taps = []; shift = goal = 0; run = { n0: AU.now() + .9, next: 0 }; label('다시'); say('듣기 <b>4</b>'); }
   function stop() { run = null; held = null; } // 소리는 0.2초 앞까지만 예약하므로 나가면 바로 멎음
@@ -40,6 +44,7 @@ const SYNC = (() => {
     // 들은 소리와 튕긴 소리 표시: 앞의 넷은 빈 칸(듣기), 뒤의 열둘은 튕기면 채워짐
     const beat = run ? (AU.now() - outLat() - run.n0) / SPB : -1, g = Math.min(12, Math.floor((W - 24) / (ALL + 1))), X0 = Math.round((W - g * (ALL - 1) - g * .6) / 2);
     for (let i = 0; i < ALL; i++) { const x = X0 + i * g + (i >= LISTEN ? g * .6 : 0) - 2, on = run && Math.floor(beat) === i && beat - i < .3, hit = taps.some(t => t.k === i); px(x, 10 - (on ? 1 : 0), i < LISTEN ? PALE : PLUM, 5 + (on ? 1 : 0), 5 + (on ? 1 : 0)); if (!hit && !(on && i < LISTEN) && !(run && i < LISTEN && beat >= i)) px(x + 1, 11 - (on ? 1 : 0), BG, 3 + (on ? 1 : 0), 3 + (on ? 1 : 0)); }
+    if (run) for (let i = 0; i < ALL - 1; i++) { const on = beat - i >= .5 && beat - i < .72, x = X0 + (i + .5) * g + (i >= LISTEN ? g * .6 : i === LISTEN - 1 ? g * .3 : 0); if (on) px(x - 1, 11, PLUM, 3, 3); } // 사이 '뚝'
     // 줄과 거미
     const y0 = Math.round(H * .46), a = W * .09, b = W * .91; let p = null; for (let i = 0; i <= N; i++) { const q = [a + (b - a) * i / N + w[i], y0 + u[i]]; if (p) { const m = Math.max(1, Math.ceil(Math.max(Math.abs(q[0] - p[0]), Math.abs(q[1] - p[1])))); for (let j = 0; j < m; j++) px(p[0] + (q[0] - p[0]) * j / m, p[1] + (q[1] - p[1]) * j / m, INK, 2, 2); } p = q; }
     for (const x of [a, b]) { px(x - 3, y0 - 2, PLUM, 6, 6); px(x - 2, y0 - 1, PALE, 2, 2); }
@@ -50,8 +55,8 @@ const SYNC = (() => {
     taps.forEach((t, i) => { const x = at(t.e - shift), k = Math.max(0, 1 - (now - t.at) / 260), l = i === taps.length - 1 && run ? 3 : 1; px(x - 1 - (l > 1 ? 1 : 0), Y - l - k * 4, INK, l > 1 ? 4 : 3, 8 + l * 2 + k * 4); px(x - (l > 1 ? 1 : 0), Y - l + 1 - k * 4, '#fefaf0', l > 1 ? 2 : 1, 6 + l * 2 + k * 4); }); }
   function frame(now) {
     if (!document.getElementById('sync').classList.contains('on')) { raf = 0; stop(); return; } raf = requestAnimationFrame(frame); const d = Math.min(.04, (now - last) / 1000); last = now;
-    if (run) { while (run.next < ALL && run.n0 + run.next * SPB < AU.now() + .2) { const t = run.n0 + run.next * SPB, l = run.next < LISTEN; AU.pluck(l ? 91 : 84, t, .5, AU.sfx, .9); AU.noise2(t, .5, .05, 2400); run.next++; }
-      const k = Math.floor((AU.now() - outLat() - run.n0) / SPB); if (k !== run.k) { run.k = k; if (k >= 0 && k < LISTEN) say(`듣기 <b>${LISTEN - k}</b>`); else if (k === LISTEN) say('<b>지금부터 소리에 맞춰 튕겨요!</b>'); } if (AU.now() - outLat() - run.n0 > (ALL - .5) * SPB && !held) end(); }
+    if (run) { while (run.next < ALL && run.n0 + run.next * SPB < AU.now() + .2) { const t = run.n0 + run.next * SPB, l = run.next < LISTEN; AU.pluck(l ? 91 : 84, t, .5, AU.sfx, .9); AU.noise2(t, .5, .05, 2400); if (run.next < ALL - 1) tock(t + SPB / 2); run.next++; }
+      const k = Math.floor((AU.now() - outLat() - run.n0) / SPB); if (k !== run.k) { run.k = k; if (k >= 0 && k < LISTEN) say(`듣기 <b>${LISTEN - k}</b>`); else if (k === LISTEN) say('<b>지금부터 ‘띵’에 맞춰 튕겨요!</b>'); } if (AU.now() - outLat() - run.n0 > (ALL - .5) * SPB && !held) end(); }
     shift += (goal - shift) * (1 - Math.exp(-d * 5)); for (let q = d; q > 0; q -= 1 / 500) step(1 / 500); size(); draw(now); }
   return { open, go, stop, save, get s() { return { run, taps, SPB, u }; } };
 })();
