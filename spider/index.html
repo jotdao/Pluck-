@@ -43,15 +43,21 @@
       <div class="rscr"><canvas class="rcv" aria-hidden="true"></canvas><img class="rhand" alt=""></div>
       <div class="phead"><div class="av"><i></i><i></i><b></b></div><b class="rname">@떨리미</b><span class="newtag">새 릴스</span></div>
       <button class="rsnd" data-act="reelsound"></button>
+      <div class="acts"><button class="alike" data-act="reellike"></button><button class="acmt" data-act="reelcmt"></button><button class="ashare" data-act="reelshare"></button></div>
       <div class="rcap" aria-live="polite"></div>
       <div class="rlane" aria-hidden="true"></div>
     </div>
     <div class="rdesc">
-      <div class="pfoot"><button class="likes" data-act="reellike"></button><span class="cnt">댓글 <b></b>개</span><small>방금</small></div>
       <div class="ptxt" data-act="reelmore"><b class="by">떨리미</b> <span></span></div>
       <button class="more" data-act="reelmore">더 보기</button>
       <div class="cmt"><img src="art/D7_stand.webp" alt=""><p><b>나</b> <span></span></p></div>
+      <button class="allc" data-act="reelcmt"></button>
       <button class="pb main" data-ic="check" data-act="tipok">알겠어요</button>
+    </div>
+    <div class="sheet" hidden>
+      <div class="shead"><b></b><button class="sclose" data-act="reelclose" aria-label="닫기"></button></div>
+      <div class="sbody"></div>
+      <form class="sform"><input type="text" id="reel-cmt" maxlength="60" placeholder="댓글 달기" autocomplete="off" enterkeyhint="send"><button type="submit">올리기</button></form>
     </div>
   </div>
 </section>
@@ -140,6 +146,7 @@
 <script src="js/how.js"></script>
 <script src="js/sync.js"></script>
 <script src="js/reel.js"></script>
+<script src="js/social.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

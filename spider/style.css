@@ -87,7 +87,7 @@ button { font: inherit; color: inherit; }
 .newtag { margin-left: auto; background: #c23039; color: #fff6ee; padding: 2px 10px 0; font-size: 17px; font-weight: 700; transform: rotate(3deg); }
 .ptxt { font-size: clamp(22px, 5.6vw, 28px); line-height: 1.38; font-weight: 700; word-break: keep-all; padding: 14px 14px 12px; background: var(--noise), #fdf8ef; border: 2.5px solid var(--ink); border-radius: 4px 10px 5px 12px / 12px 4px 10px 5px; }
 .ptxt b { background: linear-gradient(transparent 55%, rgba(200, 186, 189, .65) 55%); }
-.pfoot { display: flex; justify-content: space-between; font-size: 18px; flex-wrap: wrap; gap: 4px 12px; } .likes { color: #b8303a; font-weight: 700; } .tags { opacity: .55; }
+.pfoot { display: flex; justify-content: space-between; font-size: 18px; flex-wrap: wrap; gap: 4px 12px; } .tags { opacity: .55; }
 .cmt { display: flex; align-items: center; gap: 8px; font-size: 19px; color: #4e4753; min-height: 28px; } .cmt img { width: 26px; }
 .post .pb { align-self: flex-end; }
 
@@ -418,7 +418,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .rvid .av { width: 34px; height: 34px; box-shadow: 0 0 0 2px #c23039; } .rvid .av i { top: 13px; width: 6px; height: 6px; } .rvid .av i:first-child { left: 9px; } .rvid .av i:nth-child(2) { left: 19px; } .rvid .av b { width: 16px; height: 11px; }
 .rname { color: #fcf6ec; font-size: 17px; text-shadow: 2px 2px 0 #100d16, -2px 2px 0 #100d16, 2px -2px 0 #100d16, -2px -2px 0 #100d16; }
 .rvid .newtag { transform: none; font-size: 15px; }
-.rsnd { position: absolute; right: 4px; bottom: 88px; width: 44px; height: 44px; padding: 10px; border: 0; background: none; cursor: pointer; color: #fcf6ec; z-index: 2; } .rsnd .ic { display: block; width: 24px; height: 24px; fill: currentColor; filter: drop-shadow(2px 2px 0 #100d16); }
+.rsnd { position: absolute; left: 4px; bottom: 88px; width: 44px; height: 44px; padding: 10px; border: 0; background: none; cursor: pointer; color: #fcf6ec; z-index: 2; } .rsnd .ic { display: block; width: 24px; height: 24px; fill: currentColor; filter: drop-shadow(2px 2px 0 #100d16); }
 @media (max-width: 640px) and (orientation: portrait) { .rvid { height: 44dvh; } } /* 위에 주인공이 폰 든 손까지 보일 자리 */
 #tip:has(.post.open) .phero.peek { opacity: 0; } /* 글을 펼치면 카드가 위로 자라서 얼굴이 어중간하게 잘리지 않게 */
 /* 자막: 영상 속 큰 글씨 한 줄 */
@@ -430,14 +430,35 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .rlane i { position: absolute; top: 0; width: 2px; height: 4px; margin-left: -1px; background: rgba(252, 246, 236, .55); } .rlane b { position: absolute; top: -3px; width: 10px; height: 10px; margin-left: -5px; background: #ffd84a; box-shadow: 0 0 0 2px #100d16; } .rlane b.s { background: #ee625d; } .rlane b.k { background: #fcf6ec; }
 .rlane u { position: absolute; top: -7px; width: 4px; height: 18px; margin-left: -2px; background: #fff; box-shadow: 0 0 0 2px #100d16; }
 .rdesc { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 14px; }
-.rdesc .pfoot { justify-content: flex-start; align-items: center; gap: 16px; font-size: 16px; } .rdesc .pfoot small { margin-left: auto; font-size: 14px; opacity: .6; } .rdesc .cnt { color: var(--ink); }
-.rdesc .likes { display: flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; font-weight: 700; color: var(--ink); } .rdesc .likes .ic { width: 24px; height: 24px; fill: currentColor; } .rdesc .likes.on { color: #b8303a; }
 #tip .ptxt { padding: 0; border: 0; border-radius: 0; background: none; font-size: 16.5px; line-height: 1.45; font-weight: 400; cursor: pointer; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } #tip .ptxt b { background: none; font-weight: 700; } #tip .ptxt .by { margin-right: 4px; }
 #tip .more { align-self: flex-start; margin-top: -8px; padding: 2px 0; border: 0; background: none; cursor: pointer; font-size: 15px; color: #6d6672; }
 #tip .post.open .ptxt { display: block; } #tip .post.open .more { display: none; }
 #tip .cmt { align-items: flex-start; font-size: 15.5px; line-height: 1.4; min-height: 0; } #tip .cmt img { width: 24px; margin-top: 1px; } #tip .cmt p { margin: 0; }
 #tip .post .pb { align-self: stretch; margin-top: 2px; } #tip .post .pb > span { justify-content: center; }
 .post.noreel .rvid { display: none; } .post.noreel .ptxt { display: block !important; } .post.noreel .more { display: none; }
+/* 영상 오른쪽 단추 줄: 좋아요·댓글·공유 */
+.acts { position: absolute; right: 2px; bottom: 92px; display: flex; flex-direction: column; gap: 4px; z-index: 2; }
+.acts button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 52px; min-height: 48px; padding: 0; border: 0; background: none; color: #fcf6ec; cursor: pointer; }
+.acts .ic { width: 28px; height: 28px; fill: currentColor; filter: drop-shadow(2px 0 0 #100d16) drop-shadow(-2px 0 0 #100d16) drop-shadow(0 2px 0 #100d16) drop-shadow(0 -2px 0 #100d16); }
+.acts b { font-size: 14px; line-height: 1.1; text-shadow: 2px 0 0 #100d16, -2px 0 0 #100d16, 0 2px 0 #100d16, 0 -2px 0 #100d16, 1px 1px 0 #100d16, -1px -1px 0 #100d16; }
+.acts .on .ic { color: #ee4a50; } .acts .pop .ic { animation: hpop .3s cubic-bezier(.2, 1.8, .5, 1); } @keyframes hpop { 0% { transform: scale(.5); } 60% { transform: scale(1.35); } }
+.bigheart { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; color: #ee4a50; pointer-events: none; animation: bigh .7s both; } .bigheart .ic { width: 96px; height: 96px; fill: currentColor; } @keyframes bigh { 0% { transform: scale(.3); opacity: 0; } 18% { transform: scale(1.2); opacity: 1; } 30%, 65% { transform: scale(1); opacity: 1; } 100% { transform: translateY(-24px); opacity: 0; } }
+#tip .allc { align-self: flex-start; margin-top: -4px; padding: 3px 0; border: 0; background: none; cursor: pointer; font-size: 15px; color: #6d6672; }
+/* 댓글창·공유창: 릴스 위로 올라옴. 영상 윗부분은 계속 보임 */
+#tip .post.sheeton { overflow: hidden; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 68%; z-index: 5; display: flex; flex-direction: column; background: var(--cream); color: var(--ink); box-shadow: 0 -4px 0 #28242f; animation: sheet .18s cubic-bezier(.2, .9, .3, 1); } .sheet[hidden] { display: none; } @keyframes sheet { from { transform: translateY(40%); } }
+.sheet[data-kind=share] { height: auto; min-height: 236px; }
+.shead { display: flex; align-items: center; justify-content: center; position: relative; min-height: 48px; border-bottom: 2px solid #d3cbc6; font-size: 18px; flex: none; } .sclose { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; padding: 12px; border: 0; background: none; cursor: pointer; } .sclose .ic { display: block; width: 20px; height: 20px; fill: currentColor; }
+.sbody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 6px 8px 10px 14px; }
+.crow { display: flex; gap: 10px; padding: 8px 0; } .crow .cav, .crow .av { position: relative; flex: none; width: 34px; height: 34px; border-radius: 50%; margin-top: 2px; }
+.crow .cav i, .crow .av i { position: absolute; top: 13px; width: 6px; height: 6px; background: #fff; border-radius: 50%; } .crow i:nth-child(1) { left: 9px; } .crow i:nth-child(2) { left: 19px; } .crow .av { box-shadow: 0 0 0 2px #c23039; } .crow .av b { width: 16px; height: 11px; } .crow.me .cav { background: #ddd5cf; } .crow .cav img { width: 30px; margin: 3px 2px; }
+.ctx { flex: 1; min-width: 0; } .chd { display: flex; align-items: center; gap: 6px; font-size: 14.5px; } .chd small { font-size: 13px; color: #6d6672; } .chd em { font-style: normal; font-size: 12.5px; background: #b8303a; color: #fff6ee; padding: 1px 6px 0; } .ctx p { margin: 2px 0 0; font-size: 16px; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.clike { flex: none; width: 44px; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; color: #8f8792; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; } .clike .ic { width: 18px; height: 18px; fill: currentColor; } .clike b { font-size: 12.5px; font-weight: 400; } .clike.on { color: #c23039; }
+.sform { display: flex; gap: 8px; padding: 8px 12px 12px; border-top: 2px solid #d3cbc6; flex: none; } .sform[hidden] { display: none; } .sform input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 2px solid #28242f; border-radius: 0; background: #fff; color: var(--ink); font: 400 16px var(--hand); user-select: text; -webkit-user-select: text; touch-action: auto; } .sform button { flex: none; height: 44px; padding: 0 14px; border: 0; background: #b8303a; color: #fff6ee; font: 700 16px var(--hand); cursor: pointer; }
+.sgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 14px 0 6px; } .sto { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; cursor: pointer; font-size: 15px; color: var(--ink); } .sface { width: 60px; height: 60px; display: grid; place-items: center; background: #ddd5cf; overflow: hidden; } .sface img { max-width: 48px; max-height: 48px; } .sto.on .sface { box-shadow: 0 0 0 3px #b8303a; } .ssay { min-height: 1.5em; margin: 8px 0; text-align: center; font-size: 16px; }
+.acts button:focus-visible, .sheet button:focus-visible, .allc:focus-visible { outline: 3px dashed #c23039; outline-offset: -2px; }
+@media (max-height: 620px) { .acts { gap: 0; } .acts button { min-height: 44px; } .acts .ic { width: 24px; height: 24px; } }
+@media (max-height: 520px) and (orientation: landscape) { .sheet, .sheet[data-kind=share] { left: 50%; height: 100%; min-height: 0; box-shadow: none; } .acts { bottom: 76px; } }
 @media (max-height: 520px) and (orientation: landscape) { /* 눕힌 휴대폰: 영상 왼쪽, 설명 오른쪽 */
   #tip.on { align-items: center; padding-bottom: 0; } #tip .post { flex-direction: row; width: min(88vw, 660px); height: calc(100dvh - 24px); } .rvid { width: 50%; height: 100%; } .rdesc { flex: 1; min-width: 0; overflow-y: auto; } .rdesc .pb { margin-top: auto !important; } .rcap { font-size: 24px; height: 44px; } .rscr { bottom: 74px; } .rsnd { bottom: 74px; } #tip .ptxt { font-size: 15px; -webkit-line-clamp: 3; }
 }

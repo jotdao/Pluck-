@@ -173,10 +173,9 @@ const UI = {
     holdOn(); this.still = 1; // 뒤의 멈춘 게임은 그만 그림(영상이 매끄럽게)
     $('#tip .ptxt span').innerHTML = tp.t; $('#tip .cmt span').textContent = tp.me || '';
     $('#tip .cmt').style.visibility = tp.me ? 'visible' : 'hidden'; $('#tip .post').classList.remove('open'); $('#tip .post').scrollTop = 0;
-    this.liked = false; this.likeN = 10000 + Math.floor(Math.random() * 80000); this.like(); $('#tip .cnt b').textContent = 200 + Math.floor(Math.random() * 3000);
+    SOCIAL.open(G.L, G.L.tips.indexOf(tp), tp);
     show('tip'); paperAll($('#tip')); AU.tick(); REEL.open(G.L, G.L.tips.indexOf(tp)); this.tipHero();
   },
-  like(on) { if (on) this.liked = !this.liked; const b = $('#tip .likes'), n = this.likeN + this.liked; b.innerHTML = icon('heart') + `<b>${(n / 10000).toFixed(1)}만</b>`; b.classList.toggle('on', this.liked); b.setAttribute('aria-label', '좋아요'); b.setAttribute('aria-pressed', this.liked); },
   // 폰 보는 주인공. 옆에 설 자리가 있으면 릴스와 키를 맞춰 나란히 서고(둘을 한 묶음으로 화면 가운데에), 없으면 릴스 뒤에서 폰 든 손까지 보이게 상체만
   tipHero() {
     const el = $('#tip .phero'), post = $('#tip .post'); el.classList.remove('on'); post.style.marginLeft = post.style.maxWidth = '';
@@ -358,7 +357,10 @@ document.addEventListener('click', e => {
     skip: () => { store.flag('intro', 1); UI.after ? UI.after() : UI.diary(); },
     tipok: () => UI.resume(),
     reelsound: () => REEL.mute(),
-    reellike: () => UI.like(true),
+    reellike: () => SOCIAL.like(),
+    reelcmt: () => SOCIAL.comments(),
+    reelshare: () => SOCIAL.share(),
+    reelclose: () => SOCIAL.close(),
     reelmore: () => { $('#tip .post').classList.toggle('open'); },
     tipreset: () => { Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); $('.lb', t).textContent = '다시 보이게 했어요'; },
     home: () => UI.title(),
@@ -370,7 +372,7 @@ document.addEventListener('click', e => {
     diary: () => { UI.quit(); UI.diary(G.L ? G.L.st : undefined); },
     next: () => { const n = LEVELS[G.L.idx + 1]; UI.sel = n; UI.begin(n); },
     sback: () => UI.title(),
-    wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; $('.lb', t).textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex', 'sp-full'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
+    wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; $('.lb', t).textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex', 'sp-full', 'sp-reels'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
   }[a] || (() => {}))();
 });
 CutFX.onPluck = p => UI.onCutPluck(p);
@@ -381,7 +383,8 @@ $('#s-meter').addEventListener('change', e => localStorage.setItem('sp-meter', e
 $('#s-all').addEventListener('change', e => store.flag('all', e.target.checked));
 addEventListener('keydown', e => {
   if ($('#intro').classList.contains('on') && (e.key === 'Enter' || e.key === ' ')) UI.cutTap();
-  if ($('#tip').classList.contains('on') && (e.key === 'Enter' || e.key === ' ')) UI.resume();
+  if ($('#tip').classList.contains('on') && SOCIAL.up) { if (e.key === 'Escape') SOCIAL.close(); } // 댓글창·공유창이 떠 있으면 게임으로 안 돌아감
+  else if ($('#tip').classList.contains('on') && !e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) UI.resume();
 });
 
 paperAll();
