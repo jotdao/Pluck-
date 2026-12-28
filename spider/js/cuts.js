@@ -94,9 +94,10 @@ const CutFX = (() => {
   // 거미가 햇빛·달빛을 가려 옥상 난간과 벽에 지는 그림자. 입체 장면에서 빛을 따라 잰 모양(art/redraw2026/shadow2026/bake.py)이라 난간 모서리에서 꺾임. 거미 높이 다섯 가지(-24 ~ 24칸)를 가로로 이어 붙인 그림
   function castOn(n, dy) { const g = load(`${n}_${k}.webp`), R = SHPOS[`${n}_${k}`]; if (!g.naturalWidth || !R) return; const i = Math.max(0, Math.min(4, Math.round(2 - dy / 12))); c.drawImage(g, i * R[2], 0, R[2], R[3], R[0], R[1], R[2], R[3]); }
   // 창턱에 앉은 거미: 배 밑은 진하고, 빛 반대쪽으로 갈수록 옅게 번짐. 뛰면 작고 옅어짐. to = 1 앞쪽(창을 등짐), -1 왼쪽(해를 받음)
-  function sillShade(x, y, w, h, to) { const f = Math.max(.45, 1 - h / (w * 1.6)), n = Math.max(3, Math.round(w * .16)); for (let q = 0; q < n; q++) { const e = q / n, r = w * (.48 - .2 * e * e) * f, X = Math.round(x - r - (to < 0 ? e * w * .16 : -e * w * .04)), Y = Math.round(y - 1 + q); c.fillStyle = `rgba(13,10,18,${(e < .4 ? .72 : .5) * f})`; const m = Math.round(r * 2); if (e < .6) c.fillRect(X, Y, m, 1); else for (let i = (X + Y) & 1; i < m; i += 2) c.fillRect(X + i, Y, 1, 1); } }
+  function sillShade(x, y, w, h, to) { const f = Math.max(.45, 1 - h / (w * 1.6)), a = w * .5 * f, b = Math.max(2, w * .09), X0 = Math.round(x + (to < 0 ? -w * .08 : 0)), Y0 = Math.round(y);
+    for (let j = -Math.ceil(b); j <= b; j++) for (let i = -Math.ceil(a); i <= a; i++) { const e = (i / a) ** 2 + (j / b) ** 2, X = X0 + i, Y = Y0 + j; if (e < .45 || e < 1 && (X + Y) & 1) px(X, Y, `rgba(13,10,18,${(e < .45 ? .62 : .5) * f})`); } }
   // 줄을 딛고 선 자리: 몸에 가려 줄도 어두워짐
-  function under(S, s, w) { const [x] = S.at(s), P = []; for (let i = -40; i <= 40; i++) { const q = S.at(s + i / 400); if (Math.abs(q[0] - x) < w * .3) P.push(q); } path(P, '#6a6672', S.a[2] > 100 && S.k(s) > .72 ? 2 : 1); }
+  function under(S, s, w) { const [x] = S.at(s), P = []; for (let i = -40; i <= 40; i++) { const q = S.at(s + i / 400); if (Math.abs(q[0] - x) < w * .2) P.push(q); } path(P, '#6a6672', S.a[2] > 100 && S.k(s) > .72 ? 2 : 1); }
 
   // ---------- 장면 ----------
   const pc = () => k === 'pc';
@@ -172,7 +173,10 @@ const CutFX = (() => {
   // ---------- 화면 ----------
   function frame(now) {
     if (!S || !cv.parentNode.classList.contains('on')) { raf = 0; return; } raf = requestAnimationFrame(frame); if (kk() !== k) return set(name); const d = Math.min(.05, (now - last) / 1000); last = now; run(d); }
-  function run(d) { t += d; S.step(d); c.clearRect(0, 0, W, H); S.draw(); }
+  // 셀 애니메이션처럼 초당 12장만 그림(한 장을 다섯 번씩 보여 줌). 계산은 매번 해서 빠르기는 그대로. 더 줄이면 물결이 한 장 사이에 반 넘게 지나가 거꾸로 가는 것처럼 보임
+  // 손으로 튕기는 마지막 컷은 손을 바로 따라와야 해서 그대로
+  const FPS = 12; let shown = -1;
+  function run(d) { t += d; S.step(d); const n = S.down ? -1 : Math.floor(t * FPS); if (n >= 0 && n === shown) return; shown = n; c.clearRect(0, 0, W, H); S.draw(); }
   const kk = () => innerWidth > innerHeight ? 'pc' : 'm';
   const at = e => { const r = cv.getBoundingClientRect(), s = Math.max(r.width / W, r.height / H); return [(e.clientX - r.left - r.width / 2) / s + W / 2, (e.clientY - r.top - r.height / 2) / s + H / 2]; };
   function set(n) {
@@ -181,6 +185,6 @@ const CutFX = (() => {
       addEventListener('pointermove', e => { if (S && S.move) S.move(...at(e)); }); for (const q of ['pointerup', 'pointercancel']) addEventListener(q, () => { if (S && S.up) S.up(); });
       ['stand', 'curl'].forEach(p => load(`D7_${p}.webp`)); }
     for (const q of Object.keys(SHPOS)) if (q.endsWith('_' + kk())) load(q + '.webp');
-    k = kk(); W = pc() ? 960 : 360; H = pc() ? 600 : 784; cv.width = W; cv.height = H; c = cv.getContext('2d'); c.imageSmoothingEnabled = false; D = (CUTD[n] || {})[k]; S = SCN[n] && D ? SCN[n]() : null; t = 0; last = performance.now(); if (S && !raf) raf = requestAnimationFrame(frame); }
+    k = kk(); W = pc() ? 960 : 360; H = pc() ? 600 : 784; cv.width = W; cv.height = H; c = cv.getContext('2d'); c.imageSmoothingEnabled = false; D = (CUTD[n] || {})[k]; S = SCN[n] && D ? SCN[n]() : null; t = 0; shown = -1; last = performance.now(); if (S && !raf) raf = requestAnimationFrame(frame); }
   return { set, stop() { S = null; name = ''; if (c) c.clearRect(0, 0, W, H); }, get el() { return cv; }, set onPluck(f) { onPluck = f; }, tap() { if (S && S.down) { S.down(W / 2, D.a[1]); S.up(); } }, get s() { return S; }, run: n => { for (let i = 0; i < n * 60; i++) S.step(1 / 60); c.clearRect(0, 0, W, H); S.draw(); } };
 })();
