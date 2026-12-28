@@ -89,9 +89,19 @@ const CutFX = (() => {
       const p = new Pair({ silk: new Silk(D.hisR, D.otherL, { L: pc() ? 330 : 330, sag: pc() ? 12 : 4, c: pc() ? 230 : 220, visc: 16, n: 80, sponge: .04 }), P: [{ s: 0, at: D.his, dir: 1, w: pc() ? 44 : 38 }, { s: 1, at: D.other, dir: -1, w: pc() ? 34 : 34 }], hs: pc() ? 20 : 18, amp: pc() ? 9 : 8, f: 4.4, rest: .15, delay: .3 });
       return { step: d => p.step(d), draw() { mine.draw('#b0aab0'); const [x, y] = mine.at(.2); drawSpider(me, x, y + 3); p.draw(); } }; },
     C6_peek() { // 어두운 방 안, 문 뒤에 숨어 골목을 엿보는 뒷모습(사용자 그림). 좁은 문틈으로 둘씩 짝지은 거미들이 보임
-      const hero = load(`heroback_${k}.png`), [x0, y0] = D.d0, [x1, y1] = D.j0, B = [D.d1, D.j1], gw = x1 - x0, q = (pc() ? 430 : 378) / 1223;
-      const P = (pc() ? [[112, 21, 11, 0], [192, 25, 13, 1.5]] : [[138, 18, 10, 0], [204, 22, 11, 1.5]]).map(([y, w, hs, delay], j) => new Pair({ silk: new Silk([x0 - 60, y - 4], [x1 + 50, y + 3], { sag: 7, c: 95, visc: 5, sponge: .08, n: 70 }), P: [{ s: (60 + gw * (j ? .32 : .22)) / (gw + 110), dir: 1 }, { s: (60 + gw * .82) / (gw + 110), dir: -1 }], w, hs, amp: 3.5, f: 4.5, rest: .5 + j * .3, delay: .8 + delay, col: '#17131f', sh: '#efe6da' }));
-      return { step(d) { P.forEach(p => p.step(d)); }, draw() { c.save(); c.beginPath(); c.moveTo(x0 + 2, y0); c.lineTo(x1, y1); c.lineTo(...B[1]); c.lineTo(B[0][0] + 2, B[0][1]); c.clip(); P.forEach(p => p.draw()); c.restore();
+      // 줄은 둘 다 그림 속 물건에 묶여 있음. 하나는 우리 집 처마(문 위, 화면 밖)에서 건너편 벽의 못으로 멀어지며 내려가고(가까운 쪽이 큼), 하나는 건너편 창턱 밑에 빨랫줄처럼 늘어짐
+      const hero = load(`heroback_${k}.png`), q = (pc() ? 430 : 378) / 1223;
+      const [near, sill, web] = pc()
+        ? [{ a: [372, 48, 150], b: [523, 150, 72], P: [.595, .862], w: 34, hs: 15 }, { a: [414, 217], b: [526, 214], P: [.61, .87], w: 15, hs: 9 }, 9]
+        : [{ a: [112, 92, 150], b: [257, 200, 72], P: [.655, .89], w: 30, hs: 14 }, { a: [231, 240], b: [326, 246], P: [.08, .25], w: 13, hs: 7 }, 8];
+      const mk = (o, sag, amp, delay, rest) => new Pair({ silk: new Silk(o.a, o.b, { L: 170, sag, c: 95, visc: 5, sponge: .08, n: 70 }), P: [{ s: o.P[0], dir: 1 }, { s: o.P[1], dir: -1 }], w: o.w, hs: o.hs, amp, f: 4.5, rest, delay, col: '#17131f', sh: '#efe6da' });
+      const P = [mk(sill, 11, 2, 2.3, .8), mk(near, 14, 5, .8, .5)];
+      // 못에 줄을 붙들어 맨 짧은 실 몇 가닥(벽에 붙은 자리)
+      const knot = (x, y, r, A) => { for (const g of A) path([[x, y], [x + Math.cos(g) * r, y + Math.sin(g) * r]], '#17131f'); px(x - 1, y - 1, '#17131f', 3, 3); px(x - 1, y - 1, CREAM); };
+      // 문틈 모양: 배경 그림에서 밝은 틈이 시작하고 끝나는 칸을 재어 옮긴 것(위, 아래의 왼쪽/오른쪽 끝). 이 밖으로는 한 칸도 안 나감
+      const [gy0, gy1, l0, l1, r0, r1] = pc() ? [77, 540, 472, 472, 533, 529] : [115, 530, 215, 210, 266, 257];
+      return { step(d) { P.forEach(p => p.step(d)); }, draw() { c.save(); c.beginPath(); for (let y = gy0; y < gy1; y++) { const e = (y - gy0) / (gy1 - gy0), l = Math.ceil(l0 + (l1 - l0) * e), r = Math.floor(r0 + (r1 - r0) * e); c.rect(l, y, r - l, 1); } c.clip();
+        knot(near.b[0], near.b[1], web, [-1.2, -.35, .5, 1.5]); knot(...(pc() ? sill.b : sill.a), web * .6, pc() ? [-1.5, -.2] : [-1.6, 3.3]); P.forEach(p => p.draw()); c.restore();
         if (hero.naturalWidth) c.drawImage(hero, Math.round(D.edge[0] - 455 * q), D.foot[1] - hero.naturalHeight + 6); } }; },
     C4_thread: bigString,
   };
