@@ -35,8 +35,8 @@ function geo(GEO, W, H, rot) {
   GEO.R = Math.min(H * (rot ? 0.27 : 0.2), W * (rot ? 0.3 : TRI && TAX === TAX4 ? 0.38 : 0.45), 190); // 십자 줄은 옆에서 치는 과녁이 화면 안에 다 들어오게
   GEO.Aw = GEO.R * 0.45; GEO.As = GEO.R * 0.85;
   GEO.half = GEO.R * 0.24;
-  const span = Math.min(W * 0.47, 560, rot ? Math.max(W / 2 - 106, W * .26) : 1e9); // 옆으로 누운 판은 위쪽 글자와 아래쪽 타이밍 막대를 비움
-  GEO.xL = GEO.cx - span; GEO.xR = GEO.cx + span;
+  const span = Math.min(W * 0.47, 560), clear = rot ? Math.max(W / 2 - 106, W * .26) : 1e9; // 옆으로 누운 판: 아래 기둥은 타이밍 막대 위에, 위 기둥은 좁은 화면에서만 글자 아래에
+  GEO.xL = GEO.cx - Math.min(span, clear); GEO.xR = GEO.cx + (H > W * 1.2 ? span : Math.min(span, clear));
   GEO.speed = (W - GEO.cx + 70) / 3.6;
   GEO.PM = Math.min(210, GEO.R * 1.1);
   GEO.leaf = Math.max(34, GEO.R * 0.3);
@@ -918,8 +918,13 @@ function drawBodies(now) { for (const b of PHY.bodies) { if (b.t > 90) continue;
 // 꼬마 거미: 줄의 한 점에 실로 매달린 추. 실 길이는 그대로 두고 늘 화면 아래로 당겨지므로, 줄이 어느 쪽으로 놓였든 아래로 늘어지고 줄이 튕기면 따라 흔들림
 function babyHang(bb) { // 받은 차례대로 가닥을 번갈아, 거미 쪽부터 바깥으로. 줄이 차면 그 사이사이에 더 길게 늘어뜨림. 옆으로 누운 가닥을 먼저 고름
   const gv = grav(), R = GEO.R, all = STR.map((q, k) => { const x = GEO.cx - q.ax, y = GEO.cy - q.ay, l = Math.hypot(x, y); return { k, l, up: (x * gv[0] + y * gv[1]) / l }; }).sort((a, z) => Math.abs(a.up) - Math.abs(z.up) || z.k - a.k), v = all[bb.i % 2], c0 = R * (v.up > .7 ? .85 : v.up < -.7 ? .5 : .46), st = R * .34; // 세로줄 위쪽 꼬마는 거미 머리에 안 닿게 더 위로. 첫째와 둘째 사이로 세기 막대가 내려옴
-  const cols = Math.max(1, Math.floor((v.l * .86 - c0) / st) + 1), j = Math.floor(bb.i / 2), row = Math.floor(j / cols);
-  Object.assign(bb, { k: v.k, s: Math.max(.08, 1 - (c0 + st * (j % cols + (row % 2) * .5)) / v.l), L: R * (.24 + (Math.abs(v.up) > .7 ? 0 : .25) * Math.min(row, 3)), sd: (bb.i + row) % 2 ? -1 : 1, key: PHY.key, x: null });
+  const j = Math.floor(bb.i / 2), room = v.l * .86 - c0;
+  if (Math.abs(v.up) > .7) { // 세로 가닥: 길게 늘어뜨리면 서로 포개지니, 올 꼬마 수에 맞춰 간격을 나누고 좌우로 번갈아
+    const per = Math.max(2, Math.ceil(G.notes.filter(n => n.kind === 'kid').length / 2));
+    return Object.assign(bb, { k: v.k, s: Math.max(.08, 1 - (c0 + Math.min(st, room / (per - 1)) * j) / v.l), L: R * .24, sd: j % 2 ? -1 : 1, key: PHY.key, x: null });
+  }
+  const cols = Math.max(1, Math.floor(room / st) + 1), row = Math.floor(j / cols);
+  Object.assign(bb, { k: v.k, s: Math.max(.08, 1 - (c0 + st * (j % cols + (row % 2) * .5)) / v.l), L: R * (.24 + .25 * Math.min(row, 3) + .12 * (j % cols % 2)), sd: (bb.i + row) % 2 ? -1 : 1, key: PHY.key, x: null });
 }
 // 각도(th)와 도는 빠르기(om)만 가지고 계산함: 몸 자리로 속도를 되짚어 구하면, 줄에 닿아 밀려난 거리가 그대로 속도가 되어 프로펠러처럼 돌았음
 function babyStep(dt) {

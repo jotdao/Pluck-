@@ -143,7 +143,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- 휴대폰(세로) ---------- */
 @media (max-width: 760px), (orientation: portrait) {
-  #hud .combo { top: calc(46px + var(--sat)); font-size: 26px; }
+  #hud .combo { top: calc(47px + var(--sat)); font-size: 26px; line-height: 1.1; } #hud .combo small { display: block; margin: 0; font-size: 13px; line-height: 1; } /* 떨어지는 길에 닿지 않게 두 줄로 좁게 */
   #hud .acc { font-size: 24px; top: calc(18px + var(--sat)); }
 }
 
