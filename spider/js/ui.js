@@ -11,9 +11,11 @@ const store = {
 const eul = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 === 0 ? '를' : '을'; }; // 받침 있으면 '을', 없으면 '를'
 function grade(a) { return a >= 100 ? 'P' : a >= 95 ? 'S' : a >= 90 ? 'A' : a >= 80 ? 'B' : a >= 65 ? 'C' : 'D'; }
 function cleared(L) { const b = store.best[L.id]; if (b === undefined) return false; return b >= needOf(L); }
-const needOf = L => L.st <= 2 ? 0 : L.st === 3 ? 50 : 65; // 다음 레벨이 열리는 정확도: 1·2장은 끝까지만, 3장은 절반, 그 뒤는 C
+const needOf = L => L.st <= 2 ? 0 : L.st === 3 ? 50 : 65; // 마지막 레벨에서 다음 장이 열리는 정확도: 1·2장은 끝까지만, 3장은 절반, 그 뒤는 C
 const lastMain = () => LEVELS.filter(l => l.st <= 5).pop();
-function isOpen(L) { return store.flag('all') || L.idx === 0 || (L.st > 5 ? cleared(lastMain()) : false) || L.st <= 5 && cleared(LEVELS[L.idx - 1]) || store.best[L.id] !== undefined; }
+const lastOf = st => LEVELS.find(l => l.st === st && l.last);
+// 장 단위로 열림: 장이 열리면 그 장의 레벨은 전부 열림. 앞 장의 마지막(1-S)을 깨면 다음 장, 5-S를 깨면 EX 전부. 기록이 있는 장은 계속 열려 있음
+function isOpen(L) { return store.flag('all') || L.st === 1 || cleared(L.st > 5 ? lastMain() : lastOf(L.st - 1)) || LEVELS.some(l => l.st === L.st && store.best[l.id] !== undefined); }
 
 // 찢은 종이 가장자리 만들기
 function tear(el, seed = Math.random() * 1000) {
@@ -189,7 +191,7 @@ const UI = {
     const Ls = LEVELS.filter(l => l.st === stage);
     $('.cells').innerHTML = Ls.map(L => {
       const open = isOpen(L), bb = b[L.id];
-      return `<button class="cell ${open ? '' : 'lock'}" data-lv="${L.id}"><span class="no">${L.id}</span><span class="nm">${open ? L.name : '잠김'}${L.boss && open ? '<em>보스</em>' : ''}</span>${!open ? icon('lock') : bb !== undefined ? `<span class="gr">${grade(bb)}</span>` : ''}</button>`;
+      return `<button class="cell ${open ? '' : 'lock'}" data-lv="${L.id}"><span class="no">${L.no}</span><span class="nm">${open ? L.name : '잠김'}${L.boss && open ? '<em>보스</em>' : ''}</span>${!open ? icon('lock') : bb !== undefined ? `<span class="gr">${grade(bb)}</span>` : ''}</button>`;
     }).join('');
     $$('.cells .gr').forEach(e => { const w = webLetter(e.textContent, 28, [65, 44, 96], { pad: 1, base: 1 }); e.replaceChildren(w); }); // 등급도 거미줄 글자
     $('.dphoto .ph').style.backgroundImage = pxURL(S.bg);
@@ -202,14 +204,14 @@ const UI = {
     this.sel = L;
     $$('.cell').forEach(c => c.classList.toggle('sel', c.dataset.lv === L.id));
     const open = isOpen(L), bb = store.best[L.id], S = L.stage;
-    const prev = LEVELS[L.idx - 1], d = dex.get();
+    const prev = lastOf(L.st - 1), d = dex.get();
     // 이 장에서 나오는 유물: 얻은 건 그림, 아직이면 물음표
     const rel = RELICS.filter(r => r.id === S.light || r.id === S.heavy).map(r => d[r.id]
       ? `<div class="rel"><span><img src="art/${r.id}.webp" alt=""></span><b>${r.nm}</b></div>`
       : '<div class="rel no"><span>?</span><b>???</b></div>').join('');
     const lv = Math.max(1, Math.min(5, Math.ceil((L.bpm - 68) / 8))), chip = (ic, t) => `<span class="chip">${icon(ic)}${t}</span>`;
     $('.info').innerHTML = open ? `
-      <h3><span class="lid">${L.id}</span>${L.name}</h3>
+      <h3><span class="lid">${L.no}</span>${L.name}</h3>
       <div class="how box"><canvas aria-hidden="true"></canvas><div class="chips">${L.drops ? chip('drop', '흔들어 털기') : ''}${L.twins ? chip('duo', '두 번 딱딱') : ''}${L.kids ? chip('kid', '꼬마 받기') : ''}${L.sud ? chip('sud', '갑자기 뚝') : ''}${L.meter ? chip('beat', L.meter) : ''}${L.off ? chip('beat', '엇박') : ''}${L.fast ? chip('beat', '1박 연타') : ''}</div></div>
       <p class="what">${L.what}</p>
       <div class="stats box">
@@ -224,7 +226,7 @@ const UI = {
       <div class="ibtns">
         <button class="pb small" data-ic="snail" data-act="practice">연습 0.75배</button>
         <button class="pb main" data-ic="play" data-act="start">튕기기</button>
-      </div>` : `<h3><span class="lid">${L.id}</span>아직 잠겨 있어요</h3><p class="what why">${L.st > 5 ? `${lastMain().id} ‘${lastMain().name}’${eul(lastMain().name)} C 이상 받으면 EX가 전부 열려요.` : prev ? `${prev.id} ‘${prev.name}’${eul(prev.name)} ${!needOf(prev) ? '끝까지 하면' : `${needOf(prev)}% 이상 받으면`} 열려요.` : ''}</p>`;
+      </div>` : `<h3><span class="lid">${L.no}</span>아직 잠겨 있어요</h3><p class="what why">${L.st > 5 ? `${lastMain().no} ‘${lastMain().name}’${eul(lastMain().name)} C 이상 받으면 EX가 전부 열려요.` : prev ? `${prev.no} ‘${prev.name}’${eul(prev.name)} ${!needOf(prev) ? '끝까지 하면' : `${needOf(prev)}% 이상 받으면`} ${L.st}장이 열려요.` : ''}</p>`;
     if (open && bb !== undefined) $('.rec').prepend(stampArt(grade(bb)));
     crisp($('.info')); this.dots(); if (open) HOW.set($('.how canvas'), L);
     paperAll($('.info'));
@@ -279,7 +281,7 @@ const UI = {
     const N = r.perf + r.good + r.miss || 1, seg = (k, n) => n ? `<i class="${k}" style="flex:${n}"></i>` : '', full = !r.fail && !r.miss && r.maxCombo >= N, leg = (k, n) => `<span class="${k}"><b>${n}</b>${JN[k]}</span>`;
     if (full && !r.practice) store.setFull(L.id, r.perf >= N ? 2 : 1);
     $('#result .card').innerHTML = `
-      <div class="res-lv">${L.id} ${L.name}${r.practice ? ' (연습)' : ''}</div>
+      <div class="res-lv">${L.no} ${L.name}${r.practice ? ' (연습)' : ''}</div>
       <div class="res-hero${r.fail ? ' fail' : ''}">
         ${r.fail ? '<h2>오늘은 여기까지…</h2>' : `<strong class="res-gr" aria-label="${gr}"></strong>`}
         <div class="res-acc">${r.acc}<small>%</small>${newBest && !r.fail ? '<em>새 기록</em>' : ''}</div>
@@ -292,7 +294,7 @@ const UI = {
       </div>
       ${fresh.length ? `<div class="res-relic">${fresh.map(i => `<span><img src="art/${i}.webp" alt=""><i>NEW</i><b>${RELICS.find(x => x.id === i).nm}</b></span>`).join('')}</div>` : ''}
       ${stageDone ? `<div class="res-diary">${L.stage.diary}</div>` : ''}
-      ${!r.fail && L.st <= 5 && r.acc < needOf(L) && !cleared(L) && !r.practice ? `<div class="res-need">${needOf(L)}% 이상이면 ${L === lastMain() ? 'EX가 전부' : '다음 레벨이'} 열려요.</div>` : ''}
+      ${!r.fail && L.last && L.st <= 5 && r.acc < needOf(L) && !cleared(L) && !r.practice ? `<div class="res-need">${needOf(L)}% 이상이면 ${L === lastMain() ? 'EX가 전부' : '다음 장이'} 열려요.</div>` : ''}
       <div class="res-btns">
         ${canNext ? '<button class="pb main" data-ic="next" data-act="next">다음</button>' : `<button class="pb main" data-ic="retry" data-act="retry">${r.fail ? '다시 하기' : '한 번 더'}</button>`}
         <div>${canNext ? '<button class="pb small" data-ic="retry" data-act="retry">한 번 더</button>' : ''}${r.fail ? '<button class="pb small" data-ic="snail" data-act="practice">느리게</button>' : ''}<button class="pb small" data-ic="diary" data-act="diary">일기장</button></div>

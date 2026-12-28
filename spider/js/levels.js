@@ -102,7 +102,7 @@ const LEVELS = [
     tips: [{ at: n => n.vo === 'a' && n.kind !== 'kid', early: 3.4, t: '[EX · 6강] 이번엔 <b>3 대 4</b>! 위에서 오는 높은 기타는 한 마디에 세 번, 왼쪽 아래 낮은 기타는 네 번. 그래서 오는 간격이 <b>길었다 짧았다</b> 해요. 세지 말고 두 소리를 하나의 노래처럼 들어요. 다 되면 졸업♥', me: '셋이랑 넷이 같이 걷는다고? 발이 안 꼬이나… 아, 나 다리 여덟 개였지.' }] },
   { id: '9-3', st: 9, name: '세 갈래 골목', what: '진짜 마지막. 3 대 2와 3 대 4가 쉬지 않고 번갈아 와요.', bpm: 108, fall: 1.05, per: 4, form: 'A C* B D C* D', boss: true, pic: true, pick: PV, hit: { A: 'c..b..b.a...|c...a.b..b..|c..b..b.k...|c...a.b.A...', B: 'c.a.a.c..b..|c..b..c.a.k.|c.a.a.c..b..|c.a.k.a.A...', C: 'c..b..b.a...|c...k.b..b..|c.a.a.c..b..|c..b..c.a.k.', D: 'c..b..c.a.a.|c.a.k.c.a.a.|c..b..b.a...|c...a.b.A...' } },
 ];
-LEVELS.forEach((L, i) => { L.idx = i; L.stage = STAGES[L.st - 1]; });
+LEVELS.forEach((L, i) => { L.idx = i; L.stage = STAGES[L.st - 1]; L.last = (LEVELS[i + 1] || {}).st !== L.st; L.no = L.last ? L.st + '-S' : L.id; }); // no = 화면에 보이는 이름(장의 마지막은 1-S). 기록은 예전 그대로 id로 저장
 
 // ---------- 유물 도감: 쳐낸 옛 인류 물건(거미가 붙인 이름 + 옛 이름) ----------
 const RELICS = [
