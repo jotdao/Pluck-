@@ -32,6 +32,28 @@ function paperBtn(b) {
   tear(b.firstElementChild);
   b.style.rotate = '0deg';
 }
+// 풀콤보 딱지: 거미줄 실로 박음질한 리본. 전부 CRUSH = 노랑, BRUSH가 섞임 = 먹색. 큰 것(결과창)은 끝에 꼬마 거미가 매달림.
+// 글자는 글꼴 상자가 아니라 실제로 칠해진 획을 재서 한가운데에 놓음(글꼴 상자로 맞추면 위로 치우쳐 보임)
+const FCB = {};
+function fullBadge(cr, big) {
+  const key = '' + cr + big; if (FCB[key]) return FCB[key];
+  const S = 4, INK = '#28242f', [face, lit, back, silk, txt] = cr ? ['#f0c45c', '#fbdf93', '#b8862f', '#8a5d1c', INK] : ['#3a3445', '#574f66', '#1d1925', '#b9b3c4', '#fcf6ec'], font = big ? '700 50px WebCrush, sans-serif' : '700 32px WebCrush, sans-serif';
+  const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); g.font = font; const tw = Math.ceil(g.measureText('풀콤보').width / S), H = big ? 23 : 12, T = big ? 7 : 3, w = tw + (big ? 14 : 6), W = w + T * 2, y1 = big ? 2 : 0;
+  c.width = W * S; c.height = (H + y1 + (big ? 13 : 1)) * S; const px = (x, y, a, b, col) => { g.fillStyle = col; g.fillRect(x * S, y * S, a * S, b * S); };
+  // 뒤로 접힌 꼬리: 제비 꼬리처럼 갈라짐
+  for (const f of [0, 1]) for (let y = 0; y < H - (big ? 3 : 2); y++) { const h = H - (big ? 3 : 2), cut = Math.round((1 - Math.abs(y - (h - 1) / 2) / (h / 2)) * T * .55), len = T + 2 - cut, Y = y + y1 + (big ? 3 : 2), edge = y === 0 || y === h - 1; px(f ? W - T - 2 : cut, Y, len, 1, edge ? INK : back); px(f ? W - cut - 1 : cut, Y, 1, 1, INK); }
+  // 앞판
+  px(T, y1, w, H, INK); px(T + 1, y1 + 1, w - 2, H - 2, face); px(T + 1, y1 + 1, w - 2, 1, lit); px(T + 1, y1 + H - 2, w - 2, 1, back);
+  if (big) { // 박음질 두 줄과 왼쪽 위 구석에 친 거미줄
+    for (let x = T + 3; x < T + w - 4; x += 4) { px(x, y1 + 3, 2, 1, silk); px(x, y1 + H - 4, 2, 1, silk); }
+    const kx = W - 4, y0 = y1 + H - 1; px(kx, y0 - 2, 1, 7, INK); // 오른쪽 꼬리에 매달린 꼬마
+    ['x..xx..x', '.xxxxxx.', 'xxoxxoxx', '.xxxxxx.', 'x.x..x.x'].forEach((r, j) => [...r].forEach((q, i) => { if (q !== '.') px(kx - 4 + i, y0 + 5 + j, 1, 1, q === 'o' ? '#fcf6ec' : INK); }));
+  }
+  const k = document.createElement('canvas'); k.width = c.width; k.height = 120; const q = k.getContext('2d', { willReadFrequently: true }); q.font = font; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = txt; q.fillText('풀콤보', k.width / 2, 60);
+  const d = q.getImageData(0, 0, k.width, 120).data; let a = 1e9, b = -1, l = 1e9, r = -1; for (let i = 3; i < d.length; i += 4) if (d[i] > 90) { const p = i >> 2, x = p % k.width, y = p / k.width | 0; a = Math.min(a, y); b = Math.max(b, y); l = Math.min(l, x); r = Math.max(r, x); }
+  g.drawImage(k, Math.round(c.width / 2 - (l + r + 1) / 2), Math.round((y1 + H / 2) * S - (a + b + 1) / 2));
+  const out = `<img class="fc${big ? ' big' : ''}" alt="풀콤보" width="${c.width / 2}" height="${c.height / 2}" src="${c.toDataURL()}">`; if (document.fonts.check(font, '풀콤보')) FCB[key] = out; return out; // 글꼴을 아직 못 받았으면 다음에 다시 그림
+}
 function paperAll(root = document) { $$('.pb', root).forEach(paperBtn); $$('.paper', root).forEach(p => { p.style.borderRadius = '0'; }); }
 
 // 멈춤: 소리 장치는 끄지 않고(아이폰은 다시 켜기를 거절할 수 있음) 게임 시계만 붙잡음.
@@ -204,7 +226,7 @@ const UI = {
         <div>${icon(L.st >= 3 ? 'heart' : 'noheart')}<span>체력<b>${L.st >= 3 ? '있음' : '없음'}</b></span></div>
       </div>
       <div class="two">
-        <div class="best box"><h4 class="slab">최고 기록</h4><div class="rec">${bb !== undefined ? `<b>${bb}%</b>${store.full[L.id] ? `<i class="fc${store.full[L.id] > 1 ? ' cr' : ''}">풀콤보</i>` : ''}` : '<b class="none">아직 없음</b>'}</div></div>
+        <div class="best box"><h4 class="slab">최고 기록</h4><div class="rec">${bb !== undefined ? `<b>${bb}%</b>${store.full[L.id] ? fullBadge(store.full[L.id] > 1, false) : ''}` : '<b class="none">아직 없음</b>'}</div></div>
         <div class="relbox box"><h4 class="slab">나오는 유물</h4><div class="rels">${rel || '<b class="none">2장부터 나와요</b>'}</div></div>
       </div>
       <div class="ibtns">
@@ -273,7 +295,7 @@ const UI = {
       <div class="res-hit">
         <div class="res-bar">${seg('p', r.perf)}${seg('g', r.good)}${seg('m', r.miss)}</div>
         <div class="res-leg">${leg('p', r.perf)}${leg('g', r.good)}${leg('m', r.miss)}</div>
-        <div class="res-tags">${r.kids && r.kids[1] ? `<div class="res-kid${r.kids[0] === r.kids[1] ? ' all' : ''}">${icon('kid')}받아 준 꼬마 <b>${r.kids[0]}</b> / ${r.kids[1]}</div>` : ''}${full ? `<div class="fc${r.perf >= N ? ' cr' : ''}">풀콤보</div>` : ''}</div>
+        <div class="res-tags">${r.kids && r.kids[1] ? `<div class="res-kid${r.kids[0] === r.kids[1] ? ' all' : ''}">${icon('kid')}받아 준 꼬마 <b>${r.kids[0]}</b> / ${r.kids[1]}</div>` : ''}${full ? fullBadge(r.perf >= N, true) : ''}</div>
         ${full ? '' : `<div class="res-max">가장 길게 이어 친 횟수 ${r.maxCombo}번</div>`}
       </div>
       ${fresh.length ? `<div class="res-relic">${fresh.map(i => `<span><img src="art/${i}.webp" alt=""><i>NEW</i><b>${RELICS.find(x => x.id === i).nm}</b></span>`).join('')}</div>` : ''}
