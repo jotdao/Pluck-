@@ -177,18 +177,17 @@ const UI = {
     show('tip'); paperAll($('#tip')); AU.tick(); REEL.open(G.L, G.L.tips.indexOf(tp)); this.tipHero();
   },
   like(on) { if (on) this.liked = !this.liked; const b = $('#tip .likes'), n = this.likeN + this.liked; b.innerHTML = icon('heart') + `<b>${(n / 10000).toFixed(1)}만</b>`; b.classList.toggle('on', this.liked); b.setAttribute('aria-label', '좋아요'); b.setAttribute('aria-pressed', this.liked); },
-  // 게시물 옆에 폰 보는 주인공. 자리가 있으면 옆에 서고, 없으면 게시물 뒤에서 상체만
+  // 폰 보는 주인공. 옆에 설 자리가 있으면 릴스와 키를 맞춰 나란히 서고(둘을 한 묶음으로 화면 가운데에), 없으면 릴스 뒤에서 폰 든 손까지 보이게 상체만
   tipHero() {
-    const el = $('#tip .phero'), post = $('#tip .post'); el.classList.remove('on');
-    const side = innerWidth > innerHeight; post.style.marginLeft = ''; post.style.maxWidth = '';
+    const el = $('#tip .phero'), post = $('#tip .post'); el.classList.remove('on'); post.style.marginLeft = post.style.maxWidth = '';
+    const K = 194 / 480, gap = 10, low = innerHeight <= 520 && innerWidth > innerHeight, free = innerWidth - post.offsetWidth - gap - 24, side = low || free >= 180;
     let h, w;
-    if (side) { // 가로 화면: 게시물 옆에 전신. 자리가 모자라면 게시물을 오른쪽으로 밀어 자리 만듦
-      h = Math.min(innerHeight * .78, 640); w = h * 194 / 480;
-      if (post.offsetLeft < w + 20) { post.style.maxWidth = (innerWidth - w - 40) + 'px'; post.style.marginLeft = (w + 20) + 'px'; }
-    } else { h = Math.min(innerHeight * .5, 480, Math.max(0, post.offsetTop - 12) / .36); if (h < 200) return; w = h * 194 / 480; } // 머리가 화면 밖으로 잘리지 않게. 자리가 없으면 안 나옴
+    if (side) {
+      w = Math.min(post.offsetHeight * K, low ? Math.max(free, 120) : free); h = w / K;
+      if (w > free) post.style.maxWidth = innerWidth - w - gap - 24 + 'px'; post.style.marginLeft = w + gap + 'px';
+    } else { h = Math.min(innerHeight * .5, 480, (post.offsetTop - 12) / .5); w = h * K; if (h < 200) return; }
     const L = post.offsetLeft, T = post.offsetTop, B = T + post.offsetHeight;
-    if (side && L - w - 10 < 4) { w = L - 14; h = w * 480 / 194; }
-    Object.assign(el.style, { width: w + 'px', height: h + 'px', left: (side ? L - w - 10 : L + 4) + 'px', top: (side ? B - h : Math.max(12, T - h * .5)) + 'px' });
+    Object.assign(el.style, { width: w + 'px', height: h + 'px', left: (side ? L - w - gap : L + 4) + 'px', top: (side ? B - h : T - h * .5) + 'px' }); el.classList.toggle('peek', !side);
     el.src = HEROPH.src; el.classList.add('on');
   },
   // ---------- 연습 일기장 ----------
@@ -360,7 +359,7 @@ document.addEventListener('click', e => {
     tipok: () => UI.resume(),
     reelsound: () => REEL.mute(),
     reellike: () => UI.like(true),
-    reelmore: () => { $('#tip .post').classList.toggle('open'); UI.tipHero(); },
+    reelmore: () => { $('#tip .post').classList.toggle('open'); },
     tipreset: () => { Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); $('.lb', t).textContent = '다시 보이게 했어요'; },
     home: () => UI.title(),
     start: () => UI.begin(L),
@@ -388,4 +387,5 @@ addEventListener('keydown', e => {
 paperAll();
 UI.title();
 preload(['B_title', 'D7_hang', 'D7_stand', 'C3_room']).then(warmUp);
+addEventListener('resize', () => { if ($('#tip').classList.contains('on')) UI.tipHero(); }); // 창 크기를 바꾸면 주인공도 다시 자리 잡음
 addEventListener('resize', () => { if ($('#diary').classList.contains('on')) { UI.dots(); HOW.size(); } });

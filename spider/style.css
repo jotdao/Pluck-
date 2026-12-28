@@ -419,6 +419,8 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .rname { color: #fcf6ec; font-size: 17px; text-shadow: 2px 2px 0 #100d16, -2px 2px 0 #100d16, 2px -2px 0 #100d16, -2px -2px 0 #100d16; }
 .rvid .newtag { transform: none; font-size: 15px; }
 .rsnd { position: absolute; right: 4px; bottom: 88px; width: 44px; height: 44px; padding: 10px; border: 0; background: none; cursor: pointer; color: #fcf6ec; z-index: 2; } .rsnd .ic { display: block; width: 24px; height: 24px; fill: currentColor; filter: drop-shadow(2px 2px 0 #100d16); }
+@media (max-width: 640px) and (orientation: portrait) { .rvid { height: 44dvh; } } /* 위에 주인공이 폰 든 손까지 보일 자리 */
+#tip:has(.post.open) .phero.peek { opacity: 0; } /* 글을 펼치면 카드가 위로 자라서 얼굴이 어중간하게 잘리지 않게 */
 /* 자막: 영상 속 큰 글씨 한 줄 */
 .rcap { position: absolute; left: 0; right: 0; bottom: 30px; height: 58px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 12px; font-family: var(--title); font-weight: 700; font-size: min(8.2vw, 33px); line-height: 1; white-space: nowrap; color: #fff; pointer-events: none; }
 .rcap.in { animation: rcap .16s cubic-bezier(.2, 1.5, .5, 1); } @keyframes rcap { from { transform: scale(.8); } }
