@@ -76,7 +76,7 @@ function startLevel(L, opt = {}) {
   G.spb = 60 / G.bpm;
   ROT = !!L.stage.rot; TRI = !!L.stage.tri; TAX = L.stage.tri === 4 ? TAX4 : TAX3; S.ax = 0; resize();
   G.lat = latNow();
-  Object.assign(S, { pose: 'stand', held: false, charge: 0, charged: false, lastT: 0, lv: 0, joyT: 0 }); physReset(); rigReset();
+  Object.assign(S, { pose: 'stand', held: false, charge: 0, charged: false, lastT: 0, lv: 0, dizT: 0 }); physReset(); rigReset();
   PT.length = 0; POPS.length = 0; IMP.length = 0; TM.length = 0; WATER.beads.length = 0; WATER.wet = 0; WATER.rain.length = 0; G.coach = G.coachN = G.lead = G.tipq = null; G.rate = G.rr = 1; P.kb = 0;
   AU.ensure(); AU.music.gain.value = 0.75; SONG.hold = false;
   G.t0 = AU.now() + 0.5 + 4 * G.spb; // 4박 카운트인
@@ -223,7 +223,7 @@ function superFx(ux, uy) {
 // 물건과 부딪힌 순간(phys.js가 부름)
 function onHit(b, good, x, y, nx, ny) {
   const now = performance.now(), n = b.n, heavy = b.m > 1, res = n.kind === 'rescue';
-  PHY.hitT = now; PHY.hitA = Math.atan2(ny, nx); PHY.hitBig = heavy; if (good && n.res === 'p') S.joyT = now + 480; // 제대로 쳤으면 잠깐 웃음
+  PHY.hitT = now; PHY.hitA = Math.atan2(ny, nx); PHY.hitBig = heavy; if (good && n.res === 'p') S.dizT = now + 850; // 제대로 박았으면 잠깐 어지러움
   const dust = (c, v0) => { for (let k = 0; k < c; k++) { const a = Math.atan2(ny, nx) + (Math.random() - .5) * 2.2, v = v0 * (.4 + Math.random()); PT.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .9, kind: 'dust', col: heavy ? '#c1b0b0' : '#e9e2d2' }); } };
   if (good) {
     if (heavy) PHY.stop = .035; const p = heavy ? 460 : 220; CAM.vx += nx * p; CAM.vy += ny * p; if (heavy) ZOOM = Math.max(ZOOM, .018);
@@ -555,7 +555,7 @@ function drawString() {
 
 // ---------- 내 거미의 몸놀림 ----------
 // 그림 한 장을 늘이거나 돌리지 않고, 한 화면마다 몸·눈·다리 여덟 개의 자리를 새로 정해 도트로 찍음(깼을 때 거미 redraw2026/winspider/draw.py와 같은 몸, 같은 칸)
-// 애니메이션 법칙: 당기면 웅크려 노려보고(예비 동작) → 쏘면 길쭉해지며 다리가 뒤로 끌리고(늘어남·힘의 여운) → 닿으면 납작 눌려 눈을 질끈(눌림·과장) → 다리가 저마다 늦게 따라와 출렁이고 → 잘 쳤으면 웃음(덧붙는 동작)
+// 애니메이션 법칙: 당기면 웅크려 노려보고(예비 동작) → 쏘면 길쭉해지며 다리가 뒤로 끌리고(늘어남·힘의 여운) → 닿으면 납작 눌려 눈을 질끈(눌림·과장) → 다리가 저마다 늦게 따라와 출렁이고 → 제대로 쳤으면 눈이 빙글빙글 어지러움(덧붙는 동작)
 // 거미가 있는 자리와 빠르기는 phys.js 그대로라 박자와 판정에는 영향이 없음
 const RIG = { N: 128, legs: [], qc: 0, qs: 0, vc: 0, vs: 0, yaw: 0, look: 0, tilt: 0, tv: 0, hc: 0, hs: 0, curl: 0, bx: 0, by: 0, cr: 0, hit: 0, t: 0, c: null };
 const LEGS = [[34, 26, 15, 27, 38], [60, 34, 8, 36, 34], [86, 39, 1, 43, 29], [116, 37, -3, 44, 22]]; // [방향각(0 앞, 90 옆), 무릎 거리, 무릎 높이, 발 거리, 발 높이]
@@ -581,15 +581,15 @@ function rigStep(dt, now) {
   }
   const s = (r) => 1 - Math.exp(-dt * r); K.yaw += (gx * 24 + (gx > .2 ? 0 : 7) - K.yaw) * s(14); K.look += (gy * (gy < 0 ? 6 : 5) - K.look) * s(14); K.cr += (pull - K.cr) * s(pull > K.cr ? 30 : 45);
   const d = Math.hypot(px, py) || 1; K.bx += (px / d * pull * 5 - K.bx) * s(40); K.by += (py / d * pull * 5 - K.by) * s(40);
-  const curl = S.pose === 'curl', joy = now < (S.joyT || 0) && h > .13;
-  K.eye = curl ? 'shut' : h < (PHY.hitBig ? .15 : .1) ? 'tight' : wet && sp > 250 ? 'tight' : joy || S.pose === 'wave' ? 'happy' : pull > .15 ? 'glare' : sp > 1500 ? 'wide' : K.t % 3.4 < .1 ? 'shut' : 'dot';
-  K.curl += ((curl ? 1 : 0) - K.curl) * s(38); K.fast = Math.min(1, sp / 3200); K.shiver = pull > .55 && !wet ? Math.round(Math.sin(K.t * 70)) * .7 : 0; K.bob = joy ? Math.abs(Math.sin((h - .13) * 15)) * 4 : 0;
+  const curl = S.pose === 'curl', diz = now < (S.dizT || 0) && h > .13 && pull < .3; // 다음 것을 치려고 당기면 정신을 차림
+  K.eye = curl ? 'shut' : h < (PHY.hitBig ? .15 : .1) ? 'tight' : wet && sp > 250 ? 'tight' : diz ? 'dizzy' : S.pose === 'wave' ? 'happy' : pull > .15 ? 'glare' : sp > 1500 ? 'wide' : K.t % 3.4 < .1 ? 'shut' : 'dot';
+  K.curl += ((curl ? 1 : 0) - K.curl) * s(38); K.fast = Math.min(1, sp / 3200); K.shiver = pull > .55 && !wet ? Math.round(Math.sin(K.t * 70)) * .7 : 0; K.diz = diz ? Math.min(1, (S.dizT - now) / 250) : 0; K.spin = h * 15; // 고개가 작은 동그라미를 그리며 휘청
 }
 function rigDraw() { // 128칸 도트 한 장. 가운데 (64, 62) = 몸 가운데
   const K = RIG, N = K.N; if (!K.c) { K.c = document.createElement('canvas'); K.c.width = K.c.height = N; K.q = K.c.getContext('2d'); K.im = K.q.createImageData(N, N); K.px = new Uint32Array(K.im.data.buffer); K.m = new Uint8Array(N * N); }
   const { m, px } = K, CX = 64, CY = 62; m.fill(0); px.fill(0);
   const q = Math.min(.27, Math.hypot(K.qc, K.qs)), a = Math.atan2(K.qs, K.qc) / 2, ca = Math.cos(a), sa = Math.sin(a), k1 = 1 + q, k2 = 1 / k1, A = ca * ca * k1 + sa * sa * k2, D = sa * sa * k1 + ca * ca * k2, C = ca * sa * (k1 - k2); // 눌린 만큼 옆으로 퍼져 부피는 그대로
-  const ct = Math.cos(K.tilt), si = Math.sin(K.tilt), ox = K.bx + K.shiver, oy = K.by - K.bob;
+  const tl = K.tilt + K.diz * Math.sin(K.spin * .75) * .13, ct = Math.cos(tl), si = Math.sin(tl), ox = K.bx + K.shiver + K.diz * Math.cos(K.spin * .75) * 3.5, oy = K.by + K.diz * Math.sin(K.spin * .75) * 1.8;
   const P = (x, y) => { const X = A * x + C * y, Y = C * x + D * y; return [CX + ox + X * ct - Y * si, CY + oy + X * si + Y * ct]; }; // 몸에 붙은 자리
   for (let y = 22; y < 106; y++) for (let x = 22; x < 106; x++) { const u = x + .5 - CX - ox, v = y + .5 - CY - oy, X = u * ct + v * si, Y = -u * si + v * ct, s = D * X - C * Y, t = A * Y - C * X; // 넓이가 그대로라 역행렬이 이렇게 간단함
     const e = s / 24, r = t / (t > 0 ? 18.6 : 20), n = e * e + r * r; if (n < .95 || n < 1.1 && Math.pow(Math.abs(e), 2.15) + Math.pow(Math.abs(r), 2.15) < 1) m[y * N + x] = 1; }
@@ -607,7 +607,7 @@ function rigDraw() { // 128칸 도트 한 장. 가운데 (64, 62) = 몸 가운�
   for (const s of [-1, 1]) { // 눈: 몸이 눌려도 눈 모양은 그대로라 표정이 안 뭉개짐
     const t = (s * 24 + K.yaw) * Math.PI / 180, c = Math.cos(t), [ex, ey] = P(23 * Math.sin(t), 3 + K.look), w = Math.max(1.6, 4.7 * Math.min(1, c * 1.15)), E = K.eye;
     for (let y = Math.floor(ey - 8); y < ey + 8; y++) for (let x = Math.floor(ex - 8); x < ex + 8; x++) { const U = x + .5 - ex, V = y + .5 - ey, au = Math.abs(U), i = y * N + x; if (!m[i]) continue;
-      if (E === 'tight' ? au < w + .3 && Math.abs(Math.abs(V) - (U * s * .75 + 2.6)) < 1.4 && Math.abs(V) < 5.5 : E === 'happy' ? au < w + .8 && Math.abs(V - (au * .85 - 2)) < 1.5 : E === 'shut' ? au < w + .5 && Math.abs(V) < 1.2 : E === 'wide' ? (U / (w * 1.18)) ** 2 + (V / 5.8) ** 2 < 1 : (U / w) ** 2 + (V / 4.7) ** 2 < 1 && (E !== 'glare' || V > -1.4 - U * s * .55)) px[i] = RED; } }
+      if (E === 'dizzy' ? U * U + V * V < 72 && (((Math.hypot(U, V) / 4.2 - (Math.atan2(V, U) + K.spin) / 6.2832) % 1) + 1) % 1 < .5 : E === 'tight' ? au < w + .3 && Math.abs(Math.abs(V) - (U * s * .75 + 2.6)) < 1.4 && Math.abs(V) < 5.5 : E === 'happy' ? au < w + .8 && Math.abs(V - (au * .85 - 2)) < 1.5 : E === 'shut' ? au < w + .5 && Math.abs(V) < 1.2 : E === 'wide' ? (U / (w * 1.18)) ** 2 + (V / 5.8) ** 2 < 1 : (U / w) ** 2 + (V / 4.7) ** 2 < 1 && (E !== 'glare' || V > -1.4 - U * s * .55)) px[i] = RED; } }
   K.q.putImageData(K.im, 0, 0); return K.c;
 }
 const GLOW = new Map();
