@@ -69,7 +69,7 @@ function show(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id
 function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
 
 // 팝업·도감에 쓸 그림과 글꼴을 첫 화면이 뜬 뒤 미리 받아 풀어 둠(열 때 받으면 그만큼 늦게 뜸). 바로 필요한 것부터 네 개씩
-const HEROPH = Object.assign(new Image(), { src: 'art/heroph.webp' }); // 폰 보는 주인공: 3초짜리 움직이는 그림 한 장(art/heroine/v10_gif/conv.py)
+const HEROPH = Object.assign(new Image(), { src: 'art/heroph.webp' }); // 폰 보는 주인공: 3초짜리 움직이는 그림 한 장(art/heroine/v10_gif/redraw.py)
 const WARM = [];
 async function warmUp() {
   const st = STAGES.map(s => s.bg), list = [...RELICS.map(r => r.id + '.webp'), ...st.map(b => pxName(b)).filter(Boolean).map(p => p + '.webp'), 'D3_baby1.webp', 'D3_baby2.webp', 'D3_baby3.webp', 'D7_swing.webp', 'D7_curl.webp', 'D7_wave.webp', 'win_spider.webp'];
