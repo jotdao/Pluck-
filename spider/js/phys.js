@@ -18,7 +18,7 @@ function strEnds() { // 줄이 묶인 자리들
 function physReset() {
   PHY.dead = PHY.win = null;
   Object.assign(B, { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, free: 1 });
-  PHY.bodies.length = 0; PHY.trail.length = 0; FLU.length = 0; PHY.stop = 0; PHY.acc = 0; PHY.hitT = 0; CAM.x = CAM.y = CAM.vx = CAM.vy = 0;
+  PHY.bodies.length = 0; PHY.trail.length = 0; FLU.length = 0; SILK.length = 0; PHY.stop = 0; PHY.acc = 0; PHY.hitT = 0; CAM.x = CAM.y = CAM.vx = CAM.vy = 0;
   physLayout();
 }
 function physLayout() {
@@ -148,6 +148,44 @@ function fluidSub(h) {
     p.x += mx; p.y += my; const v = Math.min(.5, .05 * f); p.x += vx / N.length * v * h; p.y += vy / N.length * v * h;
   }
   for (const p of FLU) if (p.ride <= 0) { p.vx = (p.x - p.px) / h; p.vy = (p.y - p.py) / h; }
+}
+
+// ---------- 끈적한 실: 부딪힌 물건에 붙어 늘어나다 끊김 ----------
+// 그림을 재생하지 않고 실 하나하나를 점을 이은 끈으로 계산함(Verlet). 한쪽은 줄·거미에, 한쪽은 날아가는 물건에 붙음
+// → 물건이 멀어지면 팽팽해지다 저마다 다른 때 끊어지고, 끊긴 끝은 탄력으로 오그라들며 공기에 밀려 하늘거리다 사라짐
+const SILK = [], SKN = 9;
+function silkHit(b, x, y, nx, ny, heavy) {
+  const R = GEO.R, tx = -ny, ty = nx, M = heavy ? 13 : 9, S = { t: 0, b, nx, ny, T: [], X: [] }, rnd = Math.random, fly = Math.hypot(b.vx, b.vy);
+  // 붙은 자리: 거미 몸 둘레와 그 옆 줄. 옆으로 늘어선 차례대로 놓아 이웃한 실끼리만 이어지게
+  const A = []; for (let j = 0; j < M; j++) { const k = j % STR.length, s = 1 - (.03 + rnd() * rnd() * (heavy ? .42 : .32)), q = rnd() < .45 ? null : [k, s], p = q ? strPt(k, s) : [GEO.cx + B.x + (rnd() - .5) * R * .26, GEO.cy + B.y + (rnd() - .5) * R * .12]; A.push([p[0] * tx + p[1] * ty, p, q, p[0] - GEO.cx - B.x, p[1] - GEO.cy - B.y]); }
+  A.sort((a, b) => a[0] - b[0]);
+  for (let j = 0; j < M; j++) {
+    const [, p, q, ox, oy] = A[j], w = ((j + .5) / M - .5) * 1.5 + (rnd() - .5) * .3, ang = -b.rot, hx = -nx * b.r * .55 + tx * w * b.r, hy = -ny * b.r * .55 + ty * w * b.r, N = [], len = R * (.55 + rnd() * (heavy ? 1.35 : .95));
+    for (let i = 0; i < SKN; i++) { const f = i / (SKN - 1), X = p[0] + (b.x + hx - p[0]) * f, Y = p[1] + (b.y + hy - p[1]) * f, v = fly * f * .5, sw = (rnd() - .5) * 500 * U1() * f; N.push({ x: X, y: Y, ox: X - (nx * v + tx * sw) / 240, oy: Y - (ny * v + ty * sw) / 240 }); }
+    S.T.push({ N, q, ax: ox, ay: oy, hx: Math.cos(ang) * hx - Math.sin(ang) * hy, hy: Math.sin(ang) * hx + Math.cos(ang) * hy, len, max: len * (1.05 + rnd() * .3), cut: 0, k: 1, bold: rnd() < .3, ct: 0 });
+  }
+  // 이웃 실 사이를 잇는 가는 실: 간격도 자리도 제각각, 조금만 벌어져도 끊어짐
+  for (let j = 0; j < M - 1; j++) for (let c = 0, n = 2 + Math.floor(rnd() * 3); c < n; c++) { const i = 1 + Math.floor(rnd() * (SKN - 2)), i2 = Math.max(1, Math.min(SKN - 2, i + Math.floor(rnd() * 3) - 1)); S.X.push({ a: S.T[j].N[i], b: S.T[j + 1].N[i2], max: R * (.2 + rnd() * .34), rest: R * (.05 + rnd() * .1), on: 1, sag: .06 + rnd() * .2 }); }
+  SILK.push(S); if (SILK.length > 4) SILK.shift();
+}
+function silkStep(dt) {
+  const h = 1 / 240, gv = grav(), G0 = 420 * U1();
+  for (let z = SILK.length - 1; z >= 0; z--) {
+    const S = SILK[z]; S.acc = (S.acc || 0) + dt; if (S.t > .8) { SILK.splice(z, 1); continue; }
+    while (S.acc >= h) {
+      S.acc -= h; S.t += h; const gone = S.b.t > 90 || S.b.fade, ca = Math.cos(S.b.rot), sa = Math.sin(S.b.rot);
+      for (const T of S.T) {
+        const N = T.N, L = SKN - 1, dr = T.cut ? .965 : .985;
+        for (const p of N) { const vx = (p.x - p.ox) * dr, vy = (p.y - p.oy) * dr; p.ox = p.x; p.oy = p.y; p.x += vx + (gv[0] * G0 + Math.sin(S.t * 19 + p.y * .03) * 260 * U1()) * h * h; p.y += vy + (gv[1] * G0 + Math.cos(S.t * 17 + p.x * .03) * 260 * U1()) * h * h; } // 아주 가벼워서 거의 안 떨어지고 바람에 하늘거림
+        const pin = () => { const a = T.q ? strPt(T.q[0], T.q[1]) : [GEO.cx + B.x + T.ax, GEO.cy + B.y + T.ay]; N[0].x = a[0]; N[0].y = a[1]; if (!gone && !T.off) { N[L].x = S.b.x + ca * T.hx - sa * T.hy; N[L].y = S.b.y + sa * T.hx + ca * T.hy; } };
+        if (gone) T.off = 1; if (T.cut) { T.k += (.55 - T.k) * h * 9; T.ct += h; }
+        pin(); const seg = T.len / L * T.k;
+        for (let it = 0; it < 7; it++) { for (let i = 0; i < L; i++) { if (T.cut === i + 1) continue; const a = N[i], c = N[i + 1], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy); if (d <= seg) continue; const m = (d - seg) / d * .5 * .8; a.x += dx * m; a.y += dy * m; c.x -= dx * m; c.y -= dy * m; } pin(); } // 당기기만 하고 밀지는 못함
+        if (!T.cut && (Math.hypot(N[L].x - N[0].x, N[L].y - N[0].y) > T.max || (gone && S.t > .1))) T.cut = 1 + Math.floor((.15 + Math.random() * .7) * L); // 약한 자리에서 끊김
+      }
+      for (const c of S.X) { if (!c.on) continue; const dx = c.b.x - c.a.x, dy = c.b.y - c.a.y, d = Math.hypot(dx, dy); if (d > c.max) { c.on = 0; continue; } if (d > c.rest) { const m = (d - c.rest) / d * .12; c.a.x += dx * m; c.a.y += dy * m; c.b.x -= dx * m; c.b.y -= dy * m; } } // 이웃 실을 서로 끌어당겨 Y자로 모이게
+    }
+  }
 }
 
 // ---------- 거미줄: 매듭(점)과 실 ----------

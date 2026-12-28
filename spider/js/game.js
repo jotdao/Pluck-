@@ -231,7 +231,7 @@ function onHit(b, good, x, y, nx, ny) {
     if (navigator.vibrate) try { navigator.vibrate(heavy ? 35 : 15); } catch (e) {}
     if (n.tw === 1) { n.mate.from = { b: beatNow(), x: b.x, y: b.y, rot: b.rot }; b.t = 99; for (let k = 0; k < 14; k++) { const a = Math.random() * Math.PI * 2, v = 3 + Math.random() * 7; PT.push({ x: b.x, y: b.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: .8, kind: 'dust', col: '#fcf6ec' }); } } // 감긴 실이 풀려 흩어짐
     else { G.got.push(b.item); if (res) G.rescued.push(b.item); }
-    IMP.push({ x, y, t: now, big: heavy, a: Math.atan2(ny, nx), s: Math.random() * 99 }); dust(heavy ? 18 : 10, heavy ? 11 : 8);
+    IMP.push({ x, y, t: now, big: heavy }); silkHit(b, x, y, nx, ny, heavy); dust(heavy ? 18 : 10, heavy ? 11 : 8);
   } else { bump(n); dust(6, 5); }
 }
 
@@ -402,7 +402,7 @@ function loop(id) {
   drawString();
   drawBeads(now);
   drawMeter(); drawBabies(); // 세기 막대는 매달린 꼬마 뒤에
-  fluidStep(G.paused ? 0 : FR / 60); drawFluid(); drawImpacts(now); drawBodies(now); if (!ROT) drawPops(); // 이미 친 것·판정 글자는 다음에 칠 물건보다 뒤에(떨어지는 길을 가리지 않게)
+  fluidStep(G.paused ? 0 : FR / 60); drawFluid(); silkStep(G.paused ? 0 : FR / 60); drawImpacts(now); drawBodies(now); if (!ROT) drawPops(); // 이미 친 것·판정 글자는 다음에 칠 물건보다 뒤에(떨어지는 길을 가리지 않게)
   // 다음에 칠 물건(G.nextFall)만 진하게·고리 표시, 뒤에 줄 선 건 흐리고 작게. 다음 것이 맨 위에 그려지게 거꾸로 그림
   const isF = n => falls(n) || n.kind === 'kid';
   G.nextFall = G.notes.find(n => !n.state && isF(n));
@@ -977,23 +977,17 @@ function drawKid(n, b, now) {
   if (G.lead && G.lead.n === n && G.lead.fz === 2) { const k = (now / 500) % 1; g.setLineDash([]); g.globalAlpha = 1 - k; dotRing(x, y, r0 * (1 + .6 * k), 2, '#ffffff'); }
   g.restore();
 }
-// 들이받은 자리: 친 쪽으로 거미줄이 부챗살처럼 확 펼쳐졌다가 바깥부터 끊어져 사라짐(동그라미+햇살 모양은 '해' 같다고 해서 뺌)
+// 들이받은 자리: 짧은 번쩍임 + 물건에 붙어 늘어나다 끊기는 실(phys.js silkStep). 정해진 무늬(동그라미·햇살·부채꼴 거미줄)는 찍어 낸 것 같다고 해서 안 씀
 function drawImpacts(now) {
-  for (let i = IMP.length - 1; i >= 0; i--) {
-    const p = IMP[i], k = (now - p.t) / (p.big ? 340 : 270); if (k > 1) { IMP.splice(i, 1); continue; }
-    const R = GEO.R * (p.big ? .8 : .56), e = 1 - Math.pow(1 - Math.min(1, k * 1.7), 3), N = 6, cut = Math.max(0, (k - .45) / .55), A = [];
-    for (let j = 0; j <= N; j++) { const h = hash(p.s + j * 3.1); A.push([p.a + (j / N - .5) * 2.5 + (h - .5) * .2, R * e * (.74 + .26 * hash(p.s + j * 7.7)) * (1 - .3 * Math.abs(j / N - .5))]); }
-    const at = (j, f) => [p.x + Math.cos(A[j][0]) * A[j][1] * f, p.y + Math.sin(A[j][0]) * A[j][1] * f];
-    const pass = (w, col) => {
-      for (let j = 0; j <= N; j++) { const o = Math.max(.16, cut * 1.05); if (o < 1) { const s = at(j, o), t = at(j, 1); pxLine(s[0], s[1], t[0], t[1], w + (p.big && !cut ? 1 : 0), col); } } // 방사실: 안쪽부터 풀려 날아감
-      for (const f of p.big ? [.4, .62, .84] : [.45, .78]) for (let j = 0; j < N; j++) { // 가로실: 방사실 사이에서 안으로 처짐
-        if (hash(p.s + j * 1.7 + f * 31) < cut * 1.5) continue;
-        const s = at(j, f), t = at(j + 1, f), m = [(s[0] + t[0]) / 2 + (p.x - (s[0] + t[0]) / 2) * .16, (s[1] + t[1]) / 2 + (p.y - (s[1] + t[1]) / 2) * .16]; pxLine(s[0], s[1], m[0], m[1], w, col); pxLine(m[0], m[1], t[0], t[1], w, col);
-      }
-    };
-    g.save(); g.globalAlpha *= 1 - cut * .7; pass(3, 'rgba(16, 13, 22,.55)'); pass(1, '#fcf6ec'); g.restore();
-    if (k < .2) { const u = pxU(), q = Math.round(R * .2 * (1 - k * 3) / u); g.fillStyle = '#fffbf1'; for (let j = -q; j <= q; j++) { const w = q - Math.abs(j); g.fillRect(Math.round(p.x / u - w) * u, Math.round(p.y / u + j) * u, (w * 2 + 1) * u, u); } } // 부딪힌 점의 짧은 번쩍임(마름모 도트)
+  for (let i = IMP.length - 1; i >= 0; i--) { const p = IMP[i], k = (now - p.t) / 110; if (k > 1) { IMP.splice(i, 1); continue; } glow(p.x, p.y, GEO.R * (p.big ? .42 : .28) * (.7 + k * .5), '#fffbf1', (1 - k) * .9); }
+  if (!SILK.length) return; layBegin();
+  for (const S of SILK) {
+    const out = Math.max(0, Math.min(1, (.8 - S.t) / .35)), curve = (P, col) => { // 점들을 부드러운 곡선으로
+      for (let i = 0; i < P.length - 1; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)]; let x = b.x, y = b.y; for (let q = 1; q <= 3; q++) { const t = q / 3, t2 = t * t, t3 = t2 * t, f = (u, v, w, z) => .5 * (2 * v + (w - u) * t + (2 * u - 5 * v + 4 * w - z) * t2 + (3 * v - u - 3 * w + z) * t3), X = f(a.x, b.x, c.x, d.x), Y = f(a.y, b.y, c.y, d.y); layLine(x, y, X, Y, 1, col); x = X; y = Y; } } };
+    for (const c of S.X) if (c.on) { const mx = (c.a.x + c.b.x) / 2, my = (c.a.y + c.b.y) / 2, d = Math.hypot(c.a.x - c.b.x, c.a.y - c.b.y) * c.sag; curve([c.a, { x: mx - S.nx * d, y: my - S.ny * d }, c.b], rgba(236, 231, 230, .6 * out)); }
+    for (const T of S.T) { const al = (T.bold ? 1 : .78) * out * Math.min(1, Math.max(0, 1.25 - T.ct * 2.2)), col = rgba(252, 246, 236, al); if (al < .04) continue; if (T.cut) { curve(T.N.slice(0, T.cut), col); curve(T.N.slice(T.cut), col); } else curve(T.N, col); }
   }
+  layEnd();
 }
 // 물 그리기: 알갱이마다 둥근 힘을 칸에 더해, 일정 값이 넘는 칸만 물로 칠함 → 가까운 물은 한 덩이로 이어지고 멀어지면 끊김. 빛은 왼쪽 위에서
 const FBUF = { c: null, q: null, w: 0, h: 0, f: null, im: null };
