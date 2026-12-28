@@ -44,7 +44,7 @@ function geo(GEO, W, H, rot) {
 addEventListener('resize', resize); resize();
 
 // 판정 폭: 정해진 초가 아니라 한 박 길이에 대한 비율(사용자: 느린 레벨은 넓게, 빠른 레벨은 좁게). 연습(느린 재생)도 그만큼 넓어짐
-// perf·good = CRUSH·BRUSH, dropP·dropG = 물 털기, early = 이만큼 앞서 놓으면 '너무 빨랐어요', stay = 가만히 있기
+// perf·good = CRUSH·BRUSH, dropP·dropG = 물 털기, early = 이만큼 앞서 놓으면 MISS '빠름', stay = 가만히 있기
 const JW = { perf: .12, good: .25, dropP: .18, dropG: .38, early: .5, stay: .35 };
 const jw = k => JW[k] * G.spb; // 지금 노래 빠르기에서 몇 초인지
 const BRUSH = 0.85; // BRUSH 하나가 정확도에 더하는 몫(CRUSH = 1, MISS = 0, 사용자가 정함)
@@ -155,7 +155,7 @@ function judge(n, ok, dt, why, soft) { // soft: 맞혔지만 세기가 틀림(�
     const p = !soft && Math.abs(dt) <= jw(n.kind === 'drop' ? 'dropP' : 'perf'); if (soft) G.soft++; n.state = 1; n.res = p ? 'p' : 'g';
     p ? G.perf++ : (G.good++, G.brk = 1); G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
     if (G.st.n >= 3) G.hp = Math.min(100, G.hp + (p ? 3 : 2));
-    pop(p ? JN.p : JN.g, p ? '#ffd84a' : '#e85c58', p ? '' : soft ? soft : dt < 0 ? '조금 빨랐어요' : '조금 늦었어요');
+    pop(p ? JN.p : JN.g, p ? '#ffd84a' : '#e85c58', p ? '' : soft ? soft : dt < 0 ? '빠름' : '늦음');
   } else {
     if (n.tw === 1) n.mate.state = 3; // 첫 번을 놓치면 두 번째는 안 옴(벌은 한 번만)
     n.state = 2; G.miss++; G.combo = G.brk = 0; if (n.kind === 'kid') AU.pluck(SONG.tone(beatNow(), 0, 52), AU.now(), .2, AU.sfx, .5); else if (!falls(n)) bump(n);
@@ -210,7 +210,7 @@ function release(dir, str, kb, ux, uy) {
   // 맞힐 게 없는데 튕김: 곧 올 물건이 있으면 그걸 놓친 걸로, 아니면 아무 일 없음(헛손질 벌칙 없음, 사용자 요청)
   const soon = G.notes.find(n => !n.state && actionable(n) && n.kind !== 'drop' && trOf(n) - b > JW.good && trOf(n) - b < JW.early);
   if (sup) { const d = G.notes.find(n => !n.state && n.kind === 'drop'); if (d && trOf(d) - b > 0 && trOf(d) - b < 4.3) return pop('아직!', '#c9cbd0', '고리가 딱 겹칠 때 손을 떼요'); }
-  if (soon) { judge(soon, false, 0, '너무 빨랐어요'); if (falls(soon)) addBody(soon, itemAt(soon, b)); return; }
+  if (soon) { judge(soon, false, 0, '빠름'); if (falls(soon)) addBody(soon, itemAt(soon, b)); return; }
   for (const n of G.notes) if (!n.state && n.kind === 'stay' && Math.abs(b - trOf(n)) <= JW.stay) return judge(n, false, 0, '가만히 있기');
 }
 // 가득 흔들어 놓았을 때: 던진 쪽으로 화면이 쏠리고 번쩍
@@ -702,7 +702,7 @@ function drawWet(now) {
   g.restore();
 }
 function drawTiming(now) {
-  if (G.lead) return; // 따라 하기 중엔 설명 자리를 비움 // 타이밍 막대(아래 가운데): 가운데 노란 칸 = 딱 맞음, 왼쪽 = 빠름, 오른쪽 = 느림. 판정이 좁은 빠른 레벨일수록 막대도 짧아짐(1초 = 늘 같은 길이)
+  if (G.lead) return; // 따라 하기 중엔 설명 자리를 비움 // 타이밍 막대(아래 가운데): 가운데 노란 칸 = 딱 맞음, 왼쪽 = 빠름, 오른쪽 = 늦음. 판정이 좁은 빠른 레벨일수록 막대도 짧아짐(1초 = 늘 같은 길이)
   if (!TM.length) return;
   const last = TM[TM.length - 1], age = now - last.t, a = Math.max(.5, Math.min(1, (3200 - age) / 600));
   const GOOD = jw('good'), bw = Math.round(Math.min(420, W * .66) * Math.min(1, GOOD / .215) / 2) * 2, x0 = Math.round(W / 2 - bw / 2), h = 16, y0 = Math.round(H - (H < 480 ? 52 : 62)), mid = x0 + bw / 2, s = bw / 2 / GOOD, pw = Math.round(jw('perf') * s);
@@ -718,7 +718,7 @@ function drawTiming(now) {
   const x = at(last), up = Math.round(Math.max(0, 1 - age / 160) * 8);
   g.fillStyle = '#100d16'; g.fillRect(x - 5, y0 - 10 - up, 10, h + 20 + up); g.fillStyle = '#fefaf0'; g.fillRect(x - 3, y0 - 8 - up, 6, h + 16 + up);
   g.font = '700 16px WebCrush, Galmuri11, sans-serif'; g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#100d16'; g.textBaseline = 'middle';
-  for (const [t, c, al, tx] of [['빠름', '#cccdd1', 'right', x0 - 12], ['느림', '#d9cdc6', 'left', x0 + bw + 12]]) { g.textAlign = al; g.strokeText(t, tx, y0 + h / 2 + 1); g.fillStyle = c; g.fillText(t, tx, y0 + h / 2 + 1); }
+  for (const [t, c, al, tx] of [['빠름', '#cccdd1', 'right', x0 - 12], ['늦음', '#d9cdc6', 'left', x0 + bw + 12]]) { g.textAlign = al; g.strokeText(t, tx, y0 + h / 2 + 1); g.fillStyle = c; g.fillText(t, tx, y0 + h / 2 + 1); }
   g.restore();
 }
 // 물기 털기 처음: 멈춘 채로 잡기 → 흔들기 → 놓기를 하나씩
