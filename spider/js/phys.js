@@ -282,26 +282,27 @@ function physFrame(dt) { // 한 화면만큼 계산. 맞는 순간에도 멈추�
 
 // ---------- 해냈을 때: 줄에 실을 꾹 붙이고, 엉덩이에서 실을 뽑으며 쑥- 멈칫, 쑥- 멈칫 내려오다가, 멈춰서 웃고 마저 내려감 ----------
 // 진짜 거미가 내려오는 방식: 실을 풀 땐 거의 떨어지고, 다리로 실을 잡으면 멈추며 실의 탄력으로 출렁임. 실을 얼마나 빨리 푸는지(Lv)만 정하고 출렁임·흔들림은 계산에 맡김
-const WINS = { hop: .06, dab: .6, go: .86, over: .4, stop: [.18, .36, .54], rest: [1.18, .34, 1.05] }; // stop = 줄에서 화면 아래까지의 몇 할에서 멈추는지, rest = 멈춰 있는 시간(첫째는 실이 꼬여 한 바퀴, 마지막은 가까이서 웃기), over = 줄을 넘어가는 시간
+// 사용자(2026-12-28): 더 빠르게 → 5초쯤이던 것을 절반으로. 멈춤 셋을 둘로 줄이고 동작마다 짧게
+const WINS = { hop: .03, dab: .3, go: .46, over: .25, stop: [.24, .54], rest: [.56, .6] }; // stop = 줄에서 화면 아래까지의 몇 할에서 멈추는지, rest = 멈춰 있는 시간(첫째는 실이 꼬여 한 바퀴, 마지막은 가까이서 웃기), over = 줄을 넘어가는 시간
 function winStart() { PHY.win = { t: 0, n: 0, fly: 0, x: 0, y: 0, vx: 0, vy: 0, rot: 0, om: 0, L: 0, Lv: 0, k: 0, hold: 0, end: 0 }; B.held = 0; }
 function winStep(h) {
-  const D = PHY.win, gv = grav(), R = GEO.R, U = U1(), G2 = 2500 * U, side = [-gv[1], gv[0]]; D.t += h;
+  const D = PHY.win, gv = grav(), R = GEO.R, U = U1(), G2 = 3600 * U, side = [-gv[1], gv[0]]; D.t += h;
   if (!D.n && D.t > WINS.hop) { D.n = 1; launch(-gv[0], -gv[1], R * .2); winFx(1); } // 좋아서 들썩 한 번
   if (D.n === 1 && D.t > WINS.dab) { D.n = 2; B.vx += gv[0] * R * 2.4; B.vy += gv[1] * R * 2.4; winFx(2); } // 줄에 실을 꾹 붙임
   if (!D.fly) { if (D.t < WINS.go) return;
     Object.assign(D, { fly: 1, t0: D.t, x: GEO.cx + B.x, y: GEO.cy + B.y, L: R * .03, rot: 0, room: gv[1] ? H - GEO.cy : GEO.cx, vx: 0, vy: 0 }); B.vx -= gv[0] * R * 3; B.vy -= gv[1] * R * 3; B.free = 0; winFx(3); } // 옆으로 스르륵 미끄러져 줄 아래에 매달림. 가벼워진 줄은 위로 튕김
   // 실 풀기: 빨라졌다가 멈출 자리에서 다리로 꽉 잡음
-  const last = D.k >= WINS.stop.length, goal = last ? 9e9 : WINS.stop[D.k] * D.room, vm = (last ? 1500 : 760) * U * Math.max(1, D.room / (330 * U));
+  const last = D.k >= WINS.stop.length, goal = last ? 9e9 : WINS.stop[D.k] * D.room, vm = (last ? 1900 : 1150) * U * Math.max(1, D.room / (330 * U));
   if (D.t < D.t0 + WINS.over) D.Lv = 0; // 줄을 붙들고 넘어가는 중
   else if (D.hold > 0) { D.hold -= h; D.Lv = 0; if (D.hold <= 0 && last) winFx(8); }
-  else { D.Lv = Math.min(vm, D.Lv + vm * 6 * h); D.L += D.Lv * h; if (D.L >= goal) { D.L = goal; D.hold = WINS.rest[D.k]; D.k++; const q = D.k % 2 ? 1 : -1; D.vx += side[0] * R * .55 * q; D.vy += side[1] * R * .55 * q; winFx(3 + D.k); } }
+  else { D.Lv = Math.min(vm, D.Lv + vm * 6 * h); D.L += D.Lv * h; if (D.L >= goal) { D.L = goal; D.hold = WINS.rest[D.k]; D.k++; const q = D.k % 2 ? 1 : -1; D.vx += side[0] * R * .55 * q; D.vy += side[1] * R * .55 * q; winFx(D.k === WINS.stop.length ? 6 : 3 + D.k); } }
   const ax = GEO.cx + B.x, ay = GEO.cy + B.y, dx = D.x - ax, dy = D.y - ay, d = Math.hypot(dx, dy) || 1, nx = dx / d, ny = dy / d;
   D.vx += gv[0] * G2 * h; D.vy += gv[1] * G2 * h;
   if (d > D.L) { const T = Math.max(0, 230 * (d - D.L) + 9 * ((D.vx - B.vx) * nx + (D.vy - B.vy) * ny - D.Lv)); D.vx -= T * nx * h; D.vy -= T * ny * h; B.vx += T * nx * h * .4; B.vy += T * ny * h * .4; B.free = 0; }
   const w = D.vx * side[0] + D.vy * side[1]; D.vx -= side[0] * w * 1.1 * h; D.vy -= side[1] * w * 1.1 * h; // 옆으로 흔들리는 건 서서히 잦아듦
   D.x += D.vx * h; D.y += D.vy * h;
   if (d > R * .12) { const a = Math.atan2(nx * side[0] + ny * side[1], nx * gv[0] + ny * gv[1]); D.om += (-150 * (D.rot + a * 1.2) - 13 * D.om) * h; D.rot += D.om * h; } // 몸은 실 방향으로
-  const low = D.x * gv[0] + D.y * gv[1] - (gv[1] ? H : 0); if (!D.end && low > R * .7) D.end = D.t; if (D.end) { D.hold = 9; }
+  const low = D.x * gv[0] + D.y * gv[1] - (gv[1] ? H : 0); if (!D.end && low > R * .5) D.end = D.t; if (D.end) { D.hold = 9; }
 }
 
 // ---------- 쓰러질 때: 줄이 버티다 한 가닥씩 끊어지고, 거미줄이 찢어지고, 거미가 떨어짐 ----------

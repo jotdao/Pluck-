@@ -118,17 +118,17 @@ function winFx(n) {
 const WS = { joy: [0, 4, 1], dab: [4, 3, 1], over: [7, 5, 1], reel: [12, 8, 7], stop: [68, 4, 7], turn: [96, 12, 7], idle: [180, 4, 7], wave: [208, 7, 7], bye: [257, 9, 7] };
 function winFrame(D) { // 지금 어느 동작의 몇 번째 장인지
   const n = (t, d) => Math.floor(Math.max(0, t) / d);
-  if (!D.fly) return D.n < 2 ? ['joy', n(D.t, .12)] : ['dab', Math.min(2, [0, 1, 1, 2][n(D.t - WINS.dab, .065)] ?? 2)];
+  if (!D.fly) return D.n < 2 ? ['joy', n(D.t, .075)] : ['dab', Math.min(2, [0, 1, 1, 2][n(D.t - WINS.dab, .04)] ?? 2)];
   const f = D.t - D.t0; if (f < WINS.over) return ['over', Math.min(4, n(f, WINS.over / 5))];
   if (D.hold > 0) { const last = D.k === WINS.stop.length, e = WINS.rest[D.k - 1] - D.hold; // e = 멈춘 지 몇 초
-    if (e < .32) return ['stop', Math.min(3, n(e, .08))]; if (D.k === 1) return e < 1.16 ? ['turn', Math.min(11, n(e - .32, .07))] : ['idle', 0];
-    return last ? D.hold < .14 ? ['bye', 0] : ['wave', n(e - .32, .11)] : ['idle', n(e - .32, .12)]; }
+    if (e < .16) return ['stop', Math.min(3, n(e, .04))]; if (D.k === 1) return ['turn', Math.min(11, n(e - .16, .0325))];
+    return last ? D.hold < .08 ? ['bye', 0] : ['wave', n(e - .16, .07)] : ['idle', n(e - .16, .08)]; }
   return D.k === WINS.stop.length ? ['bye', 1 + n(f, .05) % 8] : ['reel', n(f, .05)];
 }
 function drawWinSpider() {
   const D = PHY.win, { cx, cy, R } = GEO, gv = grav(), i = img('win_spider'), x0 = cx + B.x, y0 = cy + B.y; if (!i.naturalWidth) return;
   const [name, k] = winFrame(D), [s, len, tilts] = WS[name], ti = tilts > 1 ? Math.max(0, Math.min(6, Math.round(D.rot * 180 / Math.PI / 8) + 3)) : 0, q = s + ti * len + k % len;
-  const z = D.fly ? 1 + 1.05 * Math.min(1, Math.max(0, (D.x - cx) * gv[0] + (D.y - cy) * gv[1]) / (D.room * WINS.stop[2])) : 1, u = R * .0054 * z, slip = D.fly ? Math.min(1, (D.t - D.t0) / WINS.over) : 0;
+  const z = D.fly ? 1 + 1.05 * Math.min(1, Math.max(0, (D.x - cx) * gv[0] + (D.y - cy) * gv[1]) / (D.room * WINS.stop[WINS.stop.length - 1])) : 1, u = R * .0054 * z, slip = D.fly ? Math.min(1, (D.t - D.t0) / WINS.over) : 0;
   const px = D.fly ? D.x : x0, py = D.fly ? D.y : y0, off = -16 + 36 * slip * slip * (3 - 2 * slip); // off = 매달린 자리에서 몸 가운데까지(줄 위 → 줄 아래)
   glow(px + gv[0] * off * u, py + gv[1] * off * u, R * .52 * z, '#ede7e6', .5);
   if (D.fly) { pxLine(x0, y0, px, py, 3, '#100d16'); pxLine(x0, y0, px, py, 1, '#f6eef6'); }
@@ -139,7 +139,7 @@ function drawHeart(x, y, col) { // 작은 도트 하트(먹색 테)
   const u = pxU(); g.save(); g.translate(Math.round(x / u) * u, Math.round(y / u) * u); if (ROT) g.rotate(Math.PI / 2);
   for (const [c, o] of [['#100d16', 1], [col, 0]]) { g.fillStyle = c; HEART.forEach((r, j) => { for (let i = 0; i < 9; i++) if (r[i] === '#') g.fillRect((i - 4.5 - o) * u, (j - 4 - o) * u, u * (1 + 2 * o), u * (1 + 2 * o)); }); } g.restore();
 }
-function drawWin() { const D = PHY.win; if (D.end && D.t > D.end + .2 || D.t > 8) G.done(); }
+function drawWin() { const D = PHY.win; if (D.end && D.t > D.end + .05 || D.t > 8) G.done(); }
 function deadTick() { AU.noise2(AU.now(), .07 + Math.random() * .08, .03, 3500 + Math.random() * 2500); }
 function deadBit(x, y) { PT.push({ x, y, vx: (Math.random() - .5) * 2, vy: -Math.random(), life: .8, kind: 'dust', col: '#d6d0d1' }); }
 function drawDead() { if (PHY.dead.t - (PHY.dead.end ?? 9) > .75) G.done(); } // 거미가 떨어진 뒤 결과창. 배경과 찢어진 거미줄은 결과창 뒤에 그대로 남아 흔들림
@@ -243,7 +243,7 @@ const P = { id: null, sx: 0, sy: 0, lx: 0, ly: 0, vX: 0, vY: 0, gx: 0, gy: 0, tr
 const toBoard = (x, y) => ROT ? [-y, x] : [x, y]; // 화면에서 움직인 만큼 → 놀이판에서 움직인 만큼
 cv.addEventListener('pointerdown', e => {
   AU.unlock();
-  if (G.on && PHY.win && PHY.win.t > .5) return void G.done();
+  if (G.on && PHY.win && PHY.win.t > .25) return void G.done();
   if (G.on && PHY.dead && PHY.dead.t > 1) return void G.done(); // 눌러서 바로 결과로
   if (!G.on || (G.paused && !guiding()) || G.ended) return;
   const got = (e.isPrimary !== false || P.id !== null) && catchKid(); // 이미 줄을 잡고 있어도 다른 손가락으로 받을 수 있음
@@ -492,7 +492,7 @@ function update(b, now) {
     if (n.kind === 'stay') { if (b > n.b + 0.25) { n.state = 1; n.res = 'p'; G.perf++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); pop(JN.p, '#ffd84a'); UI.hudUpdate(); } continue; }
     if ((b - trOf(n)) * G.spb > winOf(n)) { judge(n, false, 0, n.kind === 'drop' ? '흠뻑 젖었어요' : n.kind === 'kid' ? '꼬마를 놓쳤어요' : ''); if (falls(n)) addBody(n, itemAt(n, b)); }
   }
-  if (b > G.total + 1.5) endLevel(false);
+  if (b > G.total + .75) endLevel(false); // 마지막 화음을 울린 뒤 1.75박
 }
 
 function drawBand(n, b, now) {
