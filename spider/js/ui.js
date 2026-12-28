@@ -17,6 +17,7 @@ const lastOf = st => LEVELS.find(l => l.st === st && l.last);
 // 장 단위로 열림: 장이 열리면 그 장의 레벨은 전부 열림. 앞 장의 마지막(1-S)을 깨면 다음 장, 5-S를 깨면 EX 전부. 기록이 있는 장은 계속 열려 있음
 function isOpen(L) { return store.flag('all') || L.st === 1 || cleared(L.st > 5 ? lastMain() : lastOf(L.st - 1)) || LEVELS.some(l => l.st === L.st && store.best[l.id] !== undefined); }
 
+const dexSeen = () => { const d = dex.get(); return store.flag('all') ? Object.fromEntries(RELICS.map(r => [r.id, d[r.id] || 0])) : d; }; // '모든 레벨 열기'면 백과도 다 보여 줌(기록은 안 건드려서 다시 잠그면 원래대로)
 const exOpen = () => LEVELS.some(l => l.st > 5 && isOpen(l)); // EX는 5-S를 깨기 전에는 있다는 것도 안 보여 줌
 const exNew = () => cleared(lastMain()) && !store.flag('exseen'); // 해금 알림은 한 번만
 
@@ -224,9 +225,9 @@ const UI = {
     this.sel = L;
     $$('.cell').forEach(c => c.classList.toggle('sel', c.dataset.lv === L.id));
     const open = isOpen(L), bb = store.best[L.id], S = L.stage;
-    const prev = lastOf(L.st - 1), d = dex.get();
+    const prev = lastOf(L.st - 1), d = dexSeen();
     // 이 장에서 나오는 유물: 얻은 건 그림, 아직이면 물음표
-    const rel = RELICS.filter(r => r.id === S.light || r.id === S.heavy).map(r => d[r.id]
+    const rel = RELICS.filter(r => r.id === S.light || r.id === S.heavy).map(r => r.id in d
       ? `<div class="rel"><span><img src="art/${r.id}.webp" alt=""></span><b>${r.nm}</b></div>`
       : '<div class="rel no"><span>?</span><b>???</b></div>').join('');
     const lv = Math.max(1, Math.min(5, Math.ceil((L.bpm - 68) / 8))), chip = (ic, t) => `<span class="chip">${icon(ic)}${t}</span>`;
@@ -327,7 +328,7 @@ const UI = {
   // ---------- 인간 유물 백과(거미위키피디아 문서처럼) ----------
   dexOpen() {
     this.dexFrom = $('#diary').classList.contains('on') ? 'diary' : 'title';
-    const d = dex.get(), got = RELICS.filter(r => d[r.id]), no = RELICS.filter(r => !d[r.id]), N = got.length;
+    const d = dexSeen(), got = RELICS.filter(r => r.id in d), no = RELICS.filter(r => !(r.id in d)), N = got.length;
     const from = r => STAGES.filter(s => s.light === r.id || s.heavy === r.id), secret = s => s.s2 && !exOpen();
     const cite = t => t.replace(/(소문이 있다|고 한다|뼈로 버텼다|했겠지)\./, '$1.<sup>[출처 필요]</sup>'); // 백과사전 농담: 소문인 말에만
     const sec = (r, i) => { const st = from(r), s = st[0]; return `<section class="wsec" id="w-${r.id}"><h3>${i + 1}. ${r.nm}</h3>
