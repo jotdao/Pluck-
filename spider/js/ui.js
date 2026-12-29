@@ -217,7 +217,7 @@ const UI = {
       const open = isOpen(L), bb = b[L.id], done = open && bb !== undefined;
       return `<button class="cell ${L.last ? 'fin' : ''} ${open ? '' : 'lock'}" data-lv="${L.id}"><span class="no">${L.no}</span><span class="nm">${open ? L.name : '잠김'}</span>${!open ? icon('lock') : !done ? '' : L.last ? `<span class="gr">${grade(bb)}</span>` : `<span class="ok" role="img" aria-label="깼어요">${icon('check')}</span>`}</button>`;
     }).join('');
-    $$('.cells .gr').forEach(e => { const w = webLetter(e.textContent, innerWidth > 760 && innerHeight > 520 ? 72 : 44, [65, 44, 96], { pad: 1, base: 1 }); e.replaceChildren(w); }); // 등급도 거미줄 글자
+    $$('.cells .gr').forEach(e => { const w = webLetter(e.textContent, 44, [65, 44, 96], { pad: 1, base: 1 }); e.replaceChildren(w); }); // 등급도 거미줄 글자
     const seen = dexSeen(), rl = RELICS.filter(r => r.id === S.light || r.id === S.heavy); $('.srel').innerHTML = !rl.length ? '' : `<h4 class="slab">이 장의 유물</h4><div>${rl.map(r => r.id in seen ? `<span><img src="art/${r.id}.webp" alt="">${r.nm}</span>` : '<span class="no"><i>?</i>아직 못 찾음</span>').join('')}</div>`; crisp($('.srel'));
     $('.dphoto .ph').style.backgroundImage = pxURL(S.bg);
     let pick = this.sel && this.sel.st === stage ? this.sel : (Ls.filter(isOpen).find(L => b[L.id] === undefined) || Ls.filter(isOpen).pop() || Ls[0]);
