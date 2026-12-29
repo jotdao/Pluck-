@@ -314,7 +314,7 @@ const UI = {
   spd(L, v) {
     const c = this.rd, f = (store.fast[L.id] || {})[v], bb = store.best[L.id], rg = $('input', c), rec = v > 1 ? f : bb; this.sv = v;
     rg.value = SPDS.indexOf(v); rg.setAttribute('aria-valuetext', v + '배속');
-    c.classList.toggle('prac', v < 1); $('.pb.main .lb', c).textContent = v < 1 ? '연습 시작' : '시작';
+    c.classList.toggle('prac', v < 1); $('.pb.main .lb', c).textContent = v < 1 ? '연습 시작' : v > 1 ? '배속 시작' : '시작';
     $('.spv b', c).textContent = v + '배속'; $('.spv span', c).textContent = v < 1 ? '연습이라 기록에 안 남아요' : rec === undefined ? '아직 기록 없음' : `최고 ${rec}%`;
   },
   readyOff() { if (this.rd) this.rd.classList.remove('on'); $('#diary').inert = false; },
