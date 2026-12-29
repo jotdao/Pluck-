@@ -65,33 +65,35 @@ const LEVELS = [
       { at: n => n.sud, early: 2.9, t: '위에 <b>실로 매달려 있는 애</b> 보이죠? 저건 가만히 있다가 <b>갑자기 뚝</b> 떨어져요! 매달린 게 보이면 <b>미리 당겨 두고</b>, 떨어져서 빈자리에 들어올 때 놓기~ 치는 박자는 똑같으니까 놀라지만 않으면 돼요♥', me: '뚝 떨어진대…! 미, 미리 당겨 두면 되니까. 안 놀랄 거야, 아마도.' }] },
   { id: '5-3', st: 5, name: '가장 넓은 무대', what: '지금까지 배운 것 전부. 박자도 계속 바뀌어요.', bpm: 92, form: 'A C* B D*', hit: { A: 'x...x...|x..x..|x...T...|x..k..', C: 'x..x..x.|..k.k.|x...T...|x..x..' }, boss: true, pic: true, sud: { p: .6, fall: [1.5, 1, 1] }, pick: (i, r) => r() < .4 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) } },
   // ---------- 6장(메인의 마지막 장): 줄이 옆으로 누움(물건이 왼쪽·오른쪽에서 날아옴) ----------
-  { id: '6-1', st: 6, name: '옆으로 누운 줄', what: '다섯 박자. 줄이 세로로 섰어요. 물건이 옆에서 날아와요.', bpm: 84, form: 'A B C', hit: { A: 'x.....x...', B: 'x.....x...|x.....k...|x.....x...|x..k..T...', C: 'x..k..x...|x..k..T...' }, pick: (i, r) => ({ kind: 'band', dir: 1, str: RS(r) }),
+  { id: '6-1', st: 6, name: '옆으로 누운 줄', what: '다섯 박자. 줄이 세로로 섰어요. 물건이 옆에서 날아와요.', bpm: 100, form: 'A B C D', hit: { A: 'x.....x...', B: 'x.....x...|x.....k...|x.....x...|x..k..T...', C: 'x..k..x...|x..k..T...' }, pick: (i, r) => ({ kind: 'band', dir: 1, str: RS(r) }),
     tips: [{ at: n => true, early: 3.4, t: '[11강] 오늘은 줄을 세로로 세워 봤어요♥ 왼쪽에서 날아오면 <b>오른쪽으로 당겼다 놓기</b>! 방향만 바뀌었지 살살·힘껏은 똑같아요~', me: '…여, 옆으로 당겨서, 놓기. 방향만 바뀐 거니까… 안 헷갈릴 거야, 아마도.' }] },
-  { id: '6-2', st: 6, name: '양옆에서', what: '다섯 박자, 끝은 딱딱. 왼쪽에서도 오른쪽에서도 날아와요.', bpm: 88, form: 'A B C D', hit: { A: 'x.....x...|x..k..T...', C: 'x..x..k...|x..k..T...' }, pick: (i, r) => ({ kind: 'band', dir: i < 2 ? -1 : RD(r), str: RS(r) }),
+  { id: '6-2', st: 6, name: '양옆에서', what: '다섯 박자, 끝은 딱딱. 왼쪽에서도 오른쪽에서도 날아와요.', bpm: 104, form: 'A B C D', hit: { A: 'x.....x...|x..k..T...', C: 'x..x..k...|x..k..T...' }, pick: (i, r) => ({ kind: 'band', dir: i < 2 ? -1 : RD(r), str: RS(r) }),
     tips: [{ at: n => n.dir < 0, early: 3.4, t: '[12강] 이제 오른쪽에서도 와요! 그땐 <b>왼쪽으로 당겼다가 놓기</b>~ 그냥 <b>오는 쪽 반대로 당긴다</b>, 이것만 기억하면 끝이에요. 생각보다 금방 감 잡힘.', me: '오는 쪽의 반대로… 좋아, 이번엔 진짜 완벽하게 이해했어!' }] },
-  { id: '6-3', st: 6, name: '문틀 장터', what: '양옆에서 섞여 오다가, 끝에는 한 박마다 몰아쳐요.', bpm: 92, form: 'A B C D', hit: { A: 'x..x..x...|x..k..T...', C: 'x...k.k...|x..x..T...', D: 'x.x.x.....|x..k..T...' }, pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
+  { id: '6-3', st: 6, name: '문틀 장터', what: '양옆에서 섞여 오다가, 끝에는 한 박마다 몰아쳐요.', bpm: 108, form: 'A B C D', hit: { A: 'x..x..x...|x..k..T...', C: 'x...k.k...|x..x..T...', D: 'x.x.x.....|x..k..T...' }, pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
     tips: [{ at: (n, p, x) => x && x.b - n.b === 1 && !n.tw && n.kind !== 'kid', t: '[13강] 이제 <b>한 박마다 몰아쳐요</b>! 하나 치고 구경할 시간 없으니까, 놓자마자 <b>바로 다음 거 당기기</b>~ 몰아친 뒤엔 꼭 쉬는 틈이 오니까 숨은 거기서 쉬어요♥', me: '하, 한 박자마다…?! 숨은 언제 쉬는데…!' }] },
-  { id: '6-4', st: 6, name: '옆줄 꼬마들', what: '6장 전부. 양옆에서 몰아치고 꼬마들도 떨어져요.', bpm: 106, form: 'A C B D A C B D C', hit: { A: 'x..x..k...|x..k..T...', B: 'x..x..x...|x..k..T...', C: 'x.x.x.x...|x..k..T...', D: 'x.x.x.k...|x.x...T...' }, boss: true, pick: (i, r) => r() < .4 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) } },
+  // 6-S = 메인의 마지막: 배운 기믹 전부(딱딱·물 털기·갑자기 뚝·꼬마·한 박 몰아치기). turn: 3 = 처음엔 가로줄, 넷째 절이 시작하는 박에 놀이판이 세로로 돎(game.js turnStep). 앞 레벨에서 미리 알려 주지 말 것(사용자: 스포 금지)
+  { id: '6-4', st: 6, name: '옆줄 꼬마들', what: '지금까지 배운 것 전부.', bpm: 110, form: 'A C* B A C B D C', turn: 3, sud: { p: .5, fall: [1.5, 1] }, hit: { A: 'x..x..k...|x..k..T...', B: 'x..x..x...|x..k..T...', C: 'x.x.x.x...|x..k..T...', D: 'x.x.x.k...|x.x...T...' }, boss: true, pick: (i, r) => r() < .4 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) } },
   // ---------- EX · 7장: 빠르고 제각각(줄은 다시 가로) ----------
-  { id: '7-1', st: 7, name: '첫눈 속도', what: '100 빠르기. 엇박이 쉬지 않고 이어져요.', bpm: 100, form: 'A B C D C', hit: { A: 'x...k...|x...T...', C: 'x..x..k.|....T...' }, pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
+  // 빠르기(사용자 2026-12-29: EX의 위엄이 없다, 쉽다): 6장 100~110, 7장 112~124, 8장 100~112, 9장 104~116. 다시 느리게 하지 말 것
+  { id: '7-1', st: 7, name: '첫눈 속도', what: '112 빠르기. 엇박이 쉬지 않고 이어져요.', bpm: 112, form: 'A B C D C', hit: { A: 'x...k...|x...T...', C: 'x..x..k.|....T...' }, pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }),
     tips: [{ at: n => true, early: 3.4, t: '[EX · 1강] 요청 많아서 EX편 가져왔어요♥ 여기서부턴 솔직히 좀 빡세요~ 노래 빨라져도 하는 건 똑같으니까 시선은 무조건 <b>다음 물건 하나에만 고정</b>! 뒤에 흐린 건 그냥 신경 끄세요.', me: '빠, 빡세대…! 어, 어떡해, 하나만 보자, 하나만…!' }] },
-  { id: '7-2', st: 7, name: '진눈깨비', what: '빠른 엇박 사이로 물방울이 섞여요.', bpm: 104, form: 'A C* B C* D*', hit: { A: 'x..x..k.|..x.T...', C: 'x..x..k.|k...T...' }, pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }) },
-  { id: '7-3', st: 7, name: '제각각', what: '전부, 빠르게, 1박에 엇박까지.', bpm: 108, form: 'A C* B D* A C D', hit: { A: 'x..x..k.|x...T...', C: 'x.x.x.k.|x.x.T...' }, boss: true, pick: (i, r) => r() < .35 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) } },
+  { id: '7-2', st: 7, name: '진눈깨비', what: '빠른 엇박 사이로 물방울이 섞여요.', bpm: 118, form: 'A C* B C* D*', hit: { A: 'x..x..k.|..x.T...', C: 'x..x..k.|k...T...' }, pick: (i, r) => ({ kind: 'band', dir: RD(r), str: RS(r) }) },
+  { id: '7-3', st: 7, name: '제각각', what: '전부, 빠르게, 1박에 엇박까지.', bpm: 124, form: 'A C* B D* A C D', hit: { A: 'x..x..k.|x...T...', C: 'x.x.x.k.|x.x.T...' }, boss: true, pick: (i, r) => r() < .35 ? { kind: 'rescue', dir: 1, str: RS(r) } : { kind: 'band', dir: RD(r), str: RS(r) } },
   // ---------- EX · 8장: 십자 줄(전작 상하좌우 모드). 가로줄+세로줄이 가운데서 겹침, 물건이 위·아래·왼쪽·오른쪽 네 방향에서 옴. ax 0 위 1 아래 2 왼쪽 3 오른쪽 ----------
-  { id: '8-1', st: 8, name: '십자', what: '7박자 반. 가로줄 위에 세로줄이 겹쳤어요.', bpm: 84, form: 'A C', hit: { A: 'x......|x......|x......|x......|x......|x......|x...k..|T......', C: 'x...k..|x......|x...k..|T......' }, pick: (i, r) => ({ kind: 'band', dir: 1, ax: i < 4 ? i % 2 : i < 8 ? 2 + i % 2 : Math.floor(r() * 4), str: RS(r) }),
+  { id: '8-1', st: 8, name: '십자', what: '7박자 반. 가로줄 위에 세로줄이 겹쳤어요.', bpm: 100, form: 'A C B', hit: { A: 'x......|x......|x...x..|x......|x......|x...x..|x...k..|T......', C: 'x...k..|x...x..|x...k..|T...x..' }, pick: (i, r) => ({ kind: 'band', dir: 1, ax: i < 4 ? i % 2 : i < 8 ? 2 + i % 2 : Math.floor(r() * 4), str: RS(r) }),
     tips: [{ at: n => n.ax >= 2, early: 3.4, t: '[EX · 2강] 십자 줄 궁금해하는 분들 많아서 가져왔어요~ <b>왼쪽에서 오면 오른쪽, 오른쪽에서 오면 왼쪽</b>! 위아래랑 원리 똑같으니까 쫄지 말고 당겨 봐요.', me: '오는 쪽의 반대로, 가로든 세로든… 으으, 팔다리가 여덟 개라 다행이야.' }] },
-  { id: '8-2', st: 8, name: '네 방향', what: '반 박 모자란 걸음으로 네 방향에서 와요.', bpm: 88, form: 'A B C', hit: { A: 'x...x..|x...k..|x...x..|T...k..' }, pick: (i, r) => ({ kind: 'band', dir: 1, ax: Math.floor(r() * 4), str: RS(r) }) },
-  { id: '8-3', st: 8, name: '다리 위 바람', what: '십자 줄 보스. 네 방향, 1박까지.', bpm: 92, form: 'A B D', hit: { A: 'x...k..|x.x.x..|x...x..|T...k..', C: 'x.x.k..|x.x.x..|x.x.k..|T...x..' }, boss: true, pick: (i, r) => ({ kind: 'band', dir: 1, ax: Math.floor(r() * 4), str: RS(r) }) },
+  { id: '8-2', st: 8, name: '네 방향', what: '반 박 모자란 걸음으로 네 방향에서 와요.', bpm: 106, form: 'A B C', hit: { A: 'x...x..|x.x.k..|x...x..|T...k..', C: 'x.x.x..|x...k..|x.x.x..|T...k..' }, pick: (i, r) => ({ kind: 'band', dir: 1, ax: Math.floor(r() * 4), str: RS(r) }) },
+  { id: '8-3', st: 8, name: '다리 위 바람', what: '십자 줄 보스. 네 방향, 1박까지.', bpm: 112, form: 'A C B D C', hit: { A: 'x.x.k..|x.x.x..|x...x..|T...k..', C: 'x.x.k..|x.x.x..|x.x.x..|T...x..' }, boss: true, pick: (i, r) => ({ kind: 'band', dir: 1, ax: Math.floor(r() * 4), str: RS(r) }) },
   // ---------- EX · 9장: 세 갈래(Y자) 줄 + 폴리리듬(사용자 요청). 리듬마다 오는 쪽이 정해져 있음 ----------
   // 한 마디 = 열두 칸. b = 세 칸마다 도는 낮은 기타 → 왼쪽 아래에서, a = 두 칸(3 대 2) 또는 네 칸(3 대 4)마다 도는 높은 기타 → 위에서, c = 두 리듬이 만나는 칸 → 오른쪽 아래에서 무거운 것. A = 위에서 두 번 딱딱
   // k(꼬마)도 위에서 오니까 위쪽 리듬 a의 한 칸을 대신함
-  { id: '9-1', st: 9, name: '두 걸음', what: '빠른 매스 록. 리듬마다 오는 쪽이 달라요.', bpm: 96, fall: 1.25, per: 2, form: 'A B C* D', pick: PV, hit: { A: 'b..b..b.....|b..b..b..b..|b..b..b.....|b..b..b..b..', B: 'a...a.k...a.|a.a.a...k...|a...a.k...a.|a.a.k.a.A...', C: 'c..b..c.a.k.|c.a.a.c..b..|c..b..c.a.k.|c.a.a.c.....', D: 'c..b..c.a.a.|c.a.k.c..b..|c..b..c.a.a.|c.a.a.c..b..' },
+  { id: '9-1', st: 9, name: '두 걸음', what: '빠른 매스 록. 리듬마다 오는 쪽이 달라요.', bpm: 104, fall: 1.25, per: 2, form: 'A B C* D', pick: PV, hit: { A: 'b..b..b.....|b..b..b..b..|b..b..b.....|b..b..b..b..', B: 'a...a.k...a.|a.a.a...k...|a...a.k...a.|a.a.k.a.A...', C: 'c..b..c.a.k.|c.a.a.c..b..|c..b..c.a.k.|c.a.a.c.....', D: 'c..b..c.a.a.|c.a.k.c..b..|c..b..c.a.a.|c.a.a.c..b..' },
     tips: [{ at: n => n.vo === 'b', early: 3.4, t: '[EX · 3강] 이제 세 갈래 줄! 여기선 <b>리듬 두 개가 동시에</b> 흘러요. 먼저 <b>낮은 기타 소리</b>. 이건 늘 왼쪽 아래에서 오니까 <b>오른쪽 위로 당겼다 놓기</b>! 귀는 그 소리만 따라가요♥', me: '낮은 소리는 왼쪽 아래… 반대 가닥으로 당기면 되는 거지?' },
       { at: n => n.vo === 'a' && n.kind !== 'kid', early: 3.4, t: '이번엔 <b>높은 기타 소리</b>! 낮은 쪽보다 조금 더 촘촘하죠? 이건 늘 <b>위에서</b> 와요. <b>아래로 당겼다 놓기</b>. 밑에서 낮은 기타가 딴 박자로 돌아도 흔들리면 안 돼요~', me: '…양쪽 귀가 서로 다른 말을 하는 것 같아.' },
       { at: n => n.vo === 'c', early: 3.4, t: '두 리듬이 <b>딱 만나는 순간</b>엔 오른쪽 아래에서 <b>무거운 게</b> 와요. <b>왼쪽 위로 끝까지</b> 당겼다 놓기! 쿵, 하고 만났다가 다시 갈라져요. 만나고, 엇갈리고. 이게 밀당이죠♥', me: '만났다가, 엇갈렸다가… 다시 만나는구나. …리듬 얘기야, 리듬.' }] },
-  { id: '9-2', st: 9, name: '셋과 넷', what: '한 마디에 하나는 세 번, 하나는 네 번 울려요.', bpm: 102, fall: 1.15, per: 4, form: 'A B C* B D', pick: PV, hit: { A: 'c...a...a...|c..b..b..b..|c...a...k...|c..b..b.a...', B: 'c..b..b.k...|c...a.b..b..|c..b..b.a...|c...a...A...', C: 'c...k.b..b..|c..b..b.k...|c...a.b..b..|c..b..b.k...', D: 'c..b..b.k...|c...a.b.k...|c..b..b.a...|c...a.b.A...' },
+  { id: '9-2', st: 9, name: '셋과 넷', what: '한 마디에 하나는 세 번, 하나는 네 번 울려요.', bpm: 110, fall: 1.15, per: 4, form: 'A B C* B D', pick: PV, hit: { A: 'c...a...a...|c..b..b..b..|c...a...k...|c..b..b.a...', B: 'c..b..b.k...|c...a.b..b..|c..b..b.a...|c...a...A...', C: 'c...k.b..b..|c..b..b.k...|c...a.b..b..|c..b..b.k...', D: 'c..b..b.k...|c...a.b.k...|c..b..b.a...|c...a.b.A...' },
     tips: [{ at: n => n.vo === 'a' && n.kind !== 'kid', early: 3.4, t: '[EX · 4강] 이번엔 <b>3 대 4</b>! 위에서 오는 높은 기타는 한 마디에 세 번, 왼쪽 아래 낮은 기타는 네 번. 그래서 오는 간격이 <b>길었다 짧았다</b> 해요. 세지 말고 두 소리를 하나의 노래처럼 들어요. 다 되면 졸업♥', me: '셋이랑 넷이 같이 걷는다고? 발이 안 꼬이나… 아, 나 다리 여덟 개였지.' }] },
-  { id: '9-3', st: 9, name: '세 갈래 골목', what: '진짜 마지막. 3 대 2와 3 대 4가 쉬지 않고 번갈아 와요.', bpm: 108, fall: 1.05, per: 4, form: 'A C* B D C* D', boss: true, pic: true, pick: PV, hit: { A: 'c..b..b.a...|c...a.b..b..|c..b..b.k...|c...a.b.A...', B: 'c.a.a.c..b..|c..b..c.a.k.|c.a.a.c..b..|c.a.k.a.A...', C: 'c..b..b.a...|c...k.b..b..|c.a.a.c..b..|c..b..c.a.k.', D: 'c..b..c.a.a.|c.a.k.c.a.a.|c..b..b.a...|c...a.b.A...' } },
+  { id: '9-3', st: 9, name: '세 갈래 골목', what: '진짜 마지막. 3 대 2와 3 대 4가 쉬지 않고 번갈아 와요.', bpm: 116, fall: 1.05, per: 4, form: 'A C* B D C* D', boss: true, pic: true, pick: PV, hit: { A: 'c..b..b.a...|c...a.b..b..|c..b..b.k...|c...a.b.A...', B: 'c.a.a.c..b..|c..b..c.a.k.|c.a.a.c..b..|c.a.k.a.A...', C: 'c..b..b.a...|c...k.b..b..|c.a.a.c..b..|c..b..c.a.k.', D: 'c..b..c.a.a.|c.a.k.c.a.a.|c..b..b.a...|c...a.b.A...' } },
 ];
 LEVELS.forEach((L, i) => { L.idx = i; L.stage = STAGES[L.st - 1]; L.last = (LEVELS[i + 1] || {}).st !== L.st; L.no = L.last ? L.st + '-S' : L.id; if (L.last && L.tips) throw new Error(L.id + ': 메인 스테이지에는 tips를 달지 않음'); }); // no = 화면에 보이는 이름(장의 마지막은 1-S). 기록은 예전 그대로 id로 저장
 
@@ -123,19 +125,20 @@ function suddenly(notes, L) {
   const r = rng(4099 + L.idx * 31); let first = L.tips && L.tips.some(t => t.at({ sud: 1, b: 0 })), run = 0;
   for (let k = 2; k < notes.length; k++) {
     const n = notes[k], p = notes[k - 1];
-    if (n.b < (L.sud.from || 0) || n.dir !== 1 || n.kind === 'drop' || p.kind === 'drop' || n.b - p.b < 2 || run >= 2 || (!first && r() > L.sud.p)) { run = 0; continue; }
+    if (n.b < (L.sud.from || 0) || (L.turn && n.b > turnBeat(L) - 1.5) || n.dir !== 1 || n.kind === 'drop' || p.kind === 'drop' || n.b - p.b < 2 || run >= 2 || (!first && r() > L.sud.p)) { run = 0; continue; }
     n.sud = first ? Math.max(...L.sud.fall) : L.sud.fall[Math.floor(r() * L.sud.fall.length)]; n.hang = [1.25, 1.5, 1.75][Math.floor(r() * 3)]; run++;
     if (first) { first = false; n.hang = 1.75; if (n.b - p.b < 4) { notes.splice(k - 1, 1); k--; } } // 처음 배울 땐 앞을 비워 둠
   }
 }
 
 // 두 번 쳐야 하는 물건(tw 1·2): 실에 감겨 와서 첫 박에 실이 풀리며 살짝 떴다가, 다음 박에 다시 내려와 날아감. 가로줄에서는 위에서 온 것만(dir 1). 옆줄·십자·세 갈래는 어느 쪽이든: 풀린 실이 줄에 이어져 있어 되당겨짐
+const turnBeat = L => L.turn ? layout(L).secs[L.turn].q0 / 2 : null; // 놀이판이 도는 박(없으면 null)
 const twin = n => { const m = { ...n, b: n.b + 1, tw: 2, sud: 0 }; n.tw = 1; n.mate = m; m.from = null; return [n, m]; };
 
 // 채보 만들기: 레벨의 hit(절마다 마디 모양)를 노래 마디 위에 그대로 얹음. x = 하나, T = 두 번 딱딱(두 박), k = 꼬마 받기(눌러서), . = 쉼. 칸 하나 = 반 박
 function buildChart(L) {
-  const r = rng(L.id.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7)), M = layout(L), sw = TUNES[L.st].swing || .5, notes = []; let i = 0;
-  const put = (q, T, v) => { const n = L.pick(i++, r, v); n.q = q; n.b = SONG.beatOf(q, sw); if (T) { if (!L.stage.rot) n.dir = 1; const [a, z] = twin(n); z.q = q + 2; notes.push(a, z); } else notes.push(n); };
+  const r = rng(L.id.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7)), M = layout(L), sw = TUNES[L.st].swing || .5, notes = [], tb = turnBeat(L) ?? -1; let i = 0;
+  const put = (q, T, v) => { const n = L.pick(i++, r, v); n.q = q; n.b = SONG.beatOf(q, sw); if (T) { if (!L.stage.rot || n.b < tb) n.dir = 1; const [a, z] = twin(n); z.q = q + 2; notes.push(a, z); } else notes.push(n); };
   const drops = M.secs.filter(s => s.drop).map(s => s.q0), busy = q => drops.some(d => q > d - 10 && q < d + 6); // 물 털기 앞뒤는 비움(앞 5박, 뒤 3박)
   for (const b of M.bars) {
     if (drops.includes(b.q0)) notes.push({ kind: 'drop', q: b.q0, b: b.q0 / 2 });
@@ -144,6 +147,7 @@ function buildChart(L) {
     for (let k = 0; k < Math.min(p.length, b.len); k++) if (p[k] !== '.' && b.q0 + k >= 8 && !busy(b.q0 + k) && M.fin - b.q0 - k >= (L.st < 3 ? 4 : 3)) if (p[k] === 'k') notes.push({ kind: 'kid', q: b.q0 + k, b: SONG.beatOf(b.q0 + k, sw), vo: L.per ? 'a' : undefined }); else put(b.q0 + k, p[k] === 'T' || p[k] === 'A', p[k] === 'x' || p[k] === 'T' ? undefined : p[k].toLowerCase());
   }
   put(M.fin, 0, 'c'); // 마지막 화음도 내가 울림
+  if (tb > 0) for (let k = notes.length - 1; k >= 0; k--) if (notes[k].b > tb - 1.1 && notes[k].b < tb + 5) notes.splice(k, 1); // 놀이판이 도는 앞 한 박과 뒤 한 마디는 비움(날아오던 물건이 도는 중에 걸리지 않게)
   if (L.sud) suddenly(notes, L);
   notes.forEach(n => {
     n.state = 0; // 0 대기, 1 성공, 2 실패

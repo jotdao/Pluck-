@@ -77,7 +77,7 @@ function startLevel(L, opt = {}) {
     rescued: [], got: [], reel: null, guide: L.st === 1 || L.id === '2-1' || L.id === '2-2', babies: [], strOn: L.idx >= LEVELS.findIndex(x => x.id === '2-2'), upOnly: L.st === 1, tipDone: {},
   });
   G.spb = 60 / G.bpm; jwSet(rate);
-  ROT = !!L.stage.rot; TRI = !!L.stage.tri; TAX = L.stage.tri === 4 ? TAX4 : TAX3; S.ax = 0; resize();
+  ROT = !!L.stage.rot && !L.turn; G.turnB = turnBeat(L); G.turnK = 1; TRI = !!L.stage.tri; TAX = L.stage.tri === 4 ? TAX4 : TAX3; S.ax = 0; resize();
   G.lat = latNow();
   Object.assign(S, { pose: 'stand', held: false, charge: 0, charged: false, lastT: 0, lv: 0, dizT: 0 }); physReset(); rigReset();
   PT.length = 0; POPS.length = 0; IMP.length = 0; TM.length = 0; WATER.beads.length = 0; WATER.wet = 0; WATER.rain.length = 0; G.coach = G.coachN = G.lead = G.tipq = null; G.rate = G.rr = 1; P.kb = 0;
@@ -135,11 +135,11 @@ function drawWinSpider() {
   const px = D.fly ? D.x : x0, py = D.fly ? D.y : y0, off = -16 + 36 * slip * slip * (3 - 2 * slip); // off = 매달린 자리에서 몸 가운데까지(줄 위 → 줄 아래)
   glow(px + gv[0] * off * u, py + gv[1] * off * u, R * .52 * z, '#ede7e6', .5);
   if (D.fly) { pxLine(x0, y0, px, py, 3, '#100d16'); pxLine(x0, y0, px, py, 1, '#f6eef6'); }
-  g.translate(px, py); if (ROT) g.rotate(Math.PI / 2); g.drawImage(i, q % 20 * 128, Math.floor(q / 20) * 128, 128, 128, -64 * u, (off - 62) * u, 128 * u, 128 * u);
+  g.translate(px, py); if (ROT) g.rotate(-turnA()); g.drawImage(i, q % 20 * 128, Math.floor(q / 20) * 128, 128, 128, -64 * u, (off - 62) * u, 128 * u, 128 * u);
 }
 const HEART = ['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'];
 function drawHeart(x, y, col) { // 작은 도트 하트(먹색 테)
-  const u = pxU(); g.save(); g.translate(Math.round(x / u) * u, Math.round(y / u) * u); if (ROT) g.rotate(Math.PI / 2);
+  const u = pxU(); g.save(); g.translate(Math.round(x / u) * u, Math.round(y / u) * u); if (ROT) g.rotate(-turnA());
   for (const [c, o] of [['#100d16', 1], [col, 0]]) { g.fillStyle = c; HEART.forEach((r, j) => { for (let i = 0; i < 9; i++) if (r[i] === '#') g.fillRect((i - 4.5 - o) * u, (j - 4 - o) * u, u * (1 + 2 * o), u * (1 + 2 * o)); }); } g.restore();
 }
 function drawWin() { const D = PHY.win; if (D.end && D.t > D.end + .05 || D.t > 8) G.done(); }
@@ -462,7 +462,7 @@ function loop(id) {
   groundShade(b);
   if (G.st.n === 4 || G.st.rain) drawRain(b, now);
   if (!ROT && !PHY.dead && !PHY.win) drawTiming(now); // 타이밍 막대는 물건보다 뒤에(아래에서 오는 물건을 가리지 않게)
-  if (ROT) { g.save(); g.translate(W / 2, H / 2); g.rotate(-Math.PI / 2); g.translate(-H / 2, -W / 2); [W, H] = [H, W]; }
+  if (ROT) { g.save(); g.translate(W / 2, H / 2); g.rotate(turnA()); g.translate(-H / 2, -W / 2); [W, H] = [H, W]; }
   for (const n of G.notes) if (n.kind === 'stay') drawBand(n, b, now);
   waterStep(b, now); blobStep(FR / 60); ringStep(FR / 60);
   drawWebs();
@@ -483,16 +483,39 @@ function loop(id) {
   drawWet(now);
   if (ROT) drawPops();
   if (dA > 0) { // 떨어지는 꼬마는 판정 글자보다 위에(글자에 가려 안 보이면 못 받음)
-    const back = keep && { ...GEO }; if (keep) { Object.assign(GEO, keep); g.save(); g.translate(W / 2, H / 2); g.rotate(-Math.PI / 2); g.translate(-H / 2, -W / 2); [W, H] = [H, W]; }
+    const back = keep && { ...GEO }; if (keep) { Object.assign(GEO, keep); g.save(); g.translate(W / 2, H / 2); g.rotate(turnA()); g.translate(-H / 2, -W / 2); [W, H] = [H, W]; }
     g.save(); g.globalAlpha = dA; for (let i = G.notes.length - 1; i >= 0; i--) if (G.notes[i].kind === 'kid') drawKid(G.notes[i], b, now); g.restore();
     if (keep) { g.restore(); [W, H] = [H, W]; Object.assign(GEO, back); }
   }
   if (PHY.dead) drawDead(); else if (PHY.win) drawWin(); else { if (ROT) drawTiming(now); drawCoach(now); drawLead(now); drawCount(b); drawHint(b); }
+  drawAlarm(b);
   if (keep) Object.assign(GEO, keep);
   if (!G.paused) UI.progress(Math.max(0, Math.min(1, b / G.total)));
 }
 
+// ---------- 6-S 보스 기믹(사용자 2026-12-29): 가로줄로 시작해서, 빨간 경보가 박자에 맞춰 번쩍인 뒤 놀이판이 세로로 돎 ----------
+// 글자·효과음 없이 담백하게(사용자: 오글거리는 효과음이나 경고 문자 넣지 말 것). 도는 앞뒤 마디는 채보에서 비워 둠(levels.js L.turn)
+const TURN_WARN = 4, TURN_LEN = 1.6; // 경보 박 수, 도는 데 걸리는 박
+const turnA = () => -Math.PI / 2 * (G.turnK == null ? 1 : G.turnK); // 놀이판이 돌아간 각도
+function turnNow() {
+  ROT = true; resize(); physLayout();
+  S.held = false; S.charge = 0; S.charged = false; P.id = null; P.pull = 0; Object.assign(B, { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 });
+  PHY.bodies.length = 0; PHY.trail.length = 0; FLU.length = 0; SILK.length = 0; PT.length = 0; IMP.length = 0; // 가로줄 때 날리던 것들은 자리가 달라져서 치움
+}
+function turnStep(b) {
+  if (G.turnB == null) return;
+  if (!ROT && b >= G.turnB && !G.ended && !PHY.dead) turnNow();
+  const k = Math.max(0, Math.min(1, (b - G.turnB) / TURN_LEN)); G.turnK = ROT ? 1 - Math.pow(1 - k, 3) : 1; // 휙 돌고 스르르 멎음
+}
+function drawAlarm(b) { // 화면 가장자리의 빨간 테: 도는 박 앞에서 박마다 한 번씩, 도는 동안 한 번 길게
+  if (G.turnB == null || PHY.dead || PHY.win) return; const d = b - G.turnB; if (d < -TURN_WARN || d > TURN_LEN) return;
+  const ph = d < 0 ? 1 - (d - Math.floor(d)) : 1 - d / TURN_LEN, a = (d < 0 ? .5 : .7) * ph * ph, t = Math.max(6, Math.round(Math.min(W, H) * .022)), N = 6;
+  g.save(); g.fillStyle = '#e23a44';
+  for (let i = 0; i < N; i++) { g.globalAlpha = a * (1 - i / N); const o = i * t; g.fillRect(o, o, W - o * 2, t); g.fillRect(o, H - o - t, W - o * 2, t); g.fillRect(o, o + t, t, H - o * 2 - t * 2); g.fillRect(W - o - t, o + t, t, H - o * 2 - t * 2); }
+  g.restore();
+}
 function update(b, now) {
+  turnStep(b);
   // 거미·줄·거미줄·물건: 전부 물리로(phys.js)
   reelPull(G.paused ? 0 : FR / 60); B.sag = Math.min(GEO.R * 0.22, WATER.mass * GEO.R * 0.02);
   for (const q of STR) { q.load = q.load || new Float32Array(SN + 2); q.load.fill(0); }
@@ -664,7 +687,7 @@ function glow(x, y, r, col, a) { // 계단진 둥근 빛(도트)
 function drawSpider(now) {
   const { cx, cy, R } = GEO; g.save(); g.imageSmoothingEnabled = false;
   if (PHY.win) { drawWinSpider(); g.restore(); return; }
-  rigStep(G.paused ? 0 : Math.min(.05, FR / 60), now); const c = rigDraw(), u = R * .0054, up = (ROT ? Math.PI / 2 : 0) + (PHY.dead ? PHY.dead.rot : 0);
+  rigStep(G.paused ? 0 : Math.min(.05, FR / 60), now); const c = rigDraw(), u = R * .0054, up = (ROT ? -turnA() : 0) + (PHY.dead ? PHY.dead.rot : 0);
   const put = (x, y, a) => { g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(up); g.drawImage(c, -64 * u, -78 * u, 128 * u, 128 * u); g.restore(); }; // 몸 가운데는 줄보다 16칸 위
   PHY.trail.forEach(([x, y, sp], k) => { if (sp > 1300 * U1()) put(cx + x, cy + y, .06 + k * .05); }); // 빠를 때 잔상
   const hot = S.held && (S.charge || 0), j = S.charged ? (Math.random() - .5) * 5 : 0;
