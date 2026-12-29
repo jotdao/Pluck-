@@ -205,7 +205,7 @@ const UI = {
     this.stage = stage;
     const S = STAGES[stage - 1]; setAcc(S.color);
     // 메인(1~5장)과 EX(6~9장)를 똑같은 모양으로 묶음: 이름표 + 묶음 줄 + 장들
-    $('.tabs').innerHTML = (exOpen() ? [0, 1] : [0]).map(k => { const G = STAGES.filter(s => !!s.s2 === !!k); return `<div class="season ${G.includes(S) ? 'on' : ''}" style="--n:${G.length}" role="group" aria-label="${k ? 'EX' : '메인'}"><span class="sname">${k ? 'EX' : '메인'}</span>${G.map(s => { const open = isOpen(LEVELS.find(l => l.st === s.n)); return `<button class="tab ${s.n === stage ? 'on' : ''} ${open ? '' : 'lock'}" data-st="${s.n}"><b>${s.n}</b>장</button>`; }).join('')}</div>`; }).join('');
+    $('.tabs').innerHTML = (exOpen() ? [0, 1] : [0]).map(k => { const G = STAGES.filter(s => !!s.s2 === !!k); return `<div class="season ${exOpen() ? '' : 'only'} ${G.includes(S) ? 'on' : ''}" style="--n:${G.length}" role="group" aria-label="${k ? 'EX' : '메인'}"><span class="sname">${k ? 'EX' : '메인'}</span>${G.map(s => { const open = isOpen(LEVELS.find(l => l.st === s.n)); return `<button class="tab ${s.n === stage ? 'on' : ''} ${open ? '' : 'lock'}" data-st="${s.n}" aria-label="${s.n}장"><b>${s.n}</b><i class="jang">장</i></button>`; }).join('')}</div>`; }).join('');
     $('.sttl').innerHTML = `<b>${S.n}장</b> ${S.name}`; $('.splace').textContent = S.place; SND.need(stage);
     const Ls = LEVELS.filter(l => l.st === stage);
     $('.cells').innerHTML = Ls.map(L => {
@@ -230,11 +230,12 @@ const UI = {
     const rel = RELICS.filter(r => r.id === S.light || r.id === S.heavy).map(r => r.id in d
       ? `<div class="rel"><span><img src="art/${r.id}.webp" alt=""></span><b>${r.nm}</b></div>`
       : '<div class="rel no"><span>?</span><b>???</b></div>').join('');
-    const lv = Math.max(1, Math.min(5, Math.ceil((L.bpm - 68) / 8))), chip = (ic, t) => `<span class="chip">${icon(ic)}${t}</span>`;
+    const lv = Math.max(1, Math.min(5, Math.ceil((L.bpm - 68) / 8))), chip = (ic, t) => `<span class="chip">${icon(ic)}${t}</span>`, chips = `${L.drops ? chip('drop', '흔들어 털기') : ''}${L.twins ? chip('duo', '두 번 딱딱') : ''}${L.kids ? chip('kid', '꼬마 받기') : ''}${L.sud ? chip('sud', '갑자기 뚝') : ''}${L.meter ? chip('beat', L.meter) : ''}${L.off ? chip('beat', '엇박') : ''}${L.fast ? chip('beat', '1박 연타') : ''}`;
     $('.info').innerHTML = open ? `
       <h3><span class="lid">${L.no}</span>${L.name}</h3>
-      <div class="how box"><canvas aria-hidden="true"></canvas><div class="chips">${L.drops ? chip('drop', '흔들어 털기') : ''}${L.twins ? chip('duo', '두 번 딱딱') : ''}${L.kids ? chip('kid', '꼬마 받기') : ''}${L.sud ? chip('sud', '갑자기 뚝') : ''}${L.meter ? chip('beat', L.meter) : ''}${L.off ? chip('beat', '엇박') : ''}${L.fast ? chip('beat', '1박 연타') : ''}</div></div>
+      <div class="how box"><canvas aria-hidden="true"></canvas><div class="chips">${chips}</div></div>
       <p class="what">${L.what}</p>
+      <div class="chips dchips">${chips}</div>
       <div class="stats box">
         <div title="빠르기 ${L.bpm}">${icon('speed')}<span>빠르기<b class="pips">${[1, 2, 3, 4, 5].map(q => `<i class="${q <= lv ? 'on' : ''}"></i>`).join('')}</b></span></div>
         <div>${icon('clock')}<span>시간<b>${L.sec}초</b></span></div>
@@ -245,13 +246,17 @@ const UI = {
         <div class="relbox box"><h4 class="slab">나오는 유물</h4><div class="rels">${rel || '<b class="none">2장부터 나와요</b>'}</div></div>
       </div>
       <div class="ibtns">
+        <button class="pb small dmore" data-act="dmore" aria-expanded="false">자세히</button>
         <button class="pb small" data-ic="snail" data-act="practice">연습 0.75배</button>
         <button class="pb main" data-ic="play" data-act="start">튕기기</button>
       </div>` : `<h3><span class="lid">${L.no}</span>아직 잠겨 있어요</h3><p class="what why">${L.st > 5 ? `${lastMain().no} ‘${lastMain().name}’${eul(lastMain().name)} C 이상 받으면 EX 스테이지가 열려요.` : prev ? `${prev.no} ‘${prev.name}’${eul(prev.name)} ${!needOf(prev) ? '끝까지 하면' : `${needOf(prev)}% 이상 받으면`} ${L.st}장이 열려요.` : ''}</p>`;
+    this.more(open && this.moreOn);
     if (open && bb !== undefined) $('.rec').prepend(stampArt(grade(bb)));
     crisp($('.info')); this.dots(); if (open) HOW.set($('.how canvas'), L);
     paperAll($('.info'));
   },
+  // 휴대폰: 평소엔 레벨 그림과 튕기기만, '자세히'를 누르면 그 자리에 빠르기·기록·유물·연습
+  more(on) { $('.info').classList.toggle('more', !!on); const b = $('.info .dmore'); if (b) { b.setAttribute('aria-expanded', !!on); (b.querySelector('.lb') || b.querySelector('span') || b).textContent = on ? '접기' : '자세히'; } },
   // 일기장의 모든 조각에 도트 가장자리를 입힘(창 크기가 바뀌면 다시)
   dots() {
     $$('.tab').forEach((e, i) => torn(e, 'tab', i + 1)); $$('.cell').forEach((e, i) => torn(e, e.classList.contains('sel') && innerWidth > innerHeight && innerWidth > 760 ? 'arrow' : '', i + 20));
@@ -301,6 +306,7 @@ const UI = {
     const fresh = r.practice ? [] : dex.add(r.got || []);
     const N = r.perf + r.good + r.miss || 1, seg = (k, n) => n ? `<i class="${k}" style="flex:${n}"></i>` : '', full = !r.fail && !r.miss && r.maxCombo >= N, leg = (k, n) => `<span class="${k}"><b>${n}</b>${JN[k]}</span>`;
     if (full && !r.practice) store.setFull(L.id, r.perf >= N ? 2 : 1);
+    $('#result .card').classList.remove('more'); $('#result .card').style.minHeight = '';
     $('#result .card').innerHTML = `
       <div class="res-lv">${L.no} ${L.name}${r.practice ? ' (연습)' : ''}</div>
       <div class="res-hero${r.fail ? ' fail' : ''}">
@@ -313,6 +319,7 @@ const UI = {
         <div class="res-tags">${r.kids && r.kids[1] ? `<div class="res-kid${r.kids[0] === r.kids[1] ? ' all' : ''}">${icon('kid')}받아 준 꼬마 <b>${r.kids[0]}</b> / ${r.kids[1]}</div>` : ''}${full ? fullBadge(r.perf >= N, true) : ''}</div>
         ${full ? '' : `<div class="res-max">가장 길게 이어 친 횟수 ${r.maxCombo}번</div>`}
       </div>
+      ${!full || r.kids && r.kids[1] || stageDone ? '<button class="res-more" data-act="resmore" aria-expanded="false">자세히 보기</button>' : ''}
       ${fresh.length ? `<div class="res-relic">${fresh.map(i => `<span><img src="art/${i}.webp" alt=""><i>NEW</i><b>${RELICS.find(x => x.id === i).nm}</b></span>`).join('')}</div>` : ''}
       ${stageDone ? `<div class="res-diary">${L.stage.diary}</div>` : ''}
       ${!r.fail && L.last && L.st <= 5 && r.acc < needOf(L) && !cleared(L) && !r.practice ? `<div class="res-need">${needOf(L)}% 이상이면 ${L === lastMain() ? 'EX 스테이지가' : '다음 장이'} 열려요.</div>` : ''}
@@ -446,9 +453,9 @@ const GUIDE = {
   },
   on() { return !!this.el && this.el.classList.contains('on'); },
   go(d) { const i = this.i + d; if (i < 0) return; if (i >= this.list.length) return this.close(); this.i = i; AU.paper(); this.draw(); },
-  close() { this.el.classList.remove('on'); this.done(); },
+  close() { this.el.classList.remove('on'); UI.more(UI.moreOn); HOW.size(); this.done(); },
   draw() {
-    const s = this.list[this.i], n = this.list.length, end = this.i === n - 1, c = $('.card', this.el);
+    const s = this.list[this.i], n = this.list.length, end = this.i === n - 1, c = $('.card', this.el); UI.more(s.at === '[data-act=practice]'); UI.dots();
     c.innerHTML = `${s.pic ? `<img src="art/${s.pic}.webp" alt="">` : ''}<h2>${s.h}</h2><p aria-live="polite">${s.t}</p>
       ${n > 1 ? `<div class="gdots" aria-label="${n}장 중 ${this.i + 1}번째">${this.list.map((_, k) => `<i class="${k === this.i ? 'on' : ''}"></i>`).join('')}</div>` : ''}
       <div class="gbtns">${n < 2 || end && !this.i ? '' : this.i ? '<button class="pb small" data-ic="back" data-act="gprev">이전</button>' : '<button class="pb small" data-act="gskip">건너뛰기</button>'}<button class="pb main" data-ic="${end ? 'check' : 'next'}" data-act="gnext">${end ? '알겠어요' : '다음'}</button></div>`;
@@ -497,6 +504,8 @@ document.addEventListener('click', e => {
     tipreset: () => { Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); $('.lb', t).textContent = '다시 보이게 했어요'; },
     home: () => UI.title(),
     start: () => UI.begin(L),
+    dmore: () => { UI.moreOn = !$('.info').classList.contains('more'); UI.more(UI.moreOn); UI.dots(); AU.paper(); if (!UI.moreOn) HOW.size(); },
+    resmore: () => { const c = $('#result .card'); c.style.minHeight = c.offsetHeight + 'px'; const on = c.classList.toggle('more'); t.textContent = on ? '접기' : '자세히 보기'; t.setAttribute('aria-expanded', on); AU.paper(); },
     practice: () => { const lv = $('#result').classList.contains('on') ? G.L : L; UI.quit(); UI.begin(lv, { practice: true, noLesson: true }); },
     pause: () => UI.pause(),
     resume: () => UI.resume(),

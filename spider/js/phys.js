@@ -356,9 +356,10 @@ function deadStep(dt) {
 function bodyStepDead(dt) { const gv = grav(), G2 = 2700 * U1(); for (const b of PHY.bodies) { b.vx += gv[0] * G2 * dt; b.vy += gv[1] * G2 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.om * dt; } }
 
 // ---------- 줄·거미줄 그리기: 도트 한 칸 크기의 작은 판에 찍고 키움 ----------
-const LAY = { c: document.createElement('canvas') };
+// 판은 찍을 때마다 새 것으로 돌려 씀: 아이폰은 그림을 나중에 모아서 옮기므로, 판 하나에 거미줄을 찍고 바로 줄을 덮어 찍으면 아직 안 옮겨진 거미줄이 위에서부터 지워져 깜빡였음
+const LAYS = Array.from({ length: 9 }, () => ({ c: document.createElement('canvas') })); let LAY = LAYS[0], layN = 0;
 function layBegin() {
-  const u = pxU(), w = Math.ceil(W / u), h = Math.ceil(H / u);
+  LAY = LAYS[layN = (layN + 1) % LAYS.length]; const u = pxU(), w = Math.ceil(W / u), h = Math.ceil(H / u);
   if (LAY.w !== w || LAY.h !== h) { LAY.c.width = LAY.w = w; LAY.c.height = LAY.h = h; LAY.q = LAY.c.getContext('2d'); LAY.im = LAY.q.createImageData(w, h); LAY.b = new Uint32Array(LAY.im.data.buffer); }
   LAY.u = u; LAY.b.fill(0);
 }

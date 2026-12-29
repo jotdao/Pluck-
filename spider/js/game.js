@@ -627,7 +627,7 @@ function rigMove(K, dt, I) { // I: 빠르기(칸/초), 당긴 자리(px, py), �
   K.eye = curl ? 'shut' : h < (I.big ? .15 : .1) ? 'tight' : wet && sp > 250 ? 'tight' : diz ? 'dizzy' : I.pose === 'wave' ? 'happy' : pull > .15 ? 'glare' : sp > 1500 ? 'wide' : K.t % 3.4 < .1 ? 'shut' : 'dot';
   K.curl += ((curl ? 1 : 0) - K.curl) * s(38); K.fast = Math.min(1, sp / 3200); K.shiver = pull > .55 && !wet ? Math.round(Math.sin(K.t * 70)) * .7 : 0; K.diz = diz ? Math.min(1, (I.dizT - now) / 250) : 0; K.spin = h * 15; // 고개가 작은 동그라미를 그리며 휘청
 }
-function rigDraw(K = RIG) { // 128칸 도트 한 장. 가운데 (64, 62) = 몸 가운데. 작게 찍을 땐 줄이지 않고 작은 칸에 바로 찍음
+function rigDraw(K = RIG) { [K.c, K.q, K.c2, K.q2] = [K.c2, K.q2, K.c, K.q]; // 두 장을 번갈아 씀(phys.js LAYS와 같은 까닭). 128칸 도트 한 장. 가운데 (64, 62) = 몸 가운데. 작게 찍을 땐 줄이지 않고 작은 칸에 바로 찍음
   const z = K.z, N = Math.ceil(128 * z), sm = z < 1, Z = v => Math.round(v * z); if (!K.c || K.c.width !== N) { K.c = document.createElement('canvas'); K.c.width = K.c.height = N; K.q = K.c.getContext('2d'); K.im = K.q.createImageData(N, N); K.px = new Uint32Array(K.im.data.buffer); K.m = new Uint8Array(N * N); }
   const { m, px } = K, CX = 64, CY = 62; m.fill(0); px.fill(0);
   const q = Math.min(.27, Math.hypot(K.qc, K.qs)), a = Math.atan2(K.qs, K.qc) / 2, ca = Math.cos(a), sa = Math.sin(a), k1 = 1 + q, k2 = 1 / k1, A = ca * ca * k1 + sa * sa * k2, D = sa * sa * k1 + ca * ca * k2, C = ca * sa * (k1 - k2); // 눌린 만큼 옆으로 퍼져 부피는 그대로
@@ -1211,6 +1211,7 @@ function drawFluid() {
   if (!P.length) return;
   x0 = Math.max(-1, Math.floor(x0) - 1); y0 = Math.max(-1, Math.floor(y0) - 1); x1 = Math.min(bw + 1, Math.ceil(x1) + 2); y1 = Math.min(bh + 1, Math.ceil(y1) + 2);
   const w = x1 - x0, h = y1 - y0; if (w < 3 || h < 3) return;
+  [FBUF.c, FBUF.q, FBUF.w, FBUF.h, FBUF.f, FBUF.b] = [...(FBUF.b || [null, null, 0, 0, null]), [FBUF.c, FBUF.q, FBUF.w, FBUF.h, FBUF.f]]; // 두 장을 번갈아 씀(phys.js LAYS)
   if (!FBUF.c) { FBUF.c = document.createElement('canvas'); FBUF.q = FBUF.c.getContext('2d'); }
   if (FBUF.w < w || FBUF.h < h) { FBUF.w = FBUF.c.width = Math.max(FBUF.w, w); FBUF.h = FBUF.c.height = Math.max(FBUF.h, h); FBUF.f = new Float32Array(FBUF.w * FBUF.h); }
   const F = FBUF.f; F.fill(0, 0, w * h); const im = FBUF.q.createImageData(w, h), D = new Uint32Array(im.data.buffer), T = .3;
