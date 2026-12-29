@@ -20,7 +20,7 @@ const lastOf = st => LEVELS.find(l => l.st === st && l.last);
 function isOpen(L) { return store.flag('all') || L.st === 1 || cleared(L.st > 5 ? lastMain() : lastOf(L.st - 1)) || LEVELS.some(l => l.st === L.st && store.best[l.id] !== undefined); }
 
 const dexSeen = () => { const d = dex.get(); return store.flag('all') ? Object.fromEntries(RELICS.map(r => [r.id, d[r.id] || 0])) : d; }; // '모든 레벨 열기'면 백과도 다 보여 줌(기록은 안 건드려서 다시 잠그면 원래대로)
-const SPD_SLOW = [.5, .6, .7, .8, .9], SPD_FAST = [1.25, 1.5, 1.75, 2, 2.5, 3], fastOpen = () => store.flag('all') || cleared(lastMain());
+const SPD_SLOW = [.5, .6, .7, .8, .9], SPD_FAST = [1.25, 1.5, 1.75, 2, 2.5, 3], SPDS = [...SPD_SLOW, 1, ...SPD_FAST], fastOpen = () => store.flag('all') || cleared(lastMain());
 const exOpen = () => LEVELS.some(l => l.st > 5 && isOpen(l)); // EX는 5-S를 깨기 전에는 있다는 것도 안 보여 줌
 const exNew = () => cleared(lastMain()) && !store.flag('exseen'); // 해금 알림은 한 번만
 
@@ -244,28 +244,31 @@ const UI = {
     $$('#diary .box').forEach((e, i) => torn(e, '', i + 40)); torn($('.dphoto'), '', 60); $$('.page').forEach((e, i) => torn(e, '', i + 70));
   },
   // ---------- 튕기기를 누르면 뜨는 창: 나오는 것 + 배속 고르기(사용자 2026-12-29, 시간·빠르기·체력은 뺌). 1배보다 느리면 연습(기록 안 남음), 빠른 배속은 5-S를 깨면 열리고 기록을 따로 남김 ----------
+  // 화면 가운데를 덮지 않고, 누른 단추 자리에서 작은 쪽지로 뜸. 배속은 줄 위의 거미를 밀어 고름(사용자: "화면은 꽉 찼는데 정보는 텅텅")
   ready(L) {
-    const d = dexSeen();
-    // 이 장에서 나오는 유물: 얻은 건 그림, 아직이면 물음표
-    const rel = RELICS.filter(r => r.id === L.stage.light || r.id === L.stage.heavy).map(r => r.id in d
-      ? `<div class="rel"><span><img src="art/${r.id}.webp" alt=""></span><b>${r.nm}</b></div>`
-      : '<div class="rel no"><span>?</span><b>???</b></div>').join('');
     const chip = (ic, t) => `<span class="chip">${icon(ic)}${t}</span>`, chips = `${L.drops ? chip('drop', '흔들어 털기') : ''}${L.twins ? chip('duo', '두 번 딱딱') : ''}${L.kids ? chip('kid', '꼬마 받기') : ''}${L.sud ? chip('sud', '갑자기 뚝') : ''}${L.meter ? chip('beat', L.meter) : ''}${L.off ? chip('beat', '엇박') : ''}${L.fast ? chip('beat', '1박 연타') : ''}`;
-    if (!this.rd) { this.rd = document.createElement('div'); this.rd.id = 'ready'; this.rd.innerHTML = '<div class="card paper" role="dialog" aria-modal="true" aria-labelledby="rd-h"></div>'; document.body.append(this.rd); this.rd.addEventListener('click', e => { if (e.target === this.rd) this.readyOff(); }); }
-    const c = $('.card', this.rd), btn = v => `<button class="spb" data-act="spd" data-v="${v}" aria-label="${v}배속">${v}</button>`;
+    if (!this.rd) { this.rd = document.createElement('div'); this.rd.id = 'ready'; this.rd.innerHTML = '<div class="card paper" role="dialog" aria-modal="true" aria-labelledby="rd-h"></div>'; document.body.append(this.rd);
+      this.rd.addEventListener('click', e => { if (e.target === this.rd) this.readyOff(); });
+      this.rd.addEventListener('input', e => { const v = SPDS[e.target.value]; if (v === this.sv) return; this.spd(this.rL, v); AU.pluck(57 + Math.round(12 * Math.log2(v)), AU.now(), .25, AU.sfx, .6); }); }
+    const c = $('.card', this.rd), open = fastOpen(), one = SPDS.indexOf(1), end = SPDS.length - 1, last = open ? end : one; this.rL = L;
     c.innerHTML = `<h2 id="rd-h"><span class="lid">${L.no}</span>${L.name}</h2>
       <button class="rx" data-act="rclose" aria-label="닫기">${icon('close')}</button>
       ${chips ? `<div class="chips">${chips}</div>` : ''}
-      ${rel ? `<div class="drel"><h4 class="slab">나오는 유물</h4><div>${rel}</div></div>` : ''}
-      <div class="spd"><h4 class="slab">배속</h4><div class="spg" role="group" aria-label="배속">${SPD_SLOW.map(btn).join('')}${btn(1)}${fastOpen() ? SPD_FAST.map(btn).join('') : ''}</div>
-        ${fastOpen() ? '' : `<p class="splock">${icon('lock')}${lastMain().no}${lastMain().no.endsWith('S') ? '를' : '을'} 깨면 ${SPD_FAST[SPD_FAST.length - 1]}배까지 빨라져요</p>`}<p class="spnote" aria-live="polite"></p></div>
+      <div class="spd"><p class="spv" aria-live="polite"><b></b><span></span></p>
+        <div class="spt" style="--one:${one / end};--last:${last / end}"><div class="knots">${SPDS.map((v, i) => `<i class="${i > last ? 'no' : ''}${v === 1 ? ' one' : ''}"></i>`).join('')}</div><input type="range" min="0" max="${last}" step="1" aria-label="배속"></div>
+        <div class="spl"><span>느리게</span><span class="one">1배</span><span>${open ? '빠르게' : `${icon('lock')}${lastMain().no} 깨면 열려요`}</span></div></div>
       <button class="pb main" data-ic="play" data-act="go">시작</button>`;
-    this.rd.classList.add('on'); $('#diary').inert = true; paperAll(c); crisp(c); this.spd(L, 1); $('.pb.main', c).focus({ preventScroll: true });
+    this.rd.classList.add('on'); $('#diary').inert = true; paperAll(c); this.spd(L, 1); this.readyAt(); $('.pb.main', c).focus({ preventScroll: true });
   },
-  spd(L, v) { // 고른 배속에 맞춰 빠르기·시간·안내를 바꿈
-    const c = this.rd, f = (store.fast[L.id] || {})[v], bb = store.best[L.id]; this.sv = v;
-    $$('.spb', c).forEach(b => { b.classList.toggle('on', +b.dataset.v === v); b.setAttribute('aria-pressed', +b.dataset.v === v); });
-    $('.spnote', c).textContent = v < 1 ? '연습이에요. 기록에 남지 않아요.' : v > 1 ? `${v}배속 최고 기록 ${f === undefined ? '아직 없음' : f + '%'}` : `최고 기록 ${bb === undefined ? '아직 없음' : bb + '%'}`;
+  readyAt() { // 쪽지의 시작 단추가 방금 누른 튕기기 단추 자리에 오게
+    if (!this.rd || !this.rd.classList.contains('on')) return; const c = $('.card', this.rd), b = $('.info [data-act=start]'); if (!b) return;
+    c.style.left = c.style.top = '0px'; const z = c.getBoundingClientRect().width / c.offsetWidth || 1, r = b.getBoundingClientRect(), w = c.offsetWidth * z, h = c.offsetHeight * z, fit = (v, n, m) => Math.round(Math.max(12, Math.min(m - n - 12, v)));
+    c.style.left = fit(r.left + r.width / 2 - w / 2, w, innerWidth) / z + 'px'; c.style.top = fit(r.bottom + 14 * z - h, h, innerHeight) / z + 'px';
+  },
+  spd(L, v) {
+    const c = this.rd, f = (store.fast[L.id] || {})[v], bb = store.best[L.id], rg = $('input', c), rec = v > 1 ? f : bb; this.sv = v;
+    rg.value = SPDS.indexOf(v); rg.setAttribute('aria-valuetext', v + '배속');
+    $('.spv b', c).textContent = v + '배속'; $('.spv span', c).textContent = v < 1 ? '연습이라 기록에 안 남아요' : rec === undefined ? '아직 기록 없음' : `최고 ${rec}%`;
   },
   readyOff() { if (this.rd) this.rd.classList.remove('on'); $('#diary').inert = false; },
   begin(L, opt = {}) {
@@ -512,7 +515,6 @@ document.addEventListener('click', e => {
     tipreset: () => { Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); $('.lb', t).textContent = '다시 보이게 했어요'; },
     home: () => UI.title(),
     start: () => UI.ready(L),
-    spd: () => { UI.spd(L, +t.dataset.v); AU.pluck(57 + Math.round(12 * Math.log2(+t.dataset.v)), AU.now(), .25, AU.sfx, .6); },
     rclose: () => { UI.readyOff(); AU.paper(); },
     go: () => UI.begin(L, { spd: UI.sv }),
     resmore: () => { const c = $('#result .card'); c.style.minHeight = c.offsetHeight + 'px'; const on = c.classList.toggle('more'); t.textContent = on ? '접기' : '자세히 보기'; t.setAttribute('aria-expanded', on); AU.paper(); },
@@ -546,4 +548,4 @@ addEventListener('keydown', e => {
 paperAll();
 UI.title();
 preload(['B_title', 'D7_hang', 'D7_stand', 'C3_room']).then(warmUp);
-addEventListener('resize', () => { FLIP.stop(); if ($('#diary').classList.contains('on')) { UI.dots(); if (GUIDE.on()) GUIDE.place(); } });
+addEventListener('resize', () => { FLIP.stop(); UI.readyAt(); if ($('#diary').classList.contains('on')) { UI.dots(); if (GUIDE.on()) GUIDE.place(); } });
