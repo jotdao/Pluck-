@@ -6,6 +6,8 @@ const store = {
   setBest(id, acc) { const b = this.best; if (!(id in b) || acc > b[id]) { b[id] = acc; localStorage.setItem('sp-best', JSON.stringify(b)); return true; } return false; },
   get full() { try { return JSON.parse(localStorage.getItem('sp-full')) || {}; } catch (e) { return {}; } }, // 풀콤보: 1 = 놓침 없음, 2 = 전부 CRUSH
   setFull(id, v) { const f = this.full; if (!(f[id] >= v)) { f[id] = v; localStorage.setItem('sp-full', JSON.stringify(f)); } },
+  get fast() { try { return JSON.parse(localStorage.getItem('sp-fast')) || {}; } catch (e) { return {}; } }, // 빠른 배속 기록 { 레벨: { 배속: 정확도 } }
+  setFast(id, v, acc) { const f = this.fast, o = f[id] || (f[id] = {}); if (!(v in o) || acc > o[v]) { o[v] = acc; localStorage.setItem('sp-fast', JSON.stringify(f)); return true; } return false; },
   flag(k, v) { if (v === undefined) return localStorage.getItem('sp-' + k) === '1'; localStorage.setItem('sp-' + k, v ? '1' : '0'); },
 };
 const eul = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 === 0 ? '를' : '을'; }; // 받침 있으면 '을', 없으면 '를'
@@ -18,6 +20,7 @@ const lastOf = st => LEVELS.find(l => l.st === st && l.last);
 function isOpen(L) { return store.flag('all') || L.st === 1 || cleared(L.st > 5 ? lastMain() : lastOf(L.st - 1)) || LEVELS.some(l => l.st === L.st && store.best[l.id] !== undefined); }
 
 const dexSeen = () => { const d = dex.get(); return store.flag('all') ? Object.fromEntries(RELICS.map(r => [r.id, d[r.id] || 0])) : d; }; // '모든 레벨 열기'면 백과도 다 보여 줌(기록은 안 건드려서 다시 잠그면 원래대로)
+const SPD_SLOW = [.5, .6, .7, .8, .9], SPD_FAST = [1.25, 1.5, 1.75, 2, 2.5, 3], fastOpen = () => store.flag('all') || cleared(lastMain());
 const exOpen = () => LEVELS.some(l => l.st > 5 && isOpen(l)); // EX는 5-S를 깨기 전에는 있다는 것도 안 보여 줌
 const exNew = () => cleared(lastMain()) && !store.flag('exseen'); // 해금 알림은 한 번만
 
@@ -214,8 +217,6 @@ const UI = {
     }).join('');
     $$('.cells .gr').forEach(e => { const w = webLetter(e.textContent, 28, [65, 44, 96], { pad: 1, base: 1 }); e.replaceChildren(w); }); // 등급도 거미줄 글자
     $('.dphoto .ph').style.backgroundImage = pxURL(S.bg);
-    const last = Ls[Ls.length - 1];
-    $('.sdiary').textContent = cleared(last) ? '“' + S.diary + '”' : '';
     let pick = this.sel && this.sel.st === stage ? this.sel : (Ls.filter(isOpen).find(L => b[L.id] === undefined) || Ls.filter(isOpen).pop() || Ls[0]);
     this.pick(pick);
     if (!store.flag('guide')) GUIDE.open(GUIDE.first(stage), () => { store.flag('guide', 1); if (exNew()) this.diary(); });
@@ -224,46 +225,51 @@ const UI = {
   pick(L) {
     this.sel = L;
     $$('.cell').forEach(c => c.classList.toggle('sel', c.dataset.lv === L.id));
-    const open = isOpen(L), bb = store.best[L.id], S = L.stage;
-    const prev = lastOf(L.st - 1), d = dexSeen();
-    // 이 장에서 나오는 유물: 얻은 건 그림, 아직이면 물음표
-    const rel = RELICS.filter(r => r.id === S.light || r.id === S.heavy).map(r => r.id in d
-      ? `<div class="rel"><span><img src="art/${r.id}.webp" alt=""></span><b>${r.nm}</b></div>`
-      : '<div class="rel no"><span>?</span><b>???</b></div>').join('');
-    const lv = Math.max(1, Math.min(5, Math.ceil((L.bpm - 68) / 8))), chip = (ic, t) => `<span class="chip">${icon(ic)}${t}</span>`, chips = `${L.drops ? chip('drop', '흔들어 털기') : ''}${L.twins ? chip('duo', '두 번 딱딱') : ''}${L.kids ? chip('kid', '꼬마 받기') : ''}${L.sud ? chip('sud', '갑자기 뚝') : ''}${L.meter ? chip('beat', L.meter) : ''}${L.off ? chip('beat', '엇박') : ''}${L.fast ? chip('beat', '1박 연타') : ''}`;
+    const open = isOpen(L), bb = store.best[L.id];
+    const prev = lastOf(L.st - 1), fast = Object.entries(store.fast[L.id] || {}).sort((a, b) => b[0] - a[0])[0];
     $('.info').innerHTML = open ? `
       <h3><span class="lid">${L.no}</span>${L.name}</h3>
-      <div class="how box"><canvas aria-hidden="true"></canvas><div class="chips">${chips}</div></div>
       <p class="what">${L.what}</p>
-      <div class="chips dchips">${chips}</div>
-      <div class="stats box">
-        <div title="빠르기 ${L.bpm}">${icon('speed')}<span>빠르기<b class="pips">${[1, 2, 3, 4, 5].map(q => `<i class="${q <= lv ? 'on' : ''}"></i>`).join('')}</b></span></div>
-        <div>${icon('clock')}<span>시간<b>${L.sec}초</b></span></div>
-        <div>${icon(L.st >= 3 ? 'heart' : 'noheart')}<span>체력<b>${L.st >= 3 ? '있음' : '없음'}</b></span></div>
-      </div>
-      <div class="two">
-        <div class="best box"><h4 class="slab">최고 기록</h4><div class="rec">${bb !== undefined ? `<span class="recn"><b>${bb}%</b>${store.full[L.id] ? fullBadge(store.full[L.id] > 1, false) : ''}</span>` : '<b class="none">아직 없음</b>'}</div></div>
-        <div class="relbox box"><h4 class="slab">나오는 유물</h4><div class="rels">${rel || '<b class="none">2장부터 나와요</b>'}</div></div>
-      </div>
+      <div class="bestbig">${bb !== undefined ? `<strong class="res-gr" aria-label="${grade(bb)}"></strong>` : ''}<div class="bnum"><h4 class="slab">최고 기록</h4>${bb !== undefined ? `<b class="bpct">${bb}<small>%</small></b>${store.full[L.id] ? fullBadge(store.full[L.id] > 1, false) : ''}` : '<b class="none">아직 없음</b>'}${fast ? `<span class="bfast">${fast[0]}배속 <b>${fast[1]}%</b></span>` : ''}</div></div>
       <div class="ibtns">
-        <button class="pb small dmore" data-act="dmore" aria-expanded="false">자세히</button>
-        <button class="pb small" data-ic="snail" data-act="practice">연습 0.75배</button>
         <button class="pb main" data-ic="play" data-act="start">튕기기</button>
       </div>` : `<h3><span class="lid">${L.no}</span>아직 잠겨 있어요</h3><p class="what why">${L.st > 5 ? `${lastMain().no} ‘${lastMain().name}’${eul(lastMain().name)} C 이상 받으면 EX 스테이지가 열려요.` : prev ? `${prev.no} ‘${prev.name}’${eul(prev.name)} ${!needOf(prev) ? '끝까지 하면' : `${needOf(prev)}% 이상 받으면`} ${L.st}장이 열려요.` : ''}</p>`;
-    this.more(open && this.moreOn);
-    if (open && bb !== undefined) $('.rec').prepend(stampArt(grade(bb)));
-    crisp($('.info')); this.dots(); if (open) HOW.set($('.how canvas'), L);
+    if (open && bb !== undefined) gradeArt($('.bestbig .res-gr'), grade(bb), innerHeight <= 520 ? 34 : innerWidth > 760 && innerHeight > innerWidth ? 60 : innerWidth <= 760 && innerHeight <= 700 ? 44 : innerWidth <= 760 ? (innerHeight <= 800 ? 56 : 68) : innerHeight <= 700 ? 64 : 84);
+    crisp($('.info')); this.dots();
     paperAll($('.info'));
   },
-  // 휴대폰: 평소엔 레벨 그림과 튕기기만, '자세히'를 누르면 그 자리에 빠르기·기록·유물·연습
-  more(on) { $('.info').classList.toggle('more', !!on); const b = $('.info .dmore'); if (b) { b.setAttribute('aria-expanded', !!on); (b.querySelector('.lb') || b.querySelector('span') || b).textContent = on ? '접기' : '자세히'; } },
   // 일기장의 모든 조각에 도트 가장자리를 입힘(창 크기가 바뀌면 다시)
   dots() {
     $$('.tab').forEach((e, i) => torn(e, 'tab', i + 1)); $$('.cell').forEach((e, i) => torn(e, e.classList.contains('sel') && innerWidth > innerHeight && innerWidth > 760 ? 'arrow' : '', i + 20));
     $$('#diary .box').forEach((e, i) => torn(e, '', i + 40)); torn($('.dphoto'), '', 60); $$('.page').forEach((e, i) => torn(e, '', i + 70));
   },
+  // ---------- 튕기기를 누르면 뜨는 창: 나오는 것 + 배속 고르기(사용자 2026-12-29, 시간·빠르기·체력은 뺌). 1배보다 느리면 연습(기록 안 남음), 빠른 배속은 5-S를 깨면 열리고 기록을 따로 남김 ----------
+  ready(L) {
+    const d = dexSeen();
+    // 이 장에서 나오는 유물: 얻은 건 그림, 아직이면 물음표
+    const rel = RELICS.filter(r => r.id === L.stage.light || r.id === L.stage.heavy).map(r => r.id in d
+      ? `<div class="rel"><span><img src="art/${r.id}.webp" alt=""></span><b>${r.nm}</b></div>`
+      : '<div class="rel no"><span>?</span><b>???</b></div>').join('');
+    const chip = (ic, t) => `<span class="chip">${icon(ic)}${t}</span>`, chips = `${L.drops ? chip('drop', '흔들어 털기') : ''}${L.twins ? chip('duo', '두 번 딱딱') : ''}${L.kids ? chip('kid', '꼬마 받기') : ''}${L.sud ? chip('sud', '갑자기 뚝') : ''}${L.meter ? chip('beat', L.meter) : ''}${L.off ? chip('beat', '엇박') : ''}${L.fast ? chip('beat', '1박 연타') : ''}`;
+    if (!this.rd) { this.rd = document.createElement('div'); this.rd.id = 'ready'; this.rd.innerHTML = '<div class="card paper" role="dialog" aria-modal="true" aria-labelledby="rd-h"></div>'; document.body.append(this.rd); this.rd.addEventListener('click', e => { if (e.target === this.rd) this.readyOff(); }); }
+    const c = $('.card', this.rd), btn = v => `<button class="spb" data-act="spd" data-v="${v}" aria-label="${v}배속">${v}</button>`;
+    c.innerHTML = `<h2 id="rd-h"><span class="lid">${L.no}</span>${L.name}</h2>
+      <button class="rx" data-act="rclose" aria-label="닫기">${icon('close')}</button>
+      ${chips ? `<div class="chips">${chips}</div>` : ''}
+      ${rel ? `<div class="drel"><h4 class="slab">나오는 유물</h4><div>${rel}</div></div>` : ''}
+      <div class="spd"><h4 class="slab">배속</h4><div class="spg" role="group" aria-label="배속">${SPD_SLOW.map(btn).join('')}${btn(1)}${fastOpen() ? SPD_FAST.map(btn).join('') : ''}</div>
+        ${fastOpen() ? '' : `<p class="splock">${icon('lock')}${lastMain().no}${lastMain().no.endsWith('S') ? '를' : '을'} 깨면 ${SPD_FAST[SPD_FAST.length - 1]}배까지 빨라져요</p>`}<p class="spnote" aria-live="polite"></p></div>
+      <button class="pb main" data-ic="play" data-act="go">시작</button>`;
+    this.rd.classList.add('on'); $('#diary').inert = true; paperAll(c); crisp(c); this.spd(L, 1); $('.pb.main', c).focus({ preventScroll: true });
+  },
+  spd(L, v) { // 고른 배속에 맞춰 빠르기·시간·안내를 바꿈
+    const c = this.rd, f = (store.fast[L.id] || {})[v], bb = store.best[L.id]; this.sv = v;
+    $$('.spb', c).forEach(b => { b.classList.toggle('on', +b.dataset.v === v); b.setAttribute('aria-pressed', +b.dataset.v === v); });
+    $('.spnote', c).textContent = v < 1 ? '연습이에요. 기록에 남지 않아요.' : v > 1 ? `${v}배속 최고 기록 ${f === undefined ? '아직 없음' : f + '%'}` : `최고 기록 ${bb === undefined ? '아직 없음' : bb + '%'}`;
+  },
+  readyOff() { if (this.rd) this.rd.classList.remove('on'); $('#diary').inert = false; },
   begin(L, opt = {}) {
-    show(null); Promise.all([Promise.race([SND.need(L.st, true), new Promise(r => setTimeout(r, 6000))]), preload([pxName(L.stage.bg).replace('px_', 'pg_'), L.stage.anchor, ...Object.values(L.stage.leaf), 'D7_stand', 'D7_swing', 'D7_curl', 'D7_wave', 'win_spider', 'D3_baby1', 'D3_baby2', 'D3_baby3', ...LIGHT, ...HEAVY])]).then(() => startLevel(L, opt));
+    this.readyOff(); show(null); Promise.all([Promise.race([SND.need(L.st, true), new Promise(r => setTimeout(r, 6000))]), preload([pxName(L.stage.bg).replace('px_', 'pg_'), L.stage.anchor, ...Object.values(L.stage.leaf), 'D7_stand', 'D7_swing', 'D7_curl', 'D7_wave', 'win_spider', 'D3_baby1', 'D3_baby2', 'D3_baby3', ...LIGHT, ...HEAVY])]).then(() => startLevel(L, opt));
   },
 
   // ---------- 게임 중 ----------
@@ -286,8 +292,8 @@ const UI = {
     if (guiding()) return show(null); // 안내로 돌아감
     show(null); if (!G.paused || this.cntT) return;
     // 3·2·1을 노래 박자에 맞춰 셈: 마지막 '1'이 멈춘 자리 바로 앞의 정박이라, 세던 박자 그대로 노래가 이어짐
-    const c = $('#count'), K = Math.min(G.spb, 60 / G.bpm), N = K > .75 ? 2 : 3, fr = SONG.beatNowAt(G.hold), run = N - 1 + fr - Math.floor(fr), t0 = AU.now(), p0 = performance.now(), end = t0 + run * K; let k = -1; c.classList.add('on');
-    const step = () => { const i = Math.min(N - 1, Math.floor((AU.now() - t0) / K)); if (i > k) { k = i; c.textContent = N - k; AU.pluck(SONG.tonic + (k ? 7 : 12), AU.now(), .12, AU.sfx, .6); }
+    const c = $('#count'), K = Math.min(G.spb, 60 / G.bpm), N = K > .75 ? 2 : 3, M = K < .26 ? 3 : K < .45 ? 2 : 1 /* 빠른 배속에선 두세 박에 한 번씩 셈 */, fr = SONG.beatNowAt(G.hold), run = N * M - 1 + fr - Math.floor(fr), t0 = AU.now(), p0 = performance.now(), end = t0 + run * K; let k = -1; c.classList.add('on');
+    const step = () => { const i = Math.min(N - 1, Math.floor((AU.now() - t0) / K / M)); if (i > k) { k = i; c.textContent = N - k; AU.pluck(SONG.tonic + (k ? 7 : 12), AU.now(), .12, AU.sfx, .6); }
       const late = performance.now() - p0 > (run * K + 1.5) * 1000; if (!G.on || AU.now() >= end || late) { clearInterval(this.cntT); this.cntT = 0; c.classList.remove('on'); if (G.on) holdOff(late ? AU.now() : end); } }; // late: 소리 시계가 멈춰 있어도 게임은 이어짐
     this.cntT = setInterval(step, 20); step();
   },
@@ -297,7 +303,8 @@ const UI = {
   result(r) {
     const { L } = r, gr = grade(r.acc);
     let newBest = false, stageDone = false;
-    if (!r.fail && !r.practice) {
+    if (!r.fail && r.spd > 1) newBest = store.setFast(L.id, r.spd, r.acc);
+    else if (!r.fail && !r.practice) {
       const last = LEVELS.filter(x => x.st === L.st).pop(), wasCleared = cleared(last);
       newBest = store.setBest(L.id, r.acc);
       stageDone = last.id === L.id && !wasCleared && cleared(L);
@@ -305,10 +312,10 @@ const UI = {
     const next = LEVELS[L.idx + 1], canNext = next && isOpen(next) && !r.fail;
     const fresh = r.practice ? [] : dex.add(r.got || []);
     const N = r.perf + r.good + r.miss || 1, seg = (k, n) => n ? `<i class="${k}" style="flex:${n}"></i>` : '', full = !r.fail && !r.miss && r.maxCombo >= N, leg = (k, n) => `<span class="${k}"><b>${n}</b>${JN[k]}</span>`;
-    if (full && !r.practice) store.setFull(L.id, r.perf >= N ? 2 : 1);
+    if (full && r.spd === 1) store.setFull(L.id, r.perf >= N ? 2 : 1);
     $('#result .card').classList.remove('more'); $('#result .card').style.minHeight = '';
     $('#result .card').innerHTML = `
-      <div class="res-lv">${L.no} ${L.name}${r.practice ? ' (연습)' : ''}</div>
+      <div class="res-lv">${L.no} ${L.name}${r.spd === 1 ? '' : ` (${r.practice ? '연습 ' : ''}${r.spd}배속)`}</div>
       <div class="res-hero${r.fail ? ' fail' : ''}">
         ${r.fail ? '<h2>오늘은 여기까지…</h2>' : `<strong class="res-gr" aria-label="${gr}"></strong>`}
         <div class="res-acc">${r.acc}<small>%</small>${newBest && !r.fail ? '<em>새 기록</em>' : ''}</div>
@@ -322,7 +329,7 @@ const UI = {
       ${!full || r.kids && r.kids[1] || stageDone ? '<button class="res-more" data-act="resmore" aria-expanded="false">자세히 보기</button>' : ''}
       ${fresh.length ? `<div class="res-relic">${fresh.map(i => `<span><img src="art/${i}.webp" alt=""><i>NEW</i><b>${RELICS.find(x => x.id === i).nm}</b></span>`).join('')}</div>` : ''}
       ${stageDone ? `<div class="res-diary">${L.stage.diary}</div>` : ''}
-      ${!r.fail && L.last && L.st <= 5 && r.acc < needOf(L) && !cleared(L) && !r.practice ? `<div class="res-need">${needOf(L)}% 이상이면 ${L === lastMain() ? 'EX 스테이지가' : '다음 장이'} 열려요.</div>` : ''}
+      ${!r.fail && L.last && L.st <= 5 && r.acc < needOf(L) && !cleared(L) && r.spd === 1 ? `<div class="res-need">${needOf(L)}% 이상이면 ${L === lastMain() ? 'EX 스테이지가' : '다음 장이'} 열려요.</div>` : ''}
       <div class="res-btns">
         ${canNext ? '<button class="pb main" data-ic="next" data-act="next">다음</button>' : `<button class="pb main" data-ic="retry" data-act="retry">${r.fail ? '다시 하기' : '한 번 더'}</button>`}
         <div>${canNext ? '<button class="pb small" data-ic="retry" data-act="retry">한 번 더</button>' : ''}${r.fail ? '<button class="pb small" data-ic="snail" data-act="practice">느리게</button>' : ''}<button class="pb small" data-ic="diary" data-act="diary">일기장</button></div>
@@ -356,6 +363,7 @@ const UI = {
   },
   // ---------- 설정 ----------
   settings() {
+    jwSet(1);
     $('#settings').style.setProperty('--dbg', pxURL('C3_room')); show('settings'); paperAll($('#settings'));
     $('#s-vol').value = AU.vol;
     $('#s-meter').checked = localStorage.getItem('sp-meter') === '1'; $('#s-all').checked = store.flag('all');
@@ -379,7 +387,7 @@ const FLIP = {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => AU.paper();
     const L = $('.page.left'), R = $('.page.right'), one = R.offsetTop > L.offsetTop + 9; // one = 휴대폰처럼 한 쪽짜리
     const old = [this.copy(L), this.copy(R)];
-    return () => { if ($('.how canvas', R)) HOW.sim(.02); this.turn(d, one, old, [this.copy(L), this.copy(R)]); }; // 새 쪽 그림도 한 번 그려 두고 베낌
+    return () => { this.turn(d, one, old, [this.copy(L), this.copy(R)]); }; // 새 쪽 그림도 한 번 그려 두고 베낌
   },
   // 네모(w×h)에서 (x-f)cos+(y-c)sin 이 k쪽인 부분만 남긴 다각형
   cut(w, h, f, c, a, k) {
@@ -444,7 +452,7 @@ const GUIDE = {
     { pic: 'D7_wave', h: '여기는 일기장이에요', t: '줄 튕기기 연습을 모아 둔 곳이에요. 여러 레벨을 골라서 플레이할 수 있어요.' },
     { at: '.cells', h: '레벨 고르기', t: `${lastOf(st).no}는 메인 스테이지, 그 외의 레벨들은 튜토리얼이에요.` },
     { at: '.season', h: '다음 장 열기', t: `장의 마지막 레벨 ${lastOf(st).no}까지 깨면 다음 장이 열려요.` },
-    { at: '[data-act=practice]', h: '너무 어려우면 연습', t: '같은 레벨을 느리게 연습할 수 있어요. 연습은 기록에 남지 않으니 마음껏 틀려도 돼요.' },
+    { at: '[data-act=start]', h: '너무 어려우면 느리게', t: '튕기기를 누르면 배속을 고를 수 있어요. 느리게 하면 연습이라 기록에 남지 않으니 마음껏 틀려도 돼요.' },
   ],
   ex: [{ at: '.season:last-child', pic: 'D7_swing', h: 'EX 스테이지가 해금되었어요!', t: '5장까지 모두 깼어요. 6장부터는 줄이 옆으로 서고, 네 방향으로 갈라지기도 해요.' }],
   open(list, done) {
@@ -453,9 +461,9 @@ const GUIDE = {
   },
   on() { return !!this.el && this.el.classList.contains('on'); },
   go(d) { const i = this.i + d; if (i < 0) return; if (i >= this.list.length) return this.close(); this.i = i; AU.paper(); this.draw(); },
-  close() { this.el.classList.remove('on'); UI.more(UI.moreOn); HOW.size(); this.done(); },
+  close() { this.el.classList.remove('on'); this.done(); },
   draw() {
-    const s = this.list[this.i], n = this.list.length, end = this.i === n - 1, c = $('.card', this.el); UI.more(s.at === '[data-act=practice]'); UI.dots();
+    const s = this.list[this.i], n = this.list.length, end = this.i === n - 1, c = $('.card', this.el);
     c.innerHTML = `${s.pic ? `<img src="art/${s.pic}.webp" alt="">` : ''}<h2>${s.h}</h2><p aria-live="polite">${s.t}</p>
       ${n > 1 ? `<div class="gdots" aria-label="${n}장 중 ${this.i + 1}번째">${this.list.map((_, k) => `<i class="${k === this.i ? 'on' : ''}"></i>`).join('')}</div>` : ''}
       <div class="gbtns">${n < 2 || end && !this.i ? '' : this.i ? '<button class="pb small" data-ic="back" data-act="gprev">이전</button>' : '<button class="pb small" data-act="gskip">건너뛰기</button>'}<button class="pb main" data-ic="${end ? 'check' : 'next'}" data-act="gnext">${end ? '알겠어요' : '다음'}</button></div>`;
@@ -503,20 +511,22 @@ document.addEventListener('click', e => {
     reelmore: () => { $('#tip .post').classList.toggle('open'); },
     tipreset: () => { Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); $('.lb', t).textContent = '다시 보이게 했어요'; },
     home: () => UI.title(),
-    start: () => UI.begin(L),
-    dmore: () => { UI.moreOn = !$('.info').classList.contains('more'); UI.more(UI.moreOn); UI.dots(); AU.paper(); if (!UI.moreOn) HOW.size(); },
+    start: () => UI.ready(L),
+    spd: () => { UI.spd(L, +t.dataset.v); AU.pluck(57 + Math.round(12 * Math.log2(+t.dataset.v)), AU.now(), .25, AU.sfx, .6); },
+    rclose: () => { UI.readyOff(); AU.paper(); },
+    go: () => UI.begin(L, { spd: UI.sv }),
     resmore: () => { const c = $('#result .card'); c.style.minHeight = c.offsetHeight + 'px'; const on = c.classList.toggle('more'); t.textContent = on ? '접기' : '자세히 보기'; t.setAttribute('aria-expanded', on); AU.paper(); },
-    practice: () => { const lv = $('#result').classList.contains('on') ? G.L : L; UI.quit(); UI.begin(lv, { practice: true, noLesson: true }); },
+    practice: () => { const lv = $('#result').classList.contains('on') ? G.L : L; UI.quit(); UI.begin(lv, { spd: .7, noLesson: true }); },
     pause: () => UI.pause(),
     resume: () => UI.resume(),
-    retry: () => { const lv = G.L; UI.quit(); UI.begin(lv, { practice: G.practice, noLesson: true }); },
+    retry: () => { const lv = G.L; UI.quit(); UI.begin(lv, { spd: G.spd, noLesson: true }); },
     diary: () => { UI.quit(); UI.diary(G.L ? G.L.st : undefined); },
-    next: () => { const n = LEVELS[G.L.idx + 1]; if (n.st > 5 && exNew()) { UI.quit(); return UI.diary(); } UI.sel = n; UI.begin(n); }, // EX가 막 열렸으면 일기장에서 알림부터
+    next: () => { const n = LEVELS[G.L.idx + 1]; if (n.st > 5 && exNew()) { UI.quit(); return UI.diary(); } UI.sel = n; UI.begin(n, { spd: Math.max(1, G.spd) }); }, // EX가 막 열렸으면 일기장에서 알림부터
     gnext: () => GUIDE.go(1),
     gprev: () => GUIDE.go(-1),
     gskip: () => GUIDE.close(),
     sback: () => UI.title(),
-    wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; $('.lb', t).textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex', 'sp-full', 'sp-reels', 'sp-guide', 'sp-exseen'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
+    wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; $('.lb', t).textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex', 'sp-full', 'sp-reels', 'sp-guide', 'sp-exseen', 'sp-fast'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
   }[a] || (() => {}))();
 });
 CutFX.onPluck = p => UI.onCutPluck(p);
@@ -527,6 +537,7 @@ $('#s-meter').addEventListener('change', e => localStorage.setItem('sp-meter', e
 $('#s-all').addEventListener('change', e => store.flag('all', e.target.checked));
 addEventListener('keydown', e => {
   if (GUIDE.on()) { if (e.key === 'Escape') GUIDE.close(); else if (e.key === 'ArrowRight') GUIDE.go(GUIDE.i < GUIDE.list.length - 1 ? 1 : 0); else if (e.key === 'ArrowLeft') GUIDE.go(-1); else if (e.key === 'Tab') { const b = $$('.pb', GUIDE.el), k = b.indexOf(document.activeElement); e.preventDefault(); b[(k + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus(); } return; }
+  if (UI.rd && UI.rd.classList.contains('on') && e.key === 'Escape') return UI.readyOff();
   if ($('#intro').classList.contains('on') && (e.key === 'Enter' || e.key === ' ')) UI.cutTap();
   if ($('#tip').classList.contains('on') && SOCIAL.up) { if (e.key === 'Escape') SOCIAL.close(); } // 댓글창·공유창이 떠 있으면 게임으로 안 돌아감
   else if ($('#tip').classList.contains('on') && !e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) UI.resume();
@@ -535,4 +546,4 @@ addEventListener('keydown', e => {
 paperAll();
 UI.title();
 preload(['B_title', 'D7_hang', 'D7_stand', 'C3_room']).then(warmUp);
-addEventListener('resize', () => { FLIP.stop(); if ($('#diary').classList.contains('on')) { UI.dots(); HOW.size(); if (GUIDE.on()) GUIDE.place(); } });
+addEventListener('resize', () => { FLIP.stop(); if ($('#diary').classList.contains('on')) { UI.dots(); if (GUIDE.on()) GUIDE.place(); } });

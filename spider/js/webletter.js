@@ -74,9 +74,9 @@ function gradeWeb(R, col, k = -1) {
   c.className = k < 0 ? 'gweb' : 'gweb wv d' + k; c.style.width = c.style.height = N * 2 + 'px'; c.setAttribute('aria-hidden', 'true'); return c;
 }
 // 결과창에 넣는 한 벌: 글자(+ P와 S는 뒤의 거미줄, P는 글자 위에서 손 흔드는 거미)
-function gradeArt(box, ch) {
-  const Q = GRADE[ch], H = innerHeight <= 680 ? 54 : innerWidth <= 760 && innerHeight <= 800 ? 62 : 72, w = webLetter(ch, H, Q.col, { ...Q, weave: true }); w.style.width = w.width * 2 + 'px'; w.className = 'gl';
+function gradeArt(box, ch, size) { // size: 일기장처럼 자리가 정해진 곳. 그땐 거미도 안 앉힘
+  const Q = GRADE[ch], H = size ? size : innerHeight <= 680 ? 54 : innerWidth <= 760 && innerHeight <= 800 ? 62 : 72, w = webLetter(ch, H, Q.col, { ...Q, weave: true }); w.style.width = w.width * 2 + 'px'; w.className = 'gl';
   if (Q.web) for (const k of [-1, 0, 1, 2]) box.append(gradeWeb(Math.round(H * .8), Q.web, k));
   box.append(w);
-  if (ch === 'P') { const i = img('D7_wave'), go = () => { const s = HOW.fit('D7_wave', Math.round(H * .27)); if (!s) return; const c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); c.className = 'gsp'; c.style.width = c.width * 2 + 'px'; c.setAttribute('aria-hidden', 'true'); box.append(c); }; HOW.fit('D7_wave', 9); setTimeout(go, 650); }
+  if (ch === 'P' && !size) { const i = img('D7_wave'), go = () => { const s = HOW.fit('D7_wave', Math.round(H * .27)); if (!s) return; const c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); c.className = 'gsp'; c.style.width = c.width * 2 + 'px'; c.setAttribute('aria-hidden', 'true'); box.append(c); }; HOW.fit('D7_wave', 9); setTimeout(go, 650); }
 }

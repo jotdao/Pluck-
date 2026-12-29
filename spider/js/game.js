@@ -46,6 +46,9 @@ addEventListener('resize', () => { resize(); if (UI.still) UI.still = 1; }); res
 // 판정 폭: 정해진 초가 아니라 한 박 길이에 대한 비율(사용자: 느린 레벨은 넓게, 빠른 레벨은 좁게). 연습(느린 재생)도 그만큼 넓어짐
 // perf·good = CRUSH·BRUSH, dropP·dropG = 물 털기, early = 이만큼 앞서 놓으면 MISS '빠름', stay = 가만히 있기
 const JW = { perf: .12, good: .25, dropP: .18, dropG: .38, early: .5, stay: .35 };
+// 빠른 배속에서는 한 박이 너무 짧아 사람이 맞출 수 없게 되므로, 폭이 이 초(CRUSH .045, BRUSH .09)보다 좁아지지 않게 함
+const JW0 = { ...JW };
+function jwSet(spd) { Object.assign(JW, JW0); if (spd <= 1) return; const f = (k, s, m) => { JW[k] = Math.min(m, Math.max(JW0[k], s / G.spb)); }; f('perf', .045, .28); f('good', .09, .45); f('dropP', .07, .4); f('dropG', .14, .7); JW.early = Math.max(JW.early, JW.good + .15); }
 const jw = k => JW[k] * G.spb; // 지금 노래 빠르기에서 몇 초인지
 const BRUSH = 0.85; // BRUSH 하나가 정확도에 더하는 몫(CRUSH = 1, MISS = 0, 사용자가 정함)
 const SOFT = 0.7; // 방향·박자는 맞고 세기만 틀렸을 때(BRUSH로 셈, G.soft = 그 수)
@@ -67,13 +70,13 @@ function ampOf(str) { return str === 's' ? GEO.As : str === 'one' ? GEO.R * 0.72
 
 function startLevel(L, opt = {}) {
   const ch = buildChart(L);
-  const rate = opt.practice ? 0.75 : 1;
+  const rate = opt.spd || 1; // 배속. 1보다 느리면 연습
   Object.assign(G, {
-    on: true, L, st: L.stage, notes: ch.notes, total: ch.total, practice: !!opt.practice,
+    on: true, L, st: L.stage, notes: ch.notes, total: ch.total, spd: rate, L0bpm: L.bpm, practice: rate < 1,
     bpm: L.bpm * rate, perf: 0, good: 0, soft: 0, miss: 0, combo: 0, brk: 0, maxCombo: 0, hp: 100, ended: false, paused: false,
     rescued: [], got: [], reel: null, guide: L.st === 1 || L.id === '2-1' || L.id === '2-2', babies: [], strOn: L.idx >= LEVELS.findIndex(x => x.id === '2-2'), upOnly: L.st === 1, tipDone: {},
   });
-  G.spb = 60 / G.bpm;
+  G.spb = 60 / G.bpm; jwSet(rate);
   ROT = !!L.stage.rot; TRI = !!L.stage.tri; TAX = L.stage.tri === 4 ? TAX4 : TAX3; S.ax = 0; resize();
   G.lat = latNow();
   Object.assign(S, { pose: 'stand', held: false, charge: 0, charged: false, lastT: 0, lv: 0, dizT: 0 }); physReset(); rigReset();
@@ -90,7 +93,7 @@ function endLevel(fail) {
   SONG.stop();
   const N = G.notes.filter(n => n.state !== 3).length; // 3 = 첫 번째를 놓쳐서 사라진 두 번째
   const acc = Math.round((accSum() / N) * 1000) / 10;
-  const done = () => { if (!G.on || G.dieDone) return; G.dieDone = 1; G.on = false; UI.hud(false); UI.result({ L: G.L, acc, fail, perf: G.perf, good: G.good, miss: G.miss, maxCombo: G.maxCombo, rescued: G.rescued, kids: [G.babies.length, G.notes.filter(n => n.kind === 'kid').length], got: G.got, practice: G.practice, hp: G.hp }); };
+  const done = () => { if (!G.on || G.dieDone) return; G.dieDone = 1; G.on = false; UI.hud(false); UI.result({ L: G.L, acc, fail, perf: G.perf, good: G.good, miss: G.miss, maxCombo: G.maxCombo, rescued: G.rescued, kids: [G.babies.length, G.notes.filter(n => n.kind === 'kid').length], got: G.got, practice: G.practice, spd: G.spd, hp: G.hp }); };
   G.dieDone = 0; G.done = done; P.id = null; S.held = false; S.charge = 0; S.charged = false;
   if (none) return done();
   if (!fail) { TM.length = 0; UI.hud(false); winStart(); return; } // 해냄: 실을 뽑으며 내려간 다음에 결과창(phys.js winStep)
@@ -945,7 +948,7 @@ function drawWater(x, y, r) { // 맺힌 물방울(도트): 위가 뾰족하고 �
   const c = DROPS.get(q); g.save(); g.imageSmoothingEnabled = false; g.drawImage(c, (Math.round(x / u) - Math.round(c.X)) * u, (Math.round(y / u) - Math.round(c.Y)) * u, c.width * u, c.height * u); g.restore();
 }
 // 아직 안 부딪힌 물건이 박자 b에 있어야 할 자리와 속도. 손 뗀 뒤 거미가 닿기까지 걸리는 0.08초를 더해 만날 자리에 옴
-const REACH = .08, fallT = () => G.L && G.L.fall || Math.max(120 / G.bpm, 1.5); // 화면 끝에서 거미까지 오는 시간(초). 레벨의 fall로 더 빠르게
+const REACH = .08, fallT = () => (G.L && G.L.fall || Math.max(120 / G.L0bpm, 1.5)) / (G.spd > 1 ? Math.sqrt(G.spd) : G.spd || 1); // 화면 끝에서 거미까지 오는 시간(초). 레벨의 fall로 더 빠르게
 function itemPos(n, b) { // 자리는 박자 b만으로 정해짐: 한 박 길이는 늘 원래 빠르기(SP)로. G.spb는 슬로우 모션 때 수십 배로 늘어나서, 곱하면 흔들림 위상이 널뛰어 물건이 발작함
   const { cx, cy, R } = GEO, heavy = n.str === 's', SP = 60 / G.bpm, RE = REACH * G.rr, T = fallT(), f = 1 - ((n.b - b) * SP + RE) / T, ph = b * SP;
   const sway = heavy || TRI ? 0 : Math.sin(ph * 3.3 + n.b) * R * 0.1 * Math.max(0, 1 - f * .7), rot = heavy ? 0 : Math.sin(ph * 4.5 + n.b) * 0.45, D = ampOf(n.str) + R * 0.12;
