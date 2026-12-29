@@ -67,7 +67,7 @@
     <div class="page left">
       <h2 class="sttl"></h2><div class="splace"></div>
       <div class="dphoto"><i class="ph"></i></div>
-      <div class="srel"></div>
+      <p class="scap"></p>
     </div>
     <div class="page right">
       <div class="cells"></div>
@@ -107,25 +107,25 @@
 </section>
 <section id="result" class="scr dim"><div class="card paper wide"></div></section>
 <section id="settings" class="scr dim">
-  <div class="card paper"><h2>설정</h2>
-    <label class="row">소리 크기 <input type="range" id="s-vol" min="0" max="1" step=".05"></label>
-    <label class="row chk"><input type="checkbox" id="s-meter"> 세기 막대 늘 보기</label>
-    <label class="row chk"><input type="checkbox" id="s-all"> 모든 레벨 열기 (테스트용)</label>
-    <button class="pb small" data-ic="speed" data-act="sync">박자 맞추기</button>
-    <button class="pb small" data-ic="post" data-act="tipreset">설명 게시물 다시 보기</button>
-    <button class="pb small" data-ic="trash" data-act="wipe">기록 지우기</button>
-    <button class="pb main" data-ic="check" data-act="sback">닫기</button>
+  <div class="card paper" role="dialog" aria-labelledby="set-h"><h2 id="set-h">설정</h2>
+    <button class="rx" data-act="sback" aria-label="닫기"></button>
+    <label class="row"><span>소리 크기</span><input type="range" id="s-vol" min="0" max="1" step=".05"></label>
+    <div class="row"><span>박자 맞추기 <small id="s-cur"></small></span><button class="pb small" data-act="sync">맞추기</button></div>
+    <label class="row chk"><span>세기 막대 늘 보기</span><input type="checkbox" id="s-meter"></label>
+    <div class="row"><span>설명 게시물 <small>레벨 앞 영상</small></span><button class="pb small" data-act="tipreset">다시 보기</button></div>
+    <label class="row chk"><span>모든 레벨 열기 <small>테스트용</small></span><input type="checkbox" id="s-all"></label>
+    <div class="row wipe"><span>기록 지우기</span><button class="pb small" data-act="wipe">지우기</button></div>
   </div>
 </section>
 <!-- 박자 맞추기: 똑 소리에 맞춰 튕기면 차이를 재서 자동 보정 -->
 <section id="sync" class="scr dim">
-  <div class="card paper"><h2>박자 맞추기</h2>
+  <div class="card paper" role="dialog" aria-labelledby="syn-h"><h2 id="syn-h">박자 맞추기</h2>
+    <button class="rx" data-act="syncback" aria-label="설정으로 돌아가기"></button>
     <p class="symsg" aria-live="polite"></p>
     <canvas class="sycv" aria-hidden="true"></canvas>
-    <div class="sylab"><span>빠름</span><span>정박</span><span>느림</span></div>
+    <div class="sylab"><span>빠름</span><span>정박</span><span>늦음</span></div>
     <button class="pb main" data-ic="play" data-act="syncgo">시작</button>
-    <label class="row">직접 조절 <input type="range" id="s-sync" min="-200" max="300" step="5"><span id="s-syncv"></span></label>
-    <button class="pb small" data-ic="back" data-act="syncback">설정으로</button>
+    <label class="row"><span>직접 조절</span><input type="range" id="s-sync" min="-200" max="300" step="5"><span id="s-syncv"></span></label>
   </div>
 </section>
 <div id="count"></div>

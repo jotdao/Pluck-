@@ -218,7 +218,7 @@ const UI = {
       return `<button class="cell ${L.last ? 'fin' : ''} ${open ? '' : 'lock'}" data-lv="${L.id}"><span class="no">${L.no}</span><span class="nm">${open ? L.name : '잠김'}</span>${!open ? icon('lock') : !done ? '' : L.last ? `<span class="gr">${grade(bb)}</span>` : `<span class="ok" role="img" aria-label="깼어요">${icon('check')}</span>`}</button>`;
     }).join('');
     $$('.cells .gr').forEach(e => { const w = webLetter(e.textContent, 44, [65, 44, 96], { pad: 1, base: 1 }); e.replaceChildren(w); }); // 등급도 거미줄 글자
-    const seen = dexSeen(), rl = RELICS.filter(r => r.id === S.light || r.id === S.heavy); $('.srel').innerHTML = !rl.length ? '' : `<h4 class="slab">이 장의 유물</h4><div>${rl.map(r => r.id in seen ? `<span><img src="art/${r.id}.webp" alt="">${r.nm}</span>` : '<span class="no"><i>?</i>아직 못 찾음</span>').join('')}</div>`; crisp($('.srel'));
+    $('.scap').textContent = cleared(lastOf(stage)) ? '“' + S.diary + '”' : ''; // 컴퓨터에서만: 장을 깨면 사진 밑에 그날 일기
     $('.dphoto .ph').style.backgroundImage = pxURL(S.bg);
     let pick = this.sel && this.sel.st === stage ? this.sel : (Ls.filter(isOpen).find(L => b[L.id] === undefined) || Ls.filter(isOpen).pop() || Ls[0]);
     this.pick(pick);
@@ -227,16 +227,34 @@ const UI = {
   },
   pick(L) {
     this.sel = L;
-    $$('.cell').forEach(c => c.classList.toggle('sel', c.dataset.lv === L.id));
     const open = isOpen(L), bb = store.best[L.id];
-    const prev = lastOf(L.st - 1);
+    $$('.cell').forEach(c => c.classList.toggle('sel', open && c.dataset.lv === L.id));
     $('.info').innerHTML = open ? `
-      <div class="pline"><h3><span class="lid">${L.no}</span>${L.name}</h3><p class="prec">${bb === undefined ? '아직 기록 없음' : `최고 <b>${bb}%</b>`}</p>${store.full[L.id] ? fullBadge(store.full[L.id] > 1, false) : ''}</div>
+      <div class="pline"><h3><span class="lid">${L.no}</span>${L.name}</h3><div class="prec${bb === undefined ? ' none' : ''}"><span>최고<i> 기록</i></span><b>${bb === undefined ? '아직 없음' : bb + '%'}</b>${store.full[L.id] ? fullBadge(store.full[L.id] > 1, false) : ''}</div></div>
+      <div class="pout">${this.outs(L)}</div>
       <div class="ibtns">
         <button class="pb main" data-ic="play" data-act="start">튕기기</button>
-      </div>` : `<h3><span class="lid">${L.no}</span>아직 잠겨 있어요</h3><p class="what why">${L.st > 5 ? `${lastMain().no} ‘${lastMain().name}’${eul(lastMain().name)} C 이상 받으면 EX 스테이지가 열려요.` : prev ? `${prev.no} ‘${prev.name}’${eul(prev.name)} ${!needOf(prev) ? '끝까지 하면' : `${needOf(prev)}% 이상 받으면`} ${L.st}장이 열려요.` : ''}</p>`;
+      </div>` : this.locked(L);
     crisp($('.info')); this.dots();
     paperAll($('.info'));
+  },
+  // 잠긴 장: 왜 잠겼는지 한 줄 + 지금 하면 되는 레벨로 가는 단추(빨간 단추는 늘 '다음에 할 일' 하나)
+  locked(L) {
+    const g = this.goal(), near = L.st > 5 ? g === lastMain() : g.st === L.st - 1, what = L.st > 5 ? 'EX 스테이지가' : `${L.st}장이`;
+    return `<h3>${icon('lock')}아직 잠겨 있어요</h3>
+      <p class="what why">${near ? `${g.no} ‘${g.name}’${eul(g.name)} ${!needOf(g) ? '끝까지 하면' : `${needOf(g)}% 이상 받으면`} ${what} 열려요.` : `앞의 장을 차례로 깨면 ${what} 열려요.`}</p>
+      <div class="ibtns"><button class="pb main" data-ic="next" data-act="goal">${g.no} 하러 가기</button></div>`;
+  },
+  goal() { return STAGES.map(x => lastOf(x.n)).find(l => !cleared(l)) || lastMain(); }, // 지금 깨면 다음이 열리는 레벨
+  // 컴퓨터에서만: 이 레벨에서 날아오는 물건(살살 칠 것·힘껏 칠 것)과 기믹
+  outs(L) {
+    const S = L.stage, seen = dexSeen(), ns = buildChart(L).notes, has = k => ns.some(n => n.str === k), leaf = { D1_ginkgo: '은행잎', D8w_snowflake: '눈송이', D8sp_petal_pink: '꽃잎', D8su_leaf: '나뭇잎' };
+    const one = (id, how) => { const R = RELICS.find(x => x.id === id), ok = !R || id in seen; return `<span class="ob${ok ? '' : ' no'}">${ok ? `<img src="art/${id}.webp" alt="">` : '<i>?</i>'}<span>${ok ? (R ? R.nm : leaf[id] || '') : '처음 보는 것'}${how ? `<em>${how}</em>` : ''}</span></span>`; };
+    const both = S.heavy && has('s'), ch = this.chips(L);
+    return `<h4 class="slab">날아오는 것</h4><div class="obs">${one(S.light, S.heavy ? '살살' : '')}${both ? one(S.heavy, '힘껏') : ''}</div>${ch ? `<div class="chips">${ch}</div>` : ''}`;
+  },
+  chips(L) {
+    const chip = (ic, t) => `<span class="chip">${icon(ic)}${t}</span>`; return `${L.drops ? chip('drop', '흔들어 털기') : ''}${L.twins ? chip('duo', '두 번 딱딱') : ''}${L.kids ? chip('kid', '꼬마 받기') : ''}${L.sud ? chip('sud', '갑자기 뚝') : ''}${L.meter ? chip('beat', L.meter) : ''}${L.off ? chip('beat', '엇박') : ''}${L.fast ? chip('beat', '1박 연타') : ''}`;
   },
   // 일기장의 모든 조각에 도트 가장자리를 입힘(창 크기가 바뀌면 다시)
   dots() {
@@ -246,7 +264,7 @@ const UI = {
   // ---------- 튕기기를 누르면 뜨는 창: 나오는 것 + 배속 고르기(사용자 2026-12-29, 시간·빠르기·체력은 뺌). 1배보다 느리면 연습(기록 안 남음), 빠른 배속은 5-S를 깨면 열리고 기록을 따로 남김 ----------
   // 화면 가운데를 덮지 않고, 누른 단추 자리에서 작은 쪽지로 뜸. 배속은 줄 위의 거미를 밀어 고름(사용자: "화면은 꽉 찼는데 정보는 텅텅")
   ready(L) {
-    const chip = (ic, t) => `<span class="chip">${icon(ic)}${t}</span>`, chips = `${L.drops ? chip('drop', '흔들어 털기') : ''}${L.twins ? chip('duo', '두 번 딱딱') : ''}${L.kids ? chip('kid', '꼬마 받기') : ''}${L.sud ? chip('sud', '갑자기 뚝') : ''}${L.meter ? chip('beat', L.meter) : ''}${L.off ? chip('beat', '엇박') : ''}${L.fast ? chip('beat', '1박 연타') : ''}`;
+    const chips = this.chips(L);
     if (!this.rd) { this.rd = document.createElement('div'); this.rd.id = 'ready'; this.rd.innerHTML = '<div class="card paper" role="dialog" aria-modal="true" aria-labelledby="rd-h"></div>'; document.body.append(this.rd);
       this.rd.addEventListener('click', e => { if (e.target === this.rd) this.readyOff(); });
       this.rd.addEventListener('input', e => { const v = SPDS[e.target.value]; if (v === this.sv) return; this.spd(this.rL, v); AU.pluck(57 + Math.round(12 * Math.log2(v)), AU.now(), .25, AU.sfx, .6); }); }
@@ -263,7 +281,7 @@ const UI = {
   readyAt() { // 쪽지의 시작 단추가 방금 누른 튕기기 단추 자리에 오게
     if (!this.rd || !this.rd.classList.contains('on')) return; const c = $('.card', this.rd), b = $('.info [data-act=start]'); if (!b) return;
     c.style.left = c.style.top = '0px'; const z = c.getBoundingClientRect().width / c.offsetWidth || 1, r = b.getBoundingClientRect(), w = c.offsetWidth * z, h = c.offsetHeight * z, fit = (v, n, m) => Math.round(Math.max(12, Math.min(m - n - 12, v)));
-    c.style.left = fit(r.left + r.width / 2 - w / 2, w, innerWidth) / z + 'px'; c.style.top = fit(r.bottom + 14 * z - h, h, innerHeight) / z + 'px';
+    c.style.left = fit(Math.min(r.left + r.width / 2 - w / 2, r.right + 16 * z - w), w, innerWidth) / z + 'px'; c.style.top = fit(r.bottom + 14 * z - h, h, innerHeight) / z + 'px';
   },
   spd(L, v) {
     const c = this.rd, f = (store.fast[L.id] || {})[v], bb = store.best[L.id], rg = $('input', c), rec = v > 1 ? f : bb; this.sv = v;
@@ -369,8 +387,14 @@ const UI = {
   settings() {
     jwSet(1);
     $('#settings').style.setProperty('--dbg', pxURL('C3_room')); show('settings'); paperAll($('#settings'));
-    $('#s-vol').value = AU.vol;
+    const v = +(localStorage.getItem('sp-sync') || 0); $('#s-cur').textContent = v ? `지금 ${v > 0 ? '+' : ''}${v}ms` : '아직 안 맞춤';
+    $('#s-vol').value = AU.vol; fill($('#s-vol')); $('small', $('#settings [data-act=tipreset]').closest('.row')).textContent = '레벨 앞 영상'; this.wipeAsk(false);
     $('#s-meter').checked = localStorage.getItem('sp-meter') === '1'; $('#s-all').checked = store.flag('all');
+  },
+  // 기록 지우기는 되돌릴 수 없으니 그 줄에서 한 번 더 물어봄. 그때만 빨갛게
+  wipeAsk(on) {
+    const b = $('#settings [data-act=wipe]'), r = b.closest('.row'); r.classList.toggle('ask', on); b.dataset.sure = on ? '1' : '';
+    $('span', r).innerHTML = on ? '정말 지울까요? <small>못 되돌려요</small>' : '기록 지우기'; ($('.lb', b) || b).textContent = on ? '네, 지워요' : '지우기';
   },
 };
 
@@ -474,7 +498,7 @@ const GUIDE = {
     paperAll(c); crisp(c); this.place(); $('.pb.main', c).focus({ preventScroll: true });
   },
   place() {
-    const s = this.list[this.i], c = $('.card', this.el), sp = $('.gspot', this.el), e = s.at && $('#diary ' + s.at), W = innerWidth, H = innerHeight, w = c.offsetWidth, h = c.offsetHeight, g = 20;
+    const s = this.list[this.i], c = $('.card', this.el), sp = $('.gspot', this.el), e = s.at && $('#diary ' + s.at), W = innerWidth, H = innerHeight, z = +getComputedStyle(c).zoom || 1, w = c.offsetWidth * z, h = c.offsetHeight * z, g = 20;
     let x = (W - w) / 2, y = (H - h) / 2;
     this.el.classList.toggle('flat', !e);
     if (e) {
@@ -483,7 +507,7 @@ const GUIDE = {
       const cx = (r.l + r.r - w) / 2, cy = (r.t + r.b - h) / 2;
       [x, y] = r.b + g + h < H - 8 ? [cx, r.b + g] : r.t - g - h > 8 ? [cx, r.t - g - h] : r.r + g + w < W - 8 ? [r.r + g, cy] : r.l - g - w > 8 ? [r.l - g - w, cy] : [cx, r.t > H - r.b ? 8 : H - h - 8];
     }
-    c.style.left = Math.round(Math.max(8, Math.min(W - w - 8, x))) + 'px'; c.style.top = Math.round(Math.max(8, Math.min(H - h - 8, y))) + 'px';
+    c.style.left = Math.round(Math.max(8, Math.min(W - w - 8, x)) / z) + 'px'; c.style.top = Math.round(Math.max(8, Math.min(H - h - 8, y)) / z) + 'px';
   },
 };
 
@@ -513,7 +537,8 @@ document.addEventListener('click', e => {
     reelshare: () => SOCIAL.share(),
     reelclose: () => SOCIAL.close(),
     reelmore: () => { $('#tip .post').classList.toggle('open'); },
-    tipreset: () => { Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); $('.lb', t).textContent = '다시 보이게 했어요'; },
+    tipreset: () => { Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); $('small', t.closest('.row')).textContent = '다시 떠요'; },
+    goal: () => { const g = UI.goal(), turn = FLIP.grab(g.st > UI.stage ? 1 : -1); UI.sel = g; UI.diary(g.st); turn(); },
     home: () => UI.title(),
     start: () => UI.ready(L),
     rclose: () => { UI.readyOff(); AU.paper(); },
@@ -529,18 +554,21 @@ document.addEventListener('click', e => {
     gprev: () => GUIDE.go(-1),
     gskip: () => GUIDE.close(),
     sback: () => UI.title(),
-    wipe: () => { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; $('.lb', t).textContent = '정말 지울까요? 한 번 더'; return; } { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex', 'sp-full', 'sp-reels', 'sp-guide', 'sp-exseen', 'sp-fast'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
+    wipe: () => { if (!t.dataset.sure) return UI.wipeAsk(true); { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex', 'sp-full', 'sp-reels', 'sp-guide', 'sp-exseen', 'sp-fast'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
   }[a] || (() => {}))();
 });
 CutFX.onPluck = p => UI.onCutPluck(p);
 $('#intro').addEventListener('click', e => { if (e.target.closest('[data-act]') || (UI.CUTS[UI.ci]?.pluck && (UI.waitPluck || !e.target.closest('.cap')))) return; UI.cutTap(); });
-$('#s-vol').addEventListener('input', e => AU.setVol(+e.target.value));
+const fill = e => e.style.setProperty('--v', (e.value - e.min) / (e.max - e.min)); // 막대의 채워진 만큼
+$('#s-vol').addEventListener('input', e => { AU.setVol(+e.target.value); fill(e.target); });
+$$('.rx').forEach(b => { b.innerHTML = icon('close'); });
 $('#s-sync').addEventListener('input', e => SYNC.save(+e.target.value));
 $('#s-meter').addEventListener('change', e => localStorage.setItem('sp-meter', e.target.checked ? '1' : '0'));
 $('#s-all').addEventListener('change', e => store.flag('all', e.target.checked));
 addEventListener('keydown', e => {
   if (GUIDE.on()) { if (e.key === 'Escape') GUIDE.close(); else if (e.key === 'ArrowRight') GUIDE.go(GUIDE.i < GUIDE.list.length - 1 ? 1 : 0); else if (e.key === 'ArrowLeft') GUIDE.go(-1); else if (e.key === 'Tab') { const b = $$('.pb', GUIDE.el), k = b.indexOf(document.activeElement); e.preventDefault(); b[(k + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus(); } return; }
   if (UI.rd && UI.rd.classList.contains('on') && e.key === 'Escape') return UI.readyOff();
+  if (e.key === 'Escape') { const b = $('#settings.on [data-act=sback], #sync.on [data-act=syncback], #dex.on [data-act=dexback]'); if (b) return b.click(); } // 닫는 키는 모든 창에서 Esc
   if ($('#intro').classList.contains('on') && (e.key === 'Enter' || e.key === ' ')) UI.cutTap();
   if ($('#tip').classList.contains('on') && SOCIAL.up) { if (e.key === 'Escape') SOCIAL.close(); } // 댓글창·공유창이 떠 있으면 게임으로 안 돌아감
   else if ($('#tip').classList.contains('on') && !e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) UI.resume();
