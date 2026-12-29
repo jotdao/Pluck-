@@ -149,7 +149,7 @@ const SND = {
   // 처음엔 어디서나 쓰는 것만(기타·피아노·북), 나머지는 그 장을 할 때 받음(need)
   async load() { await Promise.all(['guitar', 'piano'].map(n => this.get(n))); await this.get('drum'); },
   job: {}, pack: {},
-  get(n) { return this.on[n] ? Promise.resolve() : this.job[n] ||= Promise.all(Object.keys(this.set[n]).map(m => this.one(n, m))).then(() => { this.on[n] = true; }).catch(() => {}).then(() => { delete this.job[n]; delete this.pack[n]; }); }, // 한 악기를 못 받아도 나머지는 씀
+  get(n) { return this.on[n] ? Promise.resolve() : this.job[n] ||= Promise.all(Object.keys(this.set[n]).map(m => this.one(n, m))).then(() => { if (this.want && !this.want.includes(n) && !['guitar', 'piano', 'drum'].includes(n)) delete this.buf[n]; else this.on[n] = true; }).catch(() => {}).then(() => { delete this.job[n]; delete this.pack[n]; }); }, // 한 악기를 못 받아도 나머지는 씀
   // 녹음을 두 배 촘촘하게(96k) 풀어 둠: 브라우저는 음 높이를 바꿔 틀 때 점 사이를 직선으로만 이어서, 44.1k 그대로면 높은 소리가 깎이고 거칠어짐
   fine(C) { try { return new C(2, 1, 96000); } catch (e) { return new C(2, 1, 44100); } },
   async one(n, m) {
@@ -159,8 +159,10 @@ const SND = {
     (this.buf[n] ||= {})[m] = { b, at: Math.max(0, i / b.sampleRate - .001) }; // 앞의 빈틈을 건너뛰어 박자가 안 밀리게
   },
   // 이 장의 악기를 받음. keep이면 다른 장의 악기는 버림(휴대폰 메모리)
+  // 일기장에서 장을 넘겨 볼 때: 잠깐 머문 장의 악기만 미리 받고, 다른 장의 악기는 내려놓음(9장을 다 넘겨 보면 악기 전부가 메모리에 쌓였음)
+  soon(st) { clearTimeout(this.wait); this.wait = setTimeout(() => this.need(st, true), 350); },
   need(st, keep) {
-    const W = BAND[st], u = [...W.use]; if (keep) for (const n of Object.keys(this.on)) if (!u.includes(n) && !['guitar', 'piano', 'drum'].includes(n)) { delete this.on[n]; delete this.buf[n]; }
+    clearTimeout(this.wait); this.boot(); const W = BAND[st], u = [...W.use]; this.want = u; if (keep) for (const n of Object.keys(this.on)) if (!u.includes(n) && !['guitar', 'piano', 'drum'].includes(n)) { delete this.on[n]; delete this.buf[n]; }
     return Promise.all([this.ready, ...u.map(n => this.get(n))]);
   },
   // len을 주면 그만큼 누르고 있다가 손을 뗌
@@ -188,4 +190,5 @@ const SND = {
   // 심벌이 스르르 커져서 dur초 뒤에 꼭대기가 되게(녹음의 꼭대기는 3.8초)
   swell(t, dur, vol, out) { this.cue('swell', t + Math.max(0, dur - 3.8), vol, out, 0, Math.max(0, 3.8 - dur)); },
 };
-SND.ready = SND.load().catch(() => {}); // 못 받으면 계산한 소리로 그대로 감
+// 첫 화면과 곧 볼 그림을 받은 뒤에 시작함(ui.js warmUp). 레벨을 시작하면 바로 시작(need). 못 받으면 계산한 소리로 그대로 감
+SND.ready = new Promise(r => { SND.go = r; }); SND.boot = () => { if (SND.up) return; SND.up = 1; SND.load().catch(() => {}).then(SND.go); };

@@ -139,7 +139,7 @@ function fluidSub(h) {
     if (p.ride > 0) continue;
     const N = []; let a = 0, b = 0, vx = 0, vy = 0;
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of cell.get(key(p.ci + i, p.cj + j)) || []) {
-      if (o === p || o.ride > 0) continue; const dx = o.x - p.x, dy = o.y - p.y, d = Math.hypot(dx, dy); if (d >= L) continue;
+      if (o === p || o.ride > 0) continue; const dx = o.x - p.x, dy = o.y - p.y, d = Math.sqrt(dx * dx + dy * dy); if (d >= L) continue;
       const q = 1 - d / L; a += q * q; b += q * q * q; vx += (o.vx - p.vx) * q; vy += (o.vy - p.vy) * q; N.push([o, d > .01 ? dx / d : Math.random() - .5, d > .01 ? dy / d : Math.random() - .5, q]);
     }
     p.nb = N.length; if (!N.length) continue;
@@ -180,7 +180,7 @@ function silkStep(dt) {
         const pin = () => { const a = T.q ? strPt(T.q[0], T.q[1]) : [GEO.cx + B.x + T.ax, GEO.cy + B.y + T.ay]; N[0].x = a[0]; N[0].y = a[1]; if (!gone && !T.off) { N[L].x = S.b.x + ca * T.hx - sa * T.hy; N[L].y = S.b.y + sa * T.hx + ca * T.hy; } };
         if (gone) T.off = 1; if (T.cut) { T.k += (.55 - T.k) * h * 9; T.ct += h; }
         pin(); const seg = T.len / L * T.k;
-        for (let it = 0; it < 7; it++) { for (let i = 0; i < L; i++) { if (T.cut === i + 1) continue; const a = N[i], c = N[i + 1], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy); if (d <= seg) continue; const m = (d - seg) / d * .5 * .8; a.x += dx * m; a.y += dy * m; c.x -= dx * m; c.y -= dy * m; } pin(); } // 당기기만 하고 밀지는 못함
+        for (let it = 0; it < 7; it++) { for (let i = 0; i < L; i++) { if (T.cut === i + 1) continue; const a = N[i], c = N[i + 1], dx = c.x - a.x, dy = c.y - a.y, d = Math.sqrt(dx * dx + dy * dy); if (d <= seg) continue; const m = (d - seg) / d * .5 * .8; a.x += dx * m; a.y += dy * m; c.x -= dx * m; c.y -= dy * m; } pin(); } // 당기기만 하고 밀지는 못함
         if (!T.cut && (Math.hypot(N[L].x - N[0].x, N[L].y - N[0].y) > T.max || (gone && S.t > .1))) T.cut = 1 + Math.floor((.15 + Math.random() * .7) * L); // 약한 자리에서 끊김
       }
       for (const c of S.X) { if (!c.on) continue; const dx = c.b.x - c.a.x, dy = c.b.y - c.a.y, d = Math.hypot(dx, dy); if (d > c.max) { c.on = 0; continue; } if (d > c.rest) { const m = (d - c.rest) / d * .12; c.a.x += dx * m; c.a.y += dy * m; c.b.x -= dx * m; c.b.y -= dy * m; } } // 이웃 실을 서로 끌어당겨 Y자로 모이게
@@ -259,10 +259,10 @@ function webStep(h) {
       if (n.pin) { const p = n.pin; if (p.k !== undefined) { const q = strPt(p.k, p.s); n.x = q[0]; n.y = q[1]; } else if (p.p >= 0) { n.x = p.x + STR[p.p].ox; n.y = p.y + STR[p.p].oy; } continue; }
       const vx = (n.x - n.px) * .962, vy = (n.y - n.py) * .962; n.px = n.x; n.py = n.y; n.x += vx + gv[0] * g0; n.y += vy + gv[1] * g0;
       for (const b of PHY.bodies) { const dx = n.x - b.x, dy = n.y - b.y, d = dx * dx + dy * dy; if (d < b.r * b.r) { n.x += b.vx * h * .35; n.y += b.vy * h * .35; } } // 지나가는 물건에 쓸림
-      const dx = n.x - bx, dy = n.y - by, d = Math.hypot(dx, dy); if (d < br && d > 1) { n.x += dx / d * (br - d) * .3; n.y += dy / d * (br - d) * .3; }
+      const dx = n.x - bx, dy = n.y - by, d = Math.sqrt(dx * dx + dy * dy); if (d < br && d > 1) { n.x += dx / d * (br - d) * .3; n.y += dy / d * (br - d) * .3; }
     }
     for (let it = 0; it < 5; it++) for (const l of w.L) {
-      const a = N[l[0]], b = N[l[1]], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d <= l[2] || d === 0) continue;
+      const a = N[l[0]], b = N[l[1]], dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy); if (d <= l[2] || d === 0) continue; // hypot은 같은 값을 몇 배 느리게 냄
       const ia = a.pin ? 0 : 1, ib = b.pin ? 0 : 1; if (!ia && !ib) continue; const f = (d - l[2]) / d / (ia + ib) * .9;
       a.x += dx * f * ia; a.y += dy * f * ia; b.x -= dx * f * ib; b.y -= dy * f * ib;
     }
@@ -360,12 +360,12 @@ function bodyStepDead(dt) { const gv = grav(), G2 = 2700 * U1(); for (const b of
 const LAYS = Array.from({ length: 9 }, () => ({ c: document.createElement('canvas') })); let LAY = LAYS[0], layN = 0;
 function layBegin() {
   LAY = LAYS[layN = (layN + 1) % LAYS.length]; const u = pxU(), w = Math.ceil(W / u), h = Math.ceil(H / u);
-  if (LAY.w !== w || LAY.h !== h) { LAY.c.width = LAY.w = w; LAY.c.height = LAY.h = h; LAY.q = LAY.c.getContext('2d'); LAY.im = LAY.q.createImageData(w, h); LAY.b = new Uint32Array(LAY.im.data.buffer); }
-  LAY.u = u; LAY.b.fill(0);
+  if (LAY.w !== w || LAY.h !== h) { LAY.c.width = LAY.w = w; LAY.c.height = LAY.h = h; LAY.q = LAY.c.getContext('2d'); LAY.im = LAY.q.createImageData(w, h); LAY.b = new Uint32Array(LAY.im.data.buffer); LAY.y0 = 0; LAY.y1 = h - 1; }
+  LAY.u = u; LAY.p0 = LAY.y0; LAY.p1 = LAY.y1; if (LAY.y1 >= LAY.y0) LAY.b.fill(0, LAY.y0 * w, (LAY.y1 + 1) * w); LAY.y0 = h; LAY.y1 = -1; // 지난번에 찍은 줄만 지움(y0~y1 = 이번에 찍은 줄, p0~p1 = 판에 남아 있는 지난번 줄)
 }
-function layEnd(a = 1) { LAY.q.putImageData(LAY.im, 0, 0); g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = a; g.drawImage(LAY.c, 0, 0, LAY.w * LAY.u, LAY.h * LAY.u); g.restore(); }
+function layEnd(a = 1) { const a0 = Math.min(LAY.y0, LAY.p0), a1 = Math.max(LAY.y1, LAY.p1); if (a1 >= a0) LAY.q.putImageData(LAY.im, 0, 0, 0, a0, LAY.w, a1 - a0 + 1); if (LAY.y1 < LAY.y0) return; g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = a; g.drawImage(LAY.c, 0, 0, LAY.w * LAY.u, LAY.h * LAY.u); g.restore(); }
 const rgba = (r, gg, b, a) => ((a * 255 | 0) << 24 | b << 16 | gg << 8 | r) >>> 0;
-function layDot(x, y, w, col) { const o = (w - 1) >> 1; for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) { const X = x - o + i, Y = y - o + j; if (X >= 0 && Y >= 0 && X < LAY.w && Y < LAY.h) LAY.b[Y * LAY.w + X] = col; } }
+function layDot(x, y, w, col) { const o = (w - 1) >> 1; for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) { const X = x - o + i, Y = y - o + j; if (X >= 0 && Y >= 0 && X < LAY.w && Y < LAY.h) { LAY.b[Y * LAY.w + X] = col; if (Y < LAY.y0) LAY.y0 = Y; if (Y > LAY.y1) LAY.y1 = Y; } } }
 function layLine(x0, y0, x1, y1, w, col, col2) {
   const u = LAY.u; x0 = Math.round(x0 / u); y0 = Math.round(y0 / u); x1 = Math.round(x1 / u); y1 = Math.round(y1 / u);
   const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy, k = 0;
@@ -377,7 +377,7 @@ function drawWebs() {
   layBegin(); const gv = grav();
   for (const w of PHY.web) { // 잔실 → 가로실 → 큰 실 차례로 찍어 큰 실이 위에 남게
     for (const [k, x, y, s, sag, b] of w.fuzz) { const q = STR[k], [x1, y1] = strPt(k, s), x0 = x + q.ox, y0 = y + q.oy, d = Math.hypot(x1 - x0, y1 - y0) * sag, mx = (x0 + x1) / 2 + gv[0] * d, my = (y0 + y1) / 2 + gv[1] * d; layLine(x0, y0, mx, my, 1, b ? WFUZ : WCOL[0]); layLine(mx, my, x1, y1, 1, b ? WFUZ : WCOL[0]); }
-    for (const lv of [0, 1, 2]) for (const l of w.L) { if (l[3] !== lv) continue; const a = w.N[l[0]], b = w.N[l[1]], d = Math.hypot(a.x - b.x, a.y - b.y);
+    for (const lv of [0, 1, 2]) for (const l of w.L) { if (l[3] !== lv) continue; const a = w.N[l[0]], b = w.N[l[1]], d = Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
       const sl = l[2] > d ? Math.sqrt(.375 * d * (l[2] - d)) : 0; // 남는 길이만큼 가운데가 처짐
       if (sl > LAY.u * .7) { const mx = (a.x + b.x) / 2 + gv[0] * sl, my = (a.y + b.y) / 2 + gv[1] * sl; layLine(a.x, a.y, mx, my, 1, WCOL[lv]); layLine(mx, my, b.x, b.y, 1, WCOL[lv]); } else layLine(a.x, a.y, b.x, b.y, 1, WCOL[lv]); }
     for (const id of w.dust) { const n = w.N[id], x = Math.round(n.x / LAY.u), y = Math.round(n.y / LAY.u); layDot(x, y, 2, WDUST); layDot(x + 2, y - 1, 1, WCOL[1]); layDot(x - 2, y + 1, 1, WCOL[1]); }

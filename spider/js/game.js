@@ -1214,18 +1214,18 @@ function drawFluid() {
   if (!P.length) return;
   x0 = Math.max(-1, Math.floor(x0) - 1); y0 = Math.max(-1, Math.floor(y0) - 1); x1 = Math.min(bw + 1, Math.ceil(x1) + 2); y1 = Math.min(bh + 1, Math.ceil(y1) + 2);
   const w = x1 - x0, h = y1 - y0; if (w < 3 || h < 3) return;
-  [FBUF.c, FBUF.q, FBUF.w, FBUF.h, FBUF.f, FBUF.b] = [...(FBUF.b || [null, null, 0, 0, null]), [FBUF.c, FBUF.q, FBUF.w, FBUF.h, FBUF.f]]; // 두 장을 번갈아 씀(phys.js LAYS)
+  [FBUF.c, FBUF.q, FBUF.w, FBUF.h, FBUF.f, FBUF.im, FBUF.b] = [...(FBUF.b || [null, null, 0, 0, null, null]), [FBUF.c, FBUF.q, FBUF.w, FBUF.h, FBUF.f, FBUF.im]]; // 두 장을 번갈아 씀(phys.js LAYS)
   if (!FBUF.c) { FBUF.c = document.createElement('canvas'); FBUF.q = FBUF.c.getContext('2d'); }
-  if (FBUF.w < w || FBUF.h < h) { FBUF.w = FBUF.c.width = Math.max(FBUF.w, w); FBUF.h = FBUF.c.height = Math.max(FBUF.h, h); FBUF.f = new Float32Array(FBUF.w * FBUF.h); }
-  const F = FBUF.f; F.fill(0, 0, w * h); const im = FBUF.q.createImageData(w, h), D = new Uint32Array(im.data.buffer), T = .3;
+  if (FBUF.w < w || FBUF.h < h) { FBUF.w = FBUF.c.width = Math.max(FBUF.w, w); FBUF.h = FBUF.c.height = Math.max(FBUF.h, h); FBUF.f = new Float32Array(FBUF.w * FBUF.h); FBUF.im = FBUF.q.createImageData(FBUF.w, FBUF.h); }
+  const F = FBUF.f; F.fill(0, 0, w * h); const im = FBUF.im, D = new Uint32Array(im.data.buffer), W0 = FBUF.w, T = .3; for (let b = 0; b < h; b++) D.fill(0, b * W0, b * W0 + w); // 판을 매번 새로 만들지 않고 쓰던 것을 지워 씀(메모리 청소 때문에 덜컹이지 않게)
   for (let i = 0; i < P.length; i += 3) { const x = P[i] - x0, y = P[i + 1] - y0, r = P[i + 2], rr = r * r;
     for (let b = Math.max(0, Math.ceil(y - r)); b <= Math.min(h - 1, y + r); b++) for (let a = Math.max(0, Math.ceil(x - r)); a <= Math.min(w - 1, x + r); a++) { const d = 1 - ((a - x) * (a - x) + (b - y) * (b - y)) / rr; if (d > 0) F[b * w + a] += d * d; } }
   const C = (r, g, b, a) => ((a << 24) | (b << 16) | (g << 8) | r) >>> 0, lit = C(248, 250, 253, 255), dim = C(178, 190, 214, 190), body = C(168, 184, 216, 58), glint = C(214, 224, 242, 120), spec = C(255, 255, 255, 255);
-  for (let b = 1; b < h - 1; b++) for (let a = 1; a < w - 1; a++) { const i = b * w + a, v = F[i]; if (v < T) continue;
+  for (let b = 1; b < h - 1; b++) for (let a = 1; a < w - 1; a++) { const i = b * w + a, v = F[i], o = b * W0 + a; if (v < T) continue;
     const l = F[i - 1], r = F[i + 1], t = F[i - w], m = F[i + w], gx = r - l, gy = m - t;
-    if (l < T || r < T || t < T || m < T) D[i] = gx + gy * 1.3 > -.02 ? lit : dim; // 물 가장자리: 빛 받는 쪽은 하얗게, 반대쪽은 옅게. 속은 비쳐 보여야 물 같음(진하게 칠하면 돌멩이처럼 보임)
-    else { const s = Math.hypot(gx, gy) || 1, k = (gx * .6 + gy * .8) / s; D[i] = v < 1.15 && v > .62 && k > .93 ? spec : k < -.75 && v < .8 ? glint : body; } }
-  FBUF.q.clearRect(0, 0, FBUF.w, FBUF.h); FBUF.q.putImageData(im, 0, 0);
+    if (l < T || r < T || t < T || m < T) D[o] = gx + gy * 1.3 > -.02 ? lit : dim; // 물 가장자리: 빛 받는 쪽은 하얗게, 반대쪽은 옅게. 속은 비쳐 보여야 물 같음(진하게 칠하면 돌멩이처럼 보임)
+    else { const s = Math.hypot(gx, gy) || 1, k = (gx * .6 + gy * .8) / s; D[o] = v < 1.15 && v > .62 && k > .93 ? spec : k < -.75 && v < .8 ? glint : body; } }
+  FBUF.q.clearRect(0, 0, FBUF.w, FBUF.h); FBUF.q.putImageData(im, 0, 0, 0, 0, w, h);
   g.save(); g.imageSmoothingEnabled = false; g.drawImage(FBUF.c, 0, 0, w, h, x0 * u - u / 2, y0 * u - u / 2, w * u, h * u); g.restore();
 }
 function drawParticles() {

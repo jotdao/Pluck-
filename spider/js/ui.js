@@ -79,14 +79,25 @@ function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
 
 // 팝업·도감에 쓸 그림과 글꼴을 첫 화면이 뜬 뒤 미리 받아 풀어 둠(열 때 받으면 그만큼 늦게 뜸). 바로 필요한 것부터 네 개씩
 const HEROLIT = k => `art/heroph_${k}.webp`; // 도입부 방에 선 모습: 모니터(왼쪽 뒤)와 휴대폰 빛을 계산해 칠한 것(같은 폴더 paint.py)
-const WARM = [];
+const WARM = new Map(); // 받아 둔 그림: 이름 → { i, p: 받아서 풀기까지의 약속(성공 = true), ok }
+function warm(n) {
+  const o = WARM.get(n); if (o) return o; const i = new Image(), w = { i, ok: false }; i.src = 'art/' + n; WARM.set(n, w);
+  w.p = i.decode().then(() => w.ok = true, () => { if (i.complete && i.naturalWidth) return w.ok = true; WARM.delete(n); return false; }); return w; // 못 받은 건 잊어버려서 다음에 다시 받아 봄
+}
+const side = () => innerWidth > innerHeight ? 'pc' : 'm';
+// 컷 하나가 다 차려지는 데 드는 그림: 배경, 위에 얹는 거미·그림자, 주인공. 이게 다 와야 컷을 보여 줌
+const cutArt = c => c.diary ? ['px_C3_room_' + side() + '.webp'] : [`px_${c.bg}_${side()}.webp`, ...CutFX.art(c.bg, side()), ...(c.hero ? [HEROLIT(side()).slice(4)] : [])];
+async function warmAll(list, n = 4) { list = [...list]; const next = async () => { while (list.length) await warm(list.shift()).p; }; await Promise.all(Array.from({ length: n }, next)); }
+// 받는 차례: 첫 화면 → 곧 볼 것(처음이면 도입부 컷 차례대로, 아니면 일기장) → 소리와 나머지 그림 → 설명 릴스.
+// 전에는 소리 45개(5.5MB)를 맨 먼저 한꺼번에 받아서, 도입부 배경이 늦고 그 위의 거미와 실만 먼저 떠 있었음
 async function warmUp() {
-  REEL.boot(); // 설명 릴스에 쓸 게임 한 벌
-  const st = STAGES.map(s => s.bg), list = [...RELICS.map(r => r.id + '.webp'), ...st.map(b => pxName(b)).filter(Boolean).map(p => p + '.webp'), 'D3_baby1.webp', 'D3_baby2.webp', 'D3_baby3.webp', 'D7_swing.webp', 'D7_curl.webp', 'D7_wave.webp', 'win_spider.webp'];
-  list[store.flag('intro') ? 'push' : 'unshift'](HEROLIT(innerWidth > innerHeight ? 'pc' : 'm').slice(4), 'px_C5_broadcast_' + (innerWidth > innerHeight ? 'pc' : 'm') + '.webp');
-  if (document.fonts) for (const [f, w] of [['WebCrush', 400], ['WebCrush', 700], ['WebCrushTitle', 700], ['WebCrushTitle', 400], ['Galmuri11', 400], ['Galmuri11', 700]]) document.fonts.load(`${w} 20px ${f}`, '가').catch(() => {});
-  const next = async () => { while (list.length) { const i = new Image(); i.src = 'art/' + list.shift(); WARM.push(i); await i.decode().catch(() => {}); } };
-  await Promise.all([next(), next(), next(), next()]);
+  if (document.fonts) for (const [f, w] of [['WebCrush', 400], ['WebCrush', 700], ['WebCrushTitle', 700], ['WebCrushTitle', 400]]) document.fonts.load(`${w} 20px ${f}`, '가').catch(() => {});
+  if (document.fonts) for (const w of [400, 700]) document.fonts.load(`${w} 20px Galmuri11`, '♥').catch(() => {}); // 기호만 든 작은 파일
+  const cuts = [...new Set(UI.CUTS.flatMap(cutArt))], st = STAGES.map(s => pxName(s.bg)).filter(Boolean).map(p => p + '.webp'), seen = store.flag('intro');
+  await Promise.race([warmAll(seen ? ['px_C3_room_' + side() + '.webp', st[(UI.lastStage() || 1) - 1]] : cuts), new Promise(r => setTimeout(r, 8000))]); // 그림이 너무 늦으면 소리도 같이 받기 시작
+  SND.boot();
+  await warmAll([...st, ...RELICS.map(r => r.id + '.webp'), 'D3_baby1.webp', 'D3_baby2.webp', 'D3_baby3.webp', 'D7_swing.webp', 'D7_curl.webp', 'D7_wave.webp', 'win_spider.webp', ...cuts]);
+  REEL.boot(); // 설명 릴스에 쓸 게임 한 벌(먼저 필요하면 릴스를 열 때 띄움)
 }
 
 // 도트 그림을 1.3배, 0.9배처럼 어중간한 크기로 그냥 늘리면 어떤 칸은 두 줄, 어떤 칸은 한 줄이 되어 깨져 보임.
@@ -132,7 +143,22 @@ const UI = {
     const sec = $('#intro'), cut = $('.cut', sec), cap = $('.cap', sec);
     this.ci++;
     if (this.ci >= this.CUTS.length) { store.flag('intro', 1); return this.after ? this.after() : this.diary(); }
-    const c = this.CUTS[this.ci];
+    // 다음 컷의 그림이 다 와 있을 때만 넘김. 아직이면 지금 컷을 그대로 두고 기다림(조각만 먼저 떠 있지 않게). 8초가 넘으면 글부터 보여 주고 그림은 오는 대로
+    const c = this.CUTS[this.ci], k = this.cutK = (this.cutK || 0) + 1, need = cutArt(c), here = () => k === this.cutK && sec.classList.contains('on'), all = () => need.every(n => WARM.get(n)?.ok);
+    clearTimeout(this.cutT); this.cutWait = !all();
+    if (!this.cutWait) return this.cutPut(c, true);
+    if (!this.ci) { $('.cut', sec).style.backgroundImage = ''; CutFX.stop(); this.heroShow(); $('.diarycut', sec)?.remove(); cap.style.display = 'none'; }
+    this.cutT = setTimeout(() => { if (here() && this.cutWait) { cap.style.display = ''; if (!this.ci) this.capText('', '', 0, 0); $('.tapnext', cap).textContent = '그림을 불러오는 중'; } }, 600);
+    const got = Promise.all(need.map(n => warm(n).p));
+    Promise.race([got, new Promise(r => setTimeout(r, 8000))]).then(() => { if (!here()) return; clearTimeout(this.cutT); this.cutWait = false; const ok = all(); this.cutPut(c, ok); if (!ok) got.then(() => { if (here()) this.cutScene(c); }); });
+  },
+  cutScene(c) { // 배경과 그 위에 얹는 것을 같은 순간에 바꿈
+    const cut = $('#intro .cut'); cut.style.backgroundImage = pxURL(c.bg); cut.style.backgroundPosition = c.hero ? `${this.heroX}px bottom` : ''; // 주인공이 선 컷은 발이 안 잘리게 바닥에 맞춤
+    CutFX.set(c.bg); CutFX.el.classList.remove('fade');
+  },
+  cutPut(c, ok) {
+    this.cutSide = side();
+    const sec = $('#intro'), cut = $('.cut', sec), cap = $('.cap', sec);
     $('.diarycut', sec)?.remove();
     this.heroShow(c.hero);
     if (c.diary) {
@@ -141,10 +167,9 @@ const UI = {
       CutFX.stop(); cut.style.backgroundImage = pxURL('C3_room'); sec.insertBefore(d, $('.skip', sec)); AU.paper(); return;
     }
     cut.classList.add('fade');
-    setTimeout(() => {
-      cut.style.backgroundImage = pxURL(c.bg); cut.style.backgroundPosition = c.hero ? `${this.heroX}px bottom` : ''; // 주인공이 선 컷은 발이 안 잘리게 바닥에 맞춤
-      cut.style.filter = '';
-      cut.classList.remove('fade'); CutFX.set(c.bg); CutFX.el.classList.remove('fade');
+    const k = this.cutK; setTimeout(() => {
+      if (k !== this.cutK) return; cut.style.filter = '';
+      cut.classList.remove('fade'); if (ok || c.pluck) this.cutScene(c); else { cut.style.backgroundImage = ''; CutFX.stop(); }
     }, this.ci ? 350 : 0);
     CutFX.el?.classList.add('fade');
     cap.classList.toggle('side', !!c.hero); cap.classList.toggle('right', c.side === 'right'); cap.classList.toggle('low', c.side === 'right');
@@ -167,13 +192,13 @@ const UI = {
     const IH = h.big ? h.big[pc ? 1 : 0] : (pc ? 240 : 300), IW = h.big ? IH * 194 / 480 : (pc ? 92 : 115), s = Math.max(innerWidth / BW, innerHeight / BH);
     const oy = innerHeight - BH * s, [cx, fy] = h[k], ox = Math.max(innerWidth - BW * s, Math.min((innerWidth - BW * s) / 2, innerWidth - (cx + IW / 2 + 6) * s)); this.heroX = ox; // 정사각형에 가까운 창에서는 배경을 옆으로 밀어 주인공 머리가 안 잘리게 함
     Object.assign(el.style, { width: IW * s + 'px', height: IH * s + 'px', left: ox + (cx - IW / 2) * s + 'px', top: oy + (fy - IH) * s + 'px' });
-    if (h.anim) { el.src = h.anim(k); setTimeout(() => el.classList.add('on'), this.ci ? 350 : 0); return; }
+    if (h.anim) { if (el.getAttribute('src') !== h.anim(k)) el.src = h.anim(k); setTimeout(() => el.classList.add('on'), this.ci ? 350 : 0); return; }
     const D = h.D || [500, 500, 450, 150, 500], N = h.n || 5, set = h.set || 'hero'; let f = 0;
     const step = () => { el.src = h.big ? `art/${set}_${f + 1}.png` : `art/${set}_${k}_${f + 1}.png`; this.heroT = setTimeout(() => { f = (f + 1) % N; step(); }, D[f]); };
     step(); setTimeout(() => el.classList.add('on'), this.ci ? 350 : 0);
   },
   cutTap() {
-    if (performance.now() < (this.lock || 0)) return;
+    if (this.cutWait || performance.now() < (this.lock || 0)) return;
     if (this.waitPluck) return CutFX.tap(); // 자판으로 넘기는 사람: 엔터를 치면 살짝 튕김
     if (this.CUTS[this.ci]?.diary) { this.ci = this.CUTS.length - 1; }
     AU.paper(); this.cutNext();
@@ -197,6 +222,7 @@ const UI = {
     show('tip'); paperAll($('#tip')); AU.tick(); REEL.open(G.L, G.L.tips.indexOf(tp));
   },
   // ---------- 연습 일기장 ----------
+  lastStage() { return (LEVELS.filter(isOpen).pop() || LEVELS[0]).st; }, // 일기장을 열면 처음 펴지는 장
   diary(stage) {
     FLIP.stop();
     ROT = false; resize(); show('diary'); G.on = false; SONG.stop(); $('#diary').style.setProperty('--dbg', pxURL('C3_room'));
@@ -209,7 +235,7 @@ const UI = {
     const S = STAGES[stage - 1]; setAcc(S.color);
     // 메인(1~5장)과 EX(6~9장)를 똑같은 모양으로 묶음: 이름표 + 묶음 줄 + 장들
     $('.tabs').innerHTML = (exOpen() ? [0, 1] : [0]).map(k => { const G = STAGES.filter(s => !!s.s2 === !!k); return `<div class="season ${exOpen() ? '' : 'only'} ${G.includes(S) ? 'on' : ''}" style="--n:${G.length}" role="group" aria-label="${k ? 'EX' : '메인'}"><span class="sname">${k ? 'EX' : '메인'}</span>${G.map(s => { const open = isOpen(LEVELS.find(l => l.st === s.n)); return `<button class="tab ${s.n === stage ? 'on' : ''} ${open ? '' : 'lock'}" data-st="${s.n}" aria-label="${s.n}장"><b>${s.n}</b><i class="jang">장</i></button>`; }).join('')}</div>`; }).join('');
-    $('.sttl').innerHTML = `<b>${S.n}장</b> ${S.name}`; $('.splace').textContent = S.place; SND.need(stage);
+    $('.sttl').innerHTML = `<b>${S.n}장</b> ${S.name}`; $('.splace').textContent = S.place; SND.soon(stage);
     const Ls = LEVELS.filter(l => l.st === stage);
     // 작은 네모 = 연습 레벨(등급 없이 깼다는 표시만), 넓은 칸 = 그 장의 주인공 N-S(등급은 여기만, 사용자 2026-12-29)
     $('.cells').style.setProperty('--n', Ls.length - 1);
@@ -294,7 +320,7 @@ const UI = {
   },
 
   // ---------- 게임 중 ----------
-  hud(on) { $('#hud').classList.toggle('on', on); if (on) { $('#hud .hp').classList.toggle('on', G.st.n >= 3 && !G.practice); paperAll($('#hud')); } },
+  hud(on) { this.pgPx = -1; $('#hud').classList.toggle('on', on); if (on) { $('#hud .hp').classList.toggle('on', G.st.n >= 3 && !G.practice); paperAll($('#hud')); } },
   hudUpdate() {
     const c = $('#hud .combo'), cr = G.brk !== 1; // 이어 친 게 전부 CRUSH면 CRUSH COMBO(노랑), BRUSH가 하나라도 섞이면 COMBO(회색)
     if (+c.dataset.n !== G.combo) { c.dataset.n = G.combo; c.className = 'combo' + (cr ? ' cr' : ''); c.innerHTML = G.combo >= 2 ? `<b>${G.combo}<small>${cr ? 'CRUSH COMBO' : 'COMBO'}</small></b>` : ''; }
@@ -302,7 +328,8 @@ const UI = {
     $('#hud .acc').textContent = n ? (Math.round(accSum() / n * 1000) / 10) + '%' : '';
     $('#hud .hp i').style.width = `calc(${Math.max(0, G.hp)}% - 4px)`;
   },
-  progress(f) { $('#hud .prog i').style.width = f * 100 + '%'; $('#hud .prog b').style.left = f * 100 + '%'; },
+  progress(f) { const px = Math.round(f * innerWidth * (window.devicePixelRatio || 1)); if (px === this.pgPx) return; this.pgPx = px; // 화면 한 점도 안 움직일 만큼이면 그대로 둠
+    $('#hud .prog i').style.width = f * 100 + '%'; $('#hud .prog b').style.left = f * 100 + '%'; },
   pause() {
     if (!G.on || G.ended || (G.paused && !guiding()) || $('#pause').classList.contains('on')) return;
     if (!guiding()) holdOn(); /* 따라 하기 안내로 이미 멈춰 있으면 그대로 */ show('pause'); paperAll($('#pause'));
@@ -570,5 +597,9 @@ addEventListener('keydown', e => {
 
 paperAll();
 UI.title();
-preload(['B_title', 'D7_hang', 'D7_stand', 'C3_room']).then(warmUp);
+preload(['D7_hang', 'D7_stand']).then(warmUp);
+addEventListener('resize', () => { // 도입부에서 휴대폰을 돌리면 배경·거미·주인공을 그 방향 그림으로 한꺼번에 바꿈
+  const s = side(), c = UI.CUTS[UI.ci]; if (!$('#intro').classList.contains('on') || !c || UI.cutWait) return; const turned = UI.cutSide && UI.cutSide !== s; UI.cutSide = s; if (!turned && !c.hero) return;
+  const k = UI.cutK, go = () => { if (k !== UI.cutK || side() !== s) return; if (c.diary) return void ($('#intro .cut').style.backgroundImage = pxURL('C3_room')); UI.heroShow(c.hero); if (turned) UI.cutScene(c); else $('#intro .cut').style.backgroundPosition = `${UI.heroX}px bottom`; }; Promise.all(cutArt(c).map(n => warm(n).p)).then(go);
+});
 addEventListener('resize', () => { FLIP.stop(); UI.readyAt(); if ($('#diary').classList.contains('on')) { UI.dots(); if (GUIDE.on()) GUIDE.place(); } });

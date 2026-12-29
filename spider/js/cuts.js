@@ -172,7 +172,7 @@ const CutFX = (() => {
 
   // ---------- 화면 ----------
   function frame(now) {
-    if (!S || !cv.parentNode.classList.contains('on')) { raf = 0; return; } raf = requestAnimationFrame(frame); if (kk() !== k) return set(name); const d = Math.min(.05, (now - last) / 1000); last = now; run(d); }
+    if (!S || !cv.parentNode.classList.contains('on')) { raf = 0; return; } raf = requestAnimationFrame(frame); if (kk() !== k) { last = now; return; } const d = Math.min(.05, (now - last) / 1000); last = now; run(d); }
   // 셀 애니메이션처럼 초당 12장만 그림(한 장을 다섯 번씩 보여 줌). 계산은 매번 해서 빠르기는 그대로. 더 줄이면 물결이 한 장 사이에 반 넘게 지나가 거꾸로 가는 것처럼 보임
   // 손으로 튕기는 마지막 컷은 손을 바로 따라와야 해서 그대로
   const FPS = 12; let shown = -1;
@@ -186,5 +186,7 @@ const CutFX = (() => {
       ['stand', 'curl'].forEach(p => load(`D7_${p}.webp`)); }
     for (const q of Object.keys(SHPOS)) if (q.endsWith('_' + kk())) load(q + '.webp');
     k = kk(); W = pc() ? 960 : 360; H = pc() ? 600 : 784; cv.width = W; cv.height = H; c = cv.getContext('2d'); c.imageSmoothingEnabled = false; D = (CUTD[n] || {})[k]; S = SCN[n] && D ? SCN[n]() : null; t = 0; shown = -1; last = performance.now(); if (S && !raf) raf = requestAnimationFrame(frame); }
-  return { set, stop() { S = null; name = ''; if (c) c.clearRect(0, 0, W, H); }, get el() { return cv; }, set onPluck(f) { onPluck = f; }, tap() { if (S && S.down) { S.down(W / 2, D.a[1]); S.up(); } }, get s() { return S; }, run: n => { for (let i = 0; i < n * 60; i++) S.step(1 / 60); c.clearRect(0, 0, W, H); S.draw(); } };
+  // 이 컷에 얹는 그림들(배경과 같이 받아 두려고 ui.js가 물어봄)
+  const art = (n, s) => !CUTD[n] ? [] : [...(n === 'C4_thread' ? [] : ['D7_stand.webp', 'D7_curl.webp']), ...Object.keys(SHPOS).filter(q => q === `sh_${n}_${s}` || q === `sh_${n}b_${s}`).map(q => q + '.webp'), ...(n === 'C6_peek' ? [`heropeek_${s}.webp`] : [])];
+  return { set, art, stop() { S = null; name = ''; if (c) c.clearRect(0, 0, W, H); }, get el() { return cv; }, set onPluck(f) { onPluck = f; }, tap() { if (S && S.down) { S.down(W / 2, D.a[1]); S.up(); } }, get s() { return S; }, run: n => { for (let i = 0; i < n * 60; i++) S.step(1 / 60); c.clearRect(0, 0, W, H); S.draw(); } };
 })();

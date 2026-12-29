@@ -1,7 +1,10 @@
-/* 픽셀 글꼴: 갈무리(OFL, fonts/OFL-Galmuri.md) */
-@font-face { font-family: 'Galmuri11'; src: url(fonts/Galmuri11.woff2) format('woff2'); font-weight: 400; font-display: block; }
-@font-face { font-family: 'Galmuri11'; src: url(fonts/Galmuri11-Bold.woff2) format('woff2'); font-weight: 700; font-display: block; }
-@font-face { font-family: 'Galmuri14'; src: url(fonts/Galmuri14.woff2) format('woff2'); font-weight: 400; font-display: block; }
+/* 픽셀 글꼴: 갈무리(OFL, fonts/OFL-Galmuri.md). 게임 글꼴에 없는 기호만 담은 작은 파일(-sym)을 먼저 쓰고, 큰 파일은 댓글에 드문 글자를 쓸 때만 받음 */
+@font-face { font-family: 'Galmuri11'; src: url(fonts/Galmuri11.woff2) format('woff2'); font-weight: 400; font-display: block; unicode-range: U+0-5F, U+61-9F, U+100-200F, U+27C0-2FFF, U+3190-C32F, U+C331-10FFFF; }
+@font-face { font-family: 'Galmuri11'; src: url(fonts/Galmuri11-sym.woff2) format('woff2'); font-weight: 400; font-display: block; unicode-range: U+60, U+A0-FF, U+2010-27BF, U+3000-318F, U+C330; }
+@font-face { font-family: 'Galmuri11'; src: url(fonts/Galmuri11-Bold.woff2) format('woff2'); font-weight: 700; font-display: block; unicode-range: U+0-5F, U+61-9F, U+100-200F, U+27C0-2FFF, U+3190-C32F, U+C331-10FFFF; }
+@font-face { font-family: 'Galmuri11'; src: url(fonts/Galmuri11-Bold-sym.woff2) format('woff2'); font-weight: 700; font-display: block; unicode-range: U+60, U+A0-FF, U+2010-27BF, U+3000-318F, U+C330; }
+@font-face { font-family: 'Galmuri14'; src: url(fonts/Galmuri14.woff2) format('woff2'); font-weight: 400; font-display: block; unicode-range: U+0-5F, U+61-9F, U+100-200F, U+27C0-2FFF, U+3190-C32F, U+C331-10FFFF; }
+@font-face { font-family: 'Galmuri14'; src: url(fonts/Galmuri14-sym.woff2) format('woff2'); font-weight: 400; font-display: block; unicode-range: U+60, U+A0-FF, U+2010-27BF, U+3000-318F, U+C330; }
 /* 게임 글꼴(둘 다 OFL, 도트로 찍음, 만드는 법은 art/font/grace_dot.py): WebCrush = 작은 글씨(리디바탕), WebCrushTitle = 제목·큰 숫자·주 버튼(우아한 세리프). 없는 글자만 갈무리 */
 @font-face { font-family: 'WebCrush'; src: url(fonts/WebCrushBody-Regular.woff2) format('woff2'); font-weight: 400; font-display: block; size-adjust: 109%; ascent-override: 83%; descent-override: 39%; }
 @font-face { font-family: 'WebCrush'; src: url(fonts/WebCrushBody-Bold.woff2) format('woff2'); font-weight: 700; font-display: block; size-adjust: 109%; ascent-override: 83%; descent-override: 39%; }
