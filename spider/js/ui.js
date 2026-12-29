@@ -90,13 +90,14 @@ const cutArt = c => c.diary ? ['px_C3_room_' + side() + '.webp'] : [`px_${c.bg}_
 async function warmAll(list, n = 4) { list = [...list]; const next = async () => { while (list.length) await warm(list.shift()).p; }; await Promise.all(Array.from({ length: n }, next)); }
 // 받는 차례: 첫 화면 → 곧 볼 것(처음이면 도입부 컷 차례대로, 아니면 일기장) → 소리와 나머지 그림 → 설명 릴스.
 // 전에는 소리 45개(5.5MB)를 맨 먼저 한꺼번에 받아서, 도입부 배경이 늦고 그 위의 거미와 실만 먼저 떠 있었음
+const photo = S => `px_${S.bg}_pc.webp`; // 일기장에 붙은 장 사진: 휴대폰에서도 가로 그림(세로 그림을 가로 칸에 넣으면 대부분 잘림)
 async function warmUp() {
   if (document.fonts) for (const [f, w] of [['WebCrush', 400], ['WebCrush', 700], ['WebCrushTitle', 700], ['WebCrushTitle', 400]]) document.fonts.load(`${w} 20px ${f}`, '가').catch(() => {});
   if (document.fonts) for (const w of [400, 700]) document.fonts.load(`${w} 20px Galmuri11`, '♥').catch(() => {}); // 기호만 든 작은 파일
-  const cuts = [...new Set(UI.CUTS.flatMap(cutArt))], st = STAGES.map(s => pxName(s.bg)).filter(Boolean).map(p => p + '.webp'), seen = store.flag('intro');
-  await Promise.race([warmAll(seen ? ['px_C3_room_' + side() + '.webp', st[(UI.lastStage() || 1) - 1]] : cuts), new Promise(r => setTimeout(r, 8000))]); // 그림이 너무 늦으면 소리도 같이 받기 시작
+  const cuts = [...new Set(UI.CUTS.flatMap(cutArt))], st = STAGES.map(s => pxName(s.bg)).filter(Boolean).map(p => p + '.webp'), ph = STAGES.map(photo), seen = store.flag('intro');
+  await Promise.race([warmAll(seen ? ['px_C3_room_' + side() + '.webp', ph[(UI.lastStage() || 1) - 1]] : cuts), new Promise(r => setTimeout(r, 8000))]); // 그림이 너무 늦으면 소리도 같이 받기 시작
   SND.boot();
-  await warmAll([...st, ...RELICS.map(r => r.id + '.webp'), 'D3_baby1.webp', 'D3_baby2.webp', 'D3_baby3.webp', 'D7_swing.webp', 'D7_curl.webp', 'D7_wave.webp', 'win_spider.webp', ...cuts]);
+  await warmAll([...new Set([...ph, ...st]), ...RELICS.map(r => r.id + '.webp'), 'D3_baby1.webp', 'D3_baby2.webp', 'D3_baby3.webp', 'D7_swing.webp', 'D7_curl.webp', 'D7_wave.webp', 'win_spider.webp', ...cuts]);
   REEL.boot(); // 설명 릴스에 쓸 게임 한 벌(먼저 필요하면 릴스를 열 때 띄움)
 }
 
@@ -245,7 +246,7 @@ const UI = {
     }).join('');
     $$('.cells .gr').forEach(e => { const w = webLetter(e.textContent, 44, [65, 44, 96], { pad: 1, base: 1 }); e.replaceChildren(w); }); // 등급도 거미줄 글자
     $('.srel').innerHTML = this.objs(S); crisp($('.srel'));
-    $('.dphoto .ph').style.backgroundImage = pxURL(S.bg);
+    $('.dphoto .ph').style.backgroundImage = `url(art/${photo(S)})`;
     let pick = this.sel && this.sel.st === stage ? this.sel : (Ls.filter(isOpen).find(L => b[L.id] === undefined) || Ls.filter(isOpen).pop() || Ls[0]);
     this.pick(pick);
     if (!store.flag('guide')) GUIDE.open(GUIDE.first(stage), () => { store.flag('guide', 1); if (exNew()) this.diary(); });

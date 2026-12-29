@@ -583,16 +583,20 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 @media (max-width: 760px), (orientation: portrait) {
   .book { width: min(calc(100vw - 40px), 560px); height: auto; top: calc(50% + 46px + (var(--sat) - var(--sab)) / 2); transform: translate(-50%, -50%); grid-template-rows: auto auto; }
   .page.left { padding: 16px 18px 12px; } .page.right { padding: 0 18px 18px; } .page.right > .tbg { inset: -8px 0 0; background: var(--noise), var(--sheet); clip-path: inset(6px 0 0); }
-  #diary .dphoto { display: block; flex: none; height: 116px; margin: 12px 0 0; padding: 6px; }
+  /* 사진 칸은 그림과 같은 가로세로 비율(16:10)이라 장소가 통째로 보임(사용자 2026-12-29 "다 잘리잖아"). 낮은 화면에서만 높이를 줄임 */
+  #diary .dphoto { display: block; flex: none; height: auto; aspect-ratio: 326 / 208; min-height: 84px; max-height: calc(100vh - 486px - var(--sat) - var(--sab)); margin: 12px 0 0; padding: 6px; } #diary .dphoto .ph { background-position: center; }
   #diary .cells { gap: 10px; } #diary .cell { height: 68px; padding: 4px; gap: 2px; } #diary .cell .no { font-size: 20px; } #diary .cell .nm { font-size: 13.5px; } #diary .cell .ok, #diary .cell > .ic { right: 6px; top: 6px; } #diary .cell .ok .ic, #diary .cell > .ic { width: 12px; height: 12px; }
-  #diary .cell.fin { height: 84px; padding: 0 18px; gap: 14px; } #diary .cell.fin .no { font-size: 34px; } #diary .cell.fin .nm { font-size: 18px; }
+  #diary .cell.fin { height: 74px; min-height: 0; padding: 0 18px; gap: 14px; } #diary .cell.fin .no { font-size: 34px; } #diary .cell.fin .nm { font-size: 18px; }
   #diary .info { margin-top: 18px; } #diary .info h3 { font-size: 18px; } .prec { font-size: 14px; } .prec b { font-size: 18px; } .pline { flex-wrap: nowrap; gap: 8px; } .prec { flex: none; } .pline .fc { flex: none; zoom: .72; } .page.right { margin-top: -2px; }
   #diary .info .ibtns { margin-top: 8px; } #diary .info .ibtns .main > span { min-height: 48px; gap: 10px; } #diary .info .ibtns .main .ic { width: 22px; height: 22px; } #diary .info .ibtns .main .lb { font-size: 20px; }
 }
-@media (max-width: 760px) and (max-height: 700px) { #diary .dphoto { height: 80px; } }
+@media (min-width: 392px) and (max-width: 414px) and (orientation: portrait) { #diary .dphoto .ph { background-size: 320px auto; } } /* 아이폰(3배 화면)에서 그림의 칸과 화면의 점이 딱 맞는 폭 */
+@media (max-height: 600px) and (max-width: 760px) and (orientation: portrait) { /* 작은 휴대폰: 레벨 칸을 낮춰 사진에 자리를 줌 */
+  .page.left { padding-top: 12px; } .page.right { padding-bottom: 14px; } .sttl { font-size: 22px; } #diary .dphoto { max-height: calc(100vh - 436px - var(--sat) - var(--sab)); margin-top: 10px; } #diary .cells { gap: 8px; } #diary .cell { height: 54px; gap: 0; } #diary .cell .nm { font-size: 13px; white-space: nowrap; } #diary .cell.fin { height: 58px; } #diary .cell.fin .no { font-size: 28px; } #diary .info { margin-top: 12px; }
+}
 @media (max-height: 520px) and (orientation: landscape) { #diary .dphoto { display: block; margin: 8px 0; } #diary .cells { gap: 8px; } #diary .cell { height: 54px; gap: 0; } #diary .cell .no { font-size: 18px; } #diary .cell .nm { font-size: 13px; } #diary .cell.fin { height: auto; min-height: 50px; } #diary .cell.fin .no { font-size: 28px; } #diary .cell.fin .nm { font-size: 18px; } #diary .cell.fin .gr canvas { height: 40px; width: auto; } #diary .info h3 { font-size: 18px; } #diary .info { margin-top: 10px; } #diary .info .ibtns { margin-top: 4px; } #diary .info .ibtns .main > span { min-height: 44px; } #diary .info .ibtns .main .lb { font-size: 20px; } #diary .info .ibtns .main .ic { width: 22px; height: 22px; } }
 .res-hero.won h2 { font-size: 24px; }
-@media (max-width: 390px) and (orientation: portrait) { #diary .info h3 { font-size: 15px; white-space: nowrap; } #diary .info .lid { margin-right: 6px; } .prec b { font-size: 16px; } .pline { gap: 6px; } }
+@media (max-width: 390px) and (orientation: portrait) { #diary .cell:not(.fin) .nm { font-size: 13px; letter-spacing: -.02em; white-space: nowrap; } #diary .info h3 { font-size: 15px; white-space: nowrap; } #diary .info .lid { margin-right: 6px; } .prec b { font-size: 16px; } .pline { gap: 6px; } }
 /* 컴퓨터(2026-12-29 배치 세 가지를 비교해 고름): 책은 진짜 책 비율(약 1.75:1). 왼쪽 = 사진과 거기서 날아오는 물건, 오른쪽 = 위에서 고르고(레벨 칸) 점선 아래에서 확인하고(기믹) 맨 아래에서 시작(기록·튕기기). 일기 글은 사용자가 오글거린다고 해서 뺌 */
 @media (min-width: 761px) and (min-height: 521px) and (orientation: landscape) {
   .book { width: min(92vw, 944px, 138vh); height: min(74vh, 540px); } .page { padding: 28px 38px 28px 34px; } .page.right { padding: 28px 34px 28px 42px; }
