@@ -282,7 +282,7 @@ const UI = {
     return `<h4 class="slab">날아오는 것</h4><div class="obs">${one(S.light, S.heavy ? '살살' : '')}${S.heavy ? one(S.heavy, '힘껏') : ''}</div>`;
   },
   chips(L) {
-    const chip = (ic, t) => `<span class="chip">${icon(ic)}${t}</span>`; return `${L.drops ? chip('drop', '흔들어 털기') : ''}${L.twins ? chip('duo', '두 번 딱딱') : ''}${L.kids ? chip('kid', '꼬마 받기') : ''}${L.sud ? chip('sud', '갑자기 뚝') : ''}${L.meter ? chip('beat', L.meter) : ''}${L.off ? chip('beat', '엇박') : ''}${L.fast ? chip('beat', '1박 연타') : ''}`;
+    const chip = (ic, t) => `<span class="chip">${icon(ic)}${t}</span>`; return `${L.drops ? chip('drop', '흔들어 털기') : ''}${L.twins ? chip('duo', '두 번 딱딱') : ''}${L.kids ? chip('kid', '꼬마 받기') : ''}${L.sud ? chip('sud', '갑자기 뚝') : ''}${L.meter ? chip('meter', L.meter) : ''}${L.off ? chip('off', '엇박') : ''}${L.fast ? chip('fast', '1박 연타') : ''}`;
   },
   // 일기장의 모든 조각에 도트 가장자리를 입힘(창 크기가 바뀌면 다시)
   dots() {

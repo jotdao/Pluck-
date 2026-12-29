@@ -1173,7 +1173,7 @@ function drawKidFlies(now) { // 거미보다 앞에
 // 떨어지는 꼬마: 긴 실을 늘어뜨리고 화면 위에서 살랑살랑 내려와 박자 n.b에 내 거미 머리에 닿음. 놓치면 그대로 아래로
 const KIDUP = 1.05; // 누르는 박에 꼬마가 있는 높이: 내 거미 머리 위. 실로 끌어당길 거리가 보일 만큼 띄움
 function kidPos(n, b) {
-  const { cx, cy, R } = GEO, gv = grav(), SP = 60 / G.bpm, T = fallT(), f = 1 - (n.b - b) * SP / T, far = GEOH.cy + R * .4, d = R * KIDUP + (far - R * KIDUP) * (1 - f), sw = Math.sin(b * SP * 3 + n.b) * R * .06 * Math.max(0, 1 - f) + R * .45 * Math.sin(Math.PI * Math.max(0, Math.min(1, f))); // 앞뒤로 오는 물건과 겹치지 않게 오른쪽으로 돌아 들어옴
+  const { cx, cy, R } = GEO, gv = grav(), SP = 60 / G.bpm, T = fallT(), f = 1 - (n.b - b) * SP / T, far = GEOH.cy + R * .4, d = R * KIDUP + (far - R * KIDUP) * (1 - f), sw = Math.sin(b * SP * 3 + n.b) * R * .06 * Math.max(0, 1 - f) + R * .45 * Math.sin(Math.PI * Math.max(0, Math.min(1, f))) + (ROT ? R * .8 : 0); // 앞뒤로 오는 물건과 겹치지 않게 오른쪽으로 돌아 들어옴. 세로줄(6장)은 내려오는 길이 줄과 겹쳐서 줄 오른쪽으로 비켜 내려옴(사용자 2026-12-29)
   return { x: cx - gv[0] * d + gv[1] * sw, y: cy - gv[1] * d - gv[0] * sw, f, tilt: Math.cos(b * SP * 3 + n.b) * .22 * Math.max(0, 1 - f) };
 }
 function drawKid(n, b, now) {

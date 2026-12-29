@@ -526,14 +526,14 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .rx { position: absolute; right: 2px; top: 4px; width: 44px; height: 44px; padding: 14px; border: 0; background: none; color: #544b5a; cursor: pointer; } .rx .ic { display: block; width: 16px; height: 16px; fill: currentColor; }
 #ready .chips { position: static; padding: 0; --plum: #412c60; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 4px 12px; margin-top: -4px; } #ready .chip { gap: 4px; margin: 0; padding: 0; font-size: 14px; } #ready .chip .ic { width: 16px; height: 16px; } #diary[inert]:has(~ #ready.on) .info [data-act=start] { visibility: hidden; }
 .spv { display: flex; align-items: baseline; justify-content: space-between; margin: 0; } .spv b { font-size: 24px; line-height: 1.2; } .spv span { font-size: 14px; color: #544b5a; }
-/* 배속 줄: 매듭마다 한 배속, 거미를 밀어서 고름. 거미 폭 34px만큼 양 끝을 비움 */
-.spt { position: relative; height: 44px; } .knots { position: absolute; left: 17px; right: 17px; top: 27px; display: flex; justify-content: space-between; height: 2px; }
+/* 배속 줄: 매듭마다 한 배속, 거미를 밀어서 고름. 거미 폭 40px만큼 양 끝을 비움. 거미 = 이야기에 나오는 손그림 거미(D7_wave)를 줄인 것이라 pixelated 안 씀 */
+.spt { position: relative; height: 44px; } .knots { position: absolute; left: 20px; right: 20px; top: 27px; display: flex; justify-content: space-between; height: 2px; }
 .knots::before { content: ''; position: absolute; top: 0; height: 2px; } .knots::before { left: 0; width: 100%; background: #28242f; }
 .knots i { position: relative; width: 6px; height: 6px; margin: -2px -3px 0; background: #28242f; } .knots i.one { height: 14px; margin-top: -6px; background: #412c60; }
 .spt input { position: absolute; left: 0; top: 0; z-index: 1; width: 100%; height: 44px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: none; }
 .spt input::-webkit-slider-runnable-track { height: 44px; background: none; } .spt input::-moz-range-track { height: 44px; background: none; }
-.spt input::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 44px; border: 0; background: url(art/spd_spider.png) 50% 5px / 34px 26px no-repeat; image-rendering: pixelated; cursor: grab; }
-.spt input::-moz-range-thumb { width: 34px; height: 44px; border: 0; border-radius: 0; background: url(art/spd_spider.png) 50% 5px / 34px 26px no-repeat; image-rendering: pixelated; cursor: grab; }
+.spt input::-webkit-slider-thumb { -webkit-appearance: none; width: 40px; height: 44px; border: 0; background: url(art/spd_spider.png) 50% 0 / 40px 30px no-repeat; cursor: grab; }
+.spt input::-moz-range-thumb { width: 40px; height: 44px; border: 0; border-radius: 0; background: url(art/spd_spider.png) 50% 0 / 40px 30px no-repeat; cursor: grab; }
 .spt input:focus-visible { outline: 2px dashed #412c60; outline-offset: -5px; } .rx:focus-visible { outline: 2px dashed #c23039; outline-offset: -4px; }
 .spl { position: relative; display: flex; justify-content: space-between; margin-top: -4px; font-size: 14px; line-height: 16px; color: #544b5a; } .spl .one { position: absolute; left: calc(17px + (100% - 34px) * var(--one, .4545)); transform: translateX(-50%); font-weight: 700; color: #412c60; } .spl span { display: flex; align-items: center; gap: 4px; } .spl b { color: #412c60; }
 .rwhat { margin: -6px 0 0; font-size: 15px; line-height: 1.35; color: #544b5a; } #ready.prac .card > .pb.main > span { background: var(--noise), #625c69; } #ready.prac .card > .pb.main.hv > span { box-shadow: inset 0 0 0 200px rgba(255, 255, 255, .12); }
