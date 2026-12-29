@@ -521,13 +521,6 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 
 .info .ibtns { margin-top: 16px; }
 .info p.what { display: block; margin: 8px 0 0; font-size: 20px; line-height: 1.3; }
-.bestbig { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 48px; } .bestbig .res-gr { margin: 0; z-index: 0; }
-.bnum { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; } .bnum .slab { margin: 0; font-size: 20px; } .bpct { font: 700 72px/1 var(--title); } .bpct small { margin-left: 4px; font: 700 32px/1 var(--hand); }
-.bestbig:not(:has(.res-gr)) .bnum { align-items: center; } .bnum .none { font-size: 32px; color: #6b6370; }
-@media (max-width: 1240px) { .bpct { font-size: 64px; } .bestbig { gap: 40px; } }
-@media (max-height: 700px) { .bpct { font-size: 60px; } .bestbig { gap: 40px; } .info .ibtns { margin-top: 8px; } }
-@media (max-height: 520px) { .info p.what { margin-top: 4px; font-size: 16px; } .bpct { font-size: 34px; } .bfast { font-size: 15px; } .bnum { gap: 4px; } .bnum .slab { font-size: 15px; } .bnum .none { font-size: 24px; } .bestbig { gap: 28px; } .info .ibtns .pb > span { min-height: 52px !important; } }
-.bfast { font-size: 17px; color: #544b5a; } .bfast b { color: #b8303a; }
 /* 튕기기 → 레벨 정보와 배속 고르기 */
 #ready { position: fixed; inset: 0; z-index: 7; display: none; background: rgba(18, 15, 24, .5); } #ready.on { display: block; }
 #ready .card { position: absolute; width: min(calc(100vw - 48px), 320px); max-height: none; margin: 0; padding: 14px 16px 16px; gap: 12px; overflow: visible; animation: gin .12s steps(2); }
@@ -538,15 +531,16 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .spv { display: flex; align-items: baseline; justify-content: space-between; margin: 0; } .spv b { font-size: 24px; line-height: 1.2; } .spv span { font-size: 14px; color: #544b5a; }
 /* 배속 줄: 매듭마다 한 배속, 거미를 밀어서 고름. 거미 폭 34px만큼 양 끝을 비움 */
 .spt { position: relative; height: 44px; } .knots { position: absolute; left: 17px; right: 17px; top: 27px; display: flex; justify-content: space-between; height: 2px; }
-.knots::before, .knots::after { content: ''; position: absolute; top: 0; height: 2px; } .knots::before { left: 0; width: calc(var(--last) * 100%); background: #28242f; } .knots::after { right: 0; width: calc((1 - var(--last)) * 100%); background: repeating-linear-gradient(90deg, #a59da9 0 4px, transparent 4px 8px); }
-.knots i { position: relative; width: 6px; height: 6px; margin: -2px -3px 0; background: #28242f; } .knots i.no { background: #a59da9; } .knots i.one { height: 14px; margin-top: -6px; background: #412c60; }
-.spt input { position: absolute; left: 0; top: 0; z-index: 1; width: calc(34px + (100% - 34px) * var(--last)); height: 44px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: none; }
+.knots::before { content: ''; position: absolute; top: 0; height: 2px; } .knots::before { left: 0; width: 100%; background: #28242f; }
+.knots i { position: relative; width: 6px; height: 6px; margin: -2px -3px 0; background: #28242f; } .knots i.one { height: 14px; margin-top: -6px; background: #412c60; }
+.spt input { position: absolute; left: 0; top: 0; z-index: 1; width: 100%; height: 44px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: none; }
 .spt input::-webkit-slider-runnable-track { height: 44px; background: none; } .spt input::-moz-range-track { height: 44px; background: none; }
 .spt input::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 44px; border: 0; background: url(art/spd_spider.png) 50% 5px / 34px 26px no-repeat; image-rendering: pixelated; cursor: grab; }
 .spt input::-moz-range-thumb { width: 34px; height: 44px; border: 0; border-radius: 0; background: url(art/spd_spider.png) 50% 5px / 34px 26px no-repeat; image-rendering: pixelated; cursor: grab; }
-.spt input:focus-visible { outline: 2px dashed #412c60; outline-offset: 0; } .rx:focus-visible { outline: 2px dashed #c23039; outline-offset: -4px; }
-.spl { position: relative; display: flex; justify-content: space-between; margin-top: -4px; font-size: 13px; line-height: 16px; color: #544b5a; } .spl .one { position: absolute; left: calc(17px + (100% - 34px) * .4545); transform: translateX(-50%); font-weight: 700; color: #412c60; } .spl span { display: flex; align-items: center; gap: 4px; } .spl .ic { width: 12px; height: 12px; fill: currentColor; }
-#ready .card > .pb.main > span { flex-direction: row; gap: 8px; min-height: 44px; padding: 4px 12px; } #ready .card > .pb.main .ic { width: 20px !important; height: 20px !important; } #ready .card > .pb.main .lb { font-size: 19px; }
+.spt input:focus-visible { outline: 2px dashed #412c60; outline-offset: -5px; } .rx:focus-visible { outline: 2px dashed #c23039; outline-offset: -4px; }
+.spl { position: relative; display: flex; justify-content: space-between; margin-top: -4px; font-size: 13px; line-height: 16px; color: #544b5a; } .spl .one { position: absolute; left: calc(17px + (100% - 34px) * var(--one, .4545)); transform: translateX(-50%); font-weight: 700; color: #412c60; } .spl span { display: flex; align-items: center; gap: 4px; } .spl b { color: #412c60; }
+.rwhat { margin: -6px 0 0; font-size: 15px; line-height: 1.35; color: #544b5a; } #ready.prac .card > .pb.main > span { background: var(--noise), #625c69; } #ready.prac .card > .pb.main.hv > span { box-shadow: inset 0 0 0 200px rgba(255, 255, 255, .12); }
+#ready .card > .pb.main > span { flex-direction: row; gap: 10px; min-height: 44px; padding: 4px 12px; } #ready .card > .pb.main .ic { width: 20px !important; height: 20px !important; } #ready .card > .pb.main .lb { font-size: 19px; } #ready.prac .card > .pb.main .lb { margin-left: 6px; }
 @media (min-width: 1450px) and (min-height: 950px) and (orientation: landscape) { #ready .card { zoom: 1.25; } }
 /* 결과창은 스크롤되지 않음: 넘치면 스크롤 말고 내용을 줄일 것 */
 #result .card { overflow: visible; }
@@ -566,7 +560,6 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
   .dexb .lb { display: none; } .dexb[data-ic] > span { padding: 6px 9px; } .dexb .ic { width: 32px; height: 32px; } .home[data-only] .ic { width: 32px; height: 32px; } .home[data-only] > span { padding: 6px 9px; }
   .season.only .sname, .splace { display: none; } .tab:not(.on) .jang { display: none; }
   .cells { display: flex; flex-direction: column; gap: 6px; } .cell .no { width: 48px; } .cell > .tbg { background: linear-gradient(90deg, var(--no) 48px, transparent 48px), var(--noise), var(--bg); } .cell { gap: 12px; padding-right: 12px; } .cell .nm { font-size: 17px; } .cell .nm em { display: inline; font-size: 13px; }
-  .bnum .slab { font-size: 15px; } .bpct { font-size: 48px; } .bpct small { font-size: 26px; } .bestbig { gap: 34px; } .info p.what { margin-top: 4px; font-size: 16.5px; }
   .info .ibtns { gap: 10px; margin-top: 10px; } .info .ibtns .main > span { min-width: 0; min-height: 52px; gap: 12px; } .info .ibtns .main .ic { width: 26px; height: 26px; } .info .ibtns .main .lb { font-size: 22px; }
 
   /* 결과창: 등급 → 정확도 → 맞힌 수 → 다음 */
@@ -585,3 +578,31 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 }
 @media (max-width: 760px) and (max-height: 700px) and (orientation: portrait) { .cells { display: grid; grid-template-columns: 1fr 1fr; } .cell { gap: 8px; padding-right: 8px; } .cell .no { width: 40px; } .cell > .tbg { background: linear-gradient(90deg, var(--no) 40px, transparent 40px), var(--noise), var(--bg); } .cell .nm { font-size: 13px; } .cell .nm em { display: none; }
   .res-gr { margin-top: 0; } .res-hero { flex-direction: row; gap: 28px; } .res-hero.fail { flex-direction: column; } #result .card, #result .card:has(.res-btns) { gap: 8px; padding: 14px 20px 14px; } .res-acc { font-size: 40px; } }
+
+/* 책 펼친 화면(2026-12-29 다시 짬): 왼쪽 = 어떤 장인가(사진·유물), 오른쪽 = 무엇을 칠까(작은 네모 연습 레벨 → 넓은 N-S → 고른 레벨과 튕기기) */
+#diary .cells { flex: 1 1 auto; display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 16px; margin: 0; }
+#diary .cell { height: 96px; margin: 0; padding: 8px; flex-direction: column; justify-content: center; gap: 4px; text-align: center; } #diary .cell > .tbg { background: var(--noise), var(--bg); }
+#diary .cell .no { width: auto; font-size: 26px; line-height: 1.1; } #diary .cell .nm { flex: none; font-size: 16px; line-height: 1.2; font-weight: 400; }
+#diary .cell .ok { position: absolute; right: 8px; top: 8px; color: var(--plum); } #diary .cell .ok .ic, #diary .cell > .ic { width: 16px; height: 16px; opacity: 1; } #diary .cell > .ic { position: absolute; right: 8px; top: 8px; }
+#diary .cell.fin { grid-column: 1 / -1; height: auto; min-height: 84px; max-height: 190px; padding: 0 28px; flex-direction: row; justify-content: flex-start; gap: 20px; text-align: left; } #diary .cell.fin .no { font-size: 54px; } #diary .cell.fin .nm { flex: 1; font-size: 26px; font-weight: 700; } #diary .cell.fin .gr { flex: none; }
+#diary .cell.sel { color: #fff; } #diary .cell.sel .ok { color: #fff; } #diary .cell.hv:not(.sel) { transform: none; } #diary .cell.hv:not(.sel) .no { color: inherit; } #diary .cell:active { transform: translateY(3px); } #diary .cell::after { inset: 0; }
+#diary .info { flex: none; margin-top: 20px; } .pline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; } #diary .info h3 { flex: 1 1 auto; font-size: 24px; line-height: 1.2; } .prec { margin: 0; font-size: 17px; color: #544b5a; } .prec b { font-size: 24px; color: #28242f; } .pline .fc { align-self: center; }
+#diary .info .ibtns { margin-top: 12px; } #diary .info .ibtns .main > span { min-height: 60px; } #diary .info .ibtns .main .ic { width: 32px; height: 32px; } #diary .info .ibtns .main .lb { font-size: 25px; }
+.srel .slab { margin: 0 0 8px; } .srel > div { display: flex; gap: 28px; } .srel span { display: flex; align-items: center; gap: 10px; font-size: 16px; } .srel img, .srel i { width: 44px; height: 44px; object-fit: contain; } .srel i { display: flex; align-items: center; justify-content: center; font: 700 26px/1 var(--hand); color: #8b838f; } .srel .no { color: #6b6370; }
+#diary .dphoto { margin: 16px 0; max-height: none; }
+@media (min-width: 761px) and (orientation: landscape) { .book { height: min(72vh, 480px); } }
+@media (min-width: 1450px) and (min-height: 950px) and (orientation: landscape) { .book { height: min(58vh, 500px); } }
+@media (min-width: 761px) and (orientation: landscape) and (max-height: 700px) { #diary .cells { gap: 12px; } #diary .cell { height: 80px; } }
+@media (max-width: 760px), (orientation: portrait) {
+  .book { width: min(calc(100vw - 40px), 560px); height: auto; top: calc(50% + 46px + (var(--sat) - var(--sab)) / 2); transform: translate(-50%, -50%); grid-template-rows: auto auto; } .srel { display: none; }
+  .page.left { padding: 16px 18px 12px; } .page.right { padding: 0 18px 18px; } .page.right > .tbg { inset: -8px 0 0; background: var(--noise), var(--sheet); clip-path: inset(6px 0 0); }
+  #diary .dphoto { display: block; flex: none; height: 116px; margin: 12px 0 0; padding: 6px; }
+  #diary .cells { gap: 10px; } #diary .cell { height: 68px; padding: 4px; gap: 2px; } #diary .cell .no { font-size: 20px; } #diary .cell .nm { font-size: 13.5px; } #diary .cell .ok, #diary .cell > .ic { right: 6px; top: 6px; } #diary .cell .ok .ic, #diary .cell > .ic { width: 12px; height: 12px; }
+  #diary .cell.fin { height: 84px; padding: 0 18px; gap: 14px; } #diary .cell.fin .no { font-size: 34px; } #diary .cell.fin .nm { font-size: 18px; }
+  #diary .info { margin-top: 18px; } #diary .info h3 { font-size: 18px; } .prec { font-size: 14px; } .prec b { font-size: 18px; } .pline { flex-wrap: nowrap; gap: 8px; } .prec { flex: none; } .pline .fc { flex: none; zoom: .72; } .page.right { margin-top: -2px; }
+  #diary .info .ibtns { margin-top: 8px; } #diary .info .ibtns .main > span { min-height: 48px; gap: 10px; } #diary .info .ibtns .main .ic { width: 22px; height: 22px; } #diary .info .ibtns .main .lb { font-size: 20px; }
+}
+@media (max-width: 760px) and (max-height: 700px) { #diary .dphoto { height: 80px; } }
+@media (max-height: 520px) and (orientation: landscape) { #diary .dphoto { display: block; margin: 8px 0; } .srel { display: none; } #diary .cells { gap: 8px; } #diary .cell { height: 54px; gap: 0; } #diary .cell .no { font-size: 18px; } #diary .cell .nm { font-size: 13px; } #diary .cell.fin { height: auto; min-height: 50px; } #diary .cell.fin .no { font-size: 28px; } #diary .cell.fin .nm { font-size: 18px; } #diary .cell.fin .gr canvas { height: 40px; width: auto; } #diary .info h3 { font-size: 18px; } #diary .info { margin-top: 10px; } #diary .info .ibtns { margin-top: 4px; } #diary .info .ibtns .main > span { min-height: 44px; } #diary .info .ibtns .main .lb { font-size: 20px; } #diary .info .ibtns .main .ic { width: 22px; height: 22px; } }
+.res-hero.won h2 { font-size: 24px; }
+@media (max-width: 390px) and (orientation: portrait) { #diary .info h3 { font-size: 15px; white-space: nowrap; } #diary .info .lid { margin-right: 6px; } .prec b { font-size: 16px; } .pline { gap: 6px; } }

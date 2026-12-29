@@ -211,11 +211,14 @@ const UI = {
     $('.tabs').innerHTML = (exOpen() ? [0, 1] : [0]).map(k => { const G = STAGES.filter(s => !!s.s2 === !!k); return `<div class="season ${exOpen() ? '' : 'only'} ${G.includes(S) ? 'on' : ''}" style="--n:${G.length}" role="group" aria-label="${k ? 'EX' : '메인'}"><span class="sname">${k ? 'EX' : '메인'}</span>${G.map(s => { const open = isOpen(LEVELS.find(l => l.st === s.n)); return `<button class="tab ${s.n === stage ? 'on' : ''} ${open ? '' : 'lock'}" data-st="${s.n}" aria-label="${s.n}장"><b>${s.n}</b><i class="jang">장</i></button>`; }).join('')}</div>`; }).join('');
     $('.sttl').innerHTML = `<b>${S.n}장</b> ${S.name}`; $('.splace').textContent = S.place; SND.need(stage);
     const Ls = LEVELS.filter(l => l.st === stage);
+    // 작은 네모 = 연습 레벨(등급 없이 깼다는 표시만), 넓은 칸 = 그 장의 주인공 N-S(등급은 여기만, 사용자 2026-12-29)
+    $('.cells').style.setProperty('--n', Ls.length - 1);
     $('.cells').innerHTML = Ls.map(L => {
-      const open = isOpen(L), bb = b[L.id];
-      return `<button class="cell ${open ? '' : 'lock'}" data-lv="${L.id}"><span class="no">${L.no}</span><span class="nm">${open ? L.name : '잠김'}${L.boss && open ? '<em>보스</em>' : ''}</span>${!open ? icon('lock') : bb !== undefined ? `<span class="gr">${grade(bb)}</span>` : ''}</button>`;
+      const open = isOpen(L), bb = b[L.id], done = open && bb !== undefined;
+      return `<button class="cell ${L.last ? 'fin' : ''} ${open ? '' : 'lock'}" data-lv="${L.id}"><span class="no">${L.no}</span><span class="nm">${open ? L.name : '잠김'}</span>${!open ? icon('lock') : !done ? '' : L.last ? `<span class="gr">${grade(bb)}</span>` : `<span class="ok" role="img" aria-label="깼어요">${icon('check')}</span>`}</button>`;
     }).join('');
-    $$('.cells .gr').forEach(e => { const w = webLetter(e.textContent, 28, [65, 44, 96], { pad: 1, base: 1 }); e.replaceChildren(w); }); // 등급도 거미줄 글자
+    $$('.cells .gr').forEach(e => { const w = webLetter(e.textContent, innerWidth > 760 && innerHeight > 520 ? 72 : 44, [65, 44, 96], { pad: 1, base: 1 }); e.replaceChildren(w); }); // 등급도 거미줄 글자
+    const seen = dexSeen(), rl = RELICS.filter(r => r.id === S.light || r.id === S.heavy); $('.srel').innerHTML = !rl.length ? '' : `<h4 class="slab">이 장의 유물</h4><div>${rl.map(r => r.id in seen ? `<span><img src="art/${r.id}.webp" alt="">${r.nm}</span>` : '<span class="no"><i>?</i>아직 못 찾음</span>').join('')}</div>`; crisp($('.srel'));
     $('.dphoto .ph').style.backgroundImage = pxURL(S.bg);
     let pick = this.sel && this.sel.st === stage ? this.sel : (Ls.filter(isOpen).find(L => b[L.id] === undefined) || Ls.filter(isOpen).pop() || Ls[0]);
     this.pick(pick);
@@ -226,21 +229,18 @@ const UI = {
     this.sel = L;
     $$('.cell').forEach(c => c.classList.toggle('sel', c.dataset.lv === L.id));
     const open = isOpen(L), bb = store.best[L.id];
-    const prev = lastOf(L.st - 1), fast = Object.entries(store.fast[L.id] || {}).sort((a, b) => b[0] - a[0])[0];
+    const prev = lastOf(L.st - 1);
     $('.info').innerHTML = open ? `
-      <h3><span class="lid">${L.no}</span>${L.name}</h3>
-      <p class="what">${L.what}</p>
-      <div class="bestbig">${bb !== undefined ? `<strong class="res-gr" aria-label="${grade(bb)}"></strong>` : ''}<div class="bnum"><h4 class="slab">최고 기록</h4>${bb !== undefined ? `<b class="bpct">${bb}<small>%</small></b>${store.full[L.id] ? fullBadge(store.full[L.id] > 1, false) : ''}` : '<b class="none">아직 없음</b>'}${fast ? `<span class="bfast">${fast[0]}배속 <b>${fast[1]}%</b></span>` : ''}</div></div>
+      <div class="pline"><h3><span class="lid">${L.no}</span>${L.name}</h3><p class="prec">${bb === undefined ? '아직 기록 없음' : `최고 <b>${bb}%</b>`}</p>${store.full[L.id] ? fullBadge(store.full[L.id] > 1, false) : ''}</div>
       <div class="ibtns">
         <button class="pb main" data-ic="play" data-act="start">튕기기</button>
       </div>` : `<h3><span class="lid">${L.no}</span>아직 잠겨 있어요</h3><p class="what why">${L.st > 5 ? `${lastMain().no} ‘${lastMain().name}’${eul(lastMain().name)} C 이상 받으면 EX 스테이지가 열려요.` : prev ? `${prev.no} ‘${prev.name}’${eul(prev.name)} ${!needOf(prev) ? '끝까지 하면' : `${needOf(prev)}% 이상 받으면`} ${L.st}장이 열려요.` : ''}</p>`;
-    if (open && bb !== undefined) gradeArt($('.bestbig .res-gr'), grade(bb), innerHeight <= 520 ? 34 : innerWidth > 760 && innerHeight > innerWidth ? 60 : innerWidth <= 760 && innerHeight <= 700 ? 44 : innerWidth <= 760 ? (innerHeight <= 800 ? 56 : 68) : innerHeight <= 700 ? 64 : 84);
     crisp($('.info')); this.dots();
     paperAll($('.info'));
   },
   // 일기장의 모든 조각에 도트 가장자리를 입힘(창 크기가 바뀌면 다시)
   dots() {
-    $$('.tab').forEach((e, i) => torn(e, 'tab', i + 1)); $$('.cell').forEach((e, i) => torn(e, e.classList.contains('sel') && innerWidth > innerHeight && innerWidth > 760 ? 'arrow' : '', i + 20));
+    $$('.tab').forEach((e, i) => torn(e, 'tab', i + 1)); $$('.cell').forEach((e, i) => torn(e, '', i + 20));
     $$('#diary .box').forEach((e, i) => torn(e, '', i + 40)); torn($('.dphoto'), '', 60); $$('.page').forEach((e, i) => torn(e, '', i + 70));
   },
   // ---------- 튕기기를 누르면 뜨는 창: 나오는 것 + 배속 고르기(사용자 2026-12-29, 시간·빠르기·체력은 뺌). 1배보다 느리면 연습(기록 안 남음), 빠른 배속은 5-S를 깨면 열리고 기록을 따로 남김 ----------
@@ -250,13 +250,13 @@ const UI = {
     if (!this.rd) { this.rd = document.createElement('div'); this.rd.id = 'ready'; this.rd.innerHTML = '<div class="card paper" role="dialog" aria-modal="true" aria-labelledby="rd-h"></div>'; document.body.append(this.rd);
       this.rd.addEventListener('click', e => { if (e.target === this.rd) this.readyOff(); });
       this.rd.addEventListener('input', e => { const v = SPDS[e.target.value]; if (v === this.sv) return; this.spd(this.rL, v); AU.pluck(57 + Math.round(12 * Math.log2(v)), AU.now(), .25, AU.sfx, .6); }); }
-    const c = $('.card', this.rd), open = fastOpen(), one = SPDS.indexOf(1), end = SPDS.length - 1, last = open ? end : one; this.rL = L;
+    const c = $('.card', this.rd), open = fastOpen(), one = SPDS.indexOf(1), end = open ? SPDS.length - 1 : one; this.rL = L; // 5-S를 깨기 전에는 빠른 배속이 있다는 것도 안 보임
     c.innerHTML = `<h2 id="rd-h"><span class="lid">${L.no}</span>${L.name}</h2>
       <button class="rx" data-act="rclose" aria-label="닫기">${icon('close')}</button>
-      ${chips ? `<div class="chips">${chips}</div>` : ''}
+      ${chips ? `<div class="chips">${chips}</div>` : `<p class="rwhat">${L.what}</p>`}
       <div class="spd"><p class="spv" aria-live="polite"><b></b><span></span></p>
-        <div class="spt" style="--one:${one / end};--last:${last / end}"><div class="knots">${SPDS.map((v, i) => `<i class="${i > last ? 'no' : ''}${v === 1 ? ' one' : ''}"></i>`).join('')}</div><input type="range" min="0" max="${last}" step="1" aria-label="배속"></div>
-        <div class="spl"><span>느리게</span><span class="one">1배</span><span>${open ? '빠르게' : `${icon('lock')}${lastMain().no} 깨면 열려요`}</span></div></div>
+        <div class="spt" style="--one:${one / end}"><div class="knots">${SPDS.slice(0, end + 1).map(v => `<i${v === 1 ? ' class="one"' : ''}></i>`).join('')}</div><input type="range" min="0" max="${end}" step="1" aria-label="배속"></div>
+        <div class="spl"><span>느리게</span>${open ? '<span class="one">1배</span><span>빠르게</span>' : '<b>1배</b>'}</div></div>
       <button class="pb main" data-ic="play" data-act="go">시작</button>`;
     this.rd.classList.add('on'); $('#diary').inert = true; paperAll(c); this.spd(L, 1); this.readyAt(); $('.pb.main', c).focus({ preventScroll: true });
   },
@@ -268,6 +268,7 @@ const UI = {
   spd(L, v) {
     const c = this.rd, f = (store.fast[L.id] || {})[v], bb = store.best[L.id], rg = $('input', c), rec = v > 1 ? f : bb; this.sv = v;
     rg.value = SPDS.indexOf(v); rg.setAttribute('aria-valuetext', v + '배속');
+    c.classList.toggle('prac', v < 1); $('.pb.main .lb', c).textContent = v < 1 ? '연습 시작' : '시작';
     $('.spv b', c).textContent = v + '배속'; $('.spv span', c).textContent = v < 1 ? '연습이라 기록에 안 남아요' : rec === undefined ? '아직 기록 없음' : `최고 ${rec}%`;
   },
   readyOff() { if (this.rd) this.rd.classList.remove('on'); $('#diary').inert = false; },
@@ -319,8 +320,8 @@ const UI = {
     $('#result .card').classList.remove('more'); $('#result .card').style.minHeight = '';
     $('#result .card').innerHTML = `
       <div class="res-lv">${L.no} ${L.name}${r.spd === 1 ? '' : ` (${r.practice ? '연습 ' : ''}${r.spd}배속)`}</div>
-      <div class="res-hero${r.fail ? ' fail' : ''}">
-        ${r.fail ? '<h2>오늘은 여기까지…</h2>' : `<strong class="res-gr" aria-label="${gr}"></strong>`}
+      <div class="res-hero${r.fail ? ' fail' : L.last ? '' : ' fail won'}">
+        ${r.fail ? '<h2>오늘은 여기까지…</h2>' : L.last ? `<strong class="res-gr" aria-label="${gr}"></strong>` : '<h2>깼어요!</h2>'}
         <div class="res-acc">${r.acc}<small>%</small>${newBest && !r.fail ? '<em>새 기록</em>' : ''}</div>
       </div>
       <div class="res-hit">
@@ -338,7 +339,7 @@ const UI = {
         <div>${canNext ? '<button class="pb small" data-ic="retry" data-act="retry">한 번 더</button>' : ''}${r.fail ? '<button class="pb small" data-ic="snail" data-act="practice">느리게</button>' : ''}<button class="pb small" data-ic="diary" data-act="diary">일기장</button></div>
       </div>`;
     show('result'); // 창부터 띄우고 꾸밈은 그다음(꾸미다 탈이 나도 화면이 멈추지 않게)
-    if (!r.fail) gradeArt($('#result .res-gr'), gr);
+    if (!r.fail && L.last) gradeArt($('#result .res-gr'), gr);
     crisp($('#result')); paperAll($('#result')); this.last = r; const fc = $('#result'); fc.classList.remove('fell'); if (r.fail) { void fc.offsetWidth; fc.classList.add('fell'); }
   },
 
@@ -457,7 +458,7 @@ const GUIDE = {
     { at: '.season', h: '다음 장 열기', t: `장의 마지막 레벨 ${lastOf(st).no}까지 깨면 다음 장이 열려요.` },
     { at: '[data-act=start]', h: '너무 어려우면 느리게', t: '튕기기를 누르면 배속을 고를 수 있어요. 느리게 하면 연습이라 기록에 남지 않으니 마음껏 틀려도 돼요.' },
   ],
-  ex: [{ at: '.season:last-child', pic: 'D7_swing', h: 'EX 스테이지가 해금되었어요!', t: '5장까지 모두 깼어요. 6장부터는 줄이 옆으로 서고, 네 방향으로 갈라지기도 해요.' }],
+  ex: [{ at: '.season:last-child', pic: 'D7_swing', h: 'EX 스테이지가 해금되었어요!', t: '5장까지 모두 깼어요. 6장부터는 줄이 옆으로 서고, 네 방향으로 갈라지기도 해요. 튕기기를 누르면 1배보다 빠른 배속도 고를 수 있어요.' }],
   open(list, done) {
     if (!this.el) { this.el = document.createElement('div'); this.el.id = 'guide'; this.el.setAttribute('role', 'dialog'); this.el.setAttribute('aria-modal', 'true'); this.el.innerHTML = '<i class="gspot"></i><div class="card paper"></div>'; document.body.append(this.el); }
     this.list = list; this.done = done; this.i = 0; this.el.classList.add('on'); this.draw();
