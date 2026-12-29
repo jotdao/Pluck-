@@ -291,7 +291,7 @@ const SONG = {
       if (!(q & 1) || k <= 8) { d('kick', 0, .36 + .2 * x); add(W.use.find(n => /bass|tuba/.test(n)) || 'piano', c.B, 0, .3 + .12 * x, { len: .4 }); }
       if (k > 8 && i % 4 === 2) d('snare', 0, .22); const n = k > 8 ? 0 : k > 4 ? 1 : 2; for (let z = 0; z < n; z++) d('snare', z / n / 2, .14 + .22 * x, { pan: z ? .15 : -.15 });
       const lad = [0, 1, 2, 3].flatMap(o => this.voice(ch, 57).map(z => z + 12 * o)); for (const o of k > 8 ? [0] : [0, .25]) add(pk, lad[Math.min(lad.length - 1, (16 - k >> 1) + (o || q & 1 ? 1 : 0))], o, .06 + .09 * x, { len: .4, pan: o ? .3 : -.3 });
-      if (c.m) { const L = { 4: 'accord', 5: 'clar', 7: 'egdist' }[this.stage] || pk; add(L, cap(c.m, 86), 0, .17, { len: c.len / 2, pan: .1 }); } if (i === 0 || i === 4) c.V.forEach((m, z) => add({ 4: 'strings', 5: 'accord' }[this.stage] || pk, m, 0, .035 + .05 * x, { len: 1.7, pan: z * .2 - .2 }));
+      if (c.m) { const L = { 4: 'accord', 5: 'clar', 6: 'sax', 7: 'egdist' }[this.stage] || pk; add(L, cap(c.m, 86), 0, .17, { len: c.len / 2, pan: .1 }); } if (i === 0 || i === 4) c.V.forEach((m, z) => add({ 4: 'strings', 5: 'accord', 6: 'vib' }[this.stage] || pk, m, 0, .035 + .05 * x, { len: 1.7, pan: z * .2 - .2 }));
       E.push({ n: 'riser', m: 0, o: 0, v: x, k }); return E;
     }
     W.play(c);

@@ -77,7 +77,7 @@ function startLevel(L, opt = {}) {
     rescued: [], got: [], reel: null, guide: L.st === 1 || L.id === '2-1' || L.id === '2-2', babies: [], strOn: L.idx >= LEVELS.findIndex(x => x.id === '2-2'), upOnly: L.st === 1, tipDone: {},
   });
   G.spb = 60 / G.bpm; jwSet(rate);
-  ROT = !!L.stage.rot && !L.turn; G.turnB = turnBeat(L); G.turnK = 1; TRI = !!L.stage.tri; TAX = L.stage.tri === 4 ? TAX4 : TAX3; S.ax = 0; resize();
+  ROT = !!L.stage.rot && !L.turn; G.turnB = turnBeat(L); G.turnK = 1; G.turnJ = -1; G.turnHit = 0; TRI = !!L.stage.tri; TAX = L.stage.tri === 4 ? TAX4 : TAX3; S.ax = 0; resize();
   G.lat = latNow();
   Object.assign(S, { pose: 'stand', held: false, charge: 0, charged: false, lastT: 0, lv: 0, dizT: 0 }); physReset(); rigReset();
   PT.length = 0; POPS.length = 0; IMP.length = 0; TM.length = 0; WATER.beads.length = 0; WATER.wet = 0; WATER.rain.length = 0; G.coach = G.coachN = G.lead = G.tipq = null; G.rate = G.rr = 1; P.kb = 0;
@@ -462,6 +462,7 @@ function loop(id) {
   groundShade(b);
   if (G.st.n === 4 || G.st.rain) drawRain(b, now);
   if (!ROT && !PHY.dead && !PHY.win) drawTiming(now); // 타이밍 막대는 물건보다 뒤에(아래에서 오는 물건을 가리지 않게)
+  const rat = turnRattle(b); if (rat) { g.save(); g.translate(GEO.cx, GEO.cy); g.rotate(rat); g.translate(-GEO.cx, -GEO.cy); } // 돌기 전 덜컹
   if (ROT) { g.save(); g.translate(W / 2, H / 2); g.rotate(turnA()); g.translate(-H / 2, -W / 2); [W, H] = [H, W]; }
   for (const n of G.notes) if (n.kind === 'stay') drawBand(n, b, now);
   waterStep(b, now); blobStep(FR / 60); ringStep(FR / 60);
@@ -479,7 +480,7 @@ function loop(id) {
   drawBlob(now, 0); drawBlob(now, 1); drawSpider(now); drawKidFlies(now); // 물 덩이는 거미 뒤에(얼굴을 가리지 않게)
   drawParticles();
   let keep = null;
-  if (ROT) { g.restore(); [W, H] = [H, W]; keep = { ...GEO }; Object.assign(GEO, GEOH); } // 글자·표시는 돌리지 않고 화면 기준으로
+  if (ROT) { g.restore(); [W, H] = [H, W]; keep = { ...GEO }; Object.assign(GEO, GEOH); } else if (rat) g.restore(); // 글자·표시는 돌리지 않고 화면 기준으로
   drawWet(now);
   if (ROT) drawPops();
   if (dA > 0) { // 떨어지는 꼬마는 판정 글자보다 위에(글자에 가려 안 보이면 못 받음)
@@ -495,23 +496,37 @@ function loop(id) {
 
 // ---------- 6-S 보스 기믹(사용자 2026-12-29): 가로줄로 시작해서, 빨간 경보가 박자에 맞춰 번쩍인 뒤 놀이판이 세로로 돎 ----------
 // 글자·효과음 없이 담백하게(사용자: 오글거리는 효과음이나 경고 문자 넣지 말 것). 도는 앞뒤 마디는 채보에서 비워 둠(levels.js L.turn)
-const TURN_WARN = 4, TURN_LEN = 1.6; // 경보 박 수, 도는 데 걸리는 박
+const TURN_WARN = 4, TURN_LEN = 1.1, TURN_RAT = 2; // 경보 박 수, 넘어가는 데 걸리는 박, 덜컹거리는 박
 const turnA = () => -Math.PI / 2 * (G.turnK == null ? 1 : G.turnK); // 놀이판이 돌아간 각도
 function turnNow() {
   ROT = true; resize(); physLayout();
   S.held = false; S.charge = 0; S.charged = false; P.id = null; P.pull = 0; Object.assign(B, { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 });
   PHY.bodies.length = 0; PHY.trail.length = 0; FLU.length = 0; SILK.length = 0; PT.length = 0; IMP.length = 0; // 가로줄 때 날리던 것들은 자리가 달라져서 치움
 }
+// 사용자 2026-12-29: "부드럽게 슝 도는 것 말고, 덜컹덜컹거리다가 쿵 하고 넘어가는 느낌". 돌기 전 두 박 동안 반 박마다 점점 크게 덜컹(turnRattle), 그 뒤 휙 넘어가 조금 지나쳤다가 쿵 멎음
 function turnStep(b) {
   if (G.turnB == null) return;
   if (!ROT && b >= G.turnB && !G.ended && !PHY.dead) turnNow();
-  const k = Math.max(0, Math.min(1, (b - G.turnB) / TURN_LEN)); G.turnK = ROT ? 1 - Math.pow(1 - k, 3) : 1; // 휙 돌고 스르르 멎음
+  const k = Math.max(0, Math.min(1, (b - G.turnB) / TURN_LEN)), z = k - 1; G.turnK = ROT ? 1 + 2.9 * z * z * z + 1.9 * z * z : 1; // 지나쳤다 돌아옴
+  if (G.paused) return;
+  const d = b - G.turnB, j = d >= -TURN_RAT && d < 0 ? Math.floor((d + TURN_RAT) * 2) : -1;
+  if (j >= 0 && G.turnJ !== j) { G.turnJ = j; SHAKE = Math.max(SHAKE, 5 + j * 2.5); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {} }
+  if (ROT && k >= .6 && !G.turnHit) { G.turnHit = 1; SHAKE = 20; if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {} } // 쿵
 }
-function drawAlarm(b) { // 화면 가장자리의 빨간 테: 도는 박 앞에서 박마다 한 번씩, 도는 동안 한 번 길게
+function turnRattle(b) { // 돌기 전 덜컹: 반 박마다 한 번 툭 꺾였다가 떨며 제자리로
+  if (G.turnB == null || ROT) return 0; const d = b - G.turnB; if (d < -TURN_RAT || d >= 0) return 0;
+  const x = (d + TURN_RAT) * 2, j = Math.floor(x), fr = x - j; return -[.045, .065, .09, .13][j] * Math.exp(-fr * 4.5) * Math.cos(fr * Math.PI * 3);
+}
+// 회전 표지판: 빨간 판 위에 흰 돌림 화살표. 글자 없음. 한 번 계산해 둠
+const TURN_SIGN = (() => { const N = 17, c = 8, m = []; for (let y = 0; y < N; y++) { m.push([]); for (let x = 0; x < N; x++) { const dx = x - c, dy = y - c, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx), edge = (x < 2 || x > N - 3) && (y < 2 || y > N - 3) && Math.abs(dx) + Math.abs(dy) > 14; m[y].push(edge ? 0 : r > 3.4 && r < 5.6 && !(a > -1.25 && a < -.1) ? 2 : 1); } }
+  for (const [x, y] of [[13, 3], [12, 4], [13, 4], [14, 4], [11, 5], [12, 5], [13, 5], [14, 5], [15, 5], [13, 6], [14, 6], [15, 6]]) m[y][x] = 2; return m; })(); // 화살촉(시계 반대쪽으로 도는 끝)
+function drawAlarm(b) { // 화면 가장자리의 빨간 테 + 가운데 위 표지판: 도는 박 앞에서 박마다 한 번씩 번쩍, 넘어가는 동안 한 번 길게
   if (G.turnB == null || PHY.dead || PHY.win) return; const d = b - G.turnB; if (d < -TURN_WARN || d > TURN_LEN) return;
   const ph = d < 0 ? 1 - (d - Math.floor(d)) : 1 - d / TURN_LEN, a = (d < 0 ? .5 : .7) * ph * ph, t = Math.max(6, Math.round(Math.min(W, H) * .022)), N = 6;
   g.save(); g.fillStyle = '#e23a44';
   for (let i = 0; i < N; i++) { g.globalAlpha = a * (1 - i / N); const o = i * t; g.fillRect(o, o, W - o * 2, t); g.fillRect(o, H - o - t, W - o * 2, t); g.fillRect(o, o + t, t, H - o * 2 - t * 2); g.fillRect(W - o - t, o + t, t, H - o * 2 - t * 2); }
+  if (d < 0) { const u = Math.max(3, Math.round(Math.min(W, H) * .0075)), n = TURN_SIGN.length, x0 = Math.round(W / 2 - n * u / 2), y0 = Math.round(Math.max(64, H * .13)); g.globalAlpha = .45 + .55 * ph;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = TURN_SIGN[y][x]; if (!v) continue; g.fillStyle = v === 2 ? '#fcf6ec' : '#c23039'; g.fillRect(x0 + x * u, y0 + y * u, u, u); } }
   g.restore();
 }
 function update(b, now) {
@@ -973,7 +988,7 @@ function drawWater(x, y, r) { // 맺힌 물방울(도트): 위가 뾰족하고 �
 // 아직 안 부딪힌 물건이 박자 b에 있어야 할 자리와 속도. 손 뗀 뒤 거미가 닿기까지 걸리는 0.08초를 더해 만날 자리에 옴
 const REACH = .08, fallT = () => (G.L && G.L.fall || Math.max(120 / G.L0bpm, 1.5)) / (G.spd > 1 ? Math.sqrt(G.spd) : G.spd || 1); // 화면 끝에서 거미까지 오는 시간(초). 레벨의 fall로 더 빠르게
 function itemPos(n, b) { // 자리는 박자 b만으로 정해짐: 한 박 길이는 늘 원래 빠르기(SP)로. G.spb는 슬로우 모션 때 수십 배로 늘어나서, 곱하면 흔들림 위상이 널뛰어 물건이 발작함
-  const { cx, cy, R } = GEO, heavy = n.str === 's', SP = 60 / G.bpm, RE = REACH * G.rr, T = fallT(), f = 1 - ((n.b - b) * SP + RE) / T, ph = b * SP;
+  const { cx, cy, R } = GEO, heavy = n.str === 's', SP = 60 / G.bpm, RE = REACH * G.rr, T = fallT() * (n.fs || 1), f = 1 - ((n.b - b) * SP + RE) / T, ph = b * SP; // n.fs = 7장 제각각: 물건마다 내려오는 시간이 다름
   const sway = heavy || TRI ? 0 : Math.sin(ph * 3.3 + n.b) * R * 0.1 * Math.max(0, 1 - f * .7), rot = heavy ? 0 : Math.sin(ph * 4.5 + n.b) * 0.45, D = ampOf(n.str) + R * 0.12;
   const dir = n.dir || 1, ty = cy - dir * D;
   if (n.tw === 2) { // 한 번 맞고 살짝 떴다가 다음 박에 다시 내려옴(던져 올린 물건처럼 포물선)
@@ -1023,6 +1038,7 @@ function drawFall(n, b, now) {
   if (n.state) return; // 부딪힌 뒤는 drawBodies
   const { cx, cy, R } = GEO, p = itemPos(n, b), w = itemW(n), isNext = n === G.nextFall, heavy = n.str === 's';
   if (p.f < 0) return;
+  if (n.fs < .9 && !n.sud) { const d = n.dir || 1, l = w * (1.5 - n.fs), a = Math.min(1, p.f * 4) * .55; for (const k of [-1, 0, 1]) pxLine(p.x + k * w * .3, p.y - d * (w * .55 + l * (k ? .55 : 1)), p.x + k * w * .3, p.y - d * w * .55, 1, `rgba(252,246,236,${a})`); } // 빠른 것은 뒤에 바람 줄
   if (n.tw === 2) { // 풀린 실이 줄에 이어진 채 늘어났다가 되당겨짐
     const x0 = cx + B.x, y0 = cy + B.y, mx = (x0 + p.x) / 2 + (p.y - y0) * .1, my = (y0 + p.y) / 2 - (p.x - x0) * .1;
     g.save(); g.strokeStyle = '#fcf6ec'; g.globalAlpha = .75; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, p.x, p.y); g.stroke(); g.restore();
@@ -1194,9 +1210,9 @@ function drawKidFlies(now) { // 거미보다 앞에
   const R = GEO.R; for (const bb of G.babies) if (bb.x != null && bb.fly) drawKidFly(bb, now);
 }
 // 떨어지는 꼬마: 긴 실을 늘어뜨리고 화면 위에서 살랑살랑 내려와 박자 n.b에 내 거미 머리에 닿음. 놓치면 그대로 아래로
-const KIDUP = 1.05; // 누르는 박에 꼬마가 있는 높이: 내 거미 머리 위. 실로 끌어당길 거리가 보일 만큼 띄움
-function kidPos(n, b) {
-  const { cx, cy, R } = GEO, gv = grav(), SP = 60 / G.bpm, T = fallT(), f = 1 - (n.b - b) * SP / T, far = GEOH.cy + R * .4, d = R * KIDUP + (far - R * KIDUP) * (1 - f), sw = Math.sin(b * SP * 3 + n.b) * R * .06 * Math.max(0, 1 - f) + R * .45 * Math.sin(Math.PI * Math.max(0, Math.min(1, f))) + (ROT ? R * .8 : 0); // 앞뒤로 오는 물건과 겹치지 않게 오른쪽으로 돌아 들어옴. 세로줄(6장)은 내려오는 길이 줄과 겹쳐서 줄 오른쪽으로 비켜 내려옴(사용자 2026-12-29)
+function kidPos(n, b) { // 누르는 박에 꼬마가 있는 자리 = 가벼운 물건을 치는 바로 그 자리(사용자 2026-12-29: 혼자 너무 위에 있으면 누를 때를 맞추기 어려움). 세로줄(6장)은 줄 왼쪽의 치는 자리로, 화면 위에서 곧게 내려옴(줄과 안 겹침)
+  const { cx, cy, R } = GEO, gv = grav(), SP = 60 / G.bpm, T = fallT(), f = 1 - (n.b - b) * SP / T, far = GEOH.cy + R * .4, Dk = ampOf('w') + R * .12, d0 = ROT ? 0 : Dk, d = d0 + (far - d0) * (1 - f);
+  const sw = Math.sin(b * SP * 3 + n.b) * R * .06 * Math.max(0, 1 - f) + (ROT ? -Dk - R * .3 * Math.sin(Math.PI * Math.max(0, Math.min(1, f))) : R * .45 * Math.sin(Math.PI * Math.max(0, Math.min(1, f)))); // 앞뒤로 오는 물건과 겹치지 않게 바깥으로 돌아 들어옴
   return { x: cx - gv[0] * d + gv[1] * sw, y: cy - gv[1] * d - gv[0] * sw, f, tilt: Math.cos(b * SP * 3 + n.b) * .22 * Math.max(0, 1 - f) };
 }
 function drawKid(n, b, now) {
