@@ -218,7 +218,7 @@ const UI = {
       return `<button class="cell ${L.last ? 'fin' : ''} ${open ? '' : 'lock'}" data-lv="${L.id}"><span class="no">${L.no}</span><span class="nm">${open ? L.name : '잠김'}</span>${!open ? icon('lock') : !done ? '' : L.last ? `<span class="gr">${grade(bb)}</span>` : `<span class="ok" role="img" aria-label="깼어요">${icon('check')}</span>`}</button>`;
     }).join('');
     $$('.cells .gr').forEach(e => { const w = webLetter(e.textContent, 44, [65, 44, 96], { pad: 1, base: 1 }); e.replaceChildren(w); }); // 등급도 거미줄 글자
-    $('.scap').textContent = cleared(lastOf(stage)) ? '“' + S.diary + '”' : ''; // 컴퓨터에서만: 장을 깨면 사진 밑에 그날 일기
+    $('.srel').innerHTML = this.objs(S); crisp($('.srel'));
     $('.dphoto .ph').style.backgroundImage = pxURL(S.bg);
     let pick = this.sel && this.sel.st === stage ? this.sel : (Ls.filter(isOpen).find(L => b[L.id] === undefined) || Ls.filter(isOpen).pop() || Ls[0]);
     this.pick(pick);
@@ -231,7 +231,7 @@ const UI = {
     $$('.cell').forEach(c => c.classList.toggle('sel', open && c.dataset.lv === L.id));
     $('.info').innerHTML = open ? `
       <div class="pline"><h3><span class="lid">${L.no}</span>${L.name}</h3><div class="prec${bb === undefined ? ' none' : ''}"><span>최고<i> 기록</i></span><b>${bb === undefined ? '아직 없음' : bb + '%'}</b>${store.full[L.id] ? fullBadge(store.full[L.id] > 1, false) : ''}</div></div>
-      <div class="pout">${this.outs(L)}</div>
+      <div class="pout chips">${this.chips(L)}</div>
       <div class="ibtns">
         <button class="pb main" data-ic="play" data-act="start">튕기기</button>
       </div>` : this.locked(L);
@@ -246,12 +246,11 @@ const UI = {
       <div class="ibtns"><button class="pb main" data-ic="next" data-act="goal">${g.no} 하러 가기</button></div>`;
   },
   goal() { return STAGES.map(x => lastOf(x.n)).find(l => !cleared(l)) || lastMain(); }, // 지금 깨면 다음이 열리는 레벨
-  // 컴퓨터에서만: 이 레벨에서 날아오는 물건(살살 칠 것·힘껏 칠 것)과 기믹
-  outs(L) {
-    const S = L.stage, seen = dexSeen(), ns = buildChart(L).notes, has = k => ns.some(n => n.str === k), leaf = { D1_ginkgo: '은행잎', D8w_snowflake: '눈송이', D8sp_petal_pink: '꽃잎', D8su_leaf: '나뭇잎' };
+  // 컴퓨터에서만, 사진 밑: 이 장에서 날아오는 물건(살살 칠 것·힘껏 칠 것)
+  objs(S) {
+    const seen = dexSeen(), leaf = { D1_ginkgo: '은행잎', D8w_snowflake: '눈송이', D8sp_petal_pink: '꽃잎', D8su_leaf: '나뭇잎' };
     const one = (id, how) => { const R = RELICS.find(x => x.id === id), ok = !R || id in seen; return `<span class="ob${ok ? '' : ' no'}">${ok ? `<img src="art/${id}.webp" alt="">` : '<i>?</i>'}<span>${ok ? (R ? R.nm : leaf[id] || '') : '처음 보는 것'}${how ? `<em>${how}</em>` : ''}</span></span>`; };
-    const both = S.heavy && has('s'), ch = this.chips(L);
-    return `<h4 class="slab">날아오는 것</h4><div class="obs">${one(S.light, S.heavy ? '살살' : '')}${both ? one(S.heavy, '힘껏') : ''}</div>${ch ? `<div class="chips">${ch}</div>` : ''}`;
+    return `<h4 class="slab">날아오는 것</h4><div class="obs">${one(S.light, S.heavy ? '살살' : '')}${S.heavy ? one(S.heavy, '힘껏') : ''}</div>`;
   },
   chips(L) {
     const chip = (ic, t) => `<span class="chip">${icon(ic)}${t}</span>`; return `${L.drops ? chip('drop', '흔들어 털기') : ''}${L.twins ? chip('duo', '두 번 딱딱') : ''}${L.kids ? chip('kid', '꼬마 받기') : ''}${L.sud ? chip('sud', '갑자기 뚝') : ''}${L.meter ? chip('beat', L.meter) : ''}${L.off ? chip('beat', '엇박') : ''}${L.fast ? chip('beat', '1박 연타') : ''}`;
@@ -324,13 +323,9 @@ const UI = {
   // ---------- 결과 ----------
   result(r) {
     const { L } = r, gr = grade(r.acc);
-    let newBest = false, stageDone = false;
+    let newBest = false;
     if (!r.fail && r.spd > 1) newBest = store.setFast(L.id, r.spd, r.acc);
-    else if (!r.fail && !r.practice) {
-      const last = LEVELS.filter(x => x.st === L.st).pop(), wasCleared = cleared(last);
-      newBest = store.setBest(L.id, r.acc);
-      stageDone = last.id === L.id && !wasCleared && cleared(L);
-    }
+    else if (!r.fail && !r.practice) newBest = store.setBest(L.id, r.acc);
     const next = LEVELS[L.idx + 1], canNext = next && isOpen(next) && !r.fail;
     const fresh = r.practice ? [] : dex.add(r.got || []);
     const N = r.perf + r.good + r.miss || 1, seg = (k, n) => n ? `<i class="${k}" style="flex:${n}"></i>` : '', full = !r.fail && !r.miss && r.maxCombo >= N, leg = (k, n) => `<span class="${k}"><b>${n}</b>${JN[k]}</span>`;
@@ -348,9 +343,8 @@ const UI = {
         <div class="res-tags">${r.kids && r.kids[1] ? `<div class="res-kid${r.kids[0] === r.kids[1] ? ' all' : ''}">${icon('kid')}받아 준 꼬마 <b>${r.kids[0]}</b> / ${r.kids[1]}</div>` : ''}${full ? fullBadge(r.perf >= N, true) : ''}</div>
         ${full ? '' : `<div class="res-max">가장 길게 이어 친 횟수 ${r.maxCombo}번</div>`}
       </div>
-      ${!full || r.kids && r.kids[1] || stageDone ? '<button class="res-more" data-act="resmore" aria-expanded="false">자세히 보기</button>' : ''}
+      ${!full || r.kids && r.kids[1] ? '<button class="res-more" data-act="resmore" aria-expanded="false">자세히 보기</button>' : ''}
       ${fresh.length ? `<div class="res-relic">${fresh.map(i => `<span><img src="art/${i}.webp" alt=""><i>NEW</i><b>${RELICS.find(x => x.id === i).nm}</b></span>`).join('')}</div>` : ''}
-      ${stageDone ? `<div class="res-diary">${L.stage.diary}</div>` : ''}
       ${!r.fail && L.last && L.st <= 5 && r.acc < needOf(L) && !cleared(L) && r.spd === 1 ? `<div class="res-need">${needOf(L)}% 이상이면 ${L === lastMain() ? 'EX 스테이지가' : '다음 장이'} 열려요.</div>` : ''}
       <div class="res-btns">
         ${canNext ? '<button class="pb main" data-ic="next" data-act="next">다음</button>' : `<button class="pb main" data-ic="retry" data-act="retry">${r.fail ? '다시 하기' : '한 번 더'}</button>`}
