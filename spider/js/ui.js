@@ -14,14 +14,16 @@ const eul = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 
 function grade(a) { return a >= 100 ? 'P' : a >= 95 ? 'S' : a >= 90 ? 'A' : a >= 80 ? 'B' : a >= 65 ? 'C' : 'D'; }
 function cleared(L) { const b = store.best[L.id]; if (b === undefined) return false; return b >= needOf(L); }
 const needOf = L => L.st <= 2 ? 0 : L.st === 3 ? 50 : 65; // 마지막 레벨에서 다음 장이 열리는 정확도: 1·2장은 끝까지만, 3장은 절반, 그 뒤는 C
-const lastMain = () => LEVELS.filter(l => l.st <= 5).pop();
+const lastMain = () => LEVELS.filter(l => !l.stage.s2).pop(); // 메인의 마지막 = 6-S
+const exOld = () => store.flag('exold'); // 6장이 EX이던 때 5-S를 깨서 EX·빠른 배속을 이미 연 사람은 그대로 열어 둠
+try { if (localStorage.getItem('sp-mig6') === null) { localStorage.setItem('sp-mig6', '1'); if (store.best['5-3'] >= 65) store.flag('exold', 1); } } catch (e) {}
 const lastOf = st => LEVELS.find(l => l.st === st && l.last);
-// 장 단위로 열림: 장이 열리면 그 장의 레벨은 전부 열림. 앞 장의 마지막(1-S)을 깨면 다음 장, 5-S를 깨면 EX 전부. 기록이 있는 장은 계속 열려 있음
-function isOpen(L) { return store.flag('all') || L.st === 1 || cleared(L.st > 5 ? lastMain() : lastOf(L.st - 1)) || LEVELS.some(l => l.st === L.st && store.best[l.id] !== undefined); }
+// 장 단위로 열림: 장이 열리면 그 장의 레벨은 전부 열림. 앞 장의 마지막(1-S)을 깨면 다음 장, 6-S를 깨면 EX(7~9장) 전부. 기록이 있는 장은 계속 열려 있음
+function isOpen(L) { return store.flag('all') || L.st === 1 || (L.stage.s2 ? cleared(lastMain()) || exOld() : cleared(lastOf(L.st - 1))) || LEVELS.some(l => l.st === L.st && store.best[l.id] !== undefined); }
 
 const dexSeen = () => { const d = dex.get(); return store.flag('all') ? Object.fromEntries(RELICS.map(r => [r.id, d[r.id] || 0])) : d; }; // '모든 레벨 열기'면 백과도 다 보여 줌(기록은 안 건드려서 다시 잠그면 원래대로)
-const SPD_SLOW = [.5, .6, .7, .8, .9], SPD_FAST = [1.25, 1.5, 1.75, 2, 2.5, 3], SPDS = [...SPD_SLOW, 1, ...SPD_FAST], fastOpen = () => store.flag('all') || cleared(lastMain());
-const exOpen = () => LEVELS.some(l => l.st > 5 && isOpen(l)); // EX는 5-S를 깨기 전에는 있다는 것도 안 보여 줌
+const SPD_SLOW = [.5, .6, .7, .8, .9], SPD_FAST = [1.25, 1.5, 1.75, 2, 2.5, 3], SPDS = [...SPD_SLOW, 1, ...SPD_FAST], fastOpen = () => store.flag('all') || cleared(lastMain()) || exOld();
+const exOpen = () => LEVELS.some(l => l.stage.s2 && isOpen(l)); // EX는 6-S를 깨기 전에는 있다는 것도 안 보여 줌
 const exNew = () => cleared(lastMain()) && !store.flag('exseen'); // 해금 알림은 한 번만
 
 // 찢은 종이 가장자리 만들기
@@ -228,13 +230,13 @@ const UI = {
     FLIP.stop();
     ROT = false; resize(); show('diary'); G.on = false; SONG.stop(); $('#diary').style.setProperty('--dbg', pxURL('C3_room'));
     const b = store.best;
-    if (store.flag('guide') && exNew()) { stage = 6; this.sel = null; }
+    if (store.flag('guide') && exNew()) { stage = STAGES.find(s => s.s2).n; this.sel = null; }
     if (!stage) { // 가장 최근에 열린 단계
       const open = LEVELS.filter(isOpen); stage = (this.sel ? this.sel.st : (open[open.length - 1] || LEVELS[0]).st);
     }
     this.stage = stage;
     const S = STAGES[stage - 1]; setAcc(S.color);
-    // 메인(1~5장)과 EX(6~9장)를 똑같은 모양으로 묶음: 이름표 + 묶음 줄 + 장들
+    // 메인(1~6장)과 EX(7~9장)를 똑같은 모양으로 묶음: 이름표 + 묶음 줄 + 장들
     $('.tabs').innerHTML = (exOpen() ? [0, 1] : [0]).map(k => { const G = STAGES.filter(s => !!s.s2 === !!k); return `<div class="season ${exOpen() ? '' : 'only'} ${G.includes(S) ? 'on' : ''}" style="--n:${G.length}" role="group" aria-label="${k ? 'EX' : '메인'}"><span class="sname">${k ? 'EX' : '메인'}</span>${G.map(s => { const open = isOpen(LEVELS.find(l => l.st === s.n)); return `<button class="tab ${s.n === stage ? 'on' : ''} ${open ? '' : 'lock'}" data-st="${s.n}" aria-label="${s.n}장"><b>${s.n}</b><i class="jang">장</i></button>`; }).join('')}</div>`; }).join('');
     $('.sttl').innerHTML = `<b>${S.n}장</b> ${S.name}`; $('.splace').textContent = S.place; SND.soon(stage);
     const Ls = LEVELS.filter(l => l.st === stage);
@@ -267,7 +269,7 @@ const UI = {
   },
   // 잠긴 장: 왜 잠겼는지 한 줄 + 지금 하면 되는 레벨로 가는 단추(빨간 단추는 늘 '다음에 할 일' 하나)
   locked(L) {
-    const g = this.goal(), near = L.st > 5 ? g === lastMain() : g.st === L.st - 1, what = L.st > 5 ? 'EX 스테이지가' : `${L.st}장이`;
+    const g = this.goal(), near = L.stage.s2 ? g === lastMain() : g.st === L.st - 1, what = L.stage.s2 ? 'EX 스테이지가' : `${L.st}장이`;
     return `<h3>${icon('lock')}아직 잠겨 있어요</h3>
       <p class="what why">${near ? `${g.no} ‘${g.name}’${eul(g.name)} ${!needOf(g) ? '끝까지 하면' : `${needOf(g)}% 이상 받으면`} ${what} 열려요.` : `앞의 장을 차례로 깨면 ${what} 열려요.`}</p>
       <div class="ibtns"><button class="pb main" data-ic="next" data-act="goal">${g.no} 하러 가기</button></div>`;
@@ -287,14 +289,14 @@ const UI = {
     $$('.tab').forEach((e, i) => torn(e, 'tab', i + 1)); $$('.cell').forEach((e, i) => torn(e, '', i + 20));
     $$('#diary .box').forEach((e, i) => torn(e, '', i + 40)); torn($('.dphoto'), '', 60); $$('.page').forEach((e, i) => torn(e, '', i + 70));
   },
-  // ---------- 튕기기를 누르면 뜨는 창: 나오는 것 + 배속 고르기(사용자 2026-12-29, 시간·빠르기·체력은 뺌). 1배보다 느리면 연습(기록 안 남음), 빠른 배속은 5-S를 깨면 열리고 기록을 따로 남김 ----------
+  // ---------- 튕기기를 누르면 뜨는 창: 나오는 것 + 배속 고르기(사용자 2026-12-29, 시간·빠르기·체력은 뺌). 1배보다 느리면 연습(기록 안 남음), 빠른 배속은 6-S를 깨면 열리고 기록을 따로 남김 ----------
   // 화면 가운데를 덮지 않고, 누른 단추 자리에서 작은 쪽지로 뜸. 배속은 줄 위의 거미를 밀어 고름(사용자: "화면은 꽉 찼는데 정보는 텅텅")
   ready(L) {
     const chips = this.chips(L);
     if (!this.rd) { this.rd = document.createElement('div'); this.rd.id = 'ready'; this.rd.innerHTML = '<div class="card paper" role="dialog" aria-modal="true" aria-labelledby="rd-h"></div>'; document.body.append(this.rd);
       this.rd.addEventListener('click', e => { if (e.target === this.rd) this.readyOff(); });
       this.rd.addEventListener('input', e => { const v = SPDS[e.target.value]; if (v === this.sv) return; this.spd(this.rL, v); AU.pluck(57 + Math.round(12 * Math.log2(v)), AU.now(), .25, AU.sfx, .6); }); }
-    const c = $('.card', this.rd), open = fastOpen(), one = SPDS.indexOf(1), end = open ? SPDS.length - 1 : one; this.rL = L; // 5-S를 깨기 전에는 빠른 배속이 있다는 것도 안 보임
+    const c = $('.card', this.rd), open = fastOpen(), one = SPDS.indexOf(1), end = open ? SPDS.length - 1 : one; this.rL = L; // 6-S를 깨기 전에는 빠른 배속이 있다는 것도 안 보임
     c.innerHTML = `<h2 id="rd-h"><span class="lid">${L.no}</span>${L.name}</h2>
       <button class="rx" data-act="rclose" aria-label="닫기">${icon('close')}</button>
       ${chips ? `<div class="chips">${chips}</div>` : `<p class="rwhat">${L.what}</p>`}
@@ -373,7 +375,7 @@ const UI = {
       </div>
       ${!full || r.kids && r.kids[1] ? '<button class="res-more" data-act="resmore" aria-expanded="false">자세히 보기</button>' : ''}
       ${fresh.length ? `<div class="res-relic">${fresh.map(i => `<span><img src="art/${i}.webp" alt=""><i>NEW</i><b>${RELICS.find(x => x.id === i).nm}</b></span>`).join('')}</div>` : ''}
-      ${!r.fail && L.last && L.st <= 5 && r.acc < needOf(L) && !cleared(L) && r.spd === 1 ? `<div class="res-need">${needOf(L)}% 이상이면 ${L === lastMain() ? 'EX 스테이지가' : '다음 장이'} 열려요.</div>` : ''}
+      ${!r.fail && L.last && !L.stage.s2 && r.acc < needOf(L) && !cleared(L) && r.spd === 1 ? `<div class="res-need">${needOf(L)}% 이상이면 ${L === lastMain() ? 'EX 스테이지가' : '다음 장이'} 열려요.</div>` : ''}
       <div class="res-btns">
         ${canNext ? '<button class="pb main" data-ic="next" data-act="next">다음</button>' : `<button class="pb main" data-ic="retry" data-act="retry">${r.fail ? '다시 하기' : '한 번 더'}</button>`}
         <div>${canNext ? '<button class="pb small" data-ic="retry" data-act="retry">한 번 더</button>' : ''}${r.fail ? '<button class="pb small" data-ic="snail" data-act="practice">느리게</button>' : ''}<button class="pb small" data-ic="diary" data-act="diary">일기장</button></div>
@@ -504,7 +506,7 @@ const GUIDE = {
     { at: '.season', h: '다음 장 열기', t: `장의 마지막 레벨 ${lastOf(st).no}까지 깨면 다음 장이 열려요.` },
     { at: '[data-act=start]', h: '너무 어려우면 느리게', t: '튕기기를 누르면 배속을 고를 수 있어요. 느리게 하면 연습이라 기록에 남지 않으니 마음껏 틀려도 돼요.' },
   ],
-  ex: [{ at: '.season:last-child', pic: 'D7_swing', h: 'EX 스테이지가 해금되었어요!', t: '5장까지 모두 깼어요. 6장부터는 줄이 옆으로 서고, 네 방향으로 갈라지기도 해요. 튕기기를 누르면 1배보다 빠른 배속도 고를 수 있어요.' }],
+  ex: [{ at: '.season:last-child', pic: 'D7_swing', h: 'EX 스테이지가 해금되었어요!', t: '6장까지 모두 깼어요. 7장부터는 훨씬 빨라지고, 줄이 네 방향으로 갈라지기도 해요. 튕기기를 누르면 1배보다 빠른 배속도 고를 수 있어요.' }],
   open(list, done) {
     if (!this.el) { this.el = document.createElement('div'); this.el.id = 'guide'; this.el.setAttribute('role', 'dialog'); this.el.setAttribute('aria-modal', 'true'); this.el.innerHTML = '<i class="gspot"></i><div class="card paper"></div>'; document.body.append(this.el); }
     this.list = list; this.done = done; this.i = 0; this.el.classList.add('on'); this.draw();
@@ -571,12 +573,12 @@ document.addEventListener('click', e => {
     resume: () => UI.resume(),
     retry: () => { const lv = G.L; UI.quit(); UI.begin(lv, { spd: G.spd, noLesson: true }); },
     diary: () => { UI.quit(); UI.diary(G.L ? G.L.st : undefined); },
-    next: () => { const n = LEVELS[G.L.idx + 1]; if (n.st > 5 && exNew()) { UI.quit(); return UI.diary(); } UI.sel = n; UI.begin(n, { spd: Math.max(1, G.spd) }); }, // EX가 막 열렸으면 일기장에서 알림부터
+    next: () => { const n = LEVELS[G.L.idx + 1]; if (n.stage.s2 && exNew()) { UI.quit(); return UI.diary(); } UI.sel = n; UI.begin(n, { spd: Math.max(1, G.spd) }); }, // EX가 막 열렸으면 일기장에서 알림부터
     gnext: () => GUIDE.go(1),
     gprev: () => GUIDE.go(-1),
     gskip: () => GUIDE.close(),
     sback: () => UI.title(),
-    wipe: () => { if (!t.dataset.sure) return UI.wipeAsk(true); { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex', 'sp-full', 'sp-reels', 'sp-guide', 'sp-exseen', 'sp-fast'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
+    wipe: () => { if (!t.dataset.sure) return UI.wipeAsk(true); { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex', 'sp-full', 'sp-reels', 'sp-guide', 'sp-exseen', 'sp-exold', 'sp-fast'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
   }[a] || (() => {}))();
 });
 CutFX.onPluck = p => UI.onCutPluck(p);
