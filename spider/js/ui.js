@@ -390,7 +390,7 @@ const UI = {
     this.dexFrom = $('#diary').classList.contains('on') ? 'diary' : 'title';
     const d = dexSeen(), got = RELICS.filter(r => r.id in d), no = RELICS.filter(r => !(r.id in d)), N = got.length;
     const from = r => STAGES.filter(s => s.light === r.id || s.heavy === r.id), secret = s => s.s2 && !exOpen();
-    const notes = [], wt = t => t.replace(/\(\((.+?)\)\)/g, (m, x) => { const n = notes.push(x); return `<sup><button id="wr-${n}" data-act="wgo" data-to="wf-${n}" title="${x}" aria-label="각주 ${n}">[${n}]</button></sup>`; }).replace(/~~(.+?)~~/g, '<del>$1</del>').replace('[출처 필요]', '<sup>[출처 필요]</sup>');
+    const notes = [], wt = t => t.replace(/\(\((.+?)\)\)/g, (m, x) => { const n = notes.push(x); return `<sup><button id="wr-${n}" data-act="wgo" data-to="wf-${n}" aria-label="각주 ${n}: ${x}">[${n}]</button></sup>`; }).replace(/~~(.+?)~~/g, '<del>$1</del>').replace('[출처 필요]', '<sup>[출처 필요]</sup>');
     const H = (n, t, id) => `<h3${id ? ` id="${id}"` : ''}><button data-act="wgo" data-to="w-toc" aria-label="목차로">${n}.</button> ${t}</h3>`, H4 = (n, t) => `<h4 class="wsub"><i>${n}.</i> ${t}</h4>`;
     const sec = (r, i) => { const st = from(r), s = st[0], n = i + 2; return `<section class="wsec" id="w-${r.id}">${H(n, r.nm)}
       <aside class="wbox"><h4>${r.nm}</h4><div class="wpic"${s ? ` style="background-image:${pxURL(s.bg)}"` : ''}><img src="art/${r.id}.webp" alt="${r.old}"></div>
@@ -421,6 +421,16 @@ const UI = {
     $('span', r).innerHTML = on ? '정말 지울까요? <small>못 되돌려요</small>' : '기록 지우기'; ($('.lb', b) || b).textContent = on ? '네, 지워요' : '지우기';
   },
 };
+
+// 백과 각주: [1]에 마우스를 올리면(또는 Tab으로 고르면) 바로 위에 내용이 뜸(사용자 2026-12-30). 위가 모자라면 아래로
+{ const D = $('#dex'), tip = D.appendChild(document.createElement('div')); tip.id = 'wtip'; tip.setAttribute('aria-hidden', 'true');
+  const fnOf = e => e.target.closest('[id^=wr-]'), hide = () => tip.classList.remove('on');
+  const open = b => { tip.textContent = $('#' + b.dataset.to).lastChild.textContent.trim(); tip.classList.add('on');
+    const z = +getComputedStyle(tip).zoom || 1, r = b.getBoundingClientRect(), t = tip.getBoundingClientRect(), x = Math.max(12, Math.min(innerWidth - t.width - 12, r.left + r.width / 2 - t.width / 2)), y = r.top - t.height - 4;
+    tip.style.left = x / z + 'px'; tip.style.top = (y < 12 ? r.bottom + 4 : y) / z + 'px'; };
+  D.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = fnOf(e); b ? open(b) : hide(); });
+  D.addEventListener('pointerleave', hide); D.addEventListener('scroll', hide); D.addEventListener('click', hide);
+  D.addEventListener('focusin', e => { const b = fnOf(e); if (b && b.matches(':focus-visible')) open(b); }); D.addEventListener('focusout', hide); }
 
 // ---------- 책장 넘기기: 장을 바꾸면 종이 끝이 말려 접히며 책 위를 쓸고 넘어감 ----------
 // 입체로 세우면 화면으로 튀어나와 어지럽다고 함(사용자 2026-12-29) → 원근 없이 납작하게. 접힌 선을 기준으로 앞면은 잘라 내고, 뒷면(새 쪽)을 거울처럼 접어 덮음
