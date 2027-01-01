@@ -88,7 +88,7 @@ const TITLE = (() => {
     for (const b of bits) { b.t -= h; b.vy += 150 * h; b.vx *= 1 - 1.4 * h; b.x += b.vx * h; b.y += b.vy * h; } bits = bits.filter(b => b.t > 0);
     for (const m of motes) { m.x += m.s * h; m.y -= m.s * .5 * h; if (m.x > D.W + 8 || m.y < D.hz * .5) { m.x = rnd(-8, D.W * .8); m.y = D.H * rnd(.7, .98); } } }
   function frame(now) {
-    if (!cv2.parentNode.classList.contains('on')) { raf = 0; return; } raf = requestAnimationFrame(frame);
+    if (!/\b(on|out)\b/.test(cv2.parentNode.className)) { raf = 0; return; } raf = requestAnimationFrame(frame);
     const k = innerWidth > innerHeight ? 'pc' : 'm'; if (k !== key) setup(k); const h = (now - last) / 1000; if (h < .022) return; last = now; step(Math.min(.05, h)); draw(); }
   function at(e) { const r = cv2.getBoundingClientRect(), s = Math.max(r.width / D.W, r.height / D.H); return [(e.clientX - r.left - r.width / 2) / s + D.W / 2, (e.clientY - r.top - r.height / 2) / s + D.H / 2]; }
   function start() {
@@ -97,5 +97,6 @@ const TITLE = (() => {
       T.addEventListener('pointerdown', e => { if (!D || held > 0 || e.target.closest('button, a')) return; const [x, y] = at(e); mx = x; my = y; if (near(x, y)) { grab(x, y); T.setPointerCapture(e.pointerId); T.style.cursor = 'grabbing'; e.preventDefault(); } });
       for (const q of ['pointerup', 'pointercancel', 'lostpointercapture']) T.addEventListener(q, () => { if (held < 0) return; drop(); T.style.cursor = ''; mx = my = null; }); }
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
-  return { start, get s() { return { sp, u, D, t }; }, run: n => { for (let i = 0; i < n * 40; i++) step(1 / 40); draw(); } };
+  function pluck() { if (!D || held > 0) return; kick(sp.x, D.H * .6, 3); fling = 1.2; } // 튕기기 단추를 누르면 줄이 한 번 튕기고 거미가 떠오름
+  return { start, pluck, get s() { return { sp, u, D, t }; }, run: n => { for (let i = 0; i < n * 40; i++) step(1 / 40); draw(); } };
 })();

@@ -76,8 +76,70 @@ function holdOff(at = AU.now()) { // at: 다시 흐르기 시작한 시각(박�
   if (!G.paused) return; // 두 번 풀면 노래가 멈춘 시간만큼 또 밀림
   const dt = at - (G.hold ?? at); G.t0 += dt; SONG.t0 += dt; G.paused = false; SONG.back();
 }
-function show(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id)); MENU.screen(id); }
+function show(id) { GO.k++; $$('.scr').forEach(s => { s.classList.toggle('on', s.id === id); if (s.id === id) GO.back(s); }); MENU.screen(id); }
 function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
+
+// ---------- 화면 전환 ----------
+// 앞 화면을 잠깐 남겨(.out) 새 화면 위에서 걷어 냄. 레벨로 갈 땐 일기장에 붙은 장 사진이 커져 그대로 게임 화면이 되고, 일기장으로 돌아올 땐 다시 사진 속으로 들어감.
+// 원근·회전 없이 납작하게, 프레임을 끊지 않고(사용자가 둘 다 어지럽다고 함). 움직임 줄이기를 켠 기기에서는 옅어지기만 함
+const GO = {
+  k: 0, run: new Set(), OUT: 'cubic-bezier(.23,1,.32,1)', IO: 'cubic-bezier(.6,0,.12,1)', // k = 화면이 바뀐 횟수(기다리는 사이 다른 데로 갔는지 봄)
+  calm: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+  an(e, fr, ms, easing = this.OUT, delay = 0) { if (!e) return Promise.resolve(); const a = e.animate(fr, { duration: ms, easing, delay, fill: 'both' }); this.run.add(a); return a.finished.catch(() => {}).then(() => { a.cancel(); this.run.delete(a); }); },
+  // translate를 씀: 가운데 맞춤에 이미 transform을 쓰는 조각(책·로고)이 옆으로 튀지 않게
+  slide(e, from, ms, delay, easing) { if (!this.calm()) this.an(e, [{ translate: `0 ${from}` }, { translate: '0 0' }], ms, easing, delay); },
+  back(s) { s.classList.remove('out'); s.inert = false; },
+  stop() { this.run.forEach(a => a.cancel()); this.run.clear(); $$('.scr.out').forEach(s => this.back(s)); cv.style.zIndex = ''; if (this.gh) this.gh.remove(); this.gh = null; },
+  // fn으로 화면을 바꾸고, 앞 화면은 ms 동안 옅어지며 물러남. 앞 화면을 돌려줌
+  swap(fn, ms = 200) {
+    this.stop(); const p = $('.scr.on'); if (p) p.classList.add('out'); fn(); if (!p) return null;
+    if (p.classList.contains('on')) { this.back(p); return null; }
+    this.an(p, [{ opacity: 1 }, { opacity: 0 }], ms, 'ease').then(() => { if (!p.classList.contains('on')) this.back(p); }); return p;
+  },
+  snap() { const c = document.createElement('canvas'); c.id = 'ghost'; c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); return c; }, // 게임 화면의 마지막 모습
+  // 화면 전체를 장 사진 자리에 꼭 맞춘 모습. 컴퓨터에서는 같은 그림이라 사진과 겹쳐 놓은 듯 이어짐
+  atPhoto() {
+    const e = $('.dphoto .ph'), r = e && e.getBoundingClientRect(); if (!r || r.width < 40 || r.height < 40) return null;
+    const A = 1.6, k = Math.max(r.width / innerWidth, r.height / innerHeight, Math.max(r.width, r.height * A) / Math.max(innerWidth, innerHeight * A)), h = (innerWidth - r.width / k) / 2, v = (innerHeight - r.height / k) / 2;
+    return { transform: `translate(${r.left + r.width / 2 - innerWidth / 2}px,${r.top + r.height / 2 - innerHeight / 2}px) scale(${k})`, clipPath: `inset(${v}px ${h}px)` };
+  },
+  FULL: { transform: 'translate(0px,0px) scale(1)', clipPath: 'inset(0px 0px)' },
+  // 일기장 → 레벨: 사진이 커지며 들어감. 줄과 거미는 사진 속에서부터 보임
+  dive(start) {
+    const P = this.calm() ? null : this.atPhoto();
+    if (!P) { this.swap(start, 220); return this.hud(0); }
+    this.swap(start, 460); cv.style.zIndex = 9;
+    this.an(cv, [{ opacity: 0 }, { opacity: 1 }], 130, 'ease'); this.an(cv, [P, this.FULL], 480, this.IO).then(() => { cv.style.zIndex = ''; }); this.hud(400);
+  },
+  // 결과창·쉬기·도입부 → 레벨: 앞 판의 마지막 모습에서 새 판으로 겹쳐 넘어감
+  melt(start) {
+    const intro = $('#intro').classList.contains('on'); this.stop(); const c = intro ? null : this.snap();
+    const p = this.swap(() => { if (c) { this.gh = c; document.body.append(c); } start(); }, intro ? 420 : 160);
+    if (p && !intro) this.sink($('.card', p)); if (c) this.an(c, [{ opacity: 1 }, { opacity: 0 }], 300, 'ease').then(() => c.remove()); this.hud(120);
+  },
+  sink(e) { if (e && !this.calm()) this.an(e, [{ translate: '0 0' }, { translate: '0 24px' }], 180); },
+  hud(d) { this.an($('#hud'), [{ opacity: 0 }, { opacity: 1 }], 220, 'ease', d); },
+  // 레벨 → 일기장: 게임 화면이 작아져 사진 자리에 붙음
+  rise(fn) {
+    this.stop(); const c = this.snap(), p = this.swap(fn, 160); this.sink(p && $('.card', p)); this.guide(380);
+    const P = this.calm() ? null : this.atPhoto(); this.gh = c; document.body.append(c); c.style.zIndex = 9;
+    if (P) this.an(c, [this.FULL, P], 420, this.IO); this.an(c, [{ opacity: 1 }, { opacity: 0 }], P ? 140 : 220, 'ease', P ? 290 : 0).then(() => c.remove());
+  },
+  guide(d) { if (GUIDE.on()) this.an(GUIDE.el, [{ opacity: 0 }, { opacity: 1 }], 160, 'ease', d); }, // 일기장이 자리를 잡은 다음에 안내
+  // 첫 화면 → 일기장: 줄이 튕기고, 로고는 위로 단추는 아래로 비키며 일기장이 올라옴
+  open(fn) {
+    TITLE.pluck(); const p = this.swap(fn, 340);
+    if (!this.calm()) { this.an($('#title .logo'), [{ translate: '0 0' }, { translate: '0 -60px' }], 340); this.an($('#title .tbtns'), [{ translate: '0 0' }, { translate: '0 60px' }], 340); }
+    for (const e of ['#title .logo', '#title .tbtns']) this.an($(e), [{ opacity: 1 }, { opacity: 0 }], 150, 'ease'); // 올라오는 일기장과 겹쳐 보이지 않게 먼저 사라짐
+    if (!p || !$('#diary').classList.contains('on')) return; this.slide($('.book'), '70vh', 520, 40, 'cubic-bezier(.22,1.12,.36,1)');
+    for (const b of $$('#diary > .pb')) this.an(b, [{ opacity: 0 }, { opacity: 1 }], 200, 'ease', 320); this.guide(500);
+  },
+  // 일기장 → 첫 화면: 일기장이 내려가고 로고와 단추가 제자리로
+  close(fn) {
+    this.swap(fn, 240); if (this.calm()) return;
+    this.an($('.book'), [{ translate: '0 0' }, { translate: '0 40vh' }], 260); this.slide($('#title .logo'), '-40px', 380, 40); this.slide($('#title .tbtns'), '40px', 380, 40);
+  },
+};
 
 // 팝업·도감에 쓸 그림과 글꼴을 첫 화면이 뜬 뒤 미리 받아 풀어 둠(열 때 받으면 그만큼 늦게 뜸). 바로 필요한 것부터 네 개씩
 const HEROLIT = k => `art/heroph_${k}.webp`; // 도입부 방에 선 모습: 모니터(왼쪽 뒤)와 휴대폰 빛을 계산해 칠한 것(같은 폴더 paint.py)
@@ -319,7 +381,14 @@ const UI = {
   },
   readyOff() { if (this.rd) this.rd.classList.remove('on'); $('#diary').inert = false; },
   begin(L, opt = {}) {
-    this.readyOff(); show(null); Promise.all([Promise.race([SND.need(L.st, true), new Promise(r => setTimeout(r, 6000))]), preload([pxName(L.stage.bg).replace('px_', 'pg_'), L.stage.anchor, ...Object.values(L.stage.leaf), 'D7_stand', 'D7_swing', 'D7_curl', 'D7_wave', 'win_spider', 'D3_baby1', 'D3_baby2', 'D3_baby3', ...LIGHT, ...HEAVY])]).then(() => startLevel(L, opt));
+    const sec = $('.scr.on'), dive = !!sec && sec.id === 'diary', k = ++GO.k, lb = dive && this.rd && this.rd.classList.contains('on') && $('.pb.main .lb', this.rd);
+    if (sec) sec.inert = true; if (lb) this.rd.inert = true; // 기다리는 동안 두 번 누르지 않게
+    const slow = setTimeout(() => { if (k === GO.k && lb) lb.textContent = '불러오는 중'; }, 300);
+    Promise.all([Promise.race([SND.need(L.st, true), new Promise(r => setTimeout(r, 6000))]), preload([pxName(L.stage.bg).replace('px_', 'pg_'), L.stage.anchor, ...Object.values(L.stage.leaf), 'D7_stand', 'D7_swing', 'D7_curl', 'D7_wave', 'win_spider', 'D3_baby1', 'D3_baby2', 'D3_baby3', ...LIGHT, ...HEAVY])]).then(() => {
+      clearTimeout(slow); if (this.rd) this.rd.inert = false; if (k !== GO.k) return;
+      if (sec) sec.inert = false; this.readyOff(); const go = () => { show(null); startLevel(L, { ...opt, lead: dive ? .9 : .6 }); };
+      dive ? GO.dive(go) : GO.melt(go);
+    });
   },
 
   // ---------- 게임 중 ----------
@@ -554,7 +623,7 @@ document.addEventListener('click', e => {
   if (t.dataset.lv) { const L = LEVELS.find(l => l.id === t.dataset.lv); UI.pick(L); AU.paper(); return; }
   const a = t.dataset.act, L = UI.sel;
   ({
-    play: () => store.flag('intro') ? UI.diary() : UI.intro(() => { UI.sel = LEVELS[0]; UI.begin(LEVELS[0]); }),
+    play: () => GO.open(() => store.flag('intro') ? UI.diary() : UI.intro(() => { UI.sel = LEVELS[0]; UI.begin(LEVELS[0]); })),
     story: () => UI.intro(() => UI.title()),
     settings: () => UI.settings(),
     sync: () => SYNC.open(),
@@ -573,7 +642,7 @@ document.addEventListener('click', e => {
     reelmore: () => { $('#tip .post').classList.toggle('open'); },
     tipreset: () => { Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); $('small', t.closest('.row')).textContent = '다시 떠요'; },
     goal: () => { const g = UI.goal(), turn = FLIP.grab(g.st > UI.stage ? 1 : -1); UI.sel = g; UI.diary(g.st); turn(); },
-    home: () => UI.title(),
+    home: () => GO.close(() => UI.title()),
     start: () => UI.ready(L),
     rclose: () => { UI.readyOff(); AU.paper(); },
     go: () => UI.begin(L, { spd: UI.sv }),
@@ -582,8 +651,8 @@ document.addEventListener('click', e => {
     pause: () => UI.pause(),
     resume: () => UI.resume(),
     retry: () => { const lv = G.L; UI.quit(); UI.begin(lv, { spd: G.spd, noLesson: true }); },
-    diary: () => { UI.quit(); UI.diary(G.L ? G.L.st : undefined); },
-    next: () => { const n = LEVELS[G.L.idx + 1]; if (n.stage.s2 && exNew()) { UI.quit(); return UI.diary(); } UI.sel = n; UI.begin(n, { spd: Math.max(1, G.spd) }); }, // EX가 막 열렸으면 일기장에서 알림부터
+    diary: () => GO.rise(() => { UI.quit(); UI.diary(G.L ? G.L.st : undefined); }),
+    next: () => { const n = LEVELS[G.L.idx + 1]; if (n.stage.s2 && exNew()) return GO.rise(() => { UI.quit(); UI.diary(); }); UI.sel = n; UI.begin(n, { spd: Math.max(1, G.spd) }); }, // EX가 막 열렸으면 일기장에서 알림부터
     gnext: () => GUIDE.go(1),
     gprev: () => GUIDE.go(-1),
     gskip: () => GUIDE.close(),
@@ -601,7 +670,7 @@ $('#s-meter').addEventListener('change', e => localStorage.setItem('sp-meter', e
 $('#s-all').addEventListener('change', e => store.flag('all', e.target.checked));
 addEventListener('keydown', e => {
   if (GUIDE.on()) { if (e.key === 'Escape') GUIDE.close(); else if (e.key === 'ArrowRight') GUIDE.go(GUIDE.i < GUIDE.list.length - 1 ? 1 : 0); else if (e.key === 'ArrowLeft') GUIDE.go(-1); else if (e.key === 'Tab') { const b = $$('.pb', GUIDE.el), k = b.indexOf(document.activeElement); e.preventDefault(); b[(k + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus(); } return; }
-  if (UI.rd && UI.rd.classList.contains('on') && e.key === 'Escape') return UI.readyOff();
+  if (UI.rd && UI.rd.classList.contains('on') && e.key === 'Escape') return void (UI.rd.inert || UI.readyOff());
   if (e.key === 'Escape') { const b = $('#settings.on [data-act=sback], #sync.on [data-act=syncback], #dex.on [data-act=dexback]'); if (b) return b.click(); } // 닫는 키는 모든 창에서 Esc
   if ($('#intro').classList.contains('on') && (e.key === 'Enter' || e.key === ' ')) UI.cutTap();
   if ($('#tip').classList.contains('on') && SOCIAL.up) { if (e.key === 'Escape') SOCIAL.close(); } // 댓글창·공유창이 떠 있으면 게임으로 안 돌아감
@@ -615,4 +684,4 @@ addEventListener('resize', () => { // 도입부에서 휴대폰을 돌리면 배
   const s = side(), c = UI.CUTS[UI.ci]; if (!$('#intro').classList.contains('on') || !c || UI.cutWait) return; const turned = UI.cutSide && UI.cutSide !== s; UI.cutSide = s; if (!turned && !c.hero) return;
   const k = UI.cutK, go = () => { if (k !== UI.cutK || side() !== s) return; if (c.diary) return void ($('#intro .cut').style.backgroundImage = pxURL('C3_room')); UI.heroShow(c.hero); if (turned) UI.cutScene(c); else $('#intro .cut').style.backgroundPosition = `${UI.heroX}px bottom`; }; Promise.all(cutArt(c).map(n => warm(n).p)).then(go);
 });
-addEventListener('resize', () => { FLIP.stop(); UI.readyAt(); if ($('#diary').classList.contains('on')) { UI.dots(); if (GUIDE.on()) GUIDE.place(); } });
+addEventListener('resize', () => { GO.stop(); FLIP.stop(); UI.readyAt(); if ($('#diary').classList.contains('on')) { UI.dots(); if (GUIDE.on()) GUIDE.place(); } });

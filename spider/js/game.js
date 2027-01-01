@@ -82,9 +82,10 @@ function startLevel(L, opt = {}) {
   Object.assign(S, { pose: 'stand', held: false, charge: 0, charged: false, lastT: 0, lv: 0, dizT: 0 }); physReset(); rigReset();
   PT.length = 0; POPS.length = 0; IMP.length = 0; TM.length = 0; WATER.beads.length = 0; WATER.wet = 0; WATER.rain.length = 0; G.coach = G.coachN = G.lead = G.tipq = null; G.rate = G.rr = 1; P.kb = 0;
   AU.ensure(); AU.music.gain.value = 0.75; SONG.hold = false;
-  G.t0 = AU.now() + 0.5 + 4 * G.spb; // 4박 카운트인
+  G.t0 = AU.now() + (opt.lead || 0.5) + 4 * G.spb; // 4박 카운트인
   const qs = f => G.notes.filter(f).map(n => n.q); SONG.start({ bpm: G.bpm, L, pair: new Set(qs(n => n.tw === 1)), hits: new Set(qs(n => n.kind !== 'stay')), drops: qs(n => n.kind === 'drop') }, G.t0);
   UI.hud(true); UI.hudUpdate();
+  if (opt.lead) { const q = grav(); kickBall(q[0] * GEO.R * 3.4, q[1] * GEO.R * 3.4); B.free = 0; } // 레벨에 들어서면 거미가 줄에 막 내려앉은 듯 한 번 출렁임(세는 네 박 안에 멎음)
   const id = ++RUN; requestAnimationFrame(() => loop(id));
 }
 
