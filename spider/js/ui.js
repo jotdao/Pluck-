@@ -514,11 +514,24 @@ const UI = {
 // 입체로 세우지 않고(어지럽다고 함) 납작하게 키만 늘림. 모든 동작은 초당 24장 숫자 표
 const LAP = {
   u: () => Math.max(2, Math.min(6, Math.round(innerHeight / 290))), last: '',
-  tall: () => matchMedia('(orientation: portrait)').matches, // 세로 화면: 노트북을 세로로 늘이면 어색함(사용자 2027-01-02) → 켜고 끌 때는 제 비율로 멀리서(.far), 읽을 때는 화면에 바짝 다가간 모습. 둘 사이는 확대 없이 장면을 바로 바꿈
+  // 세로 화면: 노트북을 세로로 늘이면 어색하고, 작은 노트북에서 읽는 화면으로 장면을 바꿔 치면 끊겨 보임(사용자 2027-01-02).
+  // → 가로로 넓은 큰 노트북 하나를 놓고 통째로 줄여 멀리 보이게 함. 켜지면 그 화면 그대로 다가와 읽는 화면이 됨(옆은 화면 밖). 끌 때는 거꾸로
+  tall: () => matchMedia('(orientation: portrait)').matches, P: null,
+  fit() {
+    const [a, , , s] = this.parts(), V = innerWidth, H = $('#dex').clientHeight, u = this.u(); if (!this.tall()) { this.P = null; a.removeAttribute('style'); return; }
+    const sat = parseFloat(getComputedStyle(a).scrollMarginTop) || 0, h = H - sat - 24 - 15 * u, W = Math.round(h * 1.5), fw = Math.min(V - 12, 620), s0 = (fw - 54) / W;
+    this.P = { u, V, W, h, fw, s0, y0: H * .91 - 39 * u - 12 - h * s0, y1: 15 + sat }; a.style.setProperty('--W', W + 'px'); a.style.setProperty('--h', h + 'px'); this.at(1); a.style.setProperty('--hy', $('#dex .wbar').offsetHeight + 'px'); a.style.setProperty('--hh', $('#dex .whead').offsetHeight + 'px');
+  },
+  // p = 얼마나 다가갔나(0 = 멀리, 1 = 읽는 자리). dy = 화면에서 아래로 내린 만큼. 테두리·자판은 화면만큼 커지지는 않음
+  at(p, dy = 0) {
+    const P = this.P, a = $('#dex .lap'), c = $('#dex .ldeck'), q = Math.max(0, Math.min(1, p)), s = P.s0 ** (1 - p), t = (s - P.s0) / (1 - P.s0), mix = (x, y) => (x + (y - x) * q) / s, v = (k, n) => a.style.setProperty(k, n + 'px');
+    const bt = mix(15, P.y1); v('--bt', bt); v('--bx', mix(12, 12)); v('--bb', mix(12, 9)); v('--e', 3 / s); a.style.scale = p === 1 ? '' : s; a.style.translate = `0 ${p === 1 ? dy : P.y0 + (P.y1 - P.y0) * t - bt * s + dy}px`;
+    if (p !== 1) { const w = P.fw / P.s0; c.style.width = w + 'px'; c.style.height = 39 * P.u * (1 + .5 * q) / s + 'px'; c.style.marginLeft = -w / 2 + 'px'; } $('#dex').style.setProperty('--z', 1 + .5 * Math.max(0, t));
+  },
   // 자판: 경첩 → 위쪽 글쇠 두 줄 반. lit = 화면이 켜져 글쇠 윗면에 빛이 닿음
   deck(lit) {
-    const c = $('#dex .ldeck'), far = c.parentNode.classList.contains('far'), near = !far && this.tall(), u = this.u(), w = Math.ceil(c.parentNode.clientWidth / u), h = far ? 39 : near ? 15 : 25, g = c.getContext('2d'), R = (x, y, a, b, k) => { g.fillStyle = k; g.fillRect(x, y, a, b); };
-    c.width = w; c.height = h; c.style.width = w * u + 'px'; c.style.height = h * u + 'px';
+    const P = this.P, c = $('#dex .ldeck'), far = P && !!$('#dex .lap').style.scale, near = P && !far, u = this.u(), w = Math.ceil((far ? P.fw : near ? P.V : c.parentNode.clientWidth) / u), h = far ? 39 : near ? 15 : 25, g = c.getContext('2d'), R = (x, y, a, b, k) => { g.fillStyle = k; g.fillRect(x, y, a, b); };
+    c.width = w; c.height = h; if (!far) { c.style.width = w * u + 'px'; c.style.height = h * u + 'px'; c.style.marginLeft = near ? -w * u / 2 + 'px' : ''; } // 멀리 있을 때 크기는 at()이 정함
     if (near) { // 바짝 다가가 자판 윗줄만 보임. 글쇠는 크고 양옆은 화면 밖으로 이어짐
       R(0, 0, w, 3, '#17131c'); R(0, 3, w, h, '#67606f'); R(0, 3, w, 1, lit ? '#b9b1c0' : '#85808c'); R(0, 6, w, h, '#211c27');
       for (let x = (w >> 1) - 9 - 20 * 9; x < w; x += 20) { R(x, 7, 19, 9, '#3c3644'); R(x, 7, 19, 1, lit ? '#a79fb0' : '#4d4656'); } return;
@@ -533,36 +546,40 @@ const LAP = {
   },
   // 켜지는 화면: k = 거미가 내려온 칸(null = 깜깜)
   boot(k) {
-    const c = $('#dex .lboot'), p = c.parentNode, u = this.u(), w = c.width = Math.ceil(p.clientWidth / u), h = c.height = Math.ceil(p.clientHeight / u), g = c.getContext('2d'); c.style.width = w * u + 'px'; c.style.height = h * u + 'px'; g.fillStyle = '#131017'; g.fillRect(0, 0, w, h); if (k === null) return;
+    const c = $('#dex .lboot'), p = c.parentNode, u = this.u() / (this.P ? this.P.s0 : 1), w = c.width = Math.ceil(p.clientWidth / u), h = c.height = Math.ceil(p.clientHeight / u), g = c.getContext('2d'); c.style.width = w * u + 'px'; c.style.height = h * u + 'px'; g.fillStyle = '#131017'; g.fillRect(0, 0, w, h); if (k === null) return;
     const L = this.im || (this.im = (() => { const q = document.createElement('canvas'); q.width = q.height = 40; wikiLogo(q, 1); const b = document.createElement('canvas'); b.width = 12; b.height = 10; b.getContext('2d').drawImage(q, 26, 0, 12, 10, 0, 0, 12, 10); const x = q.getContext('2d'); x.clearRect(26, 0, 14, 10); return [q, b]; })()), x = (w >> 1) - 20, y = (h >> 1) - 22;
     g.drawImage(L[0], x, y); g.fillStyle = '#8d8397'; g.fillRect(x + 30, y - 14, 1, 18 + k); g.drawImage(L[1], 1, 4, 8, 5, x + 27, y + 4 + k, 8, 5); // 공과 거미를 따로
   },
   line(k) { const c = $('#dex .lboot'), g = c.getContext('2d'), w = Math.round(c.width * k); g.fillStyle = '#131017'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#e9e3e9'; g.fillRect((c.width - w) >> 1, c.height >> 1, w, 2); },
   parts: () => [$('#dex .lap'), $('#dex .lid'), $('#dex .lboot'), $('#dex .wscroll')],
-  rest() { const [a, l, b, s] = this.parts(); a.classList.remove('far'); a.style.translate = l.style.scale = l.style.willChange = s.style.clipPath = ''; b.style.display = 'none'; this.deck(1); },
+  rest() { const [a, l, b, s] = this.parts(); a.style.translate = l.style.scale = l.style.willChange = s.style.clipPath = ''; b.style.display = 'none'; this.fit(); this.deck(1); },
   open() {
-    this.rest(); if (GO.calm() || GO.busy) return; GO.busy = 1; const [a, l, b, s] = this.parts(), k = GO.k;
-    const far = this.tall(); a.classList.toggle('far', far); const D = far ? innerHeight - $('#dex .ldeck').getBoundingClientRect().top + 20 : 96, RISE = [D, D * .4, -10, 4, 0], LID = [.03, .03, .03, .05, .02, .16, .55, .92, 1.025, .985, 1], _ = null, SPI = [_, _, _, _, _, _, _, _, -12, _, -7, 0, 5, 3, 3, 3], PAGE = [100, 82, 46, 0]; // 올라옴 / 뚜껑 / 거미 / 아직 안 그려진 쪽(%)
-    b.style.display = 'block'; l.style.willChange = 'scale'; this.boot(null); this.deck(0); // willChange: 늘어난 그림 조각이 다 켜진 화면에 남지 않게
+    this.rest(); if (GO.calm() || GO.busy) return; GO.busy = 1; const [a, l, b, s] = this.parts(), k = GO.k, P = this.P, D = P ? innerHeight - P.y0 - P.h * P.s0 : 96, _ = null;
+    const RISE = [D, D * .4, -10, 4, 0], LID = [.03, .03, .03, .05, .02, .16, .55, .92, 1.025, .985, 1], SPI = [_, _, _, _, _, _, _, _, -12, _, -7, 0, 5, 3, 3, ...(P ? [] : [3])], PAGE = P ? [70, 0] : [100, 82, 46]; // 올라옴 / 뚜껑 / 거미 / 아직 안 그려진 쪽(%)
+    const PUSH = P ? [-.05, .1, .36, .72, 1.03] : []; // 다가가기: 살짝 물러났다(예비 동작) 쑥 → 조금 지나침 → 제자리
+    const put = (p, dy) => P ? this.at(p, dy) : a.style.translate = `0 ${dy}px`;
+    b.style.display = 'block'; l.style.willChange = 'scale'; if (P) this.at(0); this.boot(null); this.deck(0); // willChange: 늘어난 그림 조각이 다 켜진 화면에 남지 않게
     GO.film(i => {
       if (GO.k !== k) { this.rest(); GO.busy = 0; return false; }
-      a.style.translate = `0 ${RISE[Math.min(i, 4)]}px`; l.style.scale = `1 ${LID[Math.min(i, LID.length - 1)]}`;
+      l.style.scale = `1 ${LID[Math.min(i, LID.length - 1)]}`; if (i < 5) put(0, RISE[i]);
       if (i === 3) AU.pluck(50, AU.now(), .3, AU.sfx, .4); if (i === 8) { this.deck(1); AU.tick(); }
       if (i < SPI.length) { this.boot(SPI[i]); return; }
-      const j = i - SPI.length; if (!j) { b.style.display = 'none'; if (far) { a.classList.remove('far'); this.deck(1); } } if (j < PAGE.length - 1) { s.style.clipPath = `inset(0 0 ${PAGE[j]}% 0)`; return; }
+      let j = i - SPI.length; b.style.display = 'none'; if (j < PAGE.length) { s.style.clipPath = PAGE[j] ? `inset(0 0 ${PAGE[j]}% 0)` : ''; return; }
+      j -= PAGE.length; if (j < PUSH.length) { if (!j) AU.paper(); put(PUSH[j]); return; }
       this.rest(); GO.busy = 0; return false;
     });
   },
-  // 끄기: 화면이 가는 줄로 오므라듦 → 뚜껑이 살짝 들렸다 탁 닫힘
+  // 끄기: (세로 화면은 물러나서) 화면이 가는 줄로 오므라듦 → 뚜껑이 살짝 들렸다 탁 닫힘
   close(fn) {
-    if (GO.calm()) return fn(); if (GO.busy) return; GO.busy = 1; const [a, l, b] = this.parts(), LID = [1, 1, 1.02, .6, .12, .02, .03]; if (this.tall()) { a.classList.add('far'); this.deck(1); }
-    b.style.display = 'block'; l.style.willChange = 'scale'; this.boot(null);
-    GO.film(i => { if (i < 2) this.line([1, .3][i]); else if (i === 2) { this.boot(null); this.deck(0); } l.style.scale = `1 ${LID[Math.min(i, 6)]}`; if (i === 5) { AU.paper(); a.style.translate = '0 6px'; } if (i < 7) return; GO.busy = 0; fn(); this.rest(); if ($('#diary').classList.contains('on')) GO.hang(1); return false; });
+    if (GO.calm()) return fn(); if (GO.busy) return; GO.busy = 1; const [a, l, b] = this.parts(), P = this.P, LID = [1, 1, 1.02, .6, .12, .02, .03], PULL = P ? [.66, .24, -.05, 0] : [];
+    l.style.willChange = 'scale';
+    GO.film(n => { if (n < PULL.length) { this.at(PULL[n]); if (!n) this.deck(1); return; } const i = n - PULL.length; if (!i) { b.style.display = 'block'; this.boot(null); }
+      if (i < 2) this.line([1, .3][i]); else if (i === 2) { this.boot(null); this.deck(0); } l.style.scale = `1 ${LID[Math.min(i, 6)]}`; if (i === 5) { AU.paper(); P ? this.at(0, 6) : a.style.translate = '0 6px'; } if (i < 7) return; GO.busy = 0; fn(); this.rest(); if ($('#diary').classList.contains('on')) GO.hang(1); return false; });
   },
   // 왼쪽 목차에서 지금 읽는 곳 표시
   spot() { const s = $('#dex .wscroll'), y = s.getBoundingClientRect().top + 90, q = $$('#dex .wsec'); let n = q[0]; for (const e of q) if (e.getBoundingClientRect().top <= y) n = e; if (s.scrollTop > 40 && s.scrollTop + s.clientHeight > s.scrollHeight - 8) n = q[q.length - 1]; $$('#w-toc button').forEach(b => b.toggleAttribute('data-now', n && b.dataset.to === n.id)); },
 };
-{ let t = 0; $('#dex .wscroll').addEventListener('scroll', () => { if (!t) t = requestAnimationFrame(() => { t = 0; LAP.spot(); }); }, { passive: true }); addEventListener('resize', () => { if ($('#dex').classList.contains('on') && !GO.busy) LAP.deck(1); }); }
+{ let t = 0; $('#dex .wscroll').addEventListener('scroll', () => { if (!t) t = requestAnimationFrame(() => { t = 0; LAP.spot(); }); }, { passive: true }); addEventListener('resize', () => { if ($('#dex').classList.contains('on') && !GO.busy) LAP.rest(); }); }
 
 // 백과 각주: [1]에 마우스를 올리면(또는 Tab으로 고르면) 바로 위에 내용이 뜸(사용자 2026-12-30). 위가 모자라면 아래로
 { const D = $('#dex'), tip = D.appendChild(document.createElement('div')); tip.id = 'wtip'; tip.setAttribute('aria-hidden', 'true');
