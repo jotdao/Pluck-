@@ -11,7 +11,7 @@ function preload(names) { return Promise.race([new Promise(r => setTimeout(r, 40
 const cv = document.getElementById('cv'), g = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
 const GEO = {}, GEOH = {};
-// 시즌 2 '옆으로 누운 줄'(ROT): 놀이판만 90도 돌려 그림. 돌린 판 안에서는 W·H가 서로 바뀐 것처럼 계산
+// 6장 '세로 줄'(ROT): 놀이판만 90도 돌려 그림. 돌린 판 안에서는 W·H가 서로 바뀐 것처럼 계산
 // 돌린 판의 점 (x, y) → 화면 (y, H - x)
 let ROT = false;
 // 시즌 2 '세 갈래 줄'(TRI): 가운데에서 세 가닥이 만나는 Y자 줄. 물건이 오는 방향 TAX[k](위·왼쪽 아래·오른쪽 아래)
@@ -739,10 +739,23 @@ function drawMeter() { // 세기 막대: 가운데 줄에서 당긴 쪽으로. �
 
 // 물 털기 신호: 흔들리는 거미가 아니라 화면에 가만히 있는 과녁에 그림. 노래의 마지막 한 마디에 맞춰 3·2·1을 한 박자씩 세고, 노래가 터지는 첫 박에 고리가 과녁에 겹침(글씨 없음, 사용자)
 // 노란 고리 = 과녁, 바깥에서 좁혀 오는 고리가 과녁에 딱 닿는 때 = 놓을 때
+const DASH = 18; // 다가오는 고리의 토막 수
 const CUE = .13; // 과녁이 번쩍이는 걸 정박보다 조금 먼저(보고 손을 떼는 데 걸리는 시간)
 function dotRing(x, y, r, th, col, from = 0, to = 1) { // 네모 점으로 찍은 고리(12시에서 시계 방향으로 from~to)
   const u = pxU(), N = Math.max(12, Math.round(Math.PI * 2 * r / (u * th * .8))); g.fillStyle = col;
   for (let i = Math.round(N * from); i < N * to; i++) { const a = i / N * Math.PI * 2 - Math.PI / 2; g.fillRect(Math.round((x + Math.cos(a) * r) / u - th / 2) * u, Math.round((y + Math.sin(a) * r) / u - th / 2) * u, u * th, u * th); }
+}
+// 고리·원판·실을 도트로(매끈한 선은 도트 화면에서 혼자 튐). 한 길로 모아 한 번에 칠해 겹친 점이 진해지지 않음
+function pxRing(x, y, r, w, col, dash = 0) { // w = 굵기(화면 칸), dash = 토막 수(줄어들어도 토막이 제자리에서 같이 줄어듦)
+  const u = pxU(), th = Math.max(1, Math.round(w / u)), N = Math.max(12, Math.round(Math.PI * 2 * r / (u * th * .9))); g.fillStyle = col; g.beginPath();
+  for (let i = 0; i < N; i++) { const q = i / N; if (dash && q * dash % 1 > .56) continue; const a = q * Math.PI * 2 - Math.PI / 2; g.rect(Math.round((x + Math.cos(a) * r) / u - th / 2) * u, Math.round((y + Math.sin(a) * r) / u - th / 2) * u, u * th, u * th); }
+  g.fill();
+}
+function pxDisc(x, y, r, col) { const u = pxU(); g.fillStyle = col; g.beginPath(); for (let q = -Math.ceil(r / u); q * u <= r; q++) { const h = Math.sqrt(Math.max(0, r * r - q * q * u * u)), X = Math.round((x - h) / u) * u; g.rect(X, Math.round(y / u + q) * u, Math.round((x + h) / u) * u - X, u); } g.fill(); }
+function pxThread(P, col) { // 점들을 잇는 한 칸 굵기 실
+  const u = pxU(); let last = ''; g.fillStyle = col; g.beginPath();
+  for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], n = Math.max(1, Math.ceil(Math.hypot(c - a, d - b) / u)); for (let k = 0; k <= n; k++) { const X = Math.round((a + (c - a) * k / n) / u), Y = Math.round((b + (d - b) * k / n) / u), t = X + ',' + Y; if (t !== last) g.rect(X * u, Y * u, u, u); last = t; } }
+  g.fill();
 }
 const RING = { x: 0, y: 0, vx: 0, vy: 0 }; // 판정 고리 두 개의 가운데: 줄에 이어진 듯 거미가 움직인 만큼의 1/5쯤만 용수철로 따라 흔들림(둘이 같이 움직여 겹치는 때는 그대로 읽힘)
 function ringStep(dt) { const n = Math.max(1, Math.ceil(dt / .004)), h = dt / n, w = 34, k = S.held ? .2 : 0; for (let i = 0; i < n; i++) { RING.vx += (w * w * (B.x * k - RING.x) - .5 * w * RING.vx) * h; RING.vy += (w * w * (B.y * k - RING.y) - .5 * w * RING.vy) * h; RING.x += RING.vx * h; RING.y += RING.vy * h; } }
@@ -752,7 +765,7 @@ function drawDrop(n, b, now) {
   if (n.state || G.coach) return;
   const r = trOf(n) - b, SP = 60 / G.bpm, sec = r * SP, go = sec <= CUE, R0 = R * .62;
   if (r > 4) return; // 마지막 한 마디
-  if (go) { g.save(); g.globalAlpha = .28; g.fillStyle = '#fefaf0'; g.beginPath(); g.arc(qx, qy, R0, 0, Math.PI * 2); g.fill(); g.restore(); }
+  if (go) { g.save(); g.globalAlpha = .28; pxDisc(qx, qy, R0, '#fefaf0'); g.restore(); }
   drawGauge(R0);
   if (go) dotRing(qx, qy, R0, 6, '#ffffff');
   else { const rr = R0 + r * R * .25; dotRing(qx, qy, rr, 4, 'rgba(16, 13, 22,.6)'); dotRing(qx, qy, rr, 2, '#ffffff'); }
@@ -1036,7 +1049,7 @@ function itemAt(n, b) {
   return { x: p.x, y: p.y, rot: p.rot, vx: (c.x - a.x) * k, vy: (c.y - a.y) * k, w: itemW(n), item: itemOf(n) };
 }
 const colOf = n => n.tw === 2 ? '#fcf6ec' : n.str === 's' ? '#c23039' : '#ffd84a'; // 빨강 = 힘껏, 노랑 = 살살, 흰색 = 아무 세기나(딱딱의 두 번째)
-function litRing(x, y, r, col) { g.save(); g.globalAlpha = .34; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.restore(); dotRing(x, y, r + 5, 3, '#ffffff'); } // '지금'
+function litRing(x, y, r, col) { g.save(); g.globalAlpha = .34; pxDisc(x, y, r, col); g.restore(); dotRing(x, y, r + 5, 3, '#ffffff'); } // '지금'
 // 과녁 자리 = 손을 떼야 하는 바로 그 박에 물건이 있는 곳. 예전엔 0.08초 뒤 부딪히는 곳에 그려서, 제때인데도 물건이 아직 과녁 밖에 있었음
 const aimPos = n => itemPos(n, trOf(n)), inTime = left => Math.abs(left) <= JW.perf;
 const OUTL = new Map();
@@ -1058,24 +1071,24 @@ function drawFall(n, b, now) {
   if (n.fs < .9 && !n.sud) { const d = n.dir || 1, l = w * (1.5 - n.fs), a = Math.min(1, p.f * 4) * .55; for (const k of [-1, 0, 1]) pxLine(p.x + k * w * .3, p.y - d * (w * .55 + l * (k ? .55 : 1)), p.x + k * w * .3, p.y - d * w * .55, 1, `rgba(252,246,236,${a})`); } // 빠른 것은 뒤에 바람 줄
   if (n.tw === 2) { // 풀린 실이 줄에 이어진 채 늘어났다가 되당겨짐
     const x0 = cx + B.x, y0 = cy + B.y, mx = (x0 + p.x) / 2 + (p.y - y0) * .1, my = (y0 + p.y) / 2 - (p.x - x0) * .1;
-    g.save(); g.strokeStyle = '#fcf6ec'; g.globalAlpha = .75; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, p.x, p.y); g.stroke(); g.restore();
+    g.save(); g.globalAlpha = .75; pxThread(Array.from({ length: 13 }, (_, i) => { const t = i / 12, v = 1 - t; return [v * v * x0 + 2 * v * t * mx + t * t * p.x, v * v * y0 + 2 * v * t * my + t * t * p.y]; }), '#fcf6ec'); g.restore();
   }
   if (n.sud) { // 매달린 실. 끊기면 남은 실이 위로 말려 올라감
     const h = b - (n.b - n.sud), y = h < 0 ? p.y - w * .4 : (hangY(n) - w * .4) * (1 - h / .4);
-    if (y > 0) { g.save(); g.strokeStyle = '#fcf6ec'; g.globalAlpha = .8; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, 0); g.lineTo(h < 0 ? p.x : cx + Math.sin(h * 30) * R * .04, y); g.stroke(); g.restore(); }
+    if (y > 0) { g.save(); g.globalAlpha = .8; pxThread([[cx, 0], [h < 0 ? p.x : cx + Math.sin(h * 30) * R * .04, y]], '#fcf6ec'); g.restore(); }
   }
   // 폴리리듬: 다음다음 것의 과녁도 미리 옅게(방향이 반 박 만에 바뀌어서)
-  if (!isNext && G.L.per && n.tw !== 2 && G.nextFall && n === G.notes.find(m => !m.state && m !== G.nextFall && falls(m))) { const t = aimPos(n), left = trOf(n) - b; g.save(); g.globalAlpha = .38; g.strokeStyle = heavy ? '#ee625d' : colOf(n); g.lineWidth = 3; g.beginPath(); g.arc(t.x, t.y, w * .62, 0, Math.PI * 2); g.stroke(); g.setLineDash([9, 7]); g.beginPath(); g.arc(t.x, t.y, w * .62 + Math.max(0, left) * R * .2, 0, Math.PI * 2); g.stroke(); g.restore(); }
+  if (!isNext && G.L.per && n.tw !== 2 && G.nextFall && n === G.notes.find(m => !m.state && m !== G.nextFall && falls(m))) { const t = aimPos(n), left = trOf(n) - b; g.save(); const col = heavy ? '#ee625d' : colOf(n); g.globalAlpha = .38; pxRing(t.x, t.y, w * .62, 3, col); pxRing(t.x, t.y, w * .62 + Math.max(0, left) * R * .2, 3, col, DASH); g.restore(); }
   if (!isNext) { // 아직 칠 차례가 아닌 것도 살살/힘껏 색은 은은하게 미리 보임(사용자 요청). 과녁·점선 원은 칠 차례에만
     glow(p.x, p.y, w * 1.1, colOf(n), .6);
     if (n.tw === 1) drawWrap(itemOf(n), p.x, p.y, w * .85, p.rot, .7); else drawImg(itemOf(n), p.x, p.y, w * (n.sud ? 1 : .8), p.rot, n.sud ? .75 : .6); return; }
   const u = TRI ? TAX[n.ax || 0] : { x: 0, y: -(n.dir || 1) }, aim = aimPos(n), tx = aim.x, ty = aim.y, left = trOf(n) - b, near = Math.max(0, 1 - Math.abs(left) * 2.5), col = colOf(n), ring = heavy && n.tw !== 2 ? '#ee625d' : col; // 어두운 빨강은 가는 선으로 그리면 안 보여서 고리만 밝게
   // 과녁: 물건이 제 모양 빈자리에 들어맞고, 줄어드는 고리가 안쪽 고리에 겹칠 때 놓기. CRUSH가 나는 동안은 과녁 속이 환하게 참
   if (inTime(left)) litRing(tx, ty, w * .62, ring); else drawSlot(n, aim, w, ring, .75 + near * .25);
-  g.save(); g.strokeStyle = ring; g.globalAlpha = .55 + near * .45; g.lineWidth = 3 + near * 3; g.beginPath(); g.arc(tx, ty, w * 0.62, 0, Math.PI * 2); g.stroke();
+  g.save(); g.globalAlpha = .55 + near * .45; pxRing(tx, ty, w * .62, 3 + near * 3, ring);
   if (G.lead && G.lead.n === n) leadGhost(u.x, u.y);
   if (G.lead && G.lead.n === n && G.lead.fz === 2) { const k = (now / 500) % 1; g.save(); g.globalAlpha = 1 - k; dotRing(tx, ty, w * .62 * (1 + .6 * k), 2, '#ffffff'); g.restore(); } // 따라 하기: 겹친 채로 멈춰 바깥으로 퍼짐
-  if (left > -.2) { g.globalAlpha = .9; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.arc(tx, ty, w * 0.62 + Math.max(0, left) * R * 0.2, 0, Math.PI * 2); g.stroke(); } g.restore();
+  if (left > -.2) { g.globalAlpha = .9; pxRing(tx, ty, w * .62 + Math.max(0, left) * R * .2, 3, ring, DASH); } g.restore();
   glow(p.x, p.y, w * (heavy ? 1.15 : 1.05), col, .8);
   if (n.tw === 1) drawWrap(itemOf(n), p.x, p.y, w, p.rot, 1); else drawImg(itemOf(n), p.x, p.y, w, p.rot, 1);
 }
@@ -1211,7 +1224,7 @@ function kidPx(pose, f, dir, a, eye, sq = 1) { // sq: 위아래로 늘어난 정
 function drawCrawler(bb) {
   const u = kidU(), walk = bb.m > 1 && !(bb.m === 6 && bb.c > .25), a = bb.m > 1 ? bb.a : -Math.atan2(grav()[0], grav()[1]) - bb.th, st = ((Math.round(a / (Math.PI / 24)) % 48) + 48) % 48, T = performance.now() / 1000 + bb.i * 1.7, eye = bb.hold > 0 || T % 2.9 < .12 ? 1 : 0;
   const f = walk ? Math.floor(((bb.dist / 18) % 1) * 8) : bb.m === 0 ? 0 : Math.floor(((bb.ph || 0) % 1) * 8);
-  if (bb.m < 2 || bb.m === 6) { g.save(); g.strokeStyle = '#fcf6ec'; g.lineWidth = 2; g.beginPath(); g.moveTo(bb.hx, bb.hy); g.lineTo(bb.x, bb.y); g.stroke(); g.restore(); }
+  if (bb.m < 2 || bb.m === 6) pxThread([[bb.hx, bb.hy], [bb.x, bb.y]], '#fcf6ec');
   g.save(); g.imageSmoothingEnabled = false; g.drawImage(kidPx(walk ? 'walk' : 'hang', f, walk ? bb.dir : 1, st, eye), bb.x - 32 * u, bb.y - 32 * u, 64 * u, 64 * u); g.restore();
 }
 const KIDW = .2, kidImg = n => 'D3_baby' + (1 + Math.floor(hash(n.q * 3.7) * 3));
@@ -1239,9 +1252,9 @@ function drawKid(n, b, now) {
     const left = n.b - b, near = Math.max(0, 1 - Math.abs(left) * 2.5), t = kidPos(n, n.b), r0 = R * .27, c = outlined(kidImg(n), '#fcf6ec', .45);
     if (inTime(left)) litRing(t.x, t.y, r0, '#fcf6ec');
     else if (c) { const s = w / (c.width - c.k * 2), [kx, ky] = knot(t); g.save(); g.imageSmoothingEnabled = false; g.translate(kx, ky); g.rotate(Math.atan2(kx - t.x, t.y - ky)); g.drawImage(c, -c.width * s / 2, -2 - c.k * s, c.width * s, c.height * s); g.restore(); }
-    g.save(); g.strokeStyle = '#fcf6ec'; g.globalAlpha *= .55 + near * .45; g.lineWidth = 3 + near * 3; g.beginPath(); g.arc(t.x, t.y, r0, 0, Math.PI * 2); g.stroke();
-    if (left > -.2) { g.globalAlpha = .9; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.arc(t.x, t.y, r0 + Math.max(0, left) * R * .2, 0, Math.PI * 2); g.stroke(); }
-    if (G.lead && G.lead.n === n && G.lead.fz === 2) { const k = (now / 500) % 1; g.setLineDash([]); g.globalAlpha = 1 - k; dotRing(t.x, t.y, r0 * (1 + .6 * k), 2, '#ffffff'); }
+    g.save(); g.globalAlpha *= .55 + near * .45; pxRing(t.x, t.y, r0, 3 + near * 3, '#fcf6ec');
+    if (left > -.2) { g.globalAlpha = .9; pxRing(t.x, t.y, r0 + Math.max(0, left) * R * .2, 3, '#fcf6ec', DASH); }
+    if (G.lead && G.lead.n === n && G.lead.fz === 2) { const k = (now / 500) % 1; g.globalAlpha = 1 - k; dotRing(t.x, t.y, r0 * (1 + .6 * k), 2, '#ffffff'); }
     g.restore();
   }
   g.save(); if (n.state) g.globalAlpha *= Math.max(0, 1 - Math.max(0, p.f - 1.1) / .9); glow(p.x, p.y, w * 1.25, '#fcf6ec', next ? .7 : .45); drawBaby(kidImg(n), hx, hy, p.x, p.y, w); g.restore();

@@ -70,7 +70,7 @@ const EX = (() => {
     } else {
       if (!q.noti.length) b.append(el('p', 'gnone', '새 알림이 없어요.')); q.noti.forEach((n, i) => { const r = el('div', 'grow' + (i < q.unread ? ' new' : '')), t = el('div'), p = el('p'); p.append(el('b', '', n.who), ' 님이 ' + n.txt); t.append(p, el('small', '', LIFE.ago(n.t))); r.append(face(n.who), t); b.append(r); }); q.unread = 0; LIFE.save(); badge();
     } }
-  function open(t) { if (GO.busy) return; if (UI.rd) UI.readyOff(); ts.classList.remove('on'); line = []; draw(t || (d().unread ? 'n' : 't')); show('gram'); AU.ensure(); AU.pluck(74, AU.now(), .2, AU.sfx, .6); if (!t) GO.pop($('.gp', sec)); }
+  function open(t) { if (GO.busy) return; if (UI.rd) UI.readyOff(); ts.classList.remove('on'); line = []; draw(t || (d().unread ? 'n' : 't')); sec.style.setProperty('--dbg', pxURL('C3_room')); show('gram'); AU.ensure(); AU.pluck(74, AU.now(), .2, AU.sfx, .6); if (!t) GO.pop($('.gp', sec)); }
   let rep = 0;
   function replay(L, k) { // 지난 릴스 다시 보기: 게임을 멈추는 대신 일기장에서 바로 틂
     const tp = L.tips[k]; rep = 1; SND.soon(L.st); Object.assign(SONG, { L, pair: new Set, hits: new Set, drops: [], bpm: L.bpm || SONG.bpm }); SONG.compose(); // 판을 한 번도 안 튼 채로 봐도 그 장의 음으로 울리게

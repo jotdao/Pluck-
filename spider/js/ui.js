@@ -221,7 +221,7 @@ const UI = {
     { bg: 'C2b_slack', a: '그해 가을, 나는 한 거미의 줄에', b: '처음으로 내 마음을 실어 보냈다.' },
     { bg: 'C2b_slack_dark', a: '대답은 오지 않았다.', b: '그 줄은 그저, 다른 박자에 맞춰 흔들리고 있었다.', dark: true },
     { bg: 'C3_room', a: '그날 이후로 나는 문을 닫았다. 바깥의 어떤 떨림도 들어오지 않도록.', b: '계절이 두 번, 돌아왔다 갔다.' },
-    { bg: 'C6_peek', side: 'right', a: '문틈 너머로 오늘도 줄들이 둘씩 짝을 지어 운다. 옆집도, 그 옆집도, 작년에 알을 깬 꼬맹이들까지.', b: '…이대로 가다간, 내 줄은 평생 혼자만 울다 끝나겠지. 으으…' },
+    { bg: 'C6_peek', side: 'right', a: '문틈 너머로 오늘도 줄들이 둘씩 짝을 지어 운다. 옆집도, 그 옆집도, 작년에 알을 깬 꼬맹이들까지.', b: '…나만 빼고 다 하네.' },
     { bg: 'C5_broadcast', hero: { anim: HEROLIT, big: [480, 480], m: [191, 660], pc: [784, 566] }, a: '(거미스타그램 @떨리미) "남자들 다 꼬시는 에겐녀 줄튕기기♥1탄"', b: '…제목 꼬라지 봐.' },
     { bg: 'C4_thread', a: '', b: '', pluck: true },
     { diary: true },
@@ -253,7 +253,7 @@ const UI = {
     this.heroShow(c.hero);
     if (c.diary) {
       cap.style.display = 'none';
-      const d = document.createElement('div'); d.className = 'diarycut'; d.innerHTML = '<div class="pg">다시, 1일째.<small>(@떨리미 게시물 따라 하기)</small></div>';
+      const d = document.createElement('div'); d.className = 'diarycut'; d.innerHTML = '<div class="pg">다시, 1일째.<small>(@떨리미 따라 하기)</small><i></i><img src="art/D7_stand.webp" alt=""></div>';
       CutFX.stop(); cut.style.backgroundImage = pxURL('C3_room'); sec.insertBefore(d, $('.skip', sec)); AU.paper(); return;
     }
     cut.classList.add('fade');
@@ -500,7 +500,7 @@ const UI = {
     $('#settings').style.setProperty('--dbg', pxURL('C3_room')); show('settings'); paperAll($('#settings'));
     const v = +(localStorage.getItem('sp-sync') || 0); $('#s-cur').textContent = v ? `지금 ${v > 0 ? '+' : ''}${v}ms` : '아직 안 맞춤';
     $('#s-vol').value = AU.vol; fill($('#s-vol')); $('small', $('#settings [data-act=tipreset]').closest('.row')).textContent = '레벨 앞 영상'; this.wipeAsk(false);
-    $('#s-meter').checked = localStorage.getItem('sp-meter') === '1'; $('#s-all').checked = store.flag('all');
+    $('#s-meter').checked = localStorage.getItem('sp-meter') === '1'; $('#s-all').checked = store.flag('all'); $('#s-all').closest('.row').hidden = !store.flag('all') && !localStorage.getItem('sp-trial'); // 테스트용 칸은 시험판이거나 이미 켜 둔 사람에게만
   },
   // 기록 지우기는 되돌릴 수 없으니 그 줄에서 한 번 더 물어봄. 그때만 빨갛게
   wipeAsk(on) {
