@@ -638,7 +638,10 @@ function drawString() {
 // 애니메이션 법칙: 당기면 웅크려 노려보고(예비 동작) → 쏘면 길쭉해지며 다리가 뒤로 끌리고(늘어남·힘의 여운) → 닿으면 납작 눌려 눈을 질끈(눌림·과장) → 다리가 저마다 늦게 따라와 출렁이고 → 제대로 쳤으면 눈이 빙글빙글 어지러움(덧붙는 동작)
 // 거미가 있는 자리와 빠르기는 phys.js 그대로라 박자와 판정에는 영향이 없음
 const rigNew = (z = 1) => ({ z, legs: [], qc: 0, qs: 0, vc: 0, vs: 0, yaw: 0, look: 0, tilt: 0, tv: 0, hc: 0, hs: 0, curl: 0, bx: 0, by: 0, cr: 0, hit: 0, t: 0, c: null }), RIG = rigNew(); // z = 도트 크기(1 = 게임 화면, 일기장 설명 그림은 더 작게 찍음)
-const LEGS = [[34, 26, 15, 27, 38], [60, 34, 8, 36, 34], [86, 39, 1, 43, 29], [116, 37, -3, 44, 22]]; // [방향각(0 앞, 90 옆), 무릎 거리, 무릎 높이, 발 거리, 발 높이]
+// 낙서 거미(2027-01-02 사용자: 크레용으로 끄적인 것처럼, 다리 길이 제각각, 대칭 금지). 왼쪽 넷, 오른쪽 넷이 모두 다름. [방향각(0 앞, 90 옆), 무릎 거리, 무릎 높이, 발 거리, 발 높이, 굵기, 삐뚤한 정도]
+const LEGS = [[30, 25, 17, 22, 42, 1, 1.2], [56, 36, 8, 35, 36, .8, -1.6], [82, 41, -1, 50, 31, 1.12, 1], [116, 41, -14, 54, 11, .86, -1.3], [39, 22, 21, 31, 36, .84, -1], [63, 33, 13, 38, 41, 1.14, 1.4], [88, 36, 5, 45, 31, .9, -1.2], [114, 43, -9, 55, 17, 1.04, 1.7]];
+// 몸 도장(68x60칸, 가운데 34, 30): 크레용으로 왔다 갔다 칠한 자국. 1 = 까망, 2 = 덜 칠해진 자리. 만든 곳 redraw2026/concept2027/body.py
+const BODY = new Uint8Array(4080); { let k = 0; for (const c of '@@@@@@@@@@@@@@@@@@@@@@@@(E\'C$F@9I`Q@3X$D@.^@\'^B`G@%J`J`E`I`D@%HcK`CbM@HdNcM=LbNeI=F`IaPeG;FbIbPdG9FcKbPdF8GcKbK`DeE8JaL`F`F`EcE7LbG`E`DcE`DbF7DaH`I`JbIaE6EbI`H`JcHaE4GcHaGaIcM4Ib[cF`F3IdI`K`EeJ3JcP`KgF3F`G`F`KaIgF3FbLaJbHeG3FbH`F`JaJcG3FcH`EbIbIaG5EdHaEaIcH`G5FdMcIbN5FeE`IbIcL5FfD`JbHfH7FdF`F`DbB`FeG9EeFaIcIbG9FeF`KdN<IaEbJcM>QaIcB`I@QcHcG@\'PdG`J@\'PeP@(^B%B@+[@2U@:B$J$D@@B$C@@@@@@@@@@@@@@@@@@@:') { const v = c.charCodeAt(0) - 36, n = v % 30 + 1; BODY.fill(v / 30 | 0, k, k + n); k += n; } }
 const scr = (x, y) => ROT ? [y, -x] : [x, y]; // 놀이판에서의 쪽 → 화면에서 보이는 쪽
 function rigReset(K = RIG) { Object.assign(K, { qc: 0, qs: 0, vc: 0, vs: 0, yaw: 0, look: 0, tilt: 0, tv: 0, curl: 0, bx: 0, by: 0, cr: 0, hit: K === RIG ? PHY.hitT : -9999, t: 0 }); K.legs = Array.from({ length: 8 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 })); }
 function rigStep(dt, now) { // 게임 속 거미의 사정을 모아 몸놀림에 넘김
@@ -676,18 +679,18 @@ function rigDraw(K = RIG) { [K.c, K.q, K.c2, K.q2] = [K.c2, K.q2, K.c, K.q]; // 
   const tl = K.tilt + K.diz * Math.sin(K.spin * .75) * .13, ct = Math.cos(tl), si = Math.sin(tl), ox = K.bx + K.shiver + K.diz * Math.cos(K.spin * .75) * 3.5, oy = K.by + K.diz * Math.sin(K.spin * .75) * 1.8;
   const P = (x, y) => { const X = A * x + C * y, Y = C * x + D * y; return [CX + ox + X * ct - Y * si, CY + oy + X * si + Y * ct]; }; // 몸에 붙은 자리
   for (let y = Z(22); y < Z(106); y++) for (let x = Z(22); x < Z(106); x++) { const u = (x + .5) / z - CX - ox, v = (y + .5) / z - CY - oy, X = u * ct + v * si, Y = -u * si + v * ct, s = D * X - C * Y, t = A * Y - C * X; // 넓이가 그대로라 역행렬이 이렇게 간단함
-    const e = s / 24, r = t / (t > 0 ? 18.6 : 20), n = e * e + r * r; if (n < .95 || n < 1.1 && Math.pow(Math.abs(e), 2.15) + Math.pow(Math.abs(r), 2.15) < 1) m[y * N + x] = 1; }
-  const dr = Math.max(z < .4 ? .5 : 1.1, 3.8 * z * z), dot = (x, y) => { x *= z; y *= z; for (let j = Math.floor(y - 2); j <= y + 2; j++) for (let i = Math.floor(x - 2); i <= x + 2; i++) if (i > 2 && j > 2 && i < N - 3 && j < N - 3 && (i + .5 - x) ** 2 + (j + .5 - y) ** 2 < dr) m[j * N + i] = 1; };
+    const e = Math.floor(s + 34), r = Math.floor(t + 30); if (e >= 0 && e < 68 && r >= 0 && r < 60) m[y * N + x] = BODY[r * 68 + e]; }
+  const dr = Math.max(z < .4 ? .5 : 1.1, 3.8 * z * z), dot = (x, y, w) => { x *= z; y *= z; for (let j = Math.floor(y - 2); j <= y + 2; j++) for (let i = Math.floor(x - 2); i <= x + 2; i++) if (i > 2 && j > 2 && i < N - 3 && j < N - 3 && (i + .5 - x) ** 2 + (j + .5 - y) ** 2 < dr * w) m[j * N + i] = 1; };
   for (let i = 0; i < 8; i++) {
-    const j = i % 4, s = i < 4 ? -1 : 1, l = K.legs[i], b = LEGS[j], az = (s * b[0] + K.yaw * .6) * Math.PI / 180, sn = Math.sin(az), cs = Math.cos(az), c = K.cr, f = K.fast, cu = K.curl;
+    const j = i % 4, s = i < 4 ? -1 : 1, l = K.legs[i], b = LEGS[i], az = (s * b[0] + K.yaw * .6) * Math.PI / 180, sn = Math.sin(az), cs = Math.cos(az), c = K.cr, f = K.fast, cu = K.curl;
     const kr = (b[1] + c * 6 - f * 7) * (1 - cu * .12), ky = b[2] - c * 9 + cu * 4, fr = (b[3] + c * 5 - f * 13) * (1 - cu * .42), fy = b[4] - c * 3 - cu * 12; // 웅크리면 무릎이 올라가고, 날아갈 땐 모으고, 놀라면 오므림
     const r = P(18 * sn, 8 + cs * 2), kx = CX + ox * .6 + kr * sn + l.x * .45, kY = CY + oy * .6 + ky + cs * 3 + l.y * .45, fx = CX + fr * sn + l.x, fY = CY + fy + cs * 4 + l.y;
-    const mx = kx * 1.7 - (r[0] + fx) * .35, my = kY * 1.7 - (r[1] + fY) * .35;
-    for (let t = 0; t <= 44; t++) { const u = t / 44, w0 = (1 - u) ** 2, w1 = 2 * u * (1 - u), w2 = u * u; dot(w0 * r[0] + w1 * mx + w2 * fx, w0 * r[1] + w1 * my + w2 * fY); }
+    // 무릎에서 꺾이는 두 획. 가운데가 살짝 삐뚤고, 발끝으로 갈수록 가늘어짐
+    for (const [x1, y1, x2, y2, g] of [[r[0], r[1], kx, kY, -b[6] * .7], [kx, kY, fx, fY, b[6]]]) { const L = Math.hypot(x2 - x1, y2 - y1) || 1, n = Math.ceil(L * 1.3); for (let t = 0; t <= n; t++) { const u = t / n, o = g * Math.sin(u * 5.2); dot(x1 + (x2 - x1) * u - (y2 - y1) / L * o, y1 + (y2 - y1) * u + (x2 - x1) / L * o, b[5] * (x2 === fx && u > .6 ? 1.3 - u * .6 : 1)); } }
   }
-  const RIMC = 0xffe9f3f9, INK = 0xff000000, RED = K.col || 0xff443ae2; // 바깥 테 두 칸(아주 작은 꼬마는 다리 사이가 하얗게 메워져서 테 없이)
+  const RIMC = 0xffe9f3f9, INK = 0xff000000, MISS = 0xff4a3c44, RED = K.col || 0xff443ae2; // 바깥 테 두 칸(아주 작은 꼬마는 다리 사이가 하얗게 메워져서 테 없이)
   if (z >= .4) for (let y = 3; y < N - 3; y++) for (let x = 3; x < N - 3; x++) { const i = y * N + x; if (!m[i] || (m[i - 1] && m[i + 1] && m[i - N] && m[i + N])) continue; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) if (u * u + v * v < (sm ? 3 : 7)) px[i + v * N + u] = RIMC; }
-  for (let i = 0; i < N * N; i++) if (m[i]) px[i] = INK;
+  for (let i = 0; i < N * N; i++) if (m[i]) px[i] = m[i] > 1 && z >= .4 ? MISS : INK;
   for (const s of [-1, 1]) { // 눈: 몸이 눌려도 눈 모양은 그대로라 표정이 안 뭉개짐
     const t = (s * 24 + K.yaw) * Math.PI / 180, c = Math.cos(t), [ex, ey] = P(23 * Math.sin(t), 3 + K.look), sz = z < .4 ? 1.6 : 1, w = Math.max(1.6, 4.7 * Math.min(1, c * 1.15)) * sz, E = K.eye;
     const e8 = sm ? 10 : 8; for (let y = Math.floor((ey - e8) * z); y < (ey + e8) * z; y++) for (let x = Math.floor((ex - e8) * z); x < (ex + e8) * z; x++) { const U = (x + .5) / z - ex, V = (y + .5) / z - ey, au = Math.abs(U), i = y * N + x; if (!m[i]) continue;

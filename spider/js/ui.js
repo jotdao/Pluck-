@@ -175,7 +175,7 @@ function warm(n) {
 }
 const side = () => innerWidth > innerHeight ? 'pc' : 'm';
 // 컷 하나가 다 차려지는 데 드는 그림: 배경, 위에 얹는 거미·그림자, 주인공. 이게 다 와야 컷을 보여 줌
-const cutArt = c => c.diary ? ['px_C3_room_' + side() + '.webp'] : [`px_${c.bg}_${side()}.webp`, ...CutFX.art(c.bg, side()), ...(c.hero ? [HEROLIT(side()).slice(4)] : [])];
+const cutArt = c => c.diary ? ['px_C3_room_' + side() + '.webp', 'dd_day1.webp'] : [`px_${c.bg}_${side()}.webp`, ...CutFX.art(c.bg, side()), ...(c.hero ? [HEROLIT(side()).slice(4)] : [])];
 async function warmAll(list, n = 4) { list = [...list]; const next = async () => { while (list.length) await warm(list.shift()).p; }; await Promise.all(Array.from({ length: n }, next)); }
 // 받는 차례: 첫 화면 → 곧 볼 것(처음이면 도입부 컷 차례대로, 아니면 일기장) → 소리와 나머지 그림 → 설명 릴스.
 // 전에는 소리 45개(5.5MB)를 맨 먼저 한꺼번에 받아서, 도입부 배경이 늦고 그 위의 거미와 실만 먼저 떠 있었음
@@ -253,7 +253,7 @@ const UI = {
     this.heroShow(c.hero);
     if (c.diary) {
       cap.style.display = 'none';
-      const d = document.createElement('div'); d.className = 'diarycut'; d.innerHTML = '<div class="pg">다시, 1일째.<small>(@떨리미 따라 하기)</small><i></i><img src="art/D7_stand.webp" alt=""></div>';
+      const d = document.createElement('div'); d.className = 'diarycut'; d.innerHTML = '<div class="pg">다시, 1일째.<small>(@떨리미 따라 하기)</small><img src="art/dd_day1.webp" alt=""></div>';
       CutFX.stop(); cut.style.backgroundImage = pxURL('C3_room'); sec.insertBefore(d, $('.skip', sec)); AU.paper(); return;
     }
     cut.classList.add('fade');
