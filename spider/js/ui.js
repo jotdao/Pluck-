@@ -197,7 +197,7 @@ function crisp(root) { root.querySelectorAll('img[src*="art/D"]').forEach(e => {
   if (!CRISP.has(k)) { const w = e.naturalWidth, h = e.naturalHeight; if (!w || w > 72) return; const c = document.createElement('canvas'); c.width = w * 4; c.height = h * 4; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(e, 0, 0, w * 4, h * 4); CRISP.set(k, c.toDataURL()); }
   e.src = CRISP.get(k); }; if (CRISP.has(k) || e.complete && e.naturalWidth) put(); else e.addEventListener('load', put, { once: true }); }); }
 // 거미위키피디아 로고: 한 조각이 빠진 거미줄 공과 거기 매달린 거미(40칸 도트)
-function wikiLogo(c) {
+function wikiLogo(c, dark) { // dark = 어두운 바탕: 거미와 줄을 밝게
   const g = c.getContext('2d'), R = 17, cx = 19.5, cy = 19.5, px = (x, y, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), 1, 1); };
   const hole = (x, y) => x > cx + 3 && y < cy - 5; g.clearRect(0, 0, 40, 40);
   for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) if (Math.hypot(x - cx, y - cy) < R && !hole(x, y)) px(x, y, x + y > 46 ? '#cfc7d4' : '#e9e3e9');
@@ -205,8 +205,8 @@ function wikiLogo(c) {
     for (const [ex, ey, col] of [[.42, 1, '#8d8397'], [1, .36, '#8d8397'], [1, 1, '#28242f']]) { const x = cx + k * R * ex, y = cy + s * R * ey; if (!hole(x, y)) px(x, y, col); } }
   for (let q = -R; q <= R; q++) { px(cx, cy + q, '#8d8397'); if (!hole(cx + q, cy)) px(cx + q, cy, '#8d8397'); }
   for (let y = 3; y < 15; y++) if (Math.hypot(23 - cx, y - cy) < R) px(23, y, '#28242f'); for (let x = 23; x < 34; x++) if (Math.hypot(x - cx, 14 - cy) < R) px(x, 14, '#28242f');
-  for (let y = 0; y < 4; y++) px(30, y, '#28242f');
-  ['x..xx..x', '.xxxxxx.', 'xxoxxoxx', '.xxxxxx.', 'x.x..x.x'].forEach((r, j) => [...r].forEach((q, i) => { if (q !== '.') px(27 + i, 4 + j, q === 'o' ? '#e23a44' : '#1d1925'); }));
+  for (let y = 0; y < 4; y++) px(30, y, dark ? '#a79fb0' : '#28242f');
+  ['x..xx..x', '.xxxxxx.', 'xxoxxoxx', '.xxxxxx.', 'x.x..x.x'].forEach((r, j) => [...r].forEach((q, i) => { if (q !== '.') px(27 + i, 4 + j, q === 'o' ? '#e23a44' : dark ? '#f3eee5' : '#1d1925'); }));
 }
 
 const UI = {
@@ -486,15 +486,13 @@ const UI = {
         <dl><dt>옛 이름</dt><dd>${r.old}</dd>${s ? `<dt>무게</dt><dd>${s.heavy === r.id ? '무거움' : '가벼움'}</dd><dt>발견 장소</dt><dd>${st.filter(x => !secret(x)).map(x => `${x.n}장 ${x.place}`).join('<br>')}</dd>` : ''}<dt>쳐낸 횟수</dt><dd>${d[r.id]}회</dd></dl></aside>
       ${H4(n + '.1', '개요')}<p>${wt(r.t)}</p>${H4(n + '.2', '여담')}<ul>${r.etc.map(x => `<li>${wt(x)}</li>`).join('')}</ul></section>`; };
     const body = got.map(sec).join(''), row = (n, t, to, red) => `<li><button${red ? ' class="red"' : ''} data-act="wgo" data-to="${to}"><i>${n}.</i>${t}</button></li>`, end = N + (no.length ? 3 : 2);
-    $('#dex .wbody').innerHTML = `<p class="wnote">이 문서는 인류가 남긴 물건에 대해 다룬다. 살아 있는 인류에 대한 내용은 <b class="red">인류(생존)</b> 문서를 참고할 것.</p>
-      <nav class="wtoc" id="w-toc" aria-label="목차"><h3>목차</h3><ol>${row(1, '개요', 'w-top')}${got.map((r, i) => row(i + 2, r.nm, 'w-' + r.id)).join('')}${no.length ? row(N + 2, `작성이 필요한 문서 (${no.length}개)`, 'w-none', 1) : ''}${notes.length ? row(end, '각주', 'w-notes') : ''}</ol></nav>
-      <section class="wsec" id="w-top">${H(1, '개요')}<p>멸망한 인류가 남긴 물건을 통틀어 이르는 말. 줄을 향해 떨어지는 것을 쳐내면 해당 문서가 작성된다. ${N === RELICS.length ? `등재된 유물 ${RELICS.length}개의 문서가 모두 작성되었다.` : `등재된 유물 ${RELICS.length}개 가운데 ${N ? `${N}개의 문서가 작성되었다.` : '작성된 문서는 아직 없다.'}`}</p></section>
+    $('#w-toc').innerHTML = `<h3>목차</h3><ol>${row(1, '개요', 'w-top')}${got.map((r, i) => row(i + 2, r.nm, 'w-' + r.id)).join('')}${no.length ? row(N + 2, `작성이 필요한 문서 (${no.length}개)`, 'w-none', 1) : ''}${notes.length ? row(end, '각주', 'w-notes') : ''}</ol>`;
+    $('#dex .wbody').innerHTML = `<section class="wsec" id="w-top">${H(1, '개요')}<p>멸망한 인류가 남긴 물건을 통틀어 이르는 말. 줄을 향해 떨어지는 것을 쳐내면 해당 문서가 작성된다. ${N === RELICS.length ? `등재된 유물 ${RELICS.length}개의 문서가 모두 작성되었다.` : `등재된 유물 ${RELICS.length}개 가운데 ${N ? `${N}개의 문서가 작성되었다.` : '작성된 문서는 아직 없다.'}`}</p></section>
       ${body}
       ${no.length ? `<section class="wsec" id="w-none">${H(N + 2, '작성이 필요한 문서')}<ul class="wnone">${no.map(r => { const s = from(r)[0]; return `<li><img src="art/${r.id}.webp" alt=""><div><b>???</b><span>${!s ? '' : secret(s) ? '열람 권한이 없는 문서이다.' : `${s.n}장 ${s.place}에서 발견된다.`}</span></div></li>`; }).join('')}</ul></section>` : ''}
-      ${notes.length ? `<section class="wsec" id="w-notes">${H(end, '각주')}<ol class="wfn">${notes.map((x, i) => `<li id="wf-${i + 1}"><button data-act="wgo" data-to="wr-${i + 1}" aria-label="본문으로">[${i + 1}]</button> ${x}</li>`).join('')}</ol></section>` : ''}
-      <p class="wlic">이 문서는 거미위키피디아의 거미들이 함께 짰다. 뜯어 가도 되지만 줄은 남겨 둘 것.</p>`;
-    wikiLogo($('#dex .wlogo')); $('#dex').scrollTop = 0;
-    $('#dex').style.setProperty('--dbg', pxURL('C3_room')); show('dex'); crisp($('#dex')); paperAll($('#dex'));
+      ${notes.length ? `<section class="wsec" id="w-notes">${H(end, '각주')}<ol class="wfn">${notes.map((x, i) => `<li id="wf-${i + 1}"><button data-act="wgo" data-to="wr-${i + 1}" aria-label="본문으로">[${i + 1}]</button> ${x}</li>`).join('')}</ol></section>` : ''}`;
+    wikiLogo($('#dex .wlogo'), 1); { const q = document.createElement('canvas'), g = $('#dex .wfav').getContext('2d'); q.width = q.height = 40; wikiLogo(q); g.clearRect(0, 0, 8, 5); g.drawImage(q, 27, 4, 8, 5, 0, 0, 8, 5); } $('#dex .wback').innerHTML = icon('back'); $('#dex .wrand').hidden = !N;
+    $('#dex').style.setProperty('--dbg', pxURL('C3_room')); show('dex'); crisp($('#dex')); $('#dex .wscroll').scrollTop = 0; LAP.spot(); LAP.open();
   },
   // ---------- 설정 ----------
   settings() {
@@ -511,14 +509,63 @@ const UI = {
   },
 };
 
+// ---------- 거미위키피디아를 보는 노트북 ----------
+// 백과는 종이가 아니라 노트북 속 웹사이트(사용자 2027-01-02). 켜기: 닫힌 노트북이 툭 올라옴 → 뚜껑이 움찔했다 젖혀짐 → 로고가 깜빡 켜지고 거미가 줄을 타고 내려옴 → 쪽이 위에서부터 그려짐. 1초 안쪽
+// 입체로 세우지 않고(어지럽다고 함) 납작하게 키만 늘림. 모든 동작은 초당 24장 숫자 표
+const LAP = {
+  u: () => Math.max(2, Math.min(6, Math.round(innerHeight / 290))), last: '',
+  // 자판: 경첩 → 위쪽 글쇠 두 줄 반. lit = 화면이 켜져 글쇠 윗면에 빛이 닿음
+  deck(lit) {
+    const c = $('#dex .ldeck'), u = this.u(), w = Math.ceil(c.parentNode.clientWidth / u), h = 25, g = c.getContext('2d'), R = (x, y, a, b, k) => { g.fillStyle = k; g.fillRect(x, y, a, b); };
+    c.width = w; c.height = h; c.style.width = w * u + 'px'; c.style.height = h * u + 'px';
+    const m = w < 200 ? 2 : 8; R(m + 6, 0, w - m * 2 - 12, 3, '#17131c'); for (const x of [Math.round(w * .16), Math.round(w * .84) - 12]) { R(x, 0, 12, 3, '#57505f'); R(x, 0, 12, 1, '#7d7586'); } // 경첩
+    for (let y = 3; y < h; y++) { const s = Math.max(0, m - Math.floor((y - 3) / 3)); R(s, y, w - s * 2, 1, y === 3 ? (lit ? '#b9b1c0' : '#85808c') : y < 6 ? '#736c7b' : '#67606f'); } // 아래로 갈수록 계단처럼 넓어짐
+    R(w - m - 9, 4, 3, 1, lit ? '#f2c14e' : '#3b3542'); // 전원 불
+    const n = w < 200 ? 11 : Math.round(w / 24), a = m + 5, W = w - a * 2, kw = Math.floor((W + 1) / n), x0 = Math.round((w - kw * n + 1) / 2); R(x0 - 2, 6, kw * n + 3, h, '#211c27');
+    for (let r = 0; r < 3; r++) for (let i = 0; i < n; i++) { const off = r % 2 ? Math.floor(kw / 2) : 0, x = x0 + i * kw + off, y = 7 + r * 7, q = Math.min(kw - 1, x0 + kw * n - 1 - x), near = 1 - Math.abs(i - (n - 1) / 2) / n * 2; if (r % 2 && !i) { R(x0, y, off - 1, 6, '#3c3644'); R(x0, y, off - 1, 1, lit ? '#77707f' : '#4d4656'); } if (q < 2) continue;
+      R(x, y, q, 6, '#3c3644'); R(x, y, q, 1, lit ? (near > .45 - r * .2 ? '#a79fb0' : '#77707f') : '#4d4656'); R(x, y + 5, q, 1, '#2d2834'); }
+  },
+  // 켜지는 화면: k = 거미가 내려온 칸(null = 깜깜)
+  boot(k) {
+    const c = $('#dex .lboot'), p = c.parentNode, u = this.u(), w = c.width = Math.ceil(p.clientWidth / u), h = c.height = Math.ceil(p.clientHeight / u), g = c.getContext('2d'); c.style.width = w * u + 'px'; c.style.height = h * u + 'px'; g.fillStyle = '#131017'; g.fillRect(0, 0, w, h); if (k === null) return;
+    const L = this.im || (this.im = (() => { const q = document.createElement('canvas'); q.width = q.height = 40; wikiLogo(q, 1); const b = document.createElement('canvas'); b.width = 12; b.height = 10; b.getContext('2d').drawImage(q, 26, 0, 12, 10, 0, 0, 12, 10); const x = q.getContext('2d'); x.clearRect(26, 0, 14, 10); return [q, b]; })()), x = (w >> 1) - 20, y = (h >> 1) - 22;
+    g.drawImage(L[0], x, y); g.fillStyle = '#8d8397'; g.fillRect(x + 30, y - 14, 1, 18 + k); g.drawImage(L[1], 1, 4, 8, 5, x + 27, y + 4 + k, 8, 5); // 공과 거미를 따로
+  },
+  line(k) { const c = $('#dex .lboot'), g = c.getContext('2d'), w = Math.round(c.width * k); g.fillStyle = '#131017'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#e9e3e9'; g.fillRect((c.width - w) >> 1, c.height >> 1, w, 2); },
+  parts: () => [$('#dex .lap'), $('#dex .lid'), $('#dex .lboot'), $('#dex .wscroll')],
+  rest() { const [a, l, b, s] = this.parts(); a.style.translate = l.style.scale = l.style.willChange = s.style.clipPath = ''; b.style.display = 'none'; this.deck(1); },
+  open() {
+    this.rest(); if (GO.calm() || GO.busy) return; GO.busy = 1; const [a, l, b, s] = this.parts(), k = GO.k;
+    const RISE = [96, 40, -10, 4, 0], LID = [.03, .03, .03, .05, .02, .16, .55, .92, 1.025, .985, 1], _ = null, SPI = [_, _, _, _, _, _, _, _, -12, _, -7, 0, 5, 3, 3, 3], PAGE = [100, 82, 46, 0]; // 올라옴 / 뚜껑 / 거미 / 아직 안 그려진 쪽(%)
+    b.style.display = 'block'; l.style.willChange = 'scale'; this.boot(null); this.deck(0); // willChange: 늘어난 그림 조각이 다 켜진 화면에 남지 않게
+    GO.film(i => {
+      if (GO.k !== k) { this.rest(); GO.busy = 0; return false; }
+      a.style.translate = `0 ${RISE[Math.min(i, 4)]}px`; l.style.scale = `1 ${LID[Math.min(i, LID.length - 1)]}`;
+      if (i === 3) AU.pluck(50, AU.now(), .3, AU.sfx, .4); if (i === 8) { this.deck(1); AU.tick(); }
+      if (i < SPI.length) { this.boot(SPI[i]); return; }
+      const j = i - SPI.length; b.style.display = 'none'; if (j < PAGE.length - 1) { s.style.clipPath = `inset(0 0 ${PAGE[j]}% 0)`; return; }
+      this.rest(); GO.busy = 0; return false;
+    });
+  },
+  // 끄기: 화면이 가는 줄로 오므라듦 → 뚜껑이 살짝 들렸다 탁 닫힘
+  close(fn) {
+    if (GO.calm()) return fn(); if (GO.busy) return; GO.busy = 1; const [a, l, b] = this.parts(), LID = [1, 1, 1.02, .6, .12, .02, .03];
+    b.style.display = 'block'; l.style.willChange = 'scale'; this.boot(null);
+    GO.film(i => { if (i < 2) this.line([1, .3][i]); else if (i === 2) { this.boot(null); this.deck(0); } l.style.scale = `1 ${LID[Math.min(i, 6)]}`; if (i === 5) { AU.paper(); a.style.translate = '0 6px'; } if (i < 7) return; GO.busy = 0; fn(); this.rest(); if ($('#diary').classList.contains('on')) GO.hang(1); return false; });
+  },
+  // 왼쪽 목차에서 지금 읽는 곳 표시
+  spot() { const s = $('#dex .wscroll'), y = s.getBoundingClientRect().top + 90, q = $$('#dex .wsec'); let n = q[0]; for (const e of q) if (e.getBoundingClientRect().top <= y) n = e; if (s.scrollTop > 40 && s.scrollTop + s.clientHeight > s.scrollHeight - 8) n = q[q.length - 1]; $$('#w-toc button').forEach(b => b.toggleAttribute('data-now', n && b.dataset.to === n.id)); },
+};
+{ let t = 0; $('#dex .wscroll').addEventListener('scroll', () => { if (!t) t = requestAnimationFrame(() => { t = 0; LAP.spot(); }); }, { passive: true }); addEventListener('resize', () => { if ($('#dex').classList.contains('on') && !GO.busy) LAP.deck(1); }); }
+
 // 백과 각주: [1]에 마우스를 올리면(또는 Tab으로 고르면) 바로 위에 내용이 뜸(사용자 2026-12-30). 위가 모자라면 아래로
 { const D = $('#dex'), tip = D.appendChild(document.createElement('div')); tip.id = 'wtip'; tip.setAttribute('aria-hidden', 'true');
   const fnOf = e => e.target.closest('[id^=wr-]'), hide = () => tip.classList.remove('on');
   const open = b => { tip.textContent = $('#' + b.dataset.to).lastChild.textContent.trim(); tip.classList.add('on');
-    const z = +getComputedStyle(tip).zoom || 1, r = b.getBoundingClientRect(), t = tip.getBoundingClientRect(), x = Math.max(12, Math.min(innerWidth - t.width - 12, r.left + r.width / 2 - t.width / 2)), y = r.top - t.height - 4;
-    tip.style.left = x / z + 'px'; tip.style.top = (y < 12 ? r.bottom + 4 : y) / z + 'px'; };
+    const z = +getComputedStyle(tip).zoom || 1, r = b.getBoundingClientRect(), t = tip.getBoundingClientRect(), x = Math.max(12, Math.min(innerWidth - t.width - 12, r.left + r.width / 2 - t.width / 2)), y = r.top - t.height - 4, top = $('.wscroll', D).getBoundingClientRect().top;
+    tip.style.left = x / z + 'px'; tip.style.top = (y < top + 4 ? r.bottom + 4 : y) / z + 'px'; };
   D.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = fnOf(e); b ? open(b) : hide(); });
-  D.addEventListener('pointerleave', hide); D.addEventListener('scroll', hide); D.addEventListener('click', hide);
+  D.addEventListener('pointerleave', hide); D.addEventListener('scroll', hide, true); D.addEventListener('click', hide);
   D.addEventListener('focusin', e => { const b = fnOf(e); if (b && b.matches(':focus-visible')) open(b); }); D.addEventListener('focusout', hide); }
 
 // ---------- 책장 넘기기: 장을 바꾸면 종이 끝이 말려 접히며 책 위를 쓸고 넘어감 ----------
@@ -650,8 +697,9 @@ document.addEventListener('click', e => {
     syncgo: () => SYNC.go(),
     syncback: () => { SYNC.stop(); UI.settings(); },
     dex: () => UI.dexOpen(),
+    wrand: () => { const q = $$('#dex .wsec:has(.wbox)'), n = q.filter(e => e.id !== LAP.last), e = (n.length ? n : q)[Math.floor(Math.random() * (n.length || q.length))]; LAP.last = e.id; e.scrollIntoView({ block: 'start' }); }, // 위키의 '아무 문서'
     wgo: () => { $('#' + t.dataset.to).scrollIntoView({ block: 'start' }); AU.paper(); },
-    dexback: () => UI.dexFrom === 'diary' ? UI.diary(UI.stage) : UI.title(),
+    dexback: () => LAP.close(() => UI.dexFrom === 'diary' ? UI.diary(UI.stage) : UI.title()),
     skip: () => { store.flag('intro', 1); UI.after ? UI.after() : UI.diary(); },
     tipok: () => UI.resume(),
     reelsound: () => REEL.mute(),
