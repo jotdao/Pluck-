@@ -253,7 +253,7 @@ const UI = {
     this.heroShow(c.hero);
     if (c.diary) {
       cap.style.display = 'none';
-      const d = document.createElement('div'); d.className = 'diarycut'; d.innerHTML = '<div class="pg">다시, 1일째.<small>(@떨리미 따라 하기)</small><img src="art/dd_day1.webp" alt=""></div>';
+      const d = document.createElement('div'); d.className = 'diarycut'; d.innerHTML = '<div class="pg">다시, 1일째.<small>(@떨리미 따라 하기)</small><i class="dd"></i></div>';
       CutFX.stop(); cut.style.backgroundImage = pxURL('C3_room'); sec.insertBefore(d, $('.skip', sec)); AU.paper(); return;
     }
     cut.classList.add('fade');
