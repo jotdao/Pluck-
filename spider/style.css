@@ -26,8 +26,8 @@ button { font: inherit; color: inherit; }
 
 .scr { position: fixed; inset: 0; display: none; z-index: 5; }
 .scr.on { display: block; }
-.scr.out { display: block; z-index: 6; pointer-events: none; } .scr.dim.out { display: flex; align-items: center; justify-content: center; } /* 물러나는 화면(js/ui.js GO) */
-#ghost { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+#iris { position: fixed; left: 0; top: 0; z-index: 30; image-rendering: pixelated; touch-action: none; } /* 화면을 바꿀 때 닫혔다 열리는 거미줄(js/ui.js GO) */
+.bthread { position: absolute; bottom: 100%; width: 4px; height: 130vh; margin-left: -2px; background: linear-gradient(90deg, #f4ede6 50%, #a9a1ae 50%); z-index: -2; pointer-events: none; }
 .scr.dim { background: rgba(29, 25, 36, .45); }
 .scr.dim.on { display: flex; align-items: center; justify-content: center; }
 
@@ -443,12 +443,11 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 /* 일기장 안내 슬라이드 · EX 해금 알림(2026-12-29): 말하는 자리만 밝게, 쪽지는 옆에 */
 #guide { position: fixed; inset: 0; z-index: 20; display: none; overflow: hidden; } #guide.on { display: block; } #guide.flat { background: rgba(18, 15, 24, .72); }
 #guide .gspot { position: absolute; box-shadow: 0 0 0 4px #f3eee5, 0 0 0 9999px rgba(18, 15, 24, .72); } #guide.flat .gspot { display: none; }
-#guide .card { position: absolute; width: min(calc(100vw - 32px), 400px); padding: 22px 24px 20px; gap: 12px; word-break: keep-all; animation: gin .18s steps(3); }
+#guide .card { position: absolute; width: min(calc(100vw - 32px), 400px); padding: 22px 24px 20px; gap: 12px; word-break: keep-all; }
 #guide h2 { margin: 0; font-size: 28px; line-height: 1.15; } #guide p { margin: 0; font-size: 18px; line-height: 1.5; text-align: center; }
 #guide .card > img { align-self: center; width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; }
 #guide .gdots { display: flex; justify-content: center; gap: 8px; } #guide .gdots i { width: 8px; height: 8px; background: #c9c1ce; } #guide .gdots i.on { background: #412c60; }
 #guide .gbtns { display: flex; gap: 12px; align-items: stretch; } #guide .gbtns .pb > span { height: 100%; } #guide .gbtns .main { flex: 1; }
-@keyframes gin { from { opacity: 0; } } @media (prefers-reduced-motion: reduce) { #guide .card { animation: none; } }
 @media (max-width: 760px) { #guide h2 { font-size: 24px; } #guide p { font-size: 16.5px; } #guide .card { padding: 18px 18px 16px; } #guide .card > img { width: 76px; height: 76px; } }
 
 /* 인간 유물 백과(2026-12-29): 거미위키피디아 문서처럼. 보라 글(일기장과 같은 보라) = 있는 문서, 빨간 글 = 아직 없는 문서 */
@@ -523,7 +522,7 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .info p.what { display: block; margin: 8px 0 0; font-size: 20px; line-height: 1.3; }
 /* 튕기기 → 레벨 정보와 배속 고르기 */
 #ready { position: fixed; inset: 0; z-index: 7; display: none; background: rgba(18, 15, 24, .5); } #ready.on { display: block; }
-#ready .card { position: absolute; width: min(calc(100vw - 48px), 320px); max-height: none; margin: 0; padding: 14px 16px 16px; gap: 12px; overflow: visible; animation: gin .12s steps(2); }
+#ready .card { position: absolute; width: min(calc(100vw - 48px), 320px); max-height: none; margin: 0; padding: 14px 16px 16px; gap: 12px; overflow: visible; }
 #ready .card::before { display: none; }
 #ready h2 { margin: 0; padding-right: 32px; text-align: left; font: 700 20px/1.25 var(--hand) !important; word-break: keep-all; } #ready .lid { margin-right: 8px; color: #412c60; }
 .rx { position: absolute; right: 2px; top: 4px; width: 44px; height: 44px; padding: 14px; border: 0; background: none; color: #544b5a; cursor: pointer; } .rx .ic { display: block; width: 16px; height: 16px; fill: currentColor; }

@@ -76,68 +76,93 @@ function holdOff(at = AU.now()) { // at: 다시 흐르기 시작한 시각(박�
   if (!G.paused) return; // 두 번 풀면 노래가 멈춘 시간만큼 또 밀림
   const dt = at - (G.hold ?? at); G.t0 += dt; SONG.t0 += dt; G.paused = false; SONG.back();
 }
-function show(id) { GO.k++; $$('.scr').forEach(s => { s.classList.toggle('on', s.id === id); if (s.id === id) GO.back(s); }); MENU.screen(id); }
+function show(id) { GO.k++; $$('.scr').forEach(s => { s.classList.toggle('on', s.id === id); s.inert = false; }); MENU.screen(id); }
 function setAcc(c) { document.documentElement.style.setProperty('--acc', c); }
 
 // ---------- 화면 전환 ----------
-// 앞 화면을 잠깐 남겨(.out) 새 화면 위에서 걷어 냄. 레벨로 갈 땐 일기장에 붙은 장 사진이 커져 그대로 게임 화면이 되고, 일기장으로 돌아올 땐 다시 사진 속으로 들어감.
-// 원근·회전 없이 납작하게, 프레임을 끊지 않고(사용자가 둘 다 어지럽다고 함). 움직임 줄이기를 켠 기기에서는 옅어지기만 함
+// 웹사이트처럼 옅어지거나 미끄러지지 않고, 만화 영화처럼 한 장씩 짠 동작으로 바꿈(사용자 2027-01-02: 고프레임·웹사이트 같은 모션 싫음, 디즈니 12원칙).
+// 거미줄이 화면 가장자리에서 짜여 들어와 주인공 둘레로 오므라듦 → 잠깐 머묾 → 살짝 벌어졌다(예비 동작) 탁 닫힘 → 까만 사이에 화면을 바꿈 → 벌어지며 열림.
+// 모든 동작은 초당 24장. 속도는 숫자 표(장마다의 자리)로 정함. 늦어져도 장을 건너뛰지 않음
 const GO = {
-  k: 0, run: new Set(), OUT: 'cubic-bezier(.23,1,.32,1)', IO: 'cubic-bezier(.6,0,.12,1)', // k = 화면이 바뀐 횟수(기다리는 사이 다른 데로 갔는지 봄)
+  k: 0, MS: 1000 / 24, busy: 0, // k = 화면이 바뀐 횟수(기다리는 사이 다른 데로 갔는지 봄)
   calm: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
-  an(e, fr, ms, easing = this.OUT, delay = 0) { if (!e) return Promise.resolve(); const a = e.animate(fr, { duration: ms, easing, delay, fill: 'both' }); this.run.add(a); return a.finished.catch(() => {}).then(() => { a.cancel(); this.run.delete(a); }); },
-  // translate를 씀: 가운데 맞춤에 이미 transform을 쓰는 조각(책·로고)이 옆으로 튀지 않게
-  slide(e, from, ms, delay, easing) { if (!this.calm()) this.an(e, [{ translate: `0 ${from}` }, { translate: '0 0' }], ms, easing, delay); },
-  back(s) { s.classList.remove('out'); s.inert = false; },
-  stop() { this.run.forEach(a => a.cancel()); this.run.clear(); $$('.scr.out').forEach(s => this.back(s)); cv.style.zIndex = ''; if (this.gh) this.gh.remove(); this.gh = null; },
-  // fn으로 화면을 바꾸고, 앞 화면은 ms 동안 옅어지며 물러남. 앞 화면을 돌려줌
-  swap(fn, ms = 200) {
-    this.stop(); const p = $('.scr.on'); if (p) p.classList.add('out'); fn(); if (!p) return null;
-    if (p.classList.contains('on')) { this.back(p); return null; }
-    this.an(p, [{ opacity: 1 }, { opacity: 0 }], ms, 'ease').then(() => { if (!p.classList.contains('on')) this.back(p); }); return p;
+  // n장짜리 동작: fn(몇 번째 장). 거짓을 돌려주면 끝. 첫 장은 바로 그림
+  film(fn) { let i = 0, t0 = performance.now(); if (fn(0) === false) return; const go = now => { if (now - t0 >= this.MS - 3) { t0 = Math.max(t0 + this.MS, now - this.MS); if (fn(++i) === false) return; } requestAnimationFrame(go); }; requestAnimationFrame(go); },
+
+  // ----- 거미줄 조리개 -----
+  ANG: [0, 27, 61, 88, 122, 149, 183, 208, 243, 271, 299, 334], FAR: [1, .92, 1.06, .95, 1.03, .9, 1.05, .96, 1, .93, 1.07, .97], // 줄마다 벌어진 각과 길이가 조금씩 다름(손으로 친 줄처럼)
+  rim() { // 각도마다 테두리까지의 비율: 살과 살 사이는 안쪽으로 처짐
+    if (this._rim) return this._rim; const q = new Float32Array(720), A = this.ANG, N = A.length;
+    for (let i = 0; i < N; i++) { const a = A[i] * 2, b = (i + 1 < N ? A[i + 1] : 360) * 2; for (let k = a; k < b; k++) { const t = (k - a) / (b - a); q[k] = (this.FAR[i] * (1 - t) + this.FAR[(i + 1) % N] * t) * (1 - .17 * Math.sin(Math.PI * t)); } } return this._rim = q;
   },
-  snap() { const c = document.createElement('canvas'); c.id = 'ghost'; c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); return c; }, // 게임 화면의 마지막 모습
-  // 화면 전체를 장 사진 자리에 꼭 맞춘 모습. 컴퓨터에서는 같은 그림이라 사진과 겹쳐 놓은 듯 이어짐
-  atPhoto() {
-    const e = $('.dphoto .ph'), r = e && e.getBoundingClientRect(); if (!r || r.width < 40 || r.height < 40) return null;
-    const A = 1.6, k = Math.max(r.width / innerWidth, r.height / innerHeight, Math.max(r.width, r.height * A) / Math.max(innerWidth, innerHeight * A)), h = (innerWidth - r.width / k) / 2, v = (innerHeight - r.height / k) / 2;
-    return { transform: `translate(${r.left + r.width / 2 - innerWidth / 2}px,${r.top + r.height / 2 - innerHeight / 2}px) scale(${k})`, clipPath: `inset(${v}px ${h}px)` };
+  paint([cx, cy], R) { // (cx, cy) = 화면 자리, R = 구멍 크기(px). 도트 한 칸씩 찍음
+    const c = this.cv || (this.cv = Object.assign(document.createElement('canvas'), { id: 'iris' })); if (!c.parentNode) document.body.append(c);
+    const u = Math.max(2, Math.min(6, Math.round(innerHeight / 290))), w = Math.ceil(innerWidth / u), h = Math.ceil(innerHeight / u); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; c.style.width = w * u + 'px'; c.style.height = h * u + 'px'; this.im = null; }
+    const g = c.getContext('2d'), im = this.im || (this.im = g.createImageData(w, h)), px = new Uint32Array(im.data.buffer), q = this.rim(), r = R / u, x0 = cx / u, y0 = cy / u, gap = 7 + r * .16; px.fill(0);
+    const INK = 0xff160d10, HI = 0xffeaf3f9, LO = 0xff4d3f45, mid = 0xff827a88, sp = this.ANG.map(a => [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)]); // 색은 ABGR
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = x - x0, dy = y - y0, d = Math.hypot(dx, dy); if (d < r * .74 - 1) continue; if (d > (r + gap * 4.5) * 1.08) { px[y * w + x] = INK; continue; }
+      const a = Math.atan2(dy, dx) * 360 / Math.PI, k = ((a | 0) + 720) % 720, s = d / q[k] - r; if (s < 0) continue; // 구멍 안
+      px[y * w + x] = s < 1.5 ? HI : s % gap < 1 && s < gap * 4.5 ? (s < gap * 2 ? mid : LO) : INK; }
+    for (const [a, b] of sp) for (let d = r * .8; d < w + h; d++) { const x = Math.round(x0 + a * d), y = Math.round(y0 + b * d); if (x < 0 || y < 0 || x >= w || y >= h) { if (d > r + 40) break; continue; } const i = y * w + x; if (px[i]) px[i] = d < r + gap * 2 ? HI : d < r + gap * 4.5 ? mid : LO; }
+    g.putImageData(im, 0, 0);
   },
-  FULL: { transform: 'translate(0px,0px) scale(1)', clipPath: 'inset(0px 0px)' },
-  // 일기장 → 레벨: 사진이 커지며 들어감. 줄과 거미는 사진 속에서부터 보임
-  dive(start) {
-    const P = this.calm() ? null : this.atPhoto();
-    if (!P) { this.swap(start, 220); return this.hud(0); }
-    this.swap(start, 460); cv.style.zIndex = 9;
-    this.an(cv, [{ opacity: 0 }, { opacity: 1 }], 130, 'ease'); this.an(cv, [P, this.FULL], 480, this.IO).then(() => { cv.style.zIndex = ''; }); this.hud(400);
+  off() { if (this.cv) this.cv.remove(); },
+  // from·to: 구멍 가운데를 주는 함수, r: 머무는 크기, ready: 다 받았다는 약속, swap: 까만 사이에 할 일, after: 열리기 시작할 때 할 일
+  cut({ from, r = 90, to, ready, swap, after, quick }) {
+    if (this.busy) return; if (this.calm()) return Promise.resolve(ready).then(swap).then(after);
+    this.busy = 1; let ok = !ready, i2 = -1, off = 0, p = from(); if (ready) Promise.resolve(ready).then(() => { ok = 1; }, () => { ok = 1; });
+    const far = ([x, y]) => Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.35, lerp = k => r + (far(p) - r) * k;
+    // 닫기: 가장자리에 걸림 → 도로 살짝 밀림 → 빨려 들 듯 오므라듦 → 지나치게 조였다 되돌아와 머묾 → 벌어졌다 탁
+    const IN = quick ? [lerp(.62), lerp(.3), lerp(.06), r * .88, r] : [lerp(.8), lerp(.72), lerp(.76), lerp(.58), lerp(.3), lerp(.1), r * .84, r * 1.06, r, r * .98, r], SHUT = quick ? [r * 1.1, r * .4, 0] : [r * 1.1, r * 1.16, r * .55, r * .12, 0];
+    this.film(i => {
+      p = from ? from() : p; if (i < IN.length) return this.paint(p, IN[i]);
+      if (i2 < 0) { if (!ok) return this.paint(p, r * [1, 1.03, 1.05, 1.03, 1, .98][(i >> 1) % 6]); i2 = i; } // 아직 못 받았으면 거미줄이 숨 쉬듯 흔들리며 기다림
+      const j = i - i2; if (j < SHUT.length) return this.paint(p, SHUT[j]);
+      if (j === SHUT.length) { from = null; try { swap(); } catch (e) { console.error(e); } return; }
+      if (!off) { off = i; p = to(); if (after) after(); }
+      const m = far(p), OUT = quick ? [.07, .2, .5, .85] : [.05, .13, .17, .15, .13, .32, .62, .95]; // 열기: 뽁 뚫림 → 한 번 움찔 → 확 벌어짐
+      if (i - off < OUT.length) return this.paint(p, m * OUT[i - off]); this.off(); this.busy = 0; return false;
+    });
   },
-  // 결과창·쉬기·도입부 → 레벨: 앞 판의 마지막 모습에서 새 판으로 겹쳐 넘어감
-  melt(start) {
-    const intro = $('#intro').classList.contains('on'); this.stop(); const c = intro ? null : this.snap();
-    const p = this.swap(() => { if (c) { this.gh = c; document.body.append(c); } start(); }, intro ? 420 : 160);
-    if (p && !intro) this.sink($('.card', p)); if (c) this.an(c, [{ opacity: 1 }, { opacity: 0 }], 300, 'ease').then(() => c.remove()); this.hud(120);
+
+  // ----- 자리 찾기 -----
+  mid: () => [innerWidth / 2, innerHeight / 2],
+  on(e) { const q = e && e.getBoundingClientRect(); return q && q.width > 40 ? [q.left + q.width / 2, q.top + q.height / 2] : this.mid(); },
+  photo() { return this.on($('.dphoto .ph')); },
+  spider() { const x = GEO.cx + B.x, y = GEO.cy + B.y; return ROT ? [y, innerHeight - x] : [x, y]; }, // 게임 속 거미의 화면 자리
+
+  // ----- 일기장이 실에 매달려 내려옴 -----
+  // 떨어지며 빨라짐 → 실이 팽팽해지며 지나침 → 튀어 올랐다 잦아듦. 색인표와 사진은 한 박자 늦게 따라와 덜렁임. 자리 잡으면 실이 풀려 위로 말려 올라감
+  hang(short) {
+    const b = $('.book'), pb = $$('#diary > .pb'), gd = GUIDE.on() && GUIDE.el; if (!b || this.calm()) return;
+    const q = b.getBoundingClientRect(), z = q.width / b.offsetWidth || 1, D = short ? Math.min(220, q.bottom) : q.bottom + 30, n = v => Math.round(v / 2) * 2;
+    const Y = [...(short ? [-1, -.45] : [-1, -.88, -.62, -.24]).map(v => n(v * D / z)), 26, 36, 16, -12, -18, -8, 6, 10, 4, -2, 0, 0], F = [0, 0, -14, -44, -130], lag = [['.tabs', 1, .16, 8], ['.dphoto', 2, .2, 10], ['.srel', 3, .24, 10]].map(([s, d, k, m]) => [$(s), d, k, m]);
+    const th = [18, 82].map(x => { const e = document.createElement('i'); e.className = 'bthread'; e.style.left = x + '%'; b.append(e); return e; }), all = [b, ...pb, ...lag.map(l => l[0])].filter(Boolean);
+    all.forEach(e => { e.style.willChange = 'translate'; }); const clear = () => { all.forEach(e => { e.style.translate = e.style.willChange = ''; }); th.forEach(e => e.remove()); if (gd) gd.style.visibility = ''; }; if (this.unhang) this.unhang(); let live = 1; this.unhang = () => { live = 0; clear(); this.unhang = null; }; if (gd) gd.style.visibility = 'hidden';
+    const at = i => Y[Math.max(0, Math.min(Y.length - 1, i))];
+    this.film(i => {
+      if (!live) return false; if (i >= Y.length + F.length) { this.unhang(); return false; }
+      b.style.translate = `0 ${at(i)}px`; if (at(i) === 26) { AU.paper(); AU.pluck(50, AU.now(), .3, AU.sfx, .4); } // 실이 팽팽해지는 순간
+      for (const [e, d, k, m] of lag) if (e) { const v = at(i - d) - at(i - d - 1); e.style.translate = i < 4 ? '' : `0 ${n(Math.max(-2, Math.min(m, v * k)))}px`; }
+      pb.forEach((e, j) => { e.style.translate = `0 ${[-90, -90, -90, -90, -40, 10, -6, 2][i - j * 2] ?? (i < j * 2 ? -90 : 0)}px`; }); // 구석 단추는 따로, 하나씩 늦게
+      if (i >= Y.length) th.forEach((e, j) => { e.style.translate = `${i - Y.length > 1 ? (j ? -4 : 4) : 0}px ${F[i - Y.length]}vh`; });
+      if (i === Y.length - 2 && gd) { gd.style.visibility = ''; this.pop($('.card', gd)); }
+    });
   },
-  sink(e) { if (e && !this.calm()) this.an(e, [{ translate: '0 0' }, { translate: '0 24px' }], 180); },
-  hud(d) { this.an($('#hud'), [{ opacity: 0 }, { opacity: 1 }], 220, 'ease', d); },
-  // 레벨 → 일기장: 게임 화면이 작아져 사진 자리에 붙음
-  rise(fn) {
-    this.stop(); const c = this.snap(), p = this.swap(fn, 160); this.sink(p && $('.card', p)); this.guide(380);
-    const P = this.calm() ? null : this.atPhoto(); this.gh = c; document.body.append(c); c.style.zIndex = 9;
-    if (P) this.an(c, [this.FULL, P], 420, this.IO); this.an(c, [{ opacity: 1 }, { opacity: 0 }], P ? 140 : 220, 'ease', P ? 290 : 0).then(() => c.remove());
-  },
-  guide(d) { if (GUIDE.on()) this.an(GUIDE.el, [{ opacity: 0 }, { opacity: 1 }], 160, 'ease', d); }, // 일기장이 자리를 잡은 다음에 안내
-  // 첫 화면 → 일기장: 줄이 튕기고, 로고는 위로 단추는 아래로 비키며 일기장이 올라옴
-  open(fn) {
-    TITLE.pluck(); const p = this.swap(fn, 340);
-    if (!this.calm()) { this.an($('#title .logo'), [{ translate: '0 0' }, { translate: '0 -60px' }], 340); this.an($('#title .tbtns'), [{ translate: '0 0' }, { translate: '0 60px' }], 340); }
-    for (const e of ['#title .logo', '#title .tbtns']) this.an($(e), [{ opacity: 1 }, { opacity: 0 }], 150, 'ease'); // 올라오는 일기장과 겹쳐 보이지 않게 먼저 사라짐
-    if (!p || !$('#diary').classList.contains('on')) return; this.slide($('.book'), '70vh', 520, 40, 'cubic-bezier(.22,1.12,.36,1)');
-    for (const b of $$('#diary > .pb')) this.an(b, [{ opacity: 0 }, { opacity: 1 }], 200, 'ease', 320); this.guide(500);
-  },
-  // 일기장 → 첫 화면: 일기장이 내려가고 로고와 단추가 제자리로
-  close(fn) {
-    this.swap(fn, 240); if (this.calm()) return;
-    this.an($('.book'), [{ translate: '0 0' }, { translate: '0 40vh' }], 260); this.slide($('#title .logo'), '-40px', 380, 40); this.slide($('#title .tbtns'), '40px', 380, 40);
+  // ----- 쪽지·창이 뜰 때: 접힌 종이가 튀어 펴짐(납작 → 길쭉 → 눌림 → 제자리). 옅어지지 않음 -----
+  POP: [[1.16, .12], [.94, 1.1], [1.04, .95], [.99, 1.02], [1, 1]],
+  pop(e, origin = '50% 50%') { if (!e || this.calm()) return; const k = e.popK = (e.popK || 0) + 1, P = this.POP; this.film(i => { if (e.popK !== k) return false; const [x, y] = P[Math.min(i, P.length - 1)]; e.style.transformOrigin = origin; e.style.scale = i >= P.length - 1 ? '' : `${x} ${y}`; return i < P.length - 1; }); },
+  fold(e) { if (!e || this.calm()) return; e.popK = (e.popK || 0) + 1; this.film(i => { if (i > 2) { e.style.scale = ''; if (this.busy) e.style.visibility = 'hidden'; return false; } e.style.scale = ['1.03 .94', '.97 1.06', '1.12 .2'][i]; }); return () => { e.style.visibility = ''; }; }, // 고른 창은 접혀 사라짐(닫히는 거미줄 속에 거미가 보이게)
+  // 게임 중 표시는 위에서 툭 내려와 걸림
+  hud() { const L = $$('#hud .pz, #hud .hp'); if (!this.calm()) this.film(i => { L.forEach((e, j) => { const y = [-120, -60, 8, -4, 0][Math.max(0, Math.min(4, i - j))]; e.style.translate = y ? `0 ${y}px` : ''; }); return i < 6; }); },
+
+  // ----- 어디서 어디로 -----
+  open(fn) { const [x, y] = TITLE.at(); TITLE.leap(); this.cut({ from: () => [x, y - 30], r: 96, to: () => this.mid(), swap: fn, after: () => { if ($('#diary').classList.contains('on')) this.hang(); } }); }, // 거미가 웅크렸다 뛰어오르고, 공중에 뜬 사이 거미줄이 그 둘레로 닫힘
+  close(fn) { this.cut({ from: () => this.photo(), r: 70, quick: 1, to: () => TITLE.at(), swap: fn }); },
+  rise(fn) { if (this.busy) return; const un = this.fold($('#pause.on .card, #result.on .card')); this.cut({ from: () => this.spider(), r: 80, quick: 1, to: () => this.mid(), swap: () => { if (un) un(); fn(); }, after: () => this.hang(1) }); },
+  level(from, ready, start) { // 레벨로: 일기장에서는 장 사진 둘레로, 게임에서는 거미 둘레로 닫힘. 열리면 거미가 실을 타고 내려앉음(game.js enter)
+    const s = from && from.id, again = s === 'pause' || s === 'result', un = again && this.fold($('.card', from));
+    this.cut({ from: () => s === 'diary' ? this.photo() : again ? this.spider() : this.mid(), r: s === 'diary' ? Math.min(150, ($('.dphoto').offsetWidth || 200) * .42) : 80, quick: again, ready, to: () => this.spider(), swap: () => { if (un) un(); start(); }, after: () => this.hud() });
   },
 };
 
@@ -366,7 +391,7 @@ const UI = {
         <div class="spt" style="--one:${one / end}"><div class="knots">${SPDS.slice(0, end + 1).map(v => `<i${v === 1 ? ' class="one"' : ''}></i>`).join('')}</div><input type="range" min="0" max="${end}" step="1" aria-label="배속"></div>
         <div class="spl"><span>느리게</span>${open ? '<span class="one">1배</span><span>빠르게</span>' : '<b>1배</b>'}</div></div>
       <button class="pb main" data-ic="play" data-act="go">시작</button>`;
-    this.rd.classList.add('on'); $('#diary').inert = true; paperAll(c); this.spd(L, 1); this.readyAt(); $('.pb.main', c).focus({ preventScroll: true });
+    this.rd.classList.add('on'); $('#diary').inert = true; paperAll(c); this.spd(L, 1); this.readyAt(); GO.pop(c, '50% 100%'); $('.pb.main', c).focus({ preventScroll: true });
   },
   readyAt() { // 쪽지의 시작 단추가 방금 누른 튕기기 단추 자리에 오게
     if (!this.rd || !this.rd.classList.contains('on')) return; const c = $('.card', this.rd), b = $('.info [data-act=start]'); if (!b) return;
@@ -381,14 +406,9 @@ const UI = {
   },
   readyOff() { if (this.rd) this.rd.classList.remove('on'); $('#diary').inert = false; },
   begin(L, opt = {}) {
-    const sec = $('.scr.on'), dive = !!sec && sec.id === 'diary', k = ++GO.k, lb = dive && this.rd && this.rd.classList.contains('on') && $('.pb.main .lb', this.rd);
-    if (sec) sec.inert = true; if (lb) this.rd.inert = true; // 기다리는 동안 두 번 누르지 않게
-    const slow = setTimeout(() => { if (k === GO.k && lb) lb.textContent = '불러오는 중'; }, 300);
-    Promise.all([Promise.race([SND.need(L.st, true), new Promise(r => setTimeout(r, 6000))]), preload([pxName(L.stage.bg).replace('px_', 'pg_'), L.stage.anchor, ...Object.values(L.stage.leaf), 'D7_stand', 'D7_swing', 'D7_curl', 'D7_wave', 'win_spider', 'D3_baby1', 'D3_baby2', 'D3_baby3', ...LIGHT, ...HEAVY])]).then(() => {
-      clearTimeout(slow); if (this.rd) this.rd.inert = false; if (k !== GO.k) return;
-      if (sec) sec.inert = false; this.readyOff(); const go = () => { show(null); startLevel(L, { ...opt, lead: dive ? .9 : .6 }); };
-      dive ? GO.dive(go) : GO.melt(go);
-    });
+    if (GO.busy) return; const sec = $('.scr.on'), k = ++GO.k, again = opt.noLesson || opt.again;
+    const ready = Promise.all([Promise.race([SND.need(L.st, true), new Promise(r => setTimeout(r, 6000))]), preload([pxName(L.stage.bg).replace('px_', 'pg_'), L.stage.anchor, ...Object.values(L.stage.leaf), 'D7_stand', 'D7_swing', 'D7_curl', 'D7_wave', 'win_spider', 'D3_baby1', 'D3_baby2', 'D3_baby3', ...LIGHT, ...HEAVY])]);
+    GO.level(sec, ready, () => { if (k !== GO.k) return; this.readyOff(); show(null); startLevel(L, { ...opt, lead: again ? .5 : .8, enter: again ? 1 : 2 }); });
   },
 
   // ---------- 게임 중 ----------
@@ -404,7 +424,7 @@ const UI = {
     $('#hud .prog i').style.width = f * 100 + '%'; $('#hud .prog b').style.left = f * 100 + '%'; },
   pause() {
     if (!G.on || G.ended || (G.paused && !guiding()) || $('#pause').classList.contains('on')) return;
-    if (!guiding()) holdOn(); /* 따라 하기 안내로 이미 멈춰 있으면 그대로 */ show('pause'); paperAll($('#pause'));
+    if (!guiding()) holdOn(); /* 따라 하기 안내로 이미 멈춰 있으면 그대로 */ show('pause'); paperAll($('#pause')); GO.pop($('#pause .card'));
   },
   resume() {
     $('#tip .phero')?.classList.remove('on'); this.still = 0; REEL.stop();
@@ -451,7 +471,7 @@ const UI = {
       </div>`;
     show('result'); // 창부터 띄우고 꾸밈은 그다음(꾸미다 탈이 나도 화면이 멈추지 않게)
     if (!r.fail && L.last) gradeArt($('#result .res-gr'), gr);
-    crisp($('#result')); paperAll($('#result')); this.last = r; const fc = $('#result'); fc.classList.remove('fell'); if (r.fail) { void fc.offsetWidth; fc.classList.add('fell'); }
+    crisp($('#result')); paperAll($('#result')); this.last = r; const fc = $('#result'); fc.classList.remove('fell'); if (r.fail) { void fc.offsetWidth; fc.classList.add('fell'); } else GO.pop($('.card', fc));
   },
 
   // ---------- 인간 유물 백과(거미위키피디아 문서처럼) ----------
@@ -598,7 +618,7 @@ const GUIDE = {
     c.innerHTML = `${s.pic ? `<img src="art/${s.pic}.webp" alt="">` : ''}<h2>${s.h}</h2><p aria-live="polite">${s.t}</p>
       ${n > 1 ? `<div class="gdots" aria-label="${n}장 중 ${this.i + 1}번째">${this.list.map((_, k) => `<i class="${k === this.i ? 'on' : ''}"></i>`).join('')}</div>` : ''}
       <div class="gbtns">${n < 2 || end && !this.i ? '' : this.i ? '<button class="pb small" data-ic="back" data-act="gprev">이전</button>' : '<button class="pb small" data-act="gskip">건너뛰기</button>'}<button class="pb main" data-ic="${end ? 'check' : 'next'}" data-act="gnext">${end ? '알겠어요' : '다음'}</button></div>`;
-    paperAll(c); crisp(c); this.place(); $('.pb.main', c).focus({ preventScroll: true });
+    paperAll(c); crisp(c); this.place(); if (!GO.busy) GO.pop(c); $('.pb.main', c).focus({ preventScroll: true });
   },
   place() {
     const s = this.list[this.i], c = $('.card', this.el), sp = $('.gspot', this.el), e = s.at && $('#diary ' + s.at), W = innerWidth, H = innerHeight, z = +getComputedStyle(c).zoom || 1, w = c.offsetWidth * z, h = c.offsetHeight * z, g = 20;
@@ -616,7 +636,7 @@ const GUIDE = {
 
 // ---------- 버튼 연결 ----------
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-act],[data-lv],[data-st]'); if (!t) return;
+  const t = e.target.closest('[data-act],[data-lv],[data-st]'); if (!t || GO.busy) return; // 화면이 바뀌는 동안은 안 받음
   AU.unlock();
   if (t.classList.contains('pb')) { t.classList.add('hit'); setTimeout(() => t.classList.remove('hit'), 140); AU.pluck(t.classList.contains('main') ? 69 : 62, AU.now(), 0.25, AU.sfx, 0.5); }
   if (t.dataset.st) { const s = +t.dataset.st; if (s === UI.stage) return; const turn = FLIP.grab(s > UI.stage ? 1 : -1); UI.sel = null; UI.diary(s); turn(); return; }
@@ -670,7 +690,7 @@ $('#s-meter').addEventListener('change', e => localStorage.setItem('sp-meter', e
 $('#s-all').addEventListener('change', e => store.flag('all', e.target.checked));
 addEventListener('keydown', e => {
   if (GUIDE.on()) { if (e.key === 'Escape') GUIDE.close(); else if (e.key === 'ArrowRight') GUIDE.go(GUIDE.i < GUIDE.list.length - 1 ? 1 : 0); else if (e.key === 'ArrowLeft') GUIDE.go(-1); else if (e.key === 'Tab') { const b = $$('.pb', GUIDE.el), k = b.indexOf(document.activeElement); e.preventDefault(); b[(k + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus(); } return; }
-  if (UI.rd && UI.rd.classList.contains('on') && e.key === 'Escape') return void (UI.rd.inert || UI.readyOff());
+  if (UI.rd && UI.rd.classList.contains('on') && e.key === 'Escape') return UI.readyOff();
   if (e.key === 'Escape') { const b = $('#settings.on [data-act=sback], #sync.on [data-act=syncback], #dex.on [data-act=dexback]'); if (b) return b.click(); } // 닫는 키는 모든 창에서 Esc
   if ($('#intro').classList.contains('on') && (e.key === 'Enter' || e.key === ' ')) UI.cutTap();
   if ($('#tip').classList.contains('on') && SOCIAL.up) { if (e.key === 'Escape') SOCIAL.close(); } // 댓글창·공유창이 떠 있으면 게임으로 안 돌아감
@@ -684,4 +704,4 @@ addEventListener('resize', () => { // 도입부에서 휴대폰을 돌리면 배
   const s = side(), c = UI.CUTS[UI.ci]; if (!$('#intro').classList.contains('on') || !c || UI.cutWait) return; const turned = UI.cutSide && UI.cutSide !== s; UI.cutSide = s; if (!turned && !c.hero) return;
   const k = UI.cutK, go = () => { if (k !== UI.cutK || side() !== s) return; if (c.diary) return void ($('#intro .cut').style.backgroundImage = pxURL('C3_room')); UI.heroShow(c.hero); if (turned) UI.cutScene(c); else $('#intro .cut').style.backgroundPosition = `${UI.heroX}px bottom`; }; Promise.all(cutArt(c).map(n => warm(n).p)).then(go);
 });
-addEventListener('resize', () => { GO.stop(); FLIP.stop(); UI.readyAt(); if ($('#diary').classList.contains('on')) { UI.dots(); if (GUIDE.on()) GUIDE.place(); } });
+addEventListener('resize', () => { if (GO.unhang) GO.unhang(); FLIP.stop(); UI.readyAt(); if ($('#diary').classList.contains('on')) { UI.dots(); if (GUIDE.on()) GUIDE.place(); } });

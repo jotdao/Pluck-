@@ -85,7 +85,7 @@ function startLevel(L, opt = {}) {
   G.t0 = AU.now() + (opt.lead || 0.5) + 4 * G.spb; // 4박 카운트인
   const qs = f => G.notes.filter(f).map(n => n.q); SONG.start({ bpm: G.bpm, L, pair: new Set(qs(n => n.tw === 1)), hits: new Set(qs(n => n.kind !== 'stay')), drops: qs(n => n.kind === 'drop') }, G.t0);
   UI.hud(true); UI.hudUpdate();
-  if (opt.lead) { const q = grav(); kickBall(q[0] * GEO.R * 3.4, q[1] * GEO.R * 3.4); B.free = 0; } // 레벨에 들어서면 거미가 줄에 막 내려앉은 듯 한 번 출렁임(세는 네 박 안에 멎음)
+  G.enter = opt.enter && !GO.calm() ? { t: opt.enter === 1 ? .12 : 0, y: -1e4, v: 0, hit: 0 } : null;
   const id = ++RUN; requestAnimationFrame(() => loop(id));
 }
 
@@ -454,7 +454,7 @@ function loop(id) {
   const b = G.paused ? G.pb : beatNow(), now = performance.now();
   FR = S.lastT ? Math.min(3, (now - S.lastT) / 16.667) : 1; // 60분의 1초를 1로 본 지난 시간(144Hz 화면에서도 같은 빠르기)
   G.rr += (G.rate - G.rr) * Math.min(1, FR * .1); // 느려진 만큼 '거미가 닿기까지'도 짧게 침(itemPos)
-  update(b, now);
+  enterStep(G.paused ? 0 : Math.min(.05, FR / 60), now); update(b, now);
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (ZOOM > 0.002) { const zx = ROT ? GEO.cy : GEO.cx, zy = ROT ? H - GEO.cx : GEO.cy; g.translate(zx, zy); g.scale(1 + ZOOM, 1 + ZOOM); g.translate(-zx, -zy); ZOOM *= Math.pow(.88, FR); }
   g.translate(CAM.x, CAM.y);
@@ -644,7 +644,7 @@ function rigReset(K = RIG) { Object.assign(K, { qc: 0, qs: 0, vc: 0, vs: 0, yaw:
 function rigStep(dt, now) { // 게임 속 거미의 사정을 모아 몸놀림에 넘김
   const R = GEO.R, U = R * .0054, [vx, vy] = scr(B.vx / U, B.vy / U), [px, py] = scr(B.x / R, B.y / R), n = G.nextFall, rl = gripped() ? 0 : reelOf(), gv = grav(), [rx, ry] = scr(gv[0] * rl * .52, gv[1] * rl * .52); let gx = 0, gy = 0; // 눈길: 다음에 칠 물건 쪽
   if (n && !G.ended) { const o = itemPos(n, beatNow()), d = Math.hypot(o.x - GEO.cx, o.y - GEO.cy) || 1; if (o.f > 0) [gx, gy] = scr((o.x - GEO.cx) / d, (o.y - GEO.cy) / d); }
-  rigMove(RIG, dt, { vx, vy, px: px + rx, py: py + ry, gx, gy, now, grip: gripped() || rl > 0, wet: S.held && (S.en || 0) > .05, hitT: PHY.hitT, hit: scr(Math.cos(PHY.hitA), Math.sin(PHY.hitA)), big: PHY.hitBig, dizT: S.dizT || 0, pose: S.pose });
+  const E = G.enter; rigMove(RIG, dt, { vx, vy: vy + (E ? E.v / U : 0), px: px + rx, py: py + ry, gx, gy, now, grip: gripped() || rl > 0, wet: S.held && (S.en || 0) > .05, ...(E && E.hit ? { hitT: E.hit, hit: [0, 1], big: 1 } : { hitT: PHY.hitT, hit: scr(Math.cos(PHY.hitA), Math.sin(PHY.hitA)), big: PHY.hitBig }), dizT: S.dizT || 0, pose: S.pose });
 }
 function rigMove(K, dt, I) { // I: 빠르기(칸/초), 당긴 자리(px, py), 눈길(gx, gy), 마지막으로 부딪힌 때와 쪽
   if (!K.legs.length) rigReset(K); if (dt <= 0) return; K.t += dt;
@@ -700,15 +700,28 @@ function glow(x, y, r, col, a) { // 계단진 둥근 빛(도트)
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const d = Math.hypot(i - 23.5, j - 23.5) / 24, v = d < .42 ? .75 : d < .6 ? .45 : d < .8 ? .22 : d < 1 ? .09 : 0; if (v) { q.globalAlpha = v; q.fillRect(i, j, 1, 1); } } GLOW.set(col, c); }
   g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= a; g.drawImage(GLOW.get(col), x - r, y - r, r * 2, r * 2); g.restore();
 }
+// 레벨에 들어설 때: 거미가 실을 타고 내려와 줄에 내려앉음. 떨어질 땐 다리가 위로 끌리고(rigMove), 닿으면 몸이 눌리고 줄이 푹 꺼졌다 튐(진짜 줄 물리). 타고 온 실은 툭 끊겨 말려 올라감. 세는 네 박 전에 끝남
+const ENT = { wait: .2, fall: .34 };
+function enterStep(dt, now) {
+  const E = G.enter; if (!E) return; if (G.ended || (S.held && !E.hit)) { G.enter = null; RIG.hit = PHY.hitT; return; } E.t += dt;
+  const q = (Math.floor(E.t * 24) / 24 - ENT.wait) / ENT.fall, D = (ROT ? H - GEOH.cy : GEO.cy) + GEO.R; E.q = Math.floor(E.t * 24);
+  if (q < 1) { const p = Math.max(0, q); E.y = -D * (1 - p * p); E.v = q > 0 ? 2 * p * D / ENT.fall : 0; }
+  else if (!E.hit) { E.hit = now; E.y = E.v = 0; E.q0 = E.q; const v = grav(); kickBall(v[0] * GEO.R * 8, v[1] * GEO.R * 8); B.free = 0; AU.pluck(G.st.key + 12, AU.now(), .4, AU.sfx, .6);
+    for (let k = 0; k < 10; k++) { const d = k % 2 ? 1 : -1; PT.push({ x: GEO.cx, y: GEO.cy, vx: v[1] * d * (2 + Math.random() * 4) - v[0] * 2, vy: v[0] * d * (2 + Math.random() * 4) - v[1] * 2, life: .8, kind: 'dust', col: '#fcf7ed' }); } }
+  else if (E.q - E.q0 > 8) { G.enter = null; RIG.hit = PHY.hitT; } // 진짜로 부딪힌 게 아니니 몸놀림이 한 번 더 눌리지 않게
+}
 function drawSpider(now) {
   const { cx, cy, R } = GEO; g.save(); g.imageSmoothingEnabled = false;
   if (PHY.win) { drawWinSpider(); g.restore(); return; }
   rigStep(G.paused ? 0 : Math.min(.05, FR / 60), now); const c = rigDraw(), u = R * .0054, up = (ROT ? -turnA() : 0) + (PHY.dead ? PHY.dead.rot : 0);
+  const E = G.enter, gv = grav(), ex = E ? gv[0] * E.y : 0, ey = E ? gv[1] * E.y : 0;
+  if (E) { const k = E.hit ? E.q - E.q0 : 0, d0 = E.hit ? [0, .1, .3, .6, 1][Math.min(4, k >> 1)] * R * 6 : 0, w = pxU(), L = W + H; g.fillStyle = '#f4ede6'; // 타고 내려온 실
+    if (d0 < R * 6) for (let d = d0 + R * .2; d < L; d += w) { const z = E.hit ? Math.round(Math.sin((d - d0) / R * 7 + k) * 3 * Math.exp(-(d - d0) / R)) * w : 0; g.fillRect(Math.round(cx + ex - gv[0] * d + gv[1] * z), Math.round(cy + ey - gv[1] * d + gv[0] * z), w, w); } }
   const put = (x, y, a) => { g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(up); g.drawImage(c, -64 * u, -78 * u, 128 * u, 128 * u); g.restore(); }; // 몸 가운데는 줄보다 16칸 위
   PHY.trail.forEach(([x, y, sp], k) => { if (sp > 1300 * U1()) put(cx + x, cy + y, .06 + k * .05); }); // 빠를 때 잔상
   const hot = S.held && (S.charge || 0), j = S.charged ? (Math.random() - .5) * 5 : 0;
-  glow(cx + B.x, cy + B.y, R * (.52 + .1 * (hot || 0)), S.charged ? '#ffd84a' : '#ede7e6', .5);
-  put(cx + B.x + j, cy + B.y + j * .6, 1); g.restore();
+  glow(cx + B.x + ex, cy + B.y + ey, R * (.52 + .1 * (hot || 0)), S.charged ? '#ffd84a' : '#ede7e6', .5);
+  put(cx + B.x + j + ex, cy + B.y + j * .6 + ey, 1); g.restore();
 }
 
 function drawMeter() { // 세기 막대: 가운데 줄에서 당긴 쪽으로. 노랑 = 살살, 빨강 = 힘껏

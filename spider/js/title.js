@@ -47,7 +47,7 @@ const TITLE = (() => {
     vs0 = vs; if (held > 0) { sp.st = 'idle'; sp.T = Math.max(sp.T, .4); return; }
     if (sp.st === 'walk') { sp.x += sp.dir * D.W * (key === 'm' ? .055 : .026) * h; const w = sp.walk; sp.walk += h * 7; if ((w | 0) !== (sp.walk | 0)) kick(sp.x, D.H * .012, 1); if ((sp.tx - sp.x) * sp.dir <= 0 || sp.T < 0) { sp.st = 'idle'; sp.T = rnd(.8, 2.4); } return; }
     if (sp.st === 'crouch') sp.load = 2.8; if (sp.st === 'pump') sp.load = 1 + 1.3 * Math.max(0, Math.sin(sp.T * 12.6)); if (sp.st === 'land') sp.load = 1.5;
-    if (sp.T < 0) { if (sp.st === 'crouch') { sp.h = .1; sp.Y = U(sp.x) - .1; sp.vy = D.H * rnd(.17, .25); sp.st = 'air'; } else if (sp.st === 'idle') next(); else { sp.st = 'idle'; sp.T = rnd(.7, 2.2); } } }
+    if (sp.T < 0) { if (sp.st === 'crouch') { sp.h = .1; sp.Y = U(sp.x) - .1; sp.vy = D.H * (sp.big ? .4 : rnd(.17, .25)); sp.big = 0; sp.st = 'air'; } else if (sp.st === 'idle') next(); else { sp.st = 'idle'; sp.T = rnd(.7, 2.2); } } }
   function px(x, y, col, w = 1, h = 1) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); }
   function line(p, f, col) { // 한 칸 굵기 도트 선
     c.fillStyle = col; let [x, y] = f(p[0], p[1], 0); const n = p.length / 2;
@@ -88,7 +88,7 @@ const TITLE = (() => {
     for (const b of bits) { b.t -= h; b.vy += 150 * h; b.vx *= 1 - 1.4 * h; b.x += b.vx * h; b.y += b.vy * h; } bits = bits.filter(b => b.t > 0);
     for (const m of motes) { m.x += m.s * h; m.y -= m.s * .5 * h; if (m.x > D.W + 8 || m.y < D.hz * .5) { m.x = rnd(-8, D.W * .8); m.y = D.H * rnd(.7, .98); } } }
   function frame(now) {
-    if (!/\b(on|out)\b/.test(cv2.parentNode.className)) { raf = 0; return; } raf = requestAnimationFrame(frame);
+    if (!cv2.parentNode.classList.contains('on')) { raf = 0; return; } raf = requestAnimationFrame(frame);
     const k = innerWidth > innerHeight ? 'pc' : 'm'; if (k !== key) setup(k); const h = (now - last) / 1000; if (h < .022) return; last = now; step(Math.min(.05, h)); draw(); }
   function at(e) { const r = cv2.getBoundingClientRect(), s = Math.max(r.width / D.W, r.height / D.H); return [(e.clientX - r.left - r.width / 2) / s + D.W / 2, (e.clientY - r.top - r.height / 2) / s + D.H / 2]; }
   function start() {
@@ -97,6 +97,7 @@ const TITLE = (() => {
       T.addEventListener('pointerdown', e => { if (!D || held > 0 || e.target.closest('button, a')) return; const [x, y] = at(e); mx = x; my = y; if (near(x, y)) { grab(x, y); T.setPointerCapture(e.pointerId); T.style.cursor = 'grabbing'; e.preventDefault(); } });
       for (const q of ['pointerup', 'pointercancel', 'lostpointercapture']) T.addEventListener(q, () => { if (held < 0) return; drop(); T.style.cursor = ''; mx = my = null; }); }
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
-  function pluck() { if (!D || held > 0) return; kick(sp.x, D.H * .6, 3); fling = 1.2; } // 튕기기 단추를 누르면 줄이 한 번 튕기고 거미가 떠오름
-  return { start, pluck, get s() { return { sp, u, D, t }; }, run: n => { for (let i = 0; i < n * 40; i++) step(1 / 40); draw(); } };
+  function leap() { if (!D || held > 0 || sp.h > 0) return; sp.st = 'crouch'; sp.T = .2; sp.big = 1; kick(sp.x, D.H * .3, 3); } // 튕기기 단추를 누르면 웅크렸다가 크게 뛰어오름
+  function place() { if (!D) return [innerWidth / 2, innerHeight / 2]; const r = cv2.getBoundingClientRect(), s = Math.max(r.width / D.W, r.height / D.H), y = base(sp.x) + U(sp.x) - sp.h - 10; return [(sp.x - D.W / 2) * s + r.left + r.width / 2, (y - D.H / 2) * s + r.top + r.height / 2]; } // 거미의 화면 자리
+  return { start, leap, at: place, get s() { return { sp, u, D, t }; }, run: n => { for (let i = 0; i < n * 40; i++) step(1 / 40); draw(); } };
 })();
