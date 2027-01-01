@@ -692,6 +692,9 @@ function rigDraw(K = RIG) { [K.c, K.q, K.c2, K.q2] = [K.c2, K.q2, K.c, K.q]; // 
     const t = (s * 24 + K.yaw) * Math.PI / 180, c = Math.cos(t), [ex, ey] = P(23 * Math.sin(t), 3 + K.look), sz = z < .4 ? 1.6 : 1, w = Math.max(1.6, 4.7 * Math.min(1, c * 1.15)) * sz, E = K.eye;
     const e8 = sm ? 10 : 8; for (let y = Math.floor((ey - e8) * z); y < (ey + e8) * z; y++) for (let x = Math.floor((ex - e8) * z); x < (ex + e8) * z; x++) { const U = (x + .5) / z - ex, V = (y + .5) / z - ey, au = Math.abs(U), i = y * N + x; if (!m[i]) continue;
       if (E === 'dizzy' ? U * U + V * V < (sm ? 84 : 72) && (((Math.hypot(U, V) / (sm ? 6.4 : 4.2) - (Math.atan2(V, U) + K.spin) / 6.2832) % 1) + 1) % 1 < .5 : E === 'tight' ? au < w + .3 && Math.abs(Math.abs(V) - (U * s * .75 + 2.6)) < 1.4 && Math.abs(V) < 5.5 : E === 'happy' ? au < w + .8 && Math.abs(V - (au * .85 - 2)) < 1.5 : E === 'shut' ? au < w + .5 && Math.abs(V) < 1.2 : E === 'wide' ? (U / (w * 1.18)) ** 2 + (V / 5.8) ** 2 < 1 : (U / w) ** 2 + (V / 4.7 / sz) ** 2 < 1 && (E !== 'glare' || V > -1.4 - U * s * .55)) px[i] = RED; } }
+  if (K === RIG && G.patch) for (let y = Math.floor(28 * z); y < 76 * z; y++) for (let x = Math.floor(44 * z); x < 100 * z; x++) { // 떨어진 다음 판: 이마에 비스듬한 반창고
+    const u = (x + .5) / z - CX - ox, v = (y + .5) / z - CY - oy, X = u * ct + v * si, Y = -u * si + v * ct, s = D * X - C * Y - 9 - K.yaw * .25, t = A * Y - C * X + 11, a = s * .87 + t * .5, b = -s * .5 + t * .87, i = y * N + x; if (!m[i] || Math.abs(a) > 9 || Math.abs(b) > 4) continue;
+    px[i] = Math.abs(a) > 8 || Math.abs(b) > 3 ? 0xff3b5f86 : Math.abs(a) < 3 ? 0xffd9ecf8 : (Math.round(a) & 3) === 1 && Math.abs(b) < 1 ? 0xff5f8ab4 : 0xff93c4e6; }
   K.q.putImageData(K.im, 0, 0); return K.c;
 }
 const GLOW = new Map();

@@ -748,7 +748,7 @@ document.addEventListener('click', e => {
     gprev: () => GUIDE.go(-1),
     gskip: () => GUIDE.close(),
     sback: () => UI.title(),
-    wipe: () => { if (!t.dataset.sure) return UI.wipeAsk(true); { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex', 'sp-full', 'sp-reels', 'sp-guide', 'sp-exseen', 'sp-exold', 'sp-fast'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
+    wipe: () => { if (!t.dataset.sure) return UI.wipeAsk(true); { ['sp-best', 'sp-intro', 'sp-all', 'sp-dex', 'sp-full', 'sp-reels', 'sp-guide', 'sp-exseen', 'sp-exold', 'sp-fast'].forEach(k => localStorage.removeItem(k)); LIFE.wipe(); Object.keys(localStorage).filter(k => k.startsWith('sp-tip')).forEach(k => localStorage.removeItem(k)); UI.title(); } },
   }[a] || (() => {}))();
 });
 CutFX.onPluck = p => UI.onCutPluck(p);
