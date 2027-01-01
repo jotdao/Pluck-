@@ -484,8 +484,11 @@ html, body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: o
 .wfn { margin: 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.8; } .wbody [id^=wr-], .wbody [id^=wf-] { scroll-margin-top: 64px; } .wlic { margin: 0; padding: 16px 24px 20px; border-top: 2px solid var(--line); background: #ece8ee; font-size: 15px; text-align: center; color: #5f5765; }
 @container (max-width: 860px) { .wpage { display: block; } .wtoc { position: static; margin: 12px 0 8px; } .wtoc [data-now] { background: none; font-weight: 400; } } /* 화면이 좁으면 목차가 글 위로 */
 @container (max-width: 560px) { .wbox { float: none; width: auto; margin: 0 0 14px; } }
-@media (max-height: 500px) { .lap { width: 100%; left: 0; margin-left: 0; padding-top: 4px; } .wtab { display: none; } }
-@media (max-width: 760px) { .lap { width: 100%; margin-left: 0; left: 0; padding-top: 0; } #dex .lid { width: 100%; padding: calc(15px + var(--sat)) 9px 9px; clip-path: none; box-shadow: inset 3px 0 0 #39333f, inset -3px 0 0 #39333f; } #dex .lid::before { top: calc(5px + var(--sat)); } .wtab { display: none; } .wback { height: 44px; } .wurl { height: 36px; line-height: 34px; }
+@media (orientation: portrait) { /* 세로 화면 = 노트북에 바짝 다가가 옆 테두리는 화면 밖. .far = 켜고 끌 때 제 비율로 멀리서 본 모습 */
+  .lap:not(.far) { width: 100%; left: 0; margin-left: 0; padding-top: 0; } #dex .lap:not(.far) .lid { width: 100%; padding: calc(15px + var(--sat)) 0 9px; clip-path: none; box-shadow: none; } #dex .lap:not(.far) .lid::before { top: calc(5px + var(--sat)); }
+  .lap.far { --w: min(100vw - 12px, 620px); top: auto; bottom: calc(9vh + var(--sab)); left: 50%; width: var(--w); margin-left: calc(var(--w) / -2); padding-top: 0; } #dex .lap.far .lid { flex: none; width: calc(100% - 42px); height: calc(var(--w) * .58); padding: 15px 12px 12px; } #dex .lap.far .lid::before { top: 6px; } }
+@media (max-height: 500px) and (orientation: landscape) { .lap { width: 100%; left: 0; margin-left: 0; padding-top: 4px; } .wtab { display: none; } }
+@media (max-width: 760px) { .wtab { display: none; } .wback { height: 44px; } .wurl { height: 36px; line-height: 34px; }
   .whead { padding: 8px 14px; } .whead .wlogo { width: 40px; height: 40px; } .whead b { font-size: 20px; } .whead span { font-size: 14px; } .wrand { padding: 4px 12px 0; } .wpage { padding: 18px 14px 24px; } #dex h2 { font-size: 30px; } .wtoc button { padding: 8px 16px 8px 46px; text-indent: -30px; font-size: 17px; } .wtoc button i { min-width: 30px; } .wbody p { font-size: 17px; } .wsec h3 { font-size: 22px; } .wnone { grid-template-columns: 1fr; } .wlic { padding: 14px; } }
 #guide h2, #guide p { text-wrap: balance; }
 

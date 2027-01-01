@@ -514,14 +514,20 @@ const UI = {
 // 입체로 세우지 않고(어지럽다고 함) 납작하게 키만 늘림. 모든 동작은 초당 24장 숫자 표
 const LAP = {
   u: () => Math.max(2, Math.min(6, Math.round(innerHeight / 290))), last: '',
+  tall: () => matchMedia('(orientation: portrait)').matches, // 세로 화면: 노트북을 세로로 늘이면 어색함(사용자 2027-01-02) → 켜고 끌 때는 제 비율로 멀리서(.far), 읽을 때는 화면에 바짝 다가간 모습. 둘 사이는 확대 없이 장면을 바로 바꿈
   // 자판: 경첩 → 위쪽 글쇠 두 줄 반. lit = 화면이 켜져 글쇠 윗면에 빛이 닿음
   deck(lit) {
-    const c = $('#dex .ldeck'), u = this.u(), w = Math.ceil(c.parentNode.clientWidth / u), h = 25, g = c.getContext('2d'), R = (x, y, a, b, k) => { g.fillStyle = k; g.fillRect(x, y, a, b); };
+    const c = $('#dex .ldeck'), far = c.parentNode.classList.contains('far'), near = !far && this.tall(), u = this.u(), w = Math.ceil(c.parentNode.clientWidth / u), h = far ? 39 : near ? 15 : 25, g = c.getContext('2d'), R = (x, y, a, b, k) => { g.fillStyle = k; g.fillRect(x, y, a, b); };
     c.width = w; c.height = h; c.style.width = w * u + 'px'; c.style.height = h * u + 'px';
+    if (near) { // 바짝 다가가 자판 윗줄만 보임. 글쇠는 크고 양옆은 화면 밖으로 이어짐
+      R(0, 0, w, 3, '#17131c'); R(0, 3, w, h, '#67606f'); R(0, 3, w, 1, lit ? '#b9b1c0' : '#85808c'); R(0, 6, w, h, '#211c27');
+      for (let x = (w >> 1) - 9 - 20 * 9; x < w; x += 20) { R(x, 7, 19, 9, '#3c3644'); R(x, 7, 19, 1, lit ? '#a79fb0' : '#4d4656'); } return;
+    }
     const m = w < 200 ? 2 : 8; R(m + 6, 0, w - m * 2 - 12, 3, '#17131c'); for (const x of [Math.round(w * .16), Math.round(w * .84) - 12]) { R(x, 0, 12, 3, '#57505f'); R(x, 0, 12, 1, '#7d7586'); } // 경첩
     for (let y = 3; y < h; y++) { const s = Math.max(0, m - Math.floor((y - 3) / 3)); R(s, y, w - s * 2, 1, y === 3 ? (lit ? '#b9b1c0' : '#85808c') : y < 6 ? '#736c7b' : '#67606f'); } // 아래로 갈수록 계단처럼 넓어짐
     R(w - m - 9, 4, 3, 1, lit ? '#f2c14e' : '#3b3542'); // 전원 불
-    const n = w < 200 ? 11 : Math.round(w / 24), a = m + 5, W = w - a * 2, kw = Math.floor((W + 1) / n), x0 = Math.round((w - kw * n + 1) / 2); R(x0 - 2, 6, kw * n + 3, h, '#211c27');
+    if (far) { const t = Math.round(w * .3); R(t, 29, w - t * 2, 6, '#57505f'); R(t, 29, w - t * 2, 1, '#4a4452'); R(0, 36, w, 2, '#3b3542'); R(3, 38, w - 6, 1, '#17131c'); } // 손목 자리와 터치판, 앞 모서리, 바닥 그림자
+    const n = w < 200 ? 11 : Math.round(w / 24), a = m + 5, W = w - a * 2, kw = Math.floor((W + 1) / n), x0 = Math.round((w - kw * n + 1) / 2); R(x0 - 2, 6, kw * n + 3, far ? 22 : h, '#211c27');
     for (let r = 0; r < 3; r++) for (let i = 0; i < n; i++) { const off = r % 2 ? Math.floor(kw / 2) : 0, x = x0 + i * kw + off, y = 7 + r * 7, q = Math.min(kw - 1, x0 + kw * n - 1 - x), near = 1 - Math.abs(i - (n - 1) / 2) / n * 2; if (r % 2 && !i) { R(x0, y, off - 1, 6, '#3c3644'); R(x0, y, off - 1, 1, lit ? '#77707f' : '#4d4656'); } if (q < 2) continue;
       R(x, y, q, 6, '#3c3644'); R(x, y, q, 1, lit ? (near > .45 - r * .2 ? '#a79fb0' : '#77707f') : '#4d4656'); R(x, y + 5, q, 1, '#2d2834'); }
   },
@@ -533,23 +539,23 @@ const LAP = {
   },
   line(k) { const c = $('#dex .lboot'), g = c.getContext('2d'), w = Math.round(c.width * k); g.fillStyle = '#131017'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#e9e3e9'; g.fillRect((c.width - w) >> 1, c.height >> 1, w, 2); },
   parts: () => [$('#dex .lap'), $('#dex .lid'), $('#dex .lboot'), $('#dex .wscroll')],
-  rest() { const [a, l, b, s] = this.parts(); a.style.translate = l.style.scale = l.style.willChange = s.style.clipPath = ''; b.style.display = 'none'; this.deck(1); },
+  rest() { const [a, l, b, s] = this.parts(); a.classList.remove('far'); a.style.translate = l.style.scale = l.style.willChange = s.style.clipPath = ''; b.style.display = 'none'; this.deck(1); },
   open() {
     this.rest(); if (GO.calm() || GO.busy) return; GO.busy = 1; const [a, l, b, s] = this.parts(), k = GO.k;
-    const RISE = [96, 40, -10, 4, 0], LID = [.03, .03, .03, .05, .02, .16, .55, .92, 1.025, .985, 1], _ = null, SPI = [_, _, _, _, _, _, _, _, -12, _, -7, 0, 5, 3, 3, 3], PAGE = [100, 82, 46, 0]; // 올라옴 / 뚜껑 / 거미 / 아직 안 그려진 쪽(%)
+    const far = this.tall(); a.classList.toggle('far', far); const D = far ? innerHeight - $('#dex .ldeck').getBoundingClientRect().top + 20 : 96, RISE = [D, D * .4, -10, 4, 0], LID = [.03, .03, .03, .05, .02, .16, .55, .92, 1.025, .985, 1], _ = null, SPI = [_, _, _, _, _, _, _, _, -12, _, -7, 0, 5, 3, 3, 3], PAGE = [100, 82, 46, 0]; // 올라옴 / 뚜껑 / 거미 / 아직 안 그려진 쪽(%)
     b.style.display = 'block'; l.style.willChange = 'scale'; this.boot(null); this.deck(0); // willChange: 늘어난 그림 조각이 다 켜진 화면에 남지 않게
     GO.film(i => {
       if (GO.k !== k) { this.rest(); GO.busy = 0; return false; }
       a.style.translate = `0 ${RISE[Math.min(i, 4)]}px`; l.style.scale = `1 ${LID[Math.min(i, LID.length - 1)]}`;
       if (i === 3) AU.pluck(50, AU.now(), .3, AU.sfx, .4); if (i === 8) { this.deck(1); AU.tick(); }
       if (i < SPI.length) { this.boot(SPI[i]); return; }
-      const j = i - SPI.length; b.style.display = 'none'; if (j < PAGE.length - 1) { s.style.clipPath = `inset(0 0 ${PAGE[j]}% 0)`; return; }
+      const j = i - SPI.length; if (!j) { b.style.display = 'none'; if (far) { a.classList.remove('far'); this.deck(1); } } if (j < PAGE.length - 1) { s.style.clipPath = `inset(0 0 ${PAGE[j]}% 0)`; return; }
       this.rest(); GO.busy = 0; return false;
     });
   },
   // 끄기: 화면이 가는 줄로 오므라듦 → 뚜껑이 살짝 들렸다 탁 닫힘
   close(fn) {
-    if (GO.calm()) return fn(); if (GO.busy) return; GO.busy = 1; const [a, l, b] = this.parts(), LID = [1, 1, 1.02, .6, .12, .02, .03];
+    if (GO.calm()) return fn(); if (GO.busy) return; GO.busy = 1; const [a, l, b] = this.parts(), LID = [1, 1, 1.02, .6, .12, .02, .03]; if (this.tall()) { a.classList.add('far'); this.deck(1); }
     b.style.display = 'block'; l.style.willChange = 'scale'; this.boot(null);
     GO.film(i => { if (i < 2) this.line([1, .3][i]); else if (i === 2) { this.boot(null); this.deck(0); } l.style.scale = `1 ${LID[Math.min(i, 6)]}`; if (i === 5) { AU.paper(); a.style.translate = '0 6px'; } if (i < 7) return; GO.busy = 0; fn(); this.rest(); if ($('#diary').classList.contains('on')) GO.hang(1); return false; });
   },
